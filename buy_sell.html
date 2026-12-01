@@ -11,7 +11,7 @@ body{
  margin:0;padding:18px;background:#0b1220;color:#e8eefc;
  font-family:Arial,sans-serif
 }
-.container{max-width:1150px;margin:auto}
+.container{max-width:1200px;margin:auto}
 .header{
  display:flex;justify-content:space-between;align-items:center;
  flex-wrap:wrap;gap:12px;margin-bottom:20px
@@ -45,7 +45,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 .progress div{height:100%;width:0;background:#10b981;transition:width .2s}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:760px}
+table{width:100%;border-collapse:collapse;min-width:860px}
 th,td{
  padding:12px 10px;border-bottom:1px solid #2c3b52;
  text-align:left;font-size:13px
@@ -54,10 +54,6 @@ th{color:#9fb0c9;background:#1c2b42}
 .buy{color:#34d399;font-weight:bold}
 .sell{color:#fb7185;font-weight:bold}
 a{color:#60a5fa;text-decoration:none}
-input{
- background:#0b1220;color:white;border:1px solid #40516b;
- padding:10px;border-radius:7px;width:100%
-}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .empty{text-align:center;color:#9fb0c9;padding:28px}
 @media(max-width:600px){
@@ -73,7 +69,7 @@ input{
  <div class="header">
   <div>
    <h1>SIGMA SIX | BUY &amp; SELL HISTORY</h1>
-   <div class="status">Polygon Network · Transfer Event Scanner</div>
+   <div class="status">Polygon Network · Full Transfer History &amp; Dates</div>
   </div>
   <button class="secondary" onclick="location.href='index.html'">
    ← Back to Dashboard
@@ -125,6 +121,7 @@ input{
     <thead>
      <tr>
       <th>#</th>
+      <th>Date &amp; Time</th>
       <th>Type</th>
       <th>SIGMA Amount</th>
       <th>Rate (USDT)</th>
@@ -134,7 +131,7 @@ input{
      </tr>
     </thead>
     <tbody id="historyBody">
-     <tr><td colspan="7" class="empty">Connect wallet and scan history</td></tr>
+     <tr><td colspan="8" class="empty">Connect wallet and scan history</td></tr>
     </tbody>
    </table>
   </div>
@@ -148,9 +145,9 @@ input{
 /* ================= CONFIGURATION ================= */
 
 const CONTRACT = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
-const CONTRACT_START_BLOCK = 98260000; // Recent scan ke liye; poori history ke liye 85000998 kar sakte hain
+const CONTRACT_START_BLOCK = 85000998;
 
-const EVENT_SCAN_CHUNK = 5000;
+const EVENT_SCAN_CHUNK = 10000;
 const EVENT_SCAN_WORKERS = 4;
 
 const POLYGON_CHAIN_ID = "0x89";
@@ -188,6 +185,7 @@ let usdtDecimals = 6;
 let historyData = [];
 let isScanning = false;
 let walletListenersAttached = false;
+const blockTimestampCache = new Map();
 
 /* ================= ELEMENTS ================= */
 
@@ -208,6 +206,18 @@ function shortAddress(address){
 
 function addressTopic(address){
  return ethers.zeroPadValue(ethers.getAddress(address), 32).toLowerCase();
+}
+
+function formatDateTime(timestampSec){
+ if(!timestampSec) return "—";
+ return new Date(timestampSec * 1000).toLocaleString("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit"
+ });
 }
 
 /* ================= WALLET CONNECTION ================= */
@@ -359,6 +369,45 @@ async function readDecimals(){
  }
 }
 
+/* ================= BLOCK TIMESTAMPS ================= */
+
+async function getBlockTimestamp(blockNumber){
+ const bn = Number(blockNumber);
+ if(blockTimestampCache.has(bn)){
+  return blockTimestampCache.get(bn);
+ }
+ try{
+  const block = await provider.getBlock(bn);
+  const ts = block ? Number(block.timestamp) : 0;
+  blockTimestampCache.set(bn, ts);
+  return ts;
+ }catch(e){
+  console.warn("Block timestamp fetch failed for block", bn, e);
+  return 0;
+ }
+}
+
+async function attachTimestamps(items){
+ const uniqueBlocks = [...new Set(items.map(item => Number(item.blockNumber)))];
+ let nextIndex = 0;
+
+ async function worker(){
+  while(nextIndex < uniqueBlocks.length){
+   const bn = uniqueBlocks[nextIndex++];
+   await getBlockTimestamp(bn);
+  }
+ }
+
+ await Promise.all(
+  Array.from({ length: Math.min(6, uniqueBlocks.length) }, () => worker())
+ );
+
+ for(const item of items){
+  item.timestamp = blockTimestampCache.get(Number(item.blockNumber)) || 0;
+  item.dateText = formatDateTime(item.timestamp);
+ }
+}
+
 /* ================= SCAN HISTORY (TRANSFER LOGS) ================= */
 
 async function startScan(){
@@ -446,8 +495,6 @@ async function startScan(){
     const { from, to } = chunks[index];
 
     try{
-     // Buy: from = 0x000...000, to = connected wallet
-     // Sell: from = connected wallet, to = 0x000...000
      const [buyLogs, sellLogs] = await Promise.all([
       provider.send("eth_getLogs", [{
        address: CONTRACT,
@@ -486,7 +533,7 @@ async function startScan(){
 
   if(scanError) throw scanError;
 
-  setProgress("Processing transactions...", 98);
+  setProgress("Loading transaction dates...", 97);
 
   const uniqueLogs = new Map();
   for(const log of allLogs){
@@ -533,6 +580,8 @@ async function startScan(){
      rate: rateDisplay,
      usdt: usdtDisplay,
      blockNumber: Number(log.blockNumber),
+     timestamp: 0,
+     dateText: "—",
      transactionHash: log.transactionHash,
      logIndex: Number(log.index ?? log.logIndex ?? 0)
     });
@@ -540,6 +589,8 @@ async function startScan(){
     console.warn("Transfer log parse error:", error);
    }
   }
+
+  await attachTimestamps(parsedEvents);
 
   parsedEvents.sort((a, b) => (b.blockNumber - a.blockNumber) || (b.logIndex - a.logIndex));
   historyData = parsedEvents;
@@ -581,7 +632,7 @@ function renderHistory(){
  const body = $("historyBody");
 
  if(!historyData.length){
-  body.innerHTML = '<tr><td colspan="7" class="empty">No transactions found</td></tr>';
+  body.innerHTML = '<tr><td colspan="8" class="empty">No transactions found</td></tr>';
   return;
  }
 
@@ -590,6 +641,7 @@ function renderHistory(){
   return `
    <tr>
     <td>${index + 1}</td>
+    <td>${item.dateText || "—"}</td>
     <td class="${isBuy ? "buy" : "sell"}">${item.type}</td>
     <td>${formatNumber(item.amount)}</td>
     <td>${item.rate}</td>
@@ -633,11 +685,12 @@ function downloadCSV(){
  if(!historyData.length) return;
 
  const rows = [
-  ["Type", "SIGMA Amount", "Rate USDT", "USDT Value", "Block", "Transaction Hash"]
+  ["Date & Time", "Type", "SIGMA Amount", "Rate USDT", "USDT Value", "Block", "Transaction Hash"]
  ];
 
  historyData.forEach(item => {
   rows.push([
+   item.dateText || "",
    item.type,
    item.amount,
    item.rate,
