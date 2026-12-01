@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -448,7 +447,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 
  <div class="header">
   <h1>PRICE HISTORY</h1>
-  <p>Daily SIGMA Price Tracking • Monthly Opening & Closing • ATH & ATL</p>
+  <p>Daily SIGMA Price Tracking • Monthly Opening & Closing • Deployment ATH & ATL</p>
  </div>
 
  <div id="scan-status" class="scan-status">
@@ -469,8 +468,8 @@ tr:hover td{background:rgba(255,255,255,.03)}
   </div>
   <div class="stat-card fade-in">
    <div class="stat-title"><i class="fas fa-chart-line"></i> All Time Low</div>
-   <div class="stat-value atl-value" id="atl-price">0.0105 USDT</div>
-   <div class="stat-date" id="atl-date">19 May 2025</div>
+   <div class="stat-value atl-value" id="atl-price">--</div>
+   <div class="stat-date" id="atl-date">--</div>
   </div>
   <div class="stat-card fade-in">
    <div class="stat-title"><i class="fas fa-percent"></i> Price Change (30d)</div>
@@ -484,7 +483,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
    <div class="card-icon"><i class="fas fa-calendar-alt"></i></div>
    <div>
     <div class="card-title">PRICE HISTORY RECORDS</div>
-    <div class="card-subtitle">Daily blockchain prices and monthly performance</div>
+    <div class="card-subtitle">Daily blockchain prices and monthly performance from contract deployment</div>
    </div>
   </div>
 
@@ -510,7 +509,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     </div>
     <div class="filter-group">
      <label><i class="fas fa-search"></i> Search Date</label>
-     <input type="text" id="searchDate" placeholder="e.g. 15 Jan 2025">
+     <input type="text" id="searchDate" placeholder="e.g. 15 Jan 2026">
     </div>
     <button class="nav-btn" onclick="applyFilters()"><i class="fas fa-check"></i> Apply</button>
    </div>
@@ -618,7 +617,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
  </div>
 
  <div class="footer">
-  <p><i class="fas fa-chart-line"></i> Price history based on Buy/Sell events from Sigma blockchain contract</p>
+  <p><i class="fas fa-chart-line"></i> Price history based on Buy/Sell events from Sigma blockchain contract from deployment block</p>
   <p style="margin-top:8px">Polygon Mainnet · SIGMA SIX</p>
  </div>
 </div>
@@ -637,8 +636,6 @@ const SIGMA_ABI=[
  "function getCurrentBuyRate() view returns (uint256)",
  "function allTimeHigh() view returns (uint256)",
  "function usdt() view returns (address)",
- "function decimals() view returns (uint8)",
- "function SIGMA_DECIMALS() view returns (uint256)",
  "function USDT_DECIMALS() view returns (uint256)",
  "event Buy(address indexed user,uint256 amount,uint256 rate,uint256 usdtSpent)",
  "event Sell(address indexed user,uint256 amount,uint256 rate,uint256 usdtReceived)",
@@ -653,8 +650,6 @@ const ATH_TOPIC=ethers.id("ATHUpdate(uint256,uint256)");
 
 const SELL_TAX=0.09;
 const INR_RATE=95;
-const ATL_PRICE=0.0105;
-const ATL_DATE="19 May 2025";
 
 /* GLOBAL VARIABLES */
 let provider=null;
@@ -667,26 +662,25 @@ let monthlyHistory=[];
 let currentBuyRate=0;
 let athValue=0;
 let athTimestamp=0;
+let atlRecord=null;
 let isLoading=false;
 let activeTab="daily";
 
-/* CHART VARIABLES */
 let monthlyPriceChart=null;
 let monthlyChangeChart=null;
 
-/* HELPERS */
 function $(id){return document.getElementById(id)}
 
 function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
 }
 
 function setStatus(message,percent=null){
  const status=$("scan-status");
- status.firstChild.textContent=message;
- if(percent!==null){
+ if(status && status.firstChild)status.firstChild.textContent=message;
+ if(percent!==null && $("progress-fill")){
   $("progress-fill").style.width=Math.max(0,Math.min(100,percent))+"%";
  }
 }
@@ -703,6 +697,13 @@ function formatDateForSearch(date){
  return formatDate(date).toLowerCase();
 }
 
+function formatMonth(monthKey){
+ const [year,month]=String(monthKey).split("-").map(Number);
+ return new Date(year,month-1,1).toLocaleDateString("en-US",{
+  month:"long",year:"numeric"
+ });
+}
+
 function showTableMessage(message,icon="fa-info-circle"){
  $("price-body").innerHTML=`
  <tr><td colspan="4" class="empty-state">
@@ -717,9 +718,9 @@ function showMonthlyMessage(message,icon="fa-info-circle"){
  </td></tr>`;
 }
 
-/* PARTICLES */
 function createParticles(){
  const container=$("particles");
+ if(!container)return;
  for(let i=0;i<30;i++){
   const particle=document.createElement("div");
   particle.className="particle";
@@ -730,64 +731,34 @@ function createParticles(){
  }
 }
 
-/* DESTROY CHARTS */
 function destroyMonthlyCharts(){
- if(monthlyPriceChart){
-  monthlyPriceChart.destroy();
-  monthlyPriceChart=null;
- }
- if(monthlyChangeChart){
-  monthlyChangeChart.destroy();
-  monthlyChangeChart=null;
- }
+ if(monthlyPriceChart){monthlyPriceChart.destroy();monthlyPriceChart=null;}
+ if(monthlyChangeChart){monthlyChangeChart.destroy();monthlyChangeChart=null;}
 }
 
-/* CHART EMPTY STATE */
 function showChartEmpty(message){
  destroyMonthlyCharts();
-
- $("price-chart-wrap").innerHTML=`
-  <div class="chart-empty">
-   <i class="fas fa-chart-line"></i>
-   ${escapeHTML(message)}
-  </div>`;
-
- $("change-chart-wrap").innerHTML=`
-  <div class="chart-empty">
-   <i class="fas fa-chart-bar"></i>
-   ${escapeHTML(message)}
-  </div>`;
+ $("price-chart-wrap").innerHTML=`<div class="chart-empty"><i class="fas fa-chart-line"></i>${escapeHTML(message)}</div>`;
+ $("change-chart-wrap").innerHTML=`<div class="chart-empty"><i class="fas fa-chart-bar"></i>${escapeHTML(message)}</div>`;
 }
 
-/* RESTORE CANVAS AFTER EMPTY STATE */
 function restoreChartCanvases(){
- if(!$("monthlyPriceChart")){
-  $("price-chart-wrap").innerHTML=
-   '<canvas id="monthlyPriceChart"></canvas>';
- }
- if(!$("monthlyChangeChart")){
-  $("change-chart-wrap").innerHTML=
-   '<canvas id="monthlyChangeChart"></canvas>';
- }
+ if(!$("monthlyPriceChart"))$("price-chart-wrap").innerHTML='<canvas id="monthlyPriceChart"></canvas>';
+ if(!$("monthlyChangeChart"))$("change-chart-wrap").innerHTML='<canvas id="monthlyChangeChart"></canvas>';
 }
 
-/* PREMIUM MONTHLY CHART RENDERER */
 function renderMonthlyCharts(){
  if(!monthlyHistory.length){
   showChartEmpty("Monthly data will appear here after blockchain scanning.");
   return;
  }
-
  if(typeof Chart==="undefined"){
   showChartEmpty("Chart library could not load. Please refresh the page.");
   return;
  }
-
  restoreChartCanvases();
 
- // Chart labels are chronological: oldest month to newest month.
  const chartData=[...monthlyHistory].reverse();
-
  const labels=chartData.map(item=>formatMonth(item.monthKey));
  const opening=chartData.map(item=>Number(item.opening.toFixed(6)));
  const closing=chartData.map(item=>Number(item.closing.toFixed(6)));
@@ -795,11 +766,7 @@ function renderMonthlyCharts(){
 
  destroyMonthlyCharts();
 
- /* OPENING VS CLOSING PRICE LINE CHART */
- const priceCanvas=$("monthlyPriceChart");
-
- const priceCtx=priceCanvas.getContext("2d");
-
+ const priceCtx=$("monthlyPriceChart").getContext("2d");
  const closingGradient=priceCtx.createLinearGradient(0,0,0,340);
  closingGradient.addColorStop(0,"rgba(0,255,204,0.30)");
  closingGradient.addColorStop(1,"rgba(0,255,204,0.00)");
@@ -811,213 +778,74 @@ function renderMonthlyCharts(){
  monthlyPriceChart=new Chart(priceCtx,{
   type:"line",
   data:{
-   labels:labels,
+   labels,
    datasets:[
-    {
-     label:"Opening Price",
-     data:opening,
-     borderColor:"#b16cff",
-     backgroundColor:openingGradient,
-     borderWidth:2.5,
-     pointRadius:4,
-     pointHoverRadius:8,
-     pointBackgroundColor:"#b16cff",
-     pointBorderColor:"#ffffff",
-     pointBorderWidth:1,
-     tension:0.35,
-     fill:true
-    },
-    {
-     label:"Closing Price",
-     data:closing,
-     borderColor:"#00ffcc",
-     backgroundColor:closingGradient,
-     borderWidth:3,
-     pointRadius:4,
-     pointHoverRadius:9,
-     pointBackgroundColor:"#00ffcc",
-     pointBorderColor:"#ffffff",
-     pointBorderWidth:1,
-     tension:0.35,
-     fill:true
-    }
+    {label:"Opening Price",data:opening,borderColor:"#b16cff",backgroundColor:openingGradient,borderWidth:2.5,pointRadius:4,pointHoverRadius:8,pointBackgroundColor:"#b16cff",pointBorderColor:"#ffffff",pointBorderWidth:1,tension:0.35,fill:true},
+    {label:"Closing Price",data:closing,borderColor:"#00ffcc",backgroundColor:closingGradient,borderWidth:3,pointRadius:4,pointHoverRadius:9,pointBackgroundColor:"#00ffcc",pointBorderColor:"#ffffff",pointBorderWidth:1,tension:0.35,fill:true}
    ]
   },
   options:{
    responsive:true,
    maintainAspectRatio:false,
-   interaction:{
-    mode:"index",
-    intersect:false
-   },
-   animation:{
-    duration:1300,
-    easing:"easeOutQuart"
-   },
+   interaction:{mode:"index",intersect:false},
+   animation:{duration:1300,easing:"easeOutQuart"},
    plugins:{
-    legend:{
-     position:"bottom",
-     labels:{
-      color:"#c4d0df",
-      usePointStyle:true,
-      pointStyle:"circle",
-      padding:22,
-      font:{family:"Inter",size:11,weight:"600"}
-     }
-    },
-    tooltip:{
-     backgroundColor:"rgba(8,13,23,.96)",
-     titleColor:"#00ffcc",
-     bodyColor:"#ffffff",
-     borderColor:"rgba(0,255,204,.4)",
-     borderWidth:1,
-     padding:13,
-     displayColors:true,
-     callbacks:{
-      label:function(context){
-       return context.dataset.label+": "+
-        Number(context.parsed.y).toFixed(6)+" USDT";
-      }
-     }
-    }
+    legend:{position:"bottom",labels:{color:"#c4d0df",usePointStyle:true,pointStyle:"circle",padding:22,font:{family:"Inter",size:11,weight:"600"}}},
+    tooltip:{backgroundColor:"rgba(8,13,23,.96)",titleColor:"#00ffcc",bodyColor:"#ffffff",borderColor:"rgba(0,255,204,.4)",borderWidth:1,padding:13,displayColors:true,callbacks:{label:ctx=>ctx.dataset.label+": "+Number(ctx.parsed.y).toFixed(6)+" USDT"}}
    },
    scales:{
-    x:{
-     ticks:{
-      color:"#8795a8",
-      maxRotation:35,
-      minRotation:0,
-      font:{family:"Inter",size:10}
-     },
-     grid:{color:"rgba(255,255,255,.045)"}
-    },
-    y:{
-     beginAtZero:false,
-     ticks:{
-      color:"#8795a8",
-      font:{family:"Inter",size:10},
-      callback:function(value){
-       return Number(value).toFixed(4);
-      }
-     },
-     grid:{color:"rgba(255,255,255,.07)"}
-    }
+    x:{ticks:{color:"#8795a8",maxRotation:35,minRotation:0,font:{family:"Inter",size:10}},grid:{color:"rgba(255,255,255,.045)"}},
+    y:{beginAtZero:false,ticks:{color:"#8795a8",font:{family:"Inter",size:10},callback:v=>Number(v).toFixed(4)},grid:{color:"rgba(255,255,255,.07)"}}
    }
   }
  });
 
- /* MONTHLY GROWTH BAR CHART */
- const changeCanvas=$("monthlyChangeChart");
+ const changeCtx=$("monthlyChangeChart").getContext("2d");
+ const changeColors=changes.map(v=>v>=0?"rgba(0,255,136,.72)":"rgba(255,77,109,.72)");
+ const changeBorders=changes.map(v=>v>=0?"#00ff88":"#ff4d6d");
 
- const changeColors=changes.map(value=>
-  value>=0?"rgba(0,255,136,.72)":"rgba(255,77,109,.72)"
- );
-
- const changeBorders=changes.map(value=>
-  value>=0?"#00ff88":"#ff4d6d"
- );
-
- monthlyChangeChart=new Chart(changeCanvas,{
+ monthlyChangeChart=new Chart(changeCtx,{
   type:"bar",
   data:{
-   labels:labels,
-   datasets:[{
-    label:"Monthly Change",
-    data:changes,
-    backgroundColor:changeColors,
-    borderColor:changeBorders,
-    borderWidth:1.5,
-    borderRadius:7,
-    borderSkipped:false,
-    maxBarThickness:48
-   }]
+   labels,
+   datasets:[{label:"Monthly Change",data:changes,backgroundColor:changeColors,borderColor:changeBorders,borderWidth:1.5,borderRadius:7,borderSkipped:false,maxBarThickness:48}]
   },
   options:{
    responsive:true,
    maintainAspectRatio:false,
-   animation:{
-    duration:1200,
-    easing:"easeOutQuart"
-   },
+   animation:{duration:1200,easing:"easeOutQuart"},
    plugins:{
-    legend:{
-     display:false
-    },
-    tooltip:{
-     backgroundColor:"rgba(8,13,23,.96)",
-     titleColor:"#00ffcc",
-     bodyColor:"#ffffff",
-     borderColor:"rgba(0,255,204,.4)",
-     borderWidth:1,
-     padding:13,
-     callbacks:{
-      label:function(context){
-       const value=Number(context.parsed.y);
-       return "Monthly Change: "+
-        (value>0?"+":"")+value.toFixed(2)+"%";
-      }
-     }
-    }
+    legend:{display:false},
+    tooltip:{backgroundColor:"rgba(8,13,23,.96)",titleColor:"#00ffcc",bodyColor:"#ffffff",borderColor:"rgba(0,255,204,.4)",borderWidth:1,padding:13,callbacks:{label:ctx=>{const v=Number(ctx.parsed.y);return "Monthly Change: "+(v>0?"+":"")+v.toFixed(2)+"%";}}}
    },
    scales:{
-    x:{
-     ticks:{
-      color:"#8795a8",
-      maxRotation:35,
-      minRotation:0,
-      font:{family:"Inter",size:10}
-     },
-     grid:{display:false}
-    },
-    y:{
-     ticks:{
-      color:"#8795a8",
-      font:{family:"Inter",size:10},
-      callback:function(value){return value+"%";}
-     },
-     grid:{color:"rgba(255,255,255,.07)"}
-    }
+    x:{ticks:{color:"#8795a8",maxRotation:35,minRotation:0,font:{family:"Inter",size:10}},grid:{display:false}},
+    y:{ticks:{color:"#8795a8",font:{family:"Inter",size:10},callback:v=>v+"%"},grid:{color:"rgba(255,255,255,.07)"}}
    }
   }
  });
 }
 
-/* TAB SWITCHING */
 function switchTab(tab){
  activeTab=tab;
-
  $("daily-panel").classList.toggle("active",tab==="daily");
  $("monthly-panel").classList.toggle("active",tab==="monthly");
-
  $("daily-tab-btn").classList.toggle("active",tab==="daily");
  $("monthly-tab-btn").classList.toggle("active",tab==="monthly");
-
- // Chart must be rendered after Monthly panel becomes visible.
- if(tab==="monthly"){
-  requestAnimationFrame(()=>{
-   renderMonthlyCharts();
-  });
- }
+ if(tab==="monthly")requestAnimationFrame(()=>renderMonthlyCharts());
 }
 
-/* WALLET */
 async function connectWallet(){
  if(!window.ethereum){
   alert("Please install MetaMask or another Web3 wallet.");
   return;
  }
-
  try{
-  const accounts=await window.ethereum.request({
-   method:"eth_requestAccounts"
-  });
-
+  const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
   if(!accounts.length)throw new Error("No wallet account found.");
-
   await ensurePolygon();
   await setupWallet(accounts[0]);
   await loadPriceHistory();
-
  }catch(error){
   console.error(error);
   setStatus("Wallet connection failed: "+error.message);
@@ -1027,15 +855,10 @@ async function connectWallet(){
 async function ensurePolygon(){
  const chainId=await window.ethereum.request({method:"eth_chainId"});
  if(chainId===POLYGON_CHAIN_ID)return;
-
  try{
-  await window.ethereum.request({
-   method:"wallet_switchEthereumChain",
-   params:[{chainId:POLYGON_CHAIN_ID}]
-  });
+  await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:POLYGON_CHAIN_ID}]});
  }catch(error){
   if(error.code!==4902)throw error;
-
   await window.ethereum.request({
    method:"wallet_addEthereumChain",
    params:[{
@@ -1051,19 +874,12 @@ async function ensurePolygon(){
 
 async function setupWallet(address){
  const chainId=await window.ethereum.request({method:"eth_chainId"});
- if(chainId!==POLYGON_CHAIN_ID){
-  throw new Error("Please switch to Polygon Mainnet.");
- }
-
+ if(chainId!==POLYGON_CHAIN_ID)throw new Error("Please switch to Polygon Mainnet.");
  provider=new ethers.BrowserProvider(window.ethereum);
  walletAddress=ethers.getAddress(address);
  contract=new ethers.Contract(SIGMA_ADDRESS,SIGMA_ABI,provider);
-
- $("btn-text").textContent=
-  walletAddress.slice(0,6)+"..."+walletAddress.slice(-4);
-
+ $("btn-text").textContent=walletAddress.slice(0,6)+"..."+walletAddress.slice(-4);
  $("connectBtn").classList.add("connected");
-
  setStatus("Wallet connected: "+walletAddress+" | Polygon Mainnet");
 }
 
@@ -1074,10 +890,8 @@ async function autoConnect(){
   showMonthlyMessage("Please install MetaMask or another Web3 wallet.","fa-wallet");
   return;
  }
-
  try{
   const accounts=await window.ethereum.request({method:"eth_accounts"});
-
   if(accounts.length){
    await ensurePolygon();
    await setupWallet(accounts[0]);
@@ -1087,70 +901,39 @@ async function autoConnect(){
    showTableMessage("Connect your wallet to load price history.","fa-wallet");
    showMonthlyMessage("Connect your wallet to load monthly details.","fa-wallet");
   }
-
   window.ethereum.on("accountsChanged",()=>location.reload());
   window.ethereum.on("chainChanged",()=>location.reload());
-
  }catch(error){
   console.error(error);
   setStatus("Auto-connect error: "+error.message);
  }
 }
 
-/* TOKEN DECIMALS */
 async function readDecimals(){
- const valid=value=>
-  Number.isInteger(Number(value))&&Number(value)>=0&&Number(value)<=80;
-
- try{
-  const value=Number(await contract.USDT_DECIMALS());
-  if(valid(value)){
-   usdtDecimals=value;
-   return;
-  }
- }catch(error){
-  console.warn("USDT_DECIMALS function unavailable:",error);
- }
-
+ const valid=value=>Number.isInteger(Number(value))&&Number(value)>=0&&Number(value)<=80;
+ try{const value=Number(await contract.USDT_DECIMALS());if(valid(value)){usdtDecimals=value;return;}}catch(e){}
  try{
   const tokenAddress=await contract.usdt();
   const token=new ethers.Contract(tokenAddress,ERC20_ABI,provider);
   const value=Number(await token.decimals());
-
-  if(valid(value)){
-   usdtDecimals=value;
-   return;
-  }
- }catch(error){
-  console.warn("USDT token decimals read failed:",error);
- }
-
+  if(valid(value)){usdtDecimals=value;return;}
+ }catch(e){}
  usdtDecimals=6;
 }
 
-/* BLOCKCHAIN SCANNER */
 async function scanEvents(){
  const latestBlock=await provider.getBlockNumber();
-
  if(latestBlock<START_BLOCK){
   throw new Error("Contract start block not reached.");
  }
 
  const totalBlocks=latestBlock-START_BLOCK+1;
  const chunks=[];
-
  for(let from=START_BLOCK;from<=latestBlock;from+=EVENT_SCAN_CHUNK){
-  chunks.push({
-   from,
-   to:Math.min(from+EVENT_SCAN_CHUNK-1,latestBlock)
-  });
+  chunks.push({from,to:Math.min(from+EVENT_SCAN_CHUNK-1,latestBlock)});
  }
 
- let nextChunk=0;
- let scannedBlocks=0;
- let completedChunks=0;
- let scanError=null;
-
+ let nextChunk=0,scannedBlocks=0,completedChunks=0,scanError=null;
  const allLogs=[];
  const startedAt=Date.now();
 
@@ -1159,13 +942,10 @@ async function scanEvents(){
   const elapsed=(Date.now()-startedAt)/1000;
   const speed=elapsed>0?scannedBlocks/elapsed:0;
   const remaining=speed>0?(totalBlocks-scannedBlocks)/speed:0;
-
   setStatus(
-   "Scanning blockchain: "+scannedBlocks.toLocaleString()+
-   " / "+totalBlocks.toLocaleString()+
+   "Scanning blockchain: "+scannedBlocks.toLocaleString()+" / "+totalBlocks.toLocaleString()+
    " blocks | Chunks: "+completedChunks+"/"+chunks.length+
-   " | Speed: "+Math.round(speed).toLocaleString()+
-   " blocks/sec | Remaining: "+Math.ceil(remaining)+" sec",
+   " | Speed: "+Math.round(speed).toLocaleString()+" blocks/sec | Remaining: "+Math.ceil(remaining)+" sec",
    percent
   );
  }
@@ -1174,9 +954,7 @@ async function scanEvents(){
   while(!scanError){
    const index=nextChunk++;
    if(index>=chunks.length)return;
-
    const {from,to}=chunks[index];
-
    try{
     const logs=await provider.send("eth_getLogs",[{
      address:SIGMA_ADDRESS,
@@ -1184,41 +962,24 @@ async function scanEvents(){
      toBlock:ethers.toQuantity(to),
      topics:[[BUY_TOPIC,SELL_TOPIC,ATH_TOPIC]]
     }]);
-
     allLogs.push(...logs);
     scannedBlocks+=to-from+1;
     completedChunks++;
     updateProgress();
-
    }catch(error){
-    scanError=new Error(
-     "Scan failed at blocks "+from+"-"+to+": "+
-     error.message+
-     ". If your wallet RPC rejects this range, reduce EVENT_SCAN_CHUNK to 2000 or 1000."
-    );
+    scanError=new Error("Scan failed at blocks "+from+"-"+to+": "+error.message+". Reduce EVENT_SCAN_CHUNK to 2000 or 1000.");
     return;
    }
   }
  };
 
- await Promise.all(
-  Array.from(
-   {length:Math.min(EVENT_SCAN_WORKERS,chunks.length)},
-   ()=>worker()
-  )
- );
-
+ await Promise.all(Array.from({length:Math.min(EVENT_SCAN_WORKERS,chunks.length)},()=>worker()));
  if(scanError)throw scanError;
-
  return allLogs;
 }
 
-/* BLOCK TIMESTAMPS */
 async function getBlockDates(logs){
- const blockNumbers=[
-  ...new Set(logs.map(log=>Number(log.blockNumber)))
- ];
-
+ const blockNumbers=[...new Set(logs.map(log=>Number(log.blockNumber)))];
  const dateMap=new Map();
  let next=0;
 
@@ -1226,52 +987,32 @@ async function getBlockDates(logs){
   while(next<blockNumbers.length){
    const index=next++;
    const blockNumber=blockNumbers[index];
-
    try{
     const block=await provider.getBlock(blockNumber);
-
-    if(block){
-     dateMap.set(
-      blockNumber,
-      new Date(Number(block.timestamp)*1000)
-     );
-    }
+    if(block)dateMap.set(blockNumber,new Date(Number(block.timestamp)*1000));
    }catch(error){
     console.warn("Block read failed:",blockNumber,error);
    }
   }
  };
 
- await Promise.all(
-  Array.from(
-   {length:Math.min(8,blockNumbers.length)},
-   ()=>worker()
-  )
- );
-
+ await Promise.all(Array.from({length:Math.min(8,blockNumbers.length)},()=>worker()));
  return dateMap;
 }
 
-/* PROCESS EVENTS */
 function processEvents(logs,dateMap){
  const dailyPrices=new Map();
  let latestATH=null;
+ let lowest=null;
 
  for(const log of logs){
   try{
-   const parsed=EVENT_INTERFACE.parseLog({
-    topics:log.topics,
-    data:log.data
-   });
-
+   const parsed=EVENT_INTERFACE.parseLog({topics:log.topics,data:log.data});
    if(!parsed)continue;
 
    if(parsed.name==="ATHUpdate"){
     const timestamp=Number(parsed.args.timestamp);
-    const value=Number(
-     ethers.formatUnits(parsed.args.newATH,usdtDecimals)
-    );
-
+    const value=Number(ethers.formatUnits(parsed.args.newATH,usdtDecimals));
     if(!latestATH||timestamp>latestATH.timestamp){
      latestATH={timestamp,value};
     }
@@ -1282,29 +1023,21 @@ function processEvents(logs,dateMap){
 
    const blockNumber=Number(log.blockNumber);
    const date=dateMap.get(blockNumber);
-
    if(!date)continue;
 
    const dateKey=date.toISOString().split("T")[0];
-
-   const rate=Number(
-    ethers.formatUnits(parsed.args.rate,usdtDecimals)
-   );
-
+   const rate=Number(ethers.formatUnits(parsed.args.rate,usdtDecimals));
    if(!Number.isFinite(rate)||rate<=0)continue;
 
-   const buyRate=parsed.name==="Sell"
-    ?rate/(1-SELL_TAX)
-    :rate;
-
-   const existing=dailyPrices.get(dateKey);
-
-   if(!existing||buyRate>existing.buyRate){
-    dailyPrices.set(dateKey,{
-     date,dateKey,buyRate
-    });
+   const buyRate=parsed.name==="Sell"?rate/(1-SELL_TAX):rate;
+   if(!lowest||buyRate<lowest.buyRate){
+    lowest={buyRate,date};
    }
 
+   const existing=dailyPrices.get(dateKey);
+   if(!existing||buyRate>existing.buyRate){
+    dailyPrices.set(dateKey,{date,dateKey,buyRate});
+   }
   }catch(error){
    console.warn("Event parse error:",error);
   }
@@ -1315,24 +1048,17 @@ function processEvents(logs,dateMap){
   athValue=latestATH.value;
  }
 
- priceHistory=Array.from(dailyPrices.values()).sort((a,b)=>
-  b.dateKey.localeCompare(a.dateKey)
- );
-
+ atlRecord=lowest;
+ priceHistory=Array.from(dailyPrices.values()).sort((a,b)=>b.dateKey.localeCompare(a.dateKey));
  buildMonthlyHistory();
 }
 
-/* MONTHLY DETAILS */
 function buildMonthlyHistory(){
  const monthMap=new Map();
-
- const chronological=[...priceHistory].sort((a,b)=>
-  a.dateKey.localeCompare(b.dateKey)
- );
+ const chronological=[...priceHistory].sort((a,b)=>a.dateKey.localeCompare(b.dateKey));
 
  chronological.forEach(record=>{
   const monthKey=record.dateKey.substring(0,7);
-
   if(!monthMap.has(monthKey)){
    monthMap.set(monthKey,{
     monthKey,
@@ -1349,20 +1075,9 @@ function buildMonthlyHistory(){
  });
 
  monthlyHistory=Array.from(monthMap.values()).map(month=>{
-  const change=month.opening>0
-   ?((month.closing-month.opening)/month.opening)*100
-   :0;
-
+  const change=month.opening>0?((month.closing-month.opening)/month.opening)*100:0;
   return {...month,change};
  }).sort((a,b)=>b.monthKey.localeCompare(a.monthKey));
-}
-
-function formatMonth(monthKey){
- const [year,month]=monthKey.split("-").map(Number);
-
- return new Date(year,month-1,1).toLocaleDateString("en-US",{
-  month:"long",year:"numeric"
- });
 }
 
 function displayMonthlyTable(){
@@ -1377,11 +1092,9 @@ function displayMonthlyTable(){
  }
 
  results.style.display="inline-block";
- $("monthly-results-text").textContent=
-  monthlyHistory.length+" months";
+ $("monthly-results-text").textContent=monthlyHistory.length+" months";
 
  let html="";
-
  monthlyHistory.forEach((month,index)=>{
   let changeClass="month-neutral";
   let changeIcon='<i class="fas fa-minus"></i>';
@@ -1408,17 +1121,157 @@ function displayMonthlyTable(){
  });
 
  tbody.innerHTML=html;
+ if(activeTab==="monthly")requestAnimationFrame(()=>renderMonthlyCharts());
+}
 
- // Render charts only when the monthly tab is visible.
- if(activeTab==="monthly"){
-  requestAnimationFrame(()=>renderMonthlyCharts());
+function updateStats(){
+ if(atlRecord){
+  $("atl-price").textContent=formatPrice(atlRecord.buyRate)+" USDT";
+  $("atl-date").textContent=formatDate(atlRecord.date);
+ }else{
+  $("atl-price").textContent="--";
+  $("atl-date").textContent="--";
+ }
+
+ const now=new Date();
+ const cutoff=new Date(now);
+ cutoff.setDate(cutoff.getDate()-30);
+
+ const last30=priceHistory
+  .filter(record=>record.date>=cutoff)
+  .sort((a,b)=>a.dateKey.localeCompare(b.dateKey));
+
+ if(last30.length===0){
+  $("price-change").textContent="--";
+  $("price-change-dir").textContent="No 30-day data";
+  return;
+ }
+
+ const firstPrice=last30[0].buyRate;
+ const lastPrice=last30[last30.length-1].buyRate;
+ if(firstPrice<=0)return;
+
+ const change=((lastPrice-firstPrice)/firstPrice)*100;
+ $("price-change").textContent=Math.abs(change).toFixed(2)+"%";
+
+ const direction=$("price-change-dir");
+ if(change>=0){
+  direction.innerHTML='<i class="fas fa-arrow-up"></i> Increase';
+  direction.style.color="var(--success)";
+  $("price-change").style.color="var(--success)";
+ }else{
+  direction.innerHTML='<i class="fas fa-arrow-down"></i> Decrease';
+  direction.style.color="var(--danger)";
+  $("price-change").style.color="var(--danger)";
  }
 }
 
-/* LOAD PRICE HISTORY */
+function displayPriceTable(){
+ const tbody=$("price-body");
+ const results=$("results-count");
+
+ if(filteredHistory.length===0){
+  tbody.innerHTML=`
+   <tr><td colspan="4" class="empty-state">
+   <i class="fas fa-chart-line"></i>
+   No records found for selected filters
+   </td></tr>`;
+  results.style.display="none";
+  return;
+ }
+
+ results.style.display="inline-block";
+ $("results-text").textContent=filteredHistory.length+" records";
+
+ let html="";
+ const sorted=[...filteredHistory].sort((a,b)=>b.dateKey.localeCompare(a.dateKey));
+ const lowestRate=atlRecord?atlRecord.buyRate:0;
+
+ sorted.forEach((record,index)=>{
+  const dateStr=formatDate(record.date);
+  let badge="";
+
+  if(athValue>0 && Math.abs(record.buyRate-athValue)/athValue<0.001){
+   badge='<span class="ath-badge"><i class="fas fa-crown"></i> ATH</span>';
+  }else if(lowestRate>0 && Math.abs(record.buyRate-lowestRate)/lowestRate<0.001){
+   badge='<span class="atl-badge"><i class="fas fa-chart-line"></i> ATL</span>';
+  }
+
+  html+=`
+   <tr>
+    <td>${index+1}</td>
+    <td><strong>${escapeHTML(dateStr)}</strong></td>
+    <td style="color:var(--primary);font-weight:700">
+     ${formatPrice(record.buyRate)} USDT
+    </td>
+    <td>${badge}</td>
+   </tr>`;
+ });
+
+ tbody.innerHTML=html;
+}
+
+function applyFilters(){
+ const startDate=$("startDate").value;
+ const endDate=$("endDate").value;
+ const searchQuery=$("searchDate").value.trim().toLowerCase();
+
+ filteredHistory=priceHistory.filter(record=>{
+  if(startDate && record.dateKey<startDate)return false;
+  if(endDate && record.dateKey>endDate)return false;
+  const formattedDate=formatDateForSearch(record.date);
+  if(searchQuery && !formattedDate.includes(searchQuery))return false;
+  return true;
+ }).sort((a,b)=>b.dateKey.localeCompare(a.dateKey));
+
+ displayPriceTable();
+ updateStats();
+}
+
+function clearFilters(){
+ $("startDate").value="";
+ $("endDate").value="";
+ $("searchDate").value="";
+ filteredHistory=[...priceHistory];
+ displayPriceTable();
+ updateStats();
+}
+
+function exportData(){
+ let rows=[];
+ let filename="";
+
+ if(activeTab==="monthly"){
+  if(monthlyHistory.length===0){alert("No monthly data to export.");return;}
+  rows=[["Serial No","Month","Opening Price (USDT)","Closing Price (USDT)","Change %"]];
+  monthlyHistory.forEach((month,index)=>{
+   rows.push([index+1,formatMonth(month.monthKey),month.opening.toFixed(6),month.closing.toFixed(6),month.change.toFixed(2)+"%"]);
+  });
+  filename="sigma_monthly_price_history_";
+ }else{
+  if(filteredHistory.length===0){alert("No daily data to export.");return;}
+  rows=[["Serial No","Date","Buy Rate (USDT)"]];
+  const sorted=[...filteredHistory].sort((a,b)=>b.dateKey.localeCompare(a.dateKey));
+  sorted.forEach((record,index)=>{
+   rows.push([index+1,formatDate(record.date),record.buyRate.toFixed(6)]);
+  });
+  filename="sigma_daily_price_history_";
+ }
+
+ const csv=rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download=filename+new Date().toISOString().split("T")[0]+".csv";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ URL.revokeObjectURL(url);
+}
+
 async function loadPriceHistory(){
  if(isLoading)return;
-
  if(!provider||!contract){
   showTableMessage("Please connect your wallet first.","fa-wallet");
   showMonthlyMessage("Please connect your wallet first.","fa-wallet");
@@ -1428,31 +1281,16 @@ async function loadPriceHistory(){
  isLoading=true;
 
  try{
-  showTableMessage(
-   "Reading Sigma contract and preparing scanner...",
-   "fa-spinner fa-spin"
-  );
-
-  showMonthlyMessage(
-   "Reading Sigma contract and preparing scanner...",
-   "fa-spinner fa-spin"
-  );
+  showTableMessage("Reading Sigma contract and preparing scanner...","fa-spinner fa-spin");
+  showMonthlyMessage("Reading Sigma contract and preparing scanner...","fa-spinner fa-spin");
 
   await readDecimals();
 
   try{
    const rateBN=await contract.getCurrentBuyRate();
-
-   currentBuyRate=Number(
-    ethers.formatUnits(rateBN,usdtDecimals)
-   );
-
-   $("current-price").textContent=
-    formatPrice(currentBuyRate)+" USDT";
-
-   $("current-price-inr").textContent=
-    "≈ ₹"+(currentBuyRate*INR_RATE).toFixed(2);
-
+   currentBuyRate=Number(ethers.formatUnits(rateBN,usdtDecimals));
+   $("current-price").textContent=formatPrice(currentBuyRate)+" USDT";
+   $("current-price-inr").textContent="≈ ₹"+(currentBuyRate*INR_RATE).toFixed(2);
   }catch(error){
    console.error("Current price:",error);
    $("current-price").textContent="--";
@@ -1461,39 +1299,22 @@ async function loadPriceHistory(){
 
   try{
    const athBN=await contract.allTimeHigh();
-
-   const contractATH=Number(
-    ethers.formatUnits(athBN,usdtDecimals)
-   );
-
+   const contractATH=Number(ethers.formatUnits(athBN,usdtDecimals));
    if(contractATH>0)athValue=contractATH;
-
   }catch(error){
    console.warn("Contract ATH read:",error);
   }
 
-  $("ath-price").textContent=
-   athValue>0?formatPrice(athValue)+" USDT":"--";
-
-  $("atl-price").textContent=ATL_PRICE.toFixed(4)+" USDT";
-  $("atl-date").textContent=ATL_DATE;
+  $("ath-price").textContent=athValue>0?formatPrice(athValue)+" USDT":"--";
 
   const logs=await scanEvents();
-
-  setStatus(
-   logs.length.toLocaleString()+
-   " blockchain events received. Reading block timestamps..."
-  );
+  setStatus(logs.length.toLocaleString()+" blockchain events received. Reading block timestamps...");
 
   const dateMap=await getBlockDates(logs);
-
   processEvents(logs,dateMap);
 
-  $("ath-price").textContent=
-   athValue>0?formatPrice(athValue)+" USDT":"--";
-
-  $("ath-date").textContent=
-   athTimestamp>0?formatDate(new Date(athTimestamp*1000)):"--";
+  $("ath-price").textContent=athValue>0?formatPrice(athValue)+" USDT":"--";
+  $("ath-date").textContent=athTimestamp>0?formatDate(new Date(athTimestamp*1000)):"--";
 
   filteredHistory=[...priceHistory];
 
@@ -1513,242 +1334,20 @@ async function loadPriceHistory(){
    monthlyHistory.length+" monthly records found.",
    100
   );
-
  }catch(error){
   console.error("Price history error:",error);
-
   showTableMessage(error.message,"fa-exclamation-triangle");
   showMonthlyMessage(error.message,"fa-exclamation-triangle");
   showChartEmpty("Chart data unavailable due to scan error.");
-
   setStatus("Price history error: "+error.message);
-
  }finally{
   isLoading=false;
  }
 }
 
-/* 30-DAY PRICE CHANGE */
-function updateStats(){
- const now=new Date();
- const cutoff=new Date(now);
- cutoff.setDate(cutoff.getDate()-30);
-
- const last30=filteredHistory
-  .filter(record=>record.date>=cutoff)
-  .sort((a,b)=>a.dateKey.localeCompare(b.dateKey));
-
- if(last30.length===0){
-  $("price-change").textContent="--";
-  $("price-change-dir").textContent="No 30-day data";
-  return;
- }
-
- const firstPrice=last30[0].buyRate;
- const lastPrice=last30[last30.length-1].buyRate;
-
- if(firstPrice<=0)return;
-
- const change=((lastPrice-firstPrice)/firstPrice)*100;
-
- $("price-change").textContent=Math.abs(change).toFixed(2)+"%";
-
- const direction=$("price-change-dir");
-
- if(change>=0){
-  direction.innerHTML='<i class="fas fa-arrow-up"></i> Increase';
-  direction.style.color="var(--success)";
-  $("price-change").style.color="var(--success)";
- }else{
-  direction.innerHTML='<i class="fas fa-arrow-down"></i> Decrease';
-  direction.style.color="var(--danger)";
-  $("price-change").style.color="var(--danger)";
- }
-}
-
-/* DAILY TABLE */
-function displayPriceTable(){
- const tbody=$("price-body");
- const results=$("results-count");
-
- if(filteredHistory.length===0){
-  tbody.innerHTML=`
-   <tr><td colspan="4" class="empty-state">
-   <i class="fas fa-chart-line"></i>
-   No records found for selected filters
-   </td></tr>`;
-
-  results.style.display="none";
-  return;
- }
-
- results.style.display="inline-block";
- $("results-text").textContent=filteredHistory.length+" records";
-
- let html="";
-
- const sorted=[...filteredHistory].sort((a,b)=>
-  b.dateKey.localeCompare(a.dateKey)
- );
-
- sorted.forEach((record,index)=>{
-  const dateStr=formatDate(record.date);
-  let badge="";
-
-  if(
-   athValue>0&&
-   Math.abs(record.buyRate-athValue)/athValue<0.001
-  ){
-   badge='<span class="ath-badge"><i class="fas fa-crown"></i> ATH</span>';
-  }else if(
-   Math.abs(record.buyRate-ATL_PRICE)/ATL_PRICE<0.001
-  ){
-   badge='<span class="atl-badge"><i class="fas fa-chart-line"></i> ATL</span>';
-  }
-
-  html+=`
-   <tr>
-    <td>${index+1}</td>
-    <td><strong>${escapeHTML(dateStr)}</strong></td>
-    <td style="color:var(--primary);font-weight:700">
-     ${formatPrice(record.buyRate)} USDT
-    </td>
-    <td>${badge}</td>
-   </tr>`;
- });
-
- tbody.innerHTML=html;
-}
-
-/* FILTERS */
-function applyFilters(){
- const startDate=$("startDate").value;
- const endDate=$("endDate").value;
- const searchQuery=$("searchDate").value.trim().toLowerCase();
-
- filteredHistory=priceHistory.filter(record=>{
-  if(startDate&&record.dateKey<startDate)return false;
-  if(endDate&&record.dateKey>endDate)return false;
-
-  const formattedDate=formatDateForSearch(record.date);
-
-  if(searchQuery&&!formattedDate.includes(searchQuery)){
-   return false;
-  }
-
-  return true;
-
- }).sort((a,b)=>b.dateKey.localeCompare(a.dateKey));
-
- displayPriceTable();
- updateStats();
-}
-
-function clearFilters(){
- $("startDate").value="";
- $("endDate").value="";
- $("searchDate").value="";
-
- filteredHistory=[...priceHistory];
-
- displayPriceTable();
- updateStats();
-}
-
-/* CSV EXPORT: CURRENT TAB */
-function exportData(){
- let rows=[];
- let filename="";
-
- if(activeTab==="monthly"){
-  if(monthlyHistory.length===0){
-   alert("No monthly data to export.");
-   return;
-  }
-
-  rows=[
-   [
-    "Serial No",
-    "Month",
-    "Opening Price (USDT)",
-    "Closing Price (USDT)",
-    "Change %"
-   ]
-  ];
-
-  monthlyHistory.forEach((month,index)=>{
-   rows.push([
-    index+1,
-    formatMonth(month.monthKey),
-    month.opening.toFixed(6),
-    month.closing.toFixed(6),
-    month.change.toFixed(2)+"%"
-   ]);
-  });
-
-  filename="sigma_monthly_price_history_";
-
- }else{
-  if(filteredHistory.length===0){
-   alert("No daily data to export.");
-   return;
-  }
-
-  rows=[["Serial No","Date","Buy Rate (USDT)"]];
-
-  const sorted=[...filteredHistory].sort((a,b)=>
-   b.dateKey.localeCompare(a.dateKey)
-  );
-
-  sorted.forEach((record,index)=>{
-   rows.push([
-    index+1,
-    formatDate(record.date),
-    record.buyRate.toFixed(6)
-   ]);
-  });
-
-  filename="sigma_daily_price_history_";
- }
-
- const csv=rows.map(row=>
-  row.map(value=>
-   '"'+String(value).replace(/"/g,'""')+'"'
-  ).join(",")
- ).join("\r\n");
-
- const blob=new Blob(["\uFEFF"+csv],{
-  type:"text/csv;charset=utf-8"
- });
-
- const url=URL.createObjectURL(blob);
- const link=document.createElement("a");
-
- link.href=url;
- link.download=
-  filename+new Date().toISOString().split("T")[0]+".csv";
-
- document.body.appendChild(link);
- link.click();
- link.remove();
-
- URL.revokeObjectURL(url);
-}
-
-/* INITIALIZE */
 function initializePage(){
  createParticles();
-
- const end=new Date();
- const start=new Date();
-
- start.setDate(start.getDate()-30);
-
- $("startDate").valueAsDate=start;
- $("endDate").valueAsDate=end;
-
  $("searchDate").addEventListener("keyup",applyFilters);
-
  autoConnect();
 }
 
