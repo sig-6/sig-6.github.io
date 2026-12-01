@@ -14,7 +14,7 @@
 <div class="rainbow-border"></div><div class="glass-bg"></div>
 <button class="connect-btn" id="connectBtn" onclick="connectWallet()"><i class="fas fa-wallet"></i><span id="btnText">Connect Wallet</span></button>
 <div class="container">
- <div class="nav-container"><a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a><button class="nav-btn" onclick="loadData()"><i class="fas fa-sync-alt"></i> Refresh</button><button class="nav-btn" onclick="loadFullHistory()"><i class="fas fa-history"></i> Full Scan</button><button class="nav-btn" onclick="exportData()"><i class="fas fa-download"></i> Export CSV</button><button class="nav-btn" onclick="clearFilters()"><i class="fas fa-times"></i> Clear Filters</button></div>
+ <div class="nav-container"><a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a><button class="nav-btn" onclick="loadData(false)"><i class="fas fa-sync-alt"></i> Refresh Full Scan</button><button class="nav-btn" onclick="loadData(true)"><i class="fas fa-bolt"></i> Quick Recent Scan</button><button class="nav-btn" onclick="exportData()"><i class="fas fa-download"></i> Export CSV</button><button class="nav-btn" onclick="clearFilters()"><i class="fas fa-times"></i> Clear Filters</button></div>
  <div class="header"><h1>MY SIGMA TRANSFERS</h1><p>Connected wallet SIGMA transfer history — sent and received on Polygon</p></div>
  <div class="stats-container">
   <div class="stat-card"><div class="stat-title"><i class="fas fa-paper-plane"></i>Total SIGMA Sent</div><div class="stat-value" id="totalSent">0</div><div class="stat-note">SIGMA tokens</div></div>
@@ -36,7 +36,7 @@ const SIGMA_CONTRACT = '0xaf215838d156f7d348a6d56ca962cbc680a2153f';
 const TRANSFER_TOPIC = ethers.id('Transfer(address,address,uint256)');
 const ZERO = '0x0000000000000000000000000000000000000000';
 const RPC_URLS = ['https://polygon-bor-rpc.publicnode.com','https://polygon.drpc.org'];
-const POLYGONSCAN_API_KEY = ''; // Optional: PolygonScan API key daalne par indexed tokentx turant aayega
+const POLYGONSCAN_API_KEY = '';
 const START_BLOCK = 85000998;
 const FAST_RECENT_BLOCKS = 120000;
 const SCAN_CHUNK = 30000;
@@ -90,7 +90,8 @@ async function finishConnect(address){
   catch(e){setStatus('Please switch your wallet network to Polygon Mainnet (Chain ID 137).');showMessage('Switch wallet network to Polygon Mainnet to view history.','fa-exclamation-triangle');return}
  }
  $('btnText').textContent=short(wallet);$('connectBtn').classList.add('connected');
- await loadData(true);
+ // Run full scan by default so history is not missed
+ await loadData(false);
 }
 
 function handleAccountsChanged(accounts){
@@ -110,6 +111,7 @@ function resetStats(){
 }
 
 async function fetchIndexedTokenTransfers(activeWallet, startBlock, endBlock){
+ if(!POLYGONSCAN_API_KEY)return null;
  const params=new URLSearchParams({
   module:'account',
   action:'tokentx',
@@ -117,15 +119,13 @@ async function fetchIndexedTokenTransfers(activeWallet, startBlock, endBlock){
   address:activeWallet,
   startblock:String(startBlock),
   endblock:String(endBlock),
-  sort:'desc'
+  sort:'desc',
+  apikey:POLYGONSCAN_API_KEY
  });
- if(POLYGONSCAN_API_KEY)params.set('apikey',POLYGONSCAN_API_KEY);
-
  const endpoints=[
   `https://api.polygonscan.com/api?${params.toString()}`,
   `https://api.etherscan.io/v2/api?chainid=137&${params.toString()}`
  ];
-
  for(const url of endpoints){
   try{
    const res=await fetch(url,{cache:'no-store'});
@@ -240,12 +240,12 @@ async function resolveTimestampsParallel(blockNums){
  await Promise.all(Array.from({length:Math.min(BLOCK_WORKERS,unique.length)},worker));
 }
 
-async function loadData(preferFastWindow=true){
+async function loadData(preferFastWindow=false){
  if(!wallet){showMessage('Please connect wallet to view SIGMA transfers.','fa-wallet');return}
  if(scanBusy)return;
  const activeWallet=wallet;
  scanBusy=true;transfers=[];filtered=[];
- setProgress(0);showMessage(`Fast loading transfers for ${short(activeWallet)}...`,'fa-spinner fa-spin');
+ setProgress(0);showMessage(`Scanning transfers for ${short(activeWallet)}...`,'fa-spinner fa-spin');
 
  try{
   const rpc=await getFastProvider();
@@ -260,8 +260,8 @@ async function loadData(preferFastWindow=true){
    transfers=indexedRows.sort((a,b)=>b.blockNumber-a.blockNumber||b.logIndex-a.logIndex);
    applyFilters();
    setProgress(100);
-   setStatus(`Instant indexed load · ${transfers.length} transfers for ${short(activeWallet)} · blocks ${from.toLocaleString()}–${latest.toLocaleString()}`);
-   if(!transfers.length)showMessage(`No SIGMA transfers found for ${short(activeWallet)} in blocks ${from.toLocaleString()}–${latest.toLocaleString()}. Click Full Scan for older blocks.`,'fa-exchange-alt');
+   setStatus(`Indexed load complete · ${transfers.length} transfers for ${short(activeWallet)} · blocks ${from.toLocaleString()}–${latest.toLocaleString()}`);
+   if(!transfers.length)showMessage(`No SIGMA transfers found for ${short(activeWallet)} in blocks ${from.toLocaleString()}–${latest.toLocaleString()}.`,'fa-exchange-alt');
    return;
   }
 
@@ -315,19 +315,15 @@ async function loadData(preferFastWindow=true){
   transfers.sort((a,b)=>b.blockNumber-a.blockNumber||b.logIndex-a.logIndex);
   applyFilters();
   setProgress(100);
-  setStatus(`Done · ${transfers.length} transfers for ${short(activeWallet)} · blocks ${from.toLocaleString()}–${latest.toLocaleString()}${preferFastWindow && from>fullFrom?' (Click Full Scan for earlier blocks)':''}`);
-  if(!transfers.length)showMessage(`No SIGMA transfers found for ${short(activeWallet)} in blocks ${from.toLocaleString()}–${latest.toLocaleString()}. Click Full Scan to check earlier blocks.`,'fa-exchange-alt');
+  setStatus(`Done · ${transfers.length} transfers for ${short(activeWallet)} · blocks ${from.toLocaleString()}–${latest.toLocaleString()}`);
+  if(!transfers.length)showMessage(`No SIGMA transfers found for ${short(activeWallet)} in blocks ${from.toLocaleString()}–${latest.toLocaleString()}.`,'fa-exchange-alt');
  }catch(e){
   console.error('SIGMA scan error:',e);
   showMessage('Scan failed: '+(e.message||'Unknown error'),'fa-exclamation-circle');
-  setStatus('Scan failed. Press Refresh to try again.');
+  setStatus('Scan failed. Press Refresh Full Scan to try again.');
  }finally{
   scanBusy=false;
  }
-}
-
-async function loadFullHistory(){
- await loadData(false);
 }
 
 function applyFilters(){
