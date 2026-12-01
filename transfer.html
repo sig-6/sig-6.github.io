@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes">
-<title>SIGMA SIX | My Transfers</title>
+<title>SIGMA SIX | Transfers</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -15,17 +15,17 @@
 <button class="connect-btn" id="connectBtn" onclick="connectWallet()"><i class="fas fa-wallet"></i><span id="btnText">Connect Wallet</span></button>
 <div class="container">
  <div class="nav-container"><a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a><button class="nav-btn" onclick="loadData()"><i class="fas fa-sync-alt"></i> Refresh</button><button class="nav-btn" onclick="exportData()"><i class="fas fa-download"></i> Export CSV</button><button class="nav-btn" onclick="clearFilters()"><i class="fas fa-times"></i> Clear Filters</button></div>
- <div class="header"><h1>MY SIGMA TRANSFERS</h1><p>Your SIGMA token transfer history — sent and received on Polygon</p></div>
+ <div class="header"><h1>MY SIGMA TRANSFERS</h1><p>Connected wallet SIGMA transfer history — sent and received on Polygon</p></div>
  <div class="stats-container">
   <div class="stat-card"><div class="stat-title"><i class="fas fa-paper-plane"></i>Total SIGMA Sent</div><div class="stat-value" id="totalSent">0</div><div class="stat-note">SIGMA tokens</div></div>
   <div class="stat-card"><div class="stat-title"><i class="fas fa-inbox"></i>Total SIGMA Received</div><div class="stat-value" id="totalReceived">0</div><div class="stat-note">SIGMA tokens</div></div>
   <div class="stat-card"><div class="stat-title"><i class="fas fa-exchange-alt"></i>My Transfers</div><div class="stat-value" id="totalTx">0</div><div class="stat-note" id="counterparties">0 counterparties</div></div>
   <div class="stat-card"><div class="stat-title"><i class="fas fa-chart-line"></i>Net SIGMA Flow</div><div class="stat-value" id="netFlow">0</div><div class="stat-note" id="netStatus">Balanced</div></div>
  </div>
- <div class="main-card"><div class="card-header"><div class="card-icon"><i class="fas fa-filter"></i></div><div><div class="card-title">FILTER TRANSFERS</div><div class="card-subtitle">Filter SIGMA transfers by direction, date or wallet</div></div></div>
+ <div class="main-card"><div class="card-header"><div class="card-icon"><i class="fas fa-filter"></i></div><div><div class="card-title">FILTER TRANSFERS</div><div class="card-subtitle">Filter connected wallet transfers by direction, date or counterparty</div></div></div>
   <div class="filter-section"><div class="filter-group"><label><i class="fas fa-arrow-right"></i></label><select id="directionFilter" onchange="applyFilters()"><option value="all">All Directions</option><option value="sent">Sent</option><option value="received">Received</option></select></div><div class="filter-group"><label><i class="far fa-calendar"></i></label><input type="date" id="startDate" onchange="applyFilters()"></div><div class="filter-group"><label><i class="far fa-calendar"></i></label><input type="date" id="endDate" onchange="applyFilters()"></div><div class="filter-group"><label><i class="fas fa-search"></i></label><input type="text" id="searchWallet" placeholder="Search wallet..." oninput="applyFilters()"></div><button class="nav-btn" onclick="applyFilters()"><i class="fas fa-check"></i> Apply</button></div>
  </div>
- <div class="main-card"><div class="card-header"><div class="card-icon"><i class="fas fa-history"></i></div><div><div class="card-title">SIGMA TRANSFER HISTORY</div><div class="card-subtitle">Only SIGMA token Transfer events involving your connected wallet</div></div></div>
+ <div class="main-card"><div class="card-header"><div class="card-icon"><i class="fas fa-history"></i></div><div><div class="card-title">CONNECTED WALLET TRANSFERS</div><div class="card-subtitle">Strictly filtered for your connected wallet address</div></div></div>
   <div class="table-responsive"><table><thead><tr><th>#</th><th>Date & Time</th><th>Direction</th><th>Sender</th><th>Receiver</th><th>Amount (SIGMA)</th><th>Transaction</th></tr></thead><tbody id="transferBody"><tr><td colspan="7" class="empty-state"><i class="fas fa-wallet"></i>Connect your wallet to load SIGMA history</td></tr></tbody></table></div>
   <div class="status" id="scanStatus">Waiting for wallet connection.</div><div class="progress"><div id="progressBar"></div></div>
  </div>
@@ -36,12 +36,13 @@ const SIGMA_CONTRACT = '0xaf215838d156f7d348a6d56ca962cbc680a2153f';
 const TRANSFER_TOPIC = ethers.id('Transfer(address,address,uint256)');
 const ZERO = '0x0000000000000000000000000000000000000000';
 const RPC_URLS = ['https://polygon-bor-rpc.publicnode.com','https://polygon.drpc.org'];
-// Purane/old transfers ke liye START_BLOCK ko deployment block (ya 0) par rakhein
 const START_BLOCK = 85000998;
-const SCAN_CHUNK = 5000;
-const SCAN_WORKERS = 4;
+const SCAN_CHUNK = 20000;
+const SCAN_WORKERS = 8;
+const BLOCK_WORKERS = 12;
 
-let provider=null, wallet=null, transfers=[], filtered=[], scanBusy=false, scanCancelled=false;
+let provider=null, fastRpcProvider=null, wallet=null, transfers=[], filtered=[], scanBusy=false, scanCancelled=false;
+const blockTimestampCache=new Map();
 const $ = id => document.getElementById(id);
 
 function escapeHtml(v){
@@ -54,6 +55,20 @@ function showMessage(msg,icon='fa-info-circle'){
  $('transferBody').innerHTML=`<tr><td colspan="7" class="empty-state"><i class="fas ${escapeHtml(icon)}"></i>${escapeHtml(msg)}</td></tr>`;
 }
 function padAddress(a){return '0x'+'0'.repeat(24)+a.slice(2).toLowerCase()}
+function isConnectedWallet(addr){return Boolean(wallet) && String(addr).toLowerCase()===wallet}
+
+async function getFastProvider(){
+ if(fastRpcProvider)return fastRpcProvider;
+ for(const url of RPC_URLS){
+  try{
+   const p=new ethers.JsonRpcProvider(url,137,{staticNetwork:true});
+   await p.getBlockNumber();
+   fastRpcProvider=p;
+   return p;
+  }catch(e){}
+ }
+ return provider;
+}
 
 async function connectWallet(){
  if(!window.ethereum){alert('Please install MetaMask or a compatible wallet.');return}
@@ -66,7 +81,7 @@ async function connectWallet(){
 }
 
 async function finishConnect(address){
- wallet=address.toLowerCase();
+ wallet=String(address).toLowerCase();
  const network=await provider.getNetwork();
  if(Number(network.chainId)!==137){
   try{await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x89'}]});provider=new ethers.BrowserProvider(window.ethereum)}
@@ -93,12 +108,12 @@ function resetStats(){
 }
 
 async function rpcLogs(filter){
- let lastError;
- for(const url of RPC_URLS){
-  try{const p=new ethers.JsonRpcProvider(url,137,{staticNetwork:true});return await p.send('eth_getLogs',[filter])}
-  catch(e){lastError=e;console.warn('RPC log query failed:',url,e.message)}
+ const rpc=await getFastProvider();
+ try{
+  return await rpc.send('eth_getLogs',[filter]);
+ }catch(e){
+  return await provider.send('eth_getLogs',[filter]);
  }
- try{return await provider.send('eth_getLogs',[filter])}catch(e){throw lastError||e}
 }
 
 async function getLogsRange(filter,from,to){
@@ -115,7 +130,7 @@ async function getLogsRange(filter,from,to){
   while(!fatalErr && !scanCancelled){
    const i=idx++;
    if(i>=chunks.length)return;
-   let {from:cFrom,to:cTo}=chunks[i];
+   const {from:cFrom,to:cTo}=chunks[i];
    let step=cTo-cFrom+1;
    let cur=cFrom;
    while(cur<=cTo && !fatalErr && !scanCancelled){
@@ -124,11 +139,11 @@ async function getLogsRange(filter,from,to){
      const logs=await rpcLogs({...filter,fromBlock:ethers.toQuantity(cur),toBlock:ethers.toQuantity(end)});
      out.push(...logs);
      done+=(end-cur+1);
-     setProgress((done/totalBlocks)*100);
-     setStatus(`Scanning blocks ${cur.toLocaleString()}–${end.toLocaleString()} / ${to.toLocaleString()} · ${out.length} logs`);
+     setProgress((done/totalBlocks)*65);
+     setStatus(`Scanning connected wallet logs · blocks ${cur.toLocaleString()}–${end.toLocaleString()} / ${to.toLocaleString()} · ${out.length} logs`);
      cur=end+1;
     }catch(e){
-     if(step>250){step=Math.max(250,Math.floor(step/2));continue}
+     if(step>500){step=Math.max(500,Math.floor(step/2));continue}
      fatalErr=new Error('Polygon RPC scan failed: '+(e.shortMessage||e.message||'Please retry'));
      return;
     }
@@ -141,21 +156,69 @@ async function getLogsRange(filter,from,to){
  return out;
 }
 
+async function fetchBlockTsFast(bn){
+ if(blockTimestampCache.has(bn))return blockTimestampCache.get(bn);
+ const rpc=await getFastProvider();
+ for(let attempt=1;attempt<=2;attempt++){
+  try{
+   const blk=await rpc.getBlock(bn);
+   if(blk && blk.timestamp!=null){
+    const ts=Number(blk.timestamp);
+    blockTimestampCache.set(bn,ts);
+    return ts;
+   }
+  }catch(e){}
+ }
+ try{
+  const blk=await provider.getBlock(bn);
+  const ts=blk && blk.timestamp!=null?Number(blk.timestamp):0;
+  blockTimestampCache.set(bn,ts);
+  return ts;
+ }catch(e){
+  blockTimestampCache.set(bn,0);
+  return 0;
+ }
+}
+
+async function resolveTimestampsParallel(blockNums){
+ const unique=[...new Set(blockNums)].filter(bn=>!blockTimestampCache.has(bn));
+ if(!unique.length)return;
+ let idx=0, done=0;
+ const worker=async()=>{
+  while(!scanCancelled){
+   const i=idx++;
+   if(i>=unique.length)return;
+   await fetchBlockTsFast(unique[i]);
+   done++;
+   if(done%10===0 || done===unique.length){
+    setProgress(65+((done/unique.length)*35));
+    setStatus(`Resolving timestamps for connected wallet (${short(wallet)}) · ${done}/${unique.length} blocks`);
+   }
+  }
+ };
+ await Promise.all(Array.from({length:Math.min(BLOCK_WORKERS,unique.length)},worker));
+}
+
 async function loadData(){
  if(!wallet){showMessage('Please connect wallet to view SIGMA transfers.','fa-wallet');return}
  if(scanBusy)return;
+ const activeWallet=wallet;
  scanBusy=true;scanCancelled=false;transfers=[];filtered=[];
- setProgress(0);showMessage('Scanning SIGMA transfer events from block '+START_BLOCK+'...','fa-spinner fa-spin');
+ setProgress(0);showMessage(`Scanning transfers for wallet ${short(activeWallet)}...`,'fa-spinner fa-spin');
  try{
-  const latest=await provider.getBlockNumber();
+  const rpc=await getFastProvider();
+  const latest=await rpc.getBlockNumber();
   const from=Math.max(0,START_BLOCK);
-  const walletTopic=padAddress(wallet);
-  const base={address:SIGMA_CONTRACT,topics:[TRANSFER_TOPIC]};
+  const walletTopic=padAddress(activeWallet);
+  const base={address:SIGMA_CONTRACT};
 
+  // Query ONLY events where connected wallet is sender (topic[1]) or receiver (topic[2])
   const [sent,received]=await Promise.all([
-   getLogsRange({...base,topics:[TRANSFER_TOPIC,walletTopic]},from,latest),
+   getLogsRange({...base,topics:[TRANSFER_TOPIC,walletTopic,null]},from,latest),
    getLogsRange({...base,topics:[TRANSFER_TOPIC,null,walletTopic]},from,latest)
   ]);
+
+  if(wallet!==activeWallet)return;
 
   const unique=new Map();
   for(const log of [...sent,...received]){
@@ -163,44 +226,47 @@ async function loadData(){
    unique.set(key,log);
   }
   const logs=[...unique.values()];
-  const blockTimes=new Map();
+  const parsedLogs=[];
+  const neededBlocks=[];
 
-  for(let i=0;i<logs.length;i++){
-   if(scanCancelled)break;
-   const l=logs[i];
+  for(const l of logs){
    if(!l.topics || l.topics.length<3)continue;
-   const fromAddr='0x'+l.topics[1].slice(-40);
-   const toAddr='0x'+l.topics[2].slice(-40);
-   if(fromAddr.toLowerCase()!==wallet && toAddr.toLowerCase()!==wallet)continue;
-   if(fromAddr.toLowerCase()===ZERO || toAddr.toLowerCase()===ZERO)continue;
+   const fromAddr='0x'+l.topics[1].slice(-40).toLowerCase();
+   const toAddr='0x'+l.topics[2].slice(-40).toLowerCase();
+
+   // Strictly require connected wallet on either side, and exclude mint/burn zero-address transfers
+   if(fromAddr!==activeWallet && toAddr!==activeWallet)continue;
+   if(fromAddr===ZERO || toAddr===ZERO)continue;
 
    const bn=Number(BigInt(l.blockNumber));
-   if(!blockTimes.has(bn)){
-    try{
-     const block=await provider.getBlock(bn);
-     blockTimes.set(bn,block && block.timestamp!=null?Number(block.timestamp):0);
-    }catch(e){blockTimes.set(bn,0)}
-   }
-   const timestamp=blockTimes.get(bn)||0;
-   const amount=Number(ethers.formatUnits(BigInt(l.data),18));
-   transfers.push({
+   neededBlocks.push(bn);
+   parsedLogs.push({
     hash:l.transactionHash,
     logIndex:Number(BigInt(l.logIndex??l.index??0)),
-    from:fromAddr.toLowerCase(),
-    to:toAddr.toLowerCase(),
-    amount,
-    timestamp,
-    date:timestamp>0?new Date(timestamp*1000):null,
+    from:fromAddr,
+    to:toAddr,
+    amount:Number(ethers.formatUnits(BigInt(l.data),18)),
     blockNumber:bn
    });
-   if(i%20===0)setStatus(`Reading timestamps · ${i+1}/${logs.length} logs`);
+  }
+
+  await resolveTimestampsParallel(neededBlocks);
+  if(wallet!==activeWallet)return;
+
+  for(const item of parsedLogs){
+   const timestamp=blockTimestampCache.get(item.blockNumber)||0;
+   transfers.push({
+    ...item,
+    timestamp,
+    date:timestamp>0?new Date(timestamp*1000):null
+   });
   }
 
   transfers.sort((a,b)=>b.blockNumber-a.blockNumber||b.logIndex-a.logIndex);
   applyFilters();
   setProgress(100);
-  setStatus(`Scan complete · ${transfers.length} SIGMA transfers found · blocks ${from.toLocaleString()}–${latest.toLocaleString()}`);
-  if(!transfers.length)showMessage(`No SIGMA transfers found for this wallet from block ${from.toLocaleString()} to ${latest.toLocaleString()}.`,'fa-exchange-alt');
+  setStatus(`Done · ${transfers.length} transfers for ${short(activeWallet)} · blocks ${from.toLocaleString()}–${latest.toLocaleString()}`);
+  if(!transfers.length)showMessage(`No SIGMA transfers found for connected wallet ${short(activeWallet)}.`,'fa-exchange-alt');
  }catch(e){
   console.error('SIGMA scan error:',e);
   showMessage('Scan failed: '+(e.message||'Unknown error'),'fa-exclamation-circle');
@@ -211,14 +277,18 @@ async function loadData(){
 }
 
 function applyFilters(){
+ if(!wallet){displayTransfers();resetStats();return}
  const dir=$('directionFilter').value;
  const start=$('startDate').value;
  const end=$('endDate').value;
  const search=$('searchWallet').value.trim().toLowerCase();
 
  filtered=transfers.filter(t=>{
-  if(dir==='sent' && t.from!==wallet)return false;
-  if(dir==='received' && t.to!==wallet)return false;
+  const isSent=isConnectedWallet(t.from);
+  const isReceived=isConnectedWallet(t.to);
+  if(!isSent && !isReceived)return false;
+  if(dir==='sent' && !isSent)return false;
+  if(dir==='received' && !isReceived)return false;
   if(start && t.timestamp>0 && t.timestamp<Math.floor(new Date(start+'T00:00:00').getTime()/1000))return false;
   if(end && t.timestamp>0 && t.timestamp>=Math.floor(new Date(end+'T00:00:00').getTime()/1000)+86400)return false;
   if(search && !t.from.includes(search) && !t.to.includes(search))return false;
@@ -237,10 +307,11 @@ function clearFilters(){
 }
 
 function updateStats(){
+ if(!wallet){resetStats();return}
  let sent=0,received=0,peers=new Set();
  for(const t of filtered){
-  if(t.from===wallet){sent+=t.amount;peers.add(t.to)}
-  if(t.to===wallet){received+=t.amount;peers.add(t.from)}
+  if(isConnectedWallet(t.from)){sent+=t.amount;peers.add(t.to)}
+  if(isConnectedWallet(t.to)){received+=t.amount;peers.add(t.from)}
  }
  const net=received-sent;
  $('totalSent').textContent=sent.toLocaleString('en-US',{maximumFractionDigits:4});
@@ -253,10 +324,10 @@ function updateStats(){
 }
 
 function displayTransfers(){
- if(!filtered.length){showMessage('No matching SIGMA transfers.','fa-exchange-alt');return}
+ if(!filtered.length){showMessage('No matching SIGMA transfers for connected wallet.','fa-exchange-alt');return}
  let html='';
  filtered.forEach((t,i)=>{
-  const sent=t.from===wallet;
+  const sent=isConnectedWallet(t.from);
   const date=t.date?t.date.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Block #'+t.blockNumber;
   const time=t.date?t.date.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true}):'';
   const safeHash=escapeHtml(t.hash);
@@ -280,7 +351,7 @@ function exportData(){
   i+1,
   t.date?t.date.toLocaleDateString():'',
   t.date?t.date.toLocaleTimeString():'',
-  t.from===wallet?'SENT':'RECEIVED',
+  isConnectedWallet(t.from)?'SENT':'RECEIVED',
   t.from,t.to,t.amount,t.hash
  ]));
  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
