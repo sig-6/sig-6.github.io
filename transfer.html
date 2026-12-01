@@ -14,7 +14,7 @@
 <div class="rainbow-border"></div><div class="glass-bg"></div>
 <button class="connect-btn" id="connectBtn" onclick="connectWallet()"><i class="fas fa-wallet"></i><span id="btnText">Connect Wallet</span></button>
 <div class="container">
- <div class="nav-container"><a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a><button class="nav-btn" onclick="loadData()"><i class="fas fa-sync-alt"></i> Refresh</button><button class="nav-btn" onclick="exportData()"><i class="fas fa-download"></i> Export CSV</button><button class="nav-btn" onclick="clearFilters()"><i class="fas fa-times"></i> Clear Filters</button></div>
+ <div class="nav-container"><a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a><button class="nav-btn" onclick="loadData()"><i class="fas fa-sync-alt"></i> Refresh</button><button class="nav-btn" onclick="loadFullHistory()"><i class="fas fa-history"></i> Full Scan</button><button class="nav-btn" onclick="exportData()"><i class="fas fa-download"></i> Export CSV</button><button class="nav-btn" onclick="clearFilters()"><i class="fas fa-times"></i> Clear Filters</button></div>
  <div class="header"><h1>MY SIGMA TRANSFERS</h1><p>Connected wallet SIGMA transfer history — sent and received on Polygon</p></div>
  <div class="stats-container">
   <div class="stat-card"><div class="stat-title"><i class="fas fa-paper-plane"></i>Total SIGMA Sent</div><div class="stat-value" id="totalSent">0</div><div class="stat-note">SIGMA tokens</div></div>
@@ -36,12 +36,14 @@ const SIGMA_CONTRACT = '0xaf215838d156f7d348a6d56ca962cbc680a2153f';
 const TRANSFER_TOPIC = ethers.id('Transfer(address,address,uint256)');
 const ZERO = '0x0000000000000000000000000000000000000000';
 const RPC_URLS = ['https://polygon-bor-rpc.publicnode.com','https://polygon.drpc.org'];
+const POLYGONSCAN_API_KEY = ''; // Optional: PolygonScan API key daalne par indexed tokentx turant aayega
 const START_BLOCK = 85000998;
-const SCAN_CHUNK = 20000;
-const SCAN_WORKERS = 8;
-const BLOCK_WORKERS = 12;
+const FAST_RECENT_BLOCKS = 120000;
+const SCAN_CHUNK = 30000;
+const SCAN_WORKERS = 10;
+const BLOCK_WORKERS = 16;
 
-let provider=null, fastRpcProvider=null, wallet=null, transfers=[], filtered=[], scanBusy=false, scanCancelled=false;
+let provider=null, fastRpcProvider=null, wallet=null, transfers=[], filtered=[], scanBusy=false;
 const blockTimestampCache=new Map();
 const $ = id => document.getElementById(id);
 
@@ -88,7 +90,7 @@ async function finishConnect(address){
   catch(e){setStatus('Please switch your wallet network to Polygon Mainnet (Chain ID 137).');showMessage('Switch wallet network to Polygon Mainnet to view history.','fa-exclamation-triangle');return}
  }
  $('btnText').textContent=short(wallet);$('connectBtn').classList.add('connected');
- await loadData();
+ await loadData(true);
 }
 
 function handleAccountsChanged(accounts){
@@ -105,6 +107,55 @@ function handleAccountsChanged(accounts){
 function resetStats(){
  $('totalSent').textContent='0';$('totalReceived').textContent='0';$('totalTx').textContent='0';
  $('counterparties').textContent='0 counterparties';$('netFlow').textContent='0';$('netStatus').textContent='Balanced';
+}
+
+async function fetchIndexedTokenTransfers(activeWallet, startBlock, endBlock){
+ const params=new URLSearchParams({
+  module:'account',
+  action:'tokentx',
+  contractaddress:SIGMA_CONTRACT,
+  address:activeWallet,
+  startblock:String(startBlock),
+  endblock:String(endBlock),
+  sort:'desc'
+ });
+ if(POLYGONSCAN_API_KEY)params.set('apikey',POLYGONSCAN_API_KEY);
+
+ const endpoints=[
+  `https://api.polygonscan.com/api?${params.toString()}`,
+  `https://api.etherscan.io/v2/api?chainid=137&${params.toString()}`
+ ];
+
+ for(const url of endpoints){
+  try{
+   const res=await fetch(url,{cache:'no-store'});
+   if(!res.ok)continue;
+   const data=await res.json();
+   if(data && data.status==='1' && Array.isArray(data.result)){
+    return data.result.filter(tx=>{
+     const fromAddr=String(tx.from||'').toLowerCase();
+     const toAddr=String(tx.to||'').toLowerCase();
+     if(fromAddr!==activeWallet && toAddr!==activeWallet)return false;
+     if(fromAddr===ZERO || toAddr===ZERO)return false;
+     return true;
+    }).map(tx=>{
+     const ts=Number(tx.timeStamp||0);
+     const dec=Number(tx.tokenDecimal||18);
+     return {
+      hash:tx.hash,
+      logIndex:Number(tx.logIndex||0),
+      from:String(tx.from).toLowerCase(),
+      to:String(tx.to).toLowerCase(),
+      amount:Number(ethers.formatUnits(BigInt(tx.value||'0'),dec)),
+      blockNumber:Number(tx.blockNumber||0),
+      timestamp:ts,
+      date:ts>0?new Date(ts*1000):null
+     };
+    });
+   }
+  }catch(e){}
+ }
+ return null;
 }
 
 async function rpcLogs(filter){
@@ -127,23 +178,23 @@ async function getLogsRange(filter,from,to){
  const totalBlocks=to-from+1;
 
  const worker=async()=>{
-  while(!fatalErr && !scanCancelled){
+  while(!fatalErr){
    const i=idx++;
    if(i>=chunks.length)return;
    const {from:cFrom,to:cTo}=chunks[i];
    let step=cTo-cFrom+1;
    let cur=cFrom;
-   while(cur<=cTo && !fatalErr && !scanCancelled){
+   while(cur<=cTo && !fatalErr){
     const end=Math.min(cur+step-1,cTo);
     try{
      const logs=await rpcLogs({...filter,fromBlock:ethers.toQuantity(cur),toBlock:ethers.toQuantity(end)});
      out.push(...logs);
      done+=(end-cur+1);
      setProgress((done/totalBlocks)*65);
-     setStatus(`Scanning connected wallet logs · blocks ${cur.toLocaleString()}–${end.toLocaleString()} / ${to.toLocaleString()} · ${out.length} logs`);
+     setStatus(`Scanning blocks ${cur.toLocaleString()}–${end.toLocaleString()} / ${to.toLocaleString()} · ${out.length} logs`);
      cur=end+1;
     }catch(e){
-     if(step>500){step=Math.max(500,Math.floor(step/2));continue}
+     if(step>1000){step=Math.max(1000,Math.floor(step/2));continue}
      fatalErr=new Error('Polygon RPC scan failed: '+(e.shortMessage||e.message||'Please retry'));
      return;
     }
@@ -159,18 +210,8 @@ async function getLogsRange(filter,from,to){
 async function fetchBlockTsFast(bn){
  if(blockTimestampCache.has(bn))return blockTimestampCache.get(bn);
  const rpc=await getFastProvider();
- for(let attempt=1;attempt<=2;attempt++){
-  try{
-   const blk=await rpc.getBlock(bn);
-   if(blk && blk.timestamp!=null){
-    const ts=Number(blk.timestamp);
-    blockTimestampCache.set(bn,ts);
-    return ts;
-   }
-  }catch(e){}
- }
  try{
-  const blk=await provider.getBlock(bn);
+  const blk=await rpc.getBlock(bn);
   const ts=blk && blk.timestamp!=null?Number(blk.timestamp):0;
   blockTimestampCache.set(bn,ts);
   return ts;
@@ -185,39 +226,51 @@ async function resolveTimestampsParallel(blockNums){
  if(!unique.length)return;
  let idx=0, done=0;
  const worker=async()=>{
-  while(!scanCancelled){
+  while(true){
    const i=idx++;
    if(i>=unique.length)return;
    await fetchBlockTsFast(unique[i]);
    done++;
-   if(done%10===0 || done===unique.length){
+   if(done%15===0 || done===unique.length){
     setProgress(65+((done/unique.length)*35));
-    setStatus(`Resolving timestamps for connected wallet (${short(wallet)}) · ${done}/${unique.length} blocks`);
+    setStatus(`Resolving timestamps for ${short(wallet)} · ${done}/${unique.length} blocks`);
    }
   }
  };
  await Promise.all(Array.from({length:Math.min(BLOCK_WORKERS,unique.length)},worker));
 }
 
-async function loadData(){
+async function loadData(preferFastWindow=true){
  if(!wallet){showMessage('Please connect wallet to view SIGMA transfers.','fa-wallet');return}
  if(scanBusy)return;
  const activeWallet=wallet;
- scanBusy=true;scanCancelled=false;transfers=[];filtered=[];
- setProgress(0);showMessage(`Scanning transfers for wallet ${short(activeWallet)}...`,'fa-spinner fa-spin');
+ scanBusy=true;transfers=[];filtered=[];
+ setProgress(0);showMessage(`Fast loading transfers for ${short(activeWallet)}...`,'fa-spinner fa-spin');
+
  try{
   const rpc=await getFastProvider();
   const latest=await rpc.getBlockNumber();
-  const from=Math.max(0,START_BLOCK);
+  const fullFrom=Math.max(0,START_BLOCK);
+  const from=preferFastWindow?Math.max(fullFrom,latest-FAST_RECENT_BLOCKS):fullFrom;
+
+  const indexedRows=await fetchIndexedTokenTransfers(activeWallet,from,latest);
+  if(wallet!==activeWallet)return;
+
+  if(indexedRows){
+   transfers=indexedRows.sort((a,b)=>b.blockNumber-a.blockNumber||b.logIndex-a.logIndex);
+   applyFilters();
+   setProgress(100);
+   setStatus(`Instant indexed load · ${transfers.length} transfers for ${short(activeWallet)} · blocks ${from.toLocaleString()}–${latest.toLocaleString()}`);
+   if(!transfers.length)showMessage(`No SIGMA transfers found for ${short(activeWallet)} in blocks ${from.toLocaleString()}–${latest.toLocaleString()}. Click Full Scan for older blocks.`,'fa-exchange-alt');
+   return;
+  }
+
   const walletTopic=padAddress(activeWallet);
   const base={address:SIGMA_CONTRACT};
-
-  // Query ONLY events where connected wallet is sender (topic[1]) or receiver (topic[2])
   const [sent,received]=await Promise.all([
    getLogsRange({...base,topics:[TRANSFER_TOPIC,walletTopic,null]},from,latest),
    getLogsRange({...base,topics:[TRANSFER_TOPIC,null,walletTopic]},from,latest)
   ]);
-
   if(wallet!==activeWallet)return;
 
   const unique=new Map();
@@ -233,11 +286,8 @@ async function loadData(){
    if(!l.topics || l.topics.length<3)continue;
    const fromAddr='0x'+l.topics[1].slice(-40).toLowerCase();
    const toAddr='0x'+l.topics[2].slice(-40).toLowerCase();
-
-   // Strictly require connected wallet on either side, and exclude mint/burn zero-address transfers
    if(fromAddr!==activeWallet && toAddr!==activeWallet)continue;
    if(fromAddr===ZERO || toAddr===ZERO)continue;
-
    const bn=Number(BigInt(l.blockNumber));
    neededBlocks.push(bn);
    parsedLogs.push({
@@ -265,8 +315,8 @@ async function loadData(){
   transfers.sort((a,b)=>b.blockNumber-a.blockNumber||b.logIndex-a.logIndex);
   applyFilters();
   setProgress(100);
-  setStatus(`Done · ${transfers.length} transfers for ${short(activeWallet)} · blocks ${from.toLocaleString()}–${latest.toLocaleString()}`);
-  if(!transfers.length)showMessage(`No SIGMA transfers found for connected wallet ${short(activeWallet)}.`,'fa-exchange-alt');
+  setStatus(`Done · ${transfers.length} transfers for ${short(activeWallet)} · blocks ${from.toLocaleString()}–${latest.toLocaleString()}${preferFastWindow && from>fullFrom?' (Click Full Scan for earlier blocks)':''}`);
+  if(!transfers.length)showMessage(`No SIGMA transfers found for ${short(activeWallet)} in blocks ${from.toLocaleString()}–${latest.toLocaleString()}. Click Full Scan to check earlier blocks.`,'fa-exchange-alt');
  }catch(e){
   console.error('SIGMA scan error:',e);
   showMessage('Scan failed: '+(e.message||'Unknown error'),'fa-exclamation-circle');
@@ -274,6 +324,10 @@ async function loadData(){
  }finally{
   scanBusy=false;
  }
+}
+
+async function loadFullHistory(){
+ await loadData(false);
 }
 
 function applyFilters(){
