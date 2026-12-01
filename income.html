@@ -15,10 +15,10 @@
 <div id="warning" class="warning">Please connect to Polygon Mainnet (Chain ID 137). <button class="btn outline" onclick="switchPolygon()">Switch Network</button></div>
 <header class="hero"><h1>SIGMA SIX | INCOME REPORT</h1><p>ICO Bonus (10%) · Team Referral · Lapsed Income</p></header>
 <section class="panel"><h2>⚑ Filter Income Data</h2><div class="filters">
-<div class="field"><label>Start Date</label><input type="date" id="startDate"></div><div class="field"><label>End Date</label><input type="date" id="endDate"></div>
-<div class="field"><label>Income Type</label><select id="incomeType"><option value="all">All Types</option><option value="ico">ICO Bonus (10%)</option><option value="referral">Team Referral</option><option value="lapsed">Lapsed Income</option></select></div>
-<div class="field"><label>Search Wallet</label><input id="searchWallet" placeholder="Enter wallet address..."></div></div>
-<div class="actions"><button class="btn primary" onclick="applyFilters()">✓ Apply Filters</button><button class="btn danger" onclick="resetFilters()">× Reset Filters</button><button class="btn outline" onclick="loadIncomeData()">↻ Refresh</button></div><div id="status" class="status">Connect your wallet to view income history.</div><div id="scanCountdown" class="status" aria-live="polite">Scan status: Ready</div></section>
+<div class="field"><label>Start Date</label><input type="date" id="startDate" onchange="render()"></div><div class="field"><label>End Date</label><input type="date" id="endDate" onchange="render()"></div>
+<div class="field"><label>Income Type</label><select id="incomeType" onchange="render()"><option value="all">All Types</option><option value="ico">ICO Bonus (10%)</option><option value="referral">Team Referral</option><option value="lapsed">Lapsed Income</option></select></div>
+<div class="field"><label>Search Wallet</label><input id="searchWallet" oninput="render()" placeholder="Enter wallet address..."></div></div>
+<div class="actions"><button class="btn primary" onclick="loadIncomeData(false)">↻ Sync New Blocks</button><button class="btn outline" onclick="setAllTimeAndLoad()">All Time (From Deploy)</button><button class="btn outline" onclick="loadIncomeData(true)">⚡ Force Full Rescan</button><button class="btn outline" onclick="downloadCSV()">⬇ Download CSV</button><button class="btn danger" onclick="resetFilters()">× Reset Filters</button></div><div id="status" class="status">Connect your wallet to view income history.</div><div id="scanCountdown" class="status" aria-live="polite">Scan status: Ready</div></section>
 <section class="panel"><h2>📈 Income Overview</h2><div class="stats">
 <div class="stat"><div class="stat-label">★ ICO Bonus (10%)</div><div id="totalIco" class="stat-value gold">0.000000 SIG6</div></div>
 <div class="stat"><div class="stat-label">♟ Referral Income</div><div id="totalReferral" class="stat-value green">0.000000 SIG6</div></div>
@@ -30,9 +30,8 @@
 </main>
 <script>
 "use strict";
-/* Event signatures and indexed fields below are copied from the ABI supplied by the user. */
 const CONTRACT_ADDRESS="0xaF215838d156F7d348A6d56cA962cbC680A2153F";
-const DEPLOYMENT_BLOCK=85000998, POLYGON_CHAIN_ID=137, CHUNK_START=10000, CHUNK_MIN=500;
+const DEPLOYMENT_BLOCK=85000998, POLYGON_CHAIN_ID=137, CHUNK_START=10000, CHUNK_MIN=500, SCAN_WORKERS=6;
 const ABI=[
  "event ICO(address indexed user,uint256 amount)",
  "event TeamReferral(address indexed from,address indexed to,uint256 amount,uint256 level)",
@@ -42,37 +41,330 @@ const ABI=[
 ];
 let provider=null,contract=null,wallet=null,decimals=18,busy=false;
 let scanCountdownInterval=null,scanCountdownValue=5;
+let lastFilteredRows={ico:[],referral:[],lapsed:[]};
 function startScanCountdown(){stopScanCountdown(false);scanCountdownValue=5;$("scanCountdown").textContent="Scan running · next status update in 5s";scanCountdownInterval=setInterval(()=>{scanCountdownValue--;if(scanCountdownValue<=0)scanCountdownValue=5;$("scanCountdown").textContent=`Scan running · next status update in ${scanCountdownValue}s`;},1000)}
 function stopScanCountdown(showComplete=true){if(scanCountdownInterval){clearInterval(scanCountdownInterval);scanCountdownInterval=null;}if(showComplete&&$("scanCountdown"))$("scanCountdown").textContent="Scan status: Complete"}
-let data={ico:[],referral:[],lapsed:[]};const blockCache=new Map();
+let data={ico:[],referral:[],lapsed:[]},lastScannedBlock=DEPLOYMENT_BLOCK-1;
+const blockCache=new Map();
 const $=id=>document.getElementById(id);
 function setStatus(s){$("status").textContent=s}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function short(a){return a&&a.length>12?a.slice(0,6)+"..."+a.slice(-4):a}
 function amount(v){return Number(ethers.formatUnits(v,decimals)).toFixed(6)}
 function dateLabel(ts){return new Date(ts*1000).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+function fmtDateInput(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function defaultDates(){const e=new Date(),s=new Date("2026-01-01T00:00:00");$("startDate").value=fmtDateInput(s);$("endDate").value=fmtDateInput(e)}
+function setAllTimeAndLoad(){$("startDate").value="2026-01-01";$("endDate").value=fmtDateInput(new Date());if(wallet)loadIncomeData(false);else setStatus("Start date set to 2026-01-01. Connect wallet to scan.")}
 function inputStart(s){return Math.floor(new Date(s+"T00:00:00").getTime()/1000)}
 function inputEnd(s){let d=new Date(s+"T00:00:00");d.setDate(d.getDate()+1);return Math.floor(d.getTime()/1000)}
-function defaultDates(){let e=new Date(),s=new Date();s.setDate(s.getDate()-29);const f=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;$("startDate").value=f(s);$("endDate").value=f(e)}
+function cacheKey(addr){return "sig6_income_report_v1_"+String(addr||"").toLowerCase()}
+
+function saveCache(addr,blockNum,evData){
+ if(!addr)return;
+ const ser=arr=>arr.map(e=>({
+  blockNumber:Number(e.blockNumber),
+  transactionHash:e.transactionHash,
+  index:Number(e.index ?? e.logIndex ?? 0),
+  timestamp:Number(e.timestamp||0),
+  args:e.args
+ }));
+ try{
+  sessionStorage.setItem(cacheKey(addr),JSON.stringify({
+   lastBlock:Number(blockNum),
+   ico:ser(evData.ico),
+   referral:ser(evData.referral),
+   lapsed:ser(evData.lapsed)
+  }));
+ }catch(e){}
+}
+
+function loadCache(addr){
+ if(!addr)return null;
+ try{
+  const raw=sessionStorage.getItem(cacheKey(addr));
+  if(!raw)return null;
+  const p=JSON.parse(raw);
+  if(!p||!Array.isArray(p.ico)||!Array.isArray(p.referral)||!Array.isArray(p.lapsed))return null;
+  return {
+   lastBlock:Number(p.lastBlock)||(DEPLOYMENT_BLOCK-1),
+   ico:p.ico,
+   referral:p.referral,
+   lapsed:p.lapsed
+  };
+ }catch(e){return null}
+}
+
 async function getBlock(n){n=Number(n);if(!blockCache.has(n))blockCache.set(n,provider.getBlock(n).then(b=>{if(!b)throw Error("Block "+n+" unavailable from RPC");return {number:n,timestamp:Number(b.timestamp)}}));return blockCache.get(n)}
 async function checkNetwork(){const n=await provider.getNetwork();if(Number(n.chainId)!==POLYGON_CHAIN_ID){$("warning").classList.add("show");throw Error("Wrong network. Switch to Polygon Mainnet.")}$("warning").classList.remove("show")}
 async function switchPolygon(){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x89"}]})}catch(e){if(e.code===4902)await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x89",chainName:"Polygon Mainnet",nativeCurrency:{name:"POL",symbol:"POL",decimals:18},rpcUrls:["https://polygon-rpc.com"],blockExplorerUrls:["https://polygonscan.com"]}]});else setStatus(e.message)}}
-async function readDecimals(){try{let d=Number(await contract.decimals());if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return}}catch(e){console.warn(e)}try{let d=Number(await contract.SIGMA_DECIMALS());if(Number.isInteger(d)&&d>=0&&d<=36)decimals=d}catch(e){console.warn("Could not read token decimals; using 18",e)}}
-async function connectWallet(){try{if(!window.ethereum)throw Error("Install MetaMask or open a Web3 wallet.");provider=new ethers.BrowserProvider(window.ethereum);let ac=await provider.send("eth_requestAccounts",[]);if(!ac.length)throw Error("No wallet account selected");wallet=ethers.getAddress(ac[0]);await checkNetwork();contract=new ethers.Contract(CONTRACT_ADDRESS,ABI,provider);await readDecimals();$("connectBtn").textContent="Connected: "+short(wallet);await loadIncomeData()}catch(e){console.error(e);setStatus("Wallet error: "+(e.shortMessage||e.message))}}
-async function firstBlockAtOrAfter(ts,latest){let lo=DEPLOYMENT_BLOCK,hi=latest+1;while(lo<hi){let mid=Math.floor((lo+hi)/2);if(mid>latest){hi=mid;continue}let b=await getBlock(mid);if(b.timestamp>=ts)hi=mid;else lo=mid+1}return lo}
-async function selectedRange(latest){let s=$("startDate").value,e=$("endDate").value;if(!s||!e)throw Error("Select Start Date and End Date.");let st=inputStart(s),et=inputEnd(e);if(!Number.isFinite(st)||!Number.isFinite(et)||st>=et)throw Error("Invalid date range.");let deployed=await getBlock(DEPLOYMENT_BLOCK);if(et<=deployed.timestamp)return {from:DEPLOYMENT_BLOCK,to:DEPLOYMENT_BLOCK-1};let from=Math.max(DEPLOYMENT_BLOCK,await firstBlockAtOrAfter(st,latest));let after=await firstBlockAtOrAfter(et,latest);return {from,to:Math.min(latest,after-1)}}
-async function queryChunks(filter,from,to,label){let out=[],cursor=from,chunk=CHUNK_START;if(from>to)return out;while(cursor<=to){let end=Math.min(to,cursor+chunk-1);try{let logs=await contract.queryFilter(filter,cursor,end);out.push(...logs);cursor=end+1;setStatus(`${label}: block ${end.toLocaleString("en-IN")} / ${to.toLocaleString("en-IN")} · ${out.length} events`);if(chunk<CHUNK_START)chunk=Math.min(CHUNK_START,chunk*2)}catch(e){if(chunk<=CHUNK_MIN)throw Error(`${label} RPC error at ${cursor}-${end}: ${e.shortMessage||e.message}`);chunk=Math.max(CHUNK_MIN,Math.floor(chunk/2));console.warn("Reduce chunk",chunk,e)}}return out}
-async function addDates(events){let nums=[...new Set(events.map(e=>Number(e.blockNumber)))],i=0;await Promise.all(Array.from({length:6},async()=>{while(i<nums.length){let n=nums[i++];await getBlock(n)}}));for(let ev of events)ev.timestamp=(await getBlock(ev.blockNumber)).timestamp}
-async function loadIncomeData(){if(busy)return;if(!wallet||!contract){setStatus("Connect wallet first.");return}busy=true;startScanCountdown();["icoTable","refTable","lapTable"].forEach((id,i)=>$(id).innerHTML=`<tr><td colspan="${[6,7,7][i]}" class="loading">Loading...</td></tr>`);try{await checkNetwork();let latest=await provider.getBlockNumber();setStatus("Finding block range for selected dates...");let r=await selectedRange(latest);if(r.from>r.to){data={ico:[],referral:[],lapsed:[]};render();setStatus("No blocks in selected date range.");return}setStatus(`Searching only this contract, blocks ${r.from.toLocaleString("en-IN")}–${r.to.toLocaleString("en-IN")}...`);let ico=await queryChunks(contract.filters.ICO(wallet),r.from,r.to,"ICO Bonus");let referral=await queryChunks(contract.filters.TeamReferral(null,wallet),r.from,r.to,"Team Referral");let lapsed=await queryChunks(contract.filters.IncomeLapsed(wallet),r.from,r.to,"Lapsed Income");data={ico,referral,lapsed};let all=[...ico,...referral,...lapsed];setStatus(`Found ${all.length} events. Loading timestamps...`);await addDates(all);render();setStatus(`Complete · blocks ${r.from.toLocaleString("en-IN")}–${r.to.toLocaleString("en-IN")} · ICO ${ico.length} · Referral ${referral.length} · Lapsed ${lapsed.length} · decimals ${decimals}.`)}catch(e){console.error(e);setStatus("Error: "+(e.shortMessage||e.message));$("icoTable").innerHTML=`<tr><td colspan="6" class="empty">${esc(e.message)}</td></tr>`;$("refTable").innerHTML=`<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`;$("lapTable").innerHTML=`<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`}finally{busy=false;stopScanCountdown()}}
+async function readDecimals(){try{let d=Number(await contract.decimals());if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return}}catch(e){}try{let d=Number(await contract.SIGMA_DECIMALS());if(Number.isInteger(d)&&d>=0&&d<=36)decimals=d}catch(e){}}
+
+async function connectWallet(){
+ try{
+  if(!window.ethereum)throw Error("Install MetaMask or open a Web3 wallet.");
+  provider=new ethers.BrowserProvider(window.ethereum);
+  let ac=await provider.send("eth_requestAccounts",[]);
+  if(!ac.length)throw Error("No wallet account selected");
+  wallet=ethers.getAddress(ac[0]);
+  await checkNetwork();
+  contract=new ethers.Contract(CONTRACT_ADDRESS,ABI,provider);
+  await readDecimals();
+  $("connectBtn").textContent="Connected: "+short(wallet);
+  const cached=loadCache(wallet);
+  if(cached){
+   lastScannedBlock=cached.lastBlock;
+   data={ico:cached.ico,referral:cached.referral,lapsed:cached.lapsed};
+   render();
+  }
+  await loadIncomeData(false);
+ }catch(e){console.error(e);setStatus("Wallet error: "+(e.shortMessage||e.message))}
+}
+
+function normalizeEvent(ev){
+ const rawArgs=ev.args||{};
+ return {
+  blockNumber:Number(ev.blockNumber),
+  transactionHash:ev.transactionHash,
+  index:Number(ev.index ?? ev.logIndex ?? 0),
+  timestamp:Number(ev.timestamp||0),
+  args:{
+   user:rawArgs.user ? String(rawArgs.user) : undefined,
+   from:rawArgs.from ? String(rawArgs.from) : undefined,
+   to:rawArgs.to ? String(rawArgs.to) : undefined,
+   level:rawArgs.level !== undefined ? String(rawArgs.level) : undefined,
+   reason:rawArgs.reason !== undefined ? String(rawArgs.reason) : undefined,
+   amount:rawArgs.amount !== undefined ? String(rawArgs.amount) : "0"
+  }
+ };
+}
+
+async function queryRangeParallel(filter,from,to,label){
+ if(from>to)return [];
+ const ranges=[];
+ for(let cur=from;cur<=to;cur+=CHUNK_START){
+  ranges.push({start:cur,end:Math.min(to,cur+CHUNK_START-1)});
+ }
+ let nextIdx=0,doneBlocks=0,errFatal=null;
+ const totalBlocks=to-from+1;
+ const results=[];
+
+ async function fetchRangeAdaptive(rStart,rEnd){
+  const q=[];
+  let c=rStart,step=rEnd-rStart+1;
+  while(c<=rEnd){
+   let e=Math.min(rEnd,c+step-1);
+   try{
+    const logs=await contract.queryFilter(filter,c,e);
+    q.push(...logs.map(normalizeEvent));
+    c=e+1;
+   }catch(err){
+    if(step<=CHUNK_MIN)throw Error(`${label} RPC error at ${c}-${e}: ${err.shortMessage||err.message}`);
+    step=Math.max(CHUNK_MIN,Math.floor(step/2));
+   }
+  }
+  return q;
+ }
+
+ async function worker(){
+  while(!errFatal){
+   const idx=nextIdx++;
+   if(idx>=ranges.length)return;
+   const r=ranges[idx];
+   try{
+    const evs=await fetchRangeAdaptive(r.start,r.end);
+    results.push(...evs);
+    doneBlocks+=(r.end-r.start+1);
+    const pct=Math.min(100,Math.round((doneBlocks/totalBlocks)*100));
+    setStatus(`${label}: ${pct}% (${doneBlocks.toLocaleString("en-IN")}/${totalBlocks.toLocaleString("en-IN")} blocks) · ${results.length} found`);
+   }catch(e){
+    errFatal=e;
+    return;
+   }
+  }
+ }
+
+ await Promise.all(Array.from({length:Math.min(SCAN_WORKERS,ranges.length)},worker));
+ if(errFatal)throw errFatal;
+ return results;
+}
+
+async function addDates(events){
+ let nums=[...new Set(events.filter(e=>!e.timestamp).map(e=>Number(e.blockNumber)))],i=0;
+ await Promise.all(Array.from({length:8},async()=>{while(i<nums.length){let n=nums[i++];await getBlock(n)}}));
+ for(let ev of events){
+  if(!ev.timestamp)ev.timestamp=(await getBlock(ev.blockNumber)).timestamp;
+ }
+}
+
+function mergeUnique(oldArr,newArr){
+ const map=new Map();
+ for(const item of [...oldArr,...newArr]){
+  const key=`${item.transactionHash}:${item.index}:${item.args.amount}:${item.args.level||""}`;
+  map.set(key,item);
+ }
+ return [...map.values()];
+}
+
+async function loadIncomeData(forceFull=false){
+ if(busy)return;
+ if(!wallet||!contract){setStatus("Connect wallet first.");return}
+ busy=true;startScanCountdown();
+ ["icoTable","refTable","lapTable"].forEach((id,i)=>$(id).innerHTML=`<tr><td colspan="${[6,7,7][i]}" class="loading">Scanning...</td></tr>`);
+ try{
+  await checkNetwork();
+  const latest=await provider.getBlockNumber();
+  if(latest<DEPLOYMENT_BLOCK){
+   data={ico:[],referral:[],lapsed:[]};
+   render();
+   setStatus("Current block is earlier than deployment block "+DEPLOYMENT_BLOCK+".");
+   return;
+  }
+  const cached=!forceFull?loadCache(wallet):null;
+  const baseData=cached?{ico:cached.ico,referral:cached.referral,lapsed:cached.lapsed}:{ico:[],referral:[],lapsed:[]};
+  const scanFrom=(!forceFull&&cached&&cached.lastBlock>=DEPLOYMENT_BLOCK)
+   ?Math.min(cached.lastBlock+1,latest)
+   :DEPLOYMENT_BLOCK;
+
+  if(scanFrom<=latest){
+   setStatus(`Scanning blocks ${scanFrom.toLocaleString("en-IN")}–${latest.toLocaleString("en-IN")}...`);
+   const [newIco,newRef,newLap]=await Promise.all([
+    queryRangeParallel(contract.filters.ICO(wallet),scanFrom,latest,"ICO Bonus"),
+    queryRangeParallel(contract.filters.TeamReferral(null,wallet),scanFrom,latest,"Team Referral"),
+    queryRangeParallel(contract.filters.IncomeLapsed(wallet),scanFrom,latest,"Lapsed Income")
+   ]);
+   data={
+    ico:mergeUnique(baseData.ico,newIco),
+    referral:mergeUnique(baseData.referral,newRef),
+    lapsed:mergeUnique(baseData.lapsed,newLap)
+   };
+  }else{
+   data=baseData;
+  }
+
+  const all=[...data.ico,...data.referral,...data.lapsed];
+  setStatus(`Loading timestamps for ${all.length} events...`);
+  await addDates(all);
+  lastScannedBlock=latest;
+  saveCache(wallet,latest,data);
+  render();
+  setStatus(`Complete · synced up to block ${latest.toLocaleString("en-IN")} · ICO ${data.ico.length} · Referral ${data.referral.length} · Lapsed ${data.lapsed.length} · decimals ${decimals}.`);
+ }catch(e){
+  console.error(e);
+  setStatus("Error: "+(e.shortMessage||e.message));
+  $("icoTable").innerHTML=`<tr><td colspan="6" class="empty">${esc(e.message)}</td></tr>`;
+  $("refTable").innerHTML=`<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`;
+  $("lapTable").innerHTML=`<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`;
+ }finally{busy=false;stopScanCountdown()}
+}
+
 function tx(hash){return `<a href="https://polygonscan.com/tx/${hash}" target="_blank" rel="noopener">View Tx ↗</a>`}
 function block(n){return `<a href="https://polygonscan.com/block/${n}" target="_blank" rel="noopener">${Number(n).toLocaleString("en-IN")}</a>`}
 function walletBtn(a){return `<button class="wallet" onclick="copyWallet('${a}')">${short(a)} ⧉</button>`}
 function mobileCard(title,rows){return `<div class="mcard"><b>${title}</b>${rows.map(([k,v])=>`<div class="mrow"><span>${k}</span><span>${v}</span></div>`).join("")}</div>`}
-function renderTable(kind,events){let sorted=[...events].sort((a,b)=>b.timestamp-a.timestamp),table=$(kind+"Table"),mob=$(kind+"Mobile");if(!sorted.length){table.innerHTML=`<tr><td colspan="${kind==="ico"?6:7}" class="empty">No matching events found for this wallet and date range.</td></tr>`;mob.innerHTML='<div class="empty">No matching events.</div>';return}
-let rows=[],cards=[];sorted.forEach((e,i)=>{let dt=dateLabel(e.timestamp),a=e.args;if(kind==="ico"){rows.push(`<tr><td>${i+1}</td><td>${dt}</td><td>${walletBtn(a.user)}</td><td class="goldtext">+${amount(a.amount)} SIG6</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);cards.push(mobileCard("ICO Bonus #"+(i+1),[["Date",dt],["Wallet",short(a.user)],["Bonus","+ "+amount(a.amount)+" SIG6"],["Block",block(e.blockNumber)],["Transaction",tx(e.transactionHash)]]))}else if(kind==="ref"){rows.push(`<tr><td>${i+1}</td><td>${dt}</td><td>${walletBtn(a.from)}</td><td><span class="pill">Level ${a.level}</span></td><td class="positive">${amount(a.amount)} SIG6</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);cards.push(mobileCard("Referral #"+(i+1),[["Date",dt],["From",short(a.from)],["Level",a.level.toString()],["Amount",amount(a.amount)+" SIG6"],["Block",block(e.blockNumber)],["Transaction",tx(e.transactionHash)]]))}else{rows.push(`<tr><td>${i+1}</td><td>${dt}</td><td>${walletBtn(a.user)}</td><td>${esc(a.reason)}</td><td class="negative">${amount(a.amount)} SIG6</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);cards.push(mobileCard("Lapsed Income #"+(i+1),[["Date",dt],["Wallet",short(a.user)],["Reason",esc(a.reason)],["Lost",amount(a.amount)+" SIG6"],["Block",block(e.blockNumber)],["Transaction",tx(e.transactionHash)]]))}});table.innerHTML=rows.join("");mob.innerHTML=cards.join("")}
-function render(){let type=$("incomeType").value,search=$("searchWallet").value.trim().toLowerCase();let filter=(arr,fields)=>search?arr.filter(e=>fields.some(f=>String(e.args[f]||"").toLowerCase().includes(search))):arr;let ico=filter(data.ico,["user"]),ref=filter(data.referral,["from","to"]),lap=filter(data.lapsed,["user"]);if(type==="ico"){ref=[];lap=[]}if(type==="referral"){ico=[];lap=[]}if(type==="lapsed"){ico=[];ref=[]}renderTable("ico",ico);renderTable("ref",ref);renderTable("lap",lap);let sum=arr=>arr.reduce((n,e)=>n+Number(ethers.formatUnits(e.args.amount,decimals)),0);$("totalIco").textContent=sum(ico).toFixed(6)+" SIG6";$("totalReferral").textContent=sum(ref).toFixed(6)+" SIG6";$("totalLapsed").textContent=sum(lap).toFixed(6)+" SIG6";$("totalTx").textContent=ico.length+ref.length+lap.length}
-function applyFilters(){if(!wallet){setStatus("Connect wallet first.");return}loadIncomeData()}
-function resetFilters(){defaultDates();$("incomeType").value="all";$("searchWallet").value="";if(wallet)loadIncomeData()}
+
+function renderTable(kind,events){
+ let sorted=[...events].sort((a,b)=>b.timestamp-a.timestamp),table=$(kind+"Table"),mob=$(kind+"Mobile");
+ if(!sorted.length){
+  table.innerHTML=`<tr><td colspan="${kind==="ico"?6:7}" class="empty">No matching events found for this wallet and date range.</td></tr>`;
+  mob.innerHTML='<div class="empty">No matching events.</div>';
+  return;
+ }
+ let rows=[],cards=[];
+ sorted.forEach((e,i)=>{
+  let dt=dateLabel(e.timestamp),a=e.args;
+  if(kind==="ico"){
+   rows.push(`<tr><td>${i+1}</td><td>${dt}</td><td>${walletBtn(a.user)}</td><td class="goldtext">+${amount(a.amount)} SIG6</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);
+   cards.push(mobileCard("ICO Bonus #"+(i+1),[["Date",dt],["Wallet",short(a.user)],["Bonus","+ "+amount(a.amount)+" SIG6"],["Block",block(e.blockNumber)],["Transaction",tx(e.transactionHash)]]));
+  }else if(kind==="ref"){
+   rows.push(`<tr><td>${i+1}</td><td>${dt}</td><td>${walletBtn(a.from)}</td><td><span class="pill">Level ${a.level}</span></td><td class="positive">${amount(a.amount)} SIG6</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);
+   cards.push(mobileCard("Referral #"+(i+1),[["Date",dt],["From",short(a.from)],["Level",String(a.level)],["Amount",amount(a.amount)+" SIG6"],["Block",block(e.blockNumber)],["Transaction",tx(e.transactionHash)]]));
+  }else{
+   rows.push(`<tr><td>${i+1}</td><td>${dt}</td><td>${walletBtn(a.user)}</td><td>${esc(a.reason)}</td><td class="negative">${amount(a.amount)} SIG6</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);
+   cards.push(mobileCard("Lapsed Income #"+(i+1),[["Date",dt],["Wallet",short(a.user)],["Reason",esc(a.reason)],["Lost",amount(a.amount)+" SIG6"],["Block",block(e.blockNumber)],["Transaction",tx(e.transactionHash)]]));
+  }
+ });
+ table.innerHTML=rows.join("");
+ mob.innerHTML=cards.join("");
+}
+
+function inSelectedDates(ev){
+ const sVal=$("startDate").value,eVal=$("endDate").value;
+ const st=sVal?inputStart(sVal):-Infinity;
+ const et=eVal?inputEnd(eVal):Infinity;
+ const ts=Number(ev.timestamp||0);
+ return ts>=st&&ts<et;
+}
+
+function render(){
+ let type=$("incomeType").value,search=$("searchWallet").value.trim().toLowerCase();
+ let filter=(arr,fields)=>arr.filter(e=>{
+  if(!inSelectedDates(e))return false;
+  if(!search)return true;
+  return fields.some(f=>String(e.args[f]||"").toLowerCase().includes(search));
+ });
+ let ico=filter(data.ico,["user"]),ref=filter(data.referral,["from","to"]),lap=filter(data.lapsed,["user"]);
+ if(type==="ico"){ref=[];lap=[]}
+ if(type==="referral"){ico=[];lap=[]}
+ if(type==="lapsed"){ico=[];ref=[]}
+ lastFilteredRows={ico,referral:ref,lapsed:lap};
+ renderTable("ico",ico);renderTable("ref",ref);renderTable("lap",lap);
+ let sum=arr=>arr.reduce((n,e)=>n+Number(ethers.formatUnits(e.args.amount,decimals)),0);
+ $("totalIco").textContent=sum(ico).toFixed(6)+" SIG6";
+ $("totalReferral").textContent=sum(ref).toFixed(6)+" SIG6";
+ $("totalLapsed").textContent=sum(lap).toFixed(6)+" SIG6";
+ $("totalTx").textContent=ico.length+ref.length+lap.length;
+}
+
+function downloadCSV(){
+ const rows=[["Type","Date & Time","Wallet / From","Level / Reason","Amount (SIG6)","Block","Transaction Hash"]];
+ [...lastFilteredRows.ico].sort((a,b)=>b.timestamp-a.timestamp).forEach(e=>{
+  rows.push(["ICO Bonus",dateLabel(e.timestamp),e.args.user||"","—","+"+amount(e.args.amount),e.blockNumber,e.transactionHash]);
+ });
+ [...lastFilteredRows.referral].sort((a,b)=>b.timestamp-a.timestamp).forEach(e=>{
+  rows.push(["Team Referral",dateLabel(e.timestamp),e.args.from||"","Level "+(e.args.level||""),amount(e.args.amount),e.blockNumber,e.transactionHash]);
+ });
+ [...lastFilteredRows.lapsed].sort((a,b)=>b.timestamp-a.timestamp).forEach(e=>{
+  rows.push(["Lapsed Income",dateLabel(e.timestamp),e.args.user||"",e.args.reason||"","-"+amount(e.args.amount),e.blockNumber,e.transactionHash]);
+ });
+ if(rows.length===1){setStatus("No filtered income rows to export.");return;}
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Sigma_Six_Income_Report.csv";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function resetFilters(){defaultDates();$("incomeType").value="all";$("searchWallet").value="";render()}
 async function copyWallet(a){try{await navigator.clipboard.writeText(a);setStatus("Wallet address copied.")}catch(e){prompt("Copy wallet address",a)}}
-window.addEventListener("load",async()=>{defaultDates();if(window.ethereum){try{provider=new ethers.BrowserProvider(window.ethereum);let ac=await provider.send("eth_accounts",[]);if(ac.length){wallet=ethers.getAddress(ac[0]);await checkNetwork();contract=new ethers.Contract(CONTRACT_ADDRESS,ABI,provider);await readDecimals();$("connectBtn").textContent="Connected: "+short(wallet);loadIncomeData()}window.ethereum.on("accountsChanged",()=>location.reload());window.ethereum.on("chainChanged",()=>location.reload())}catch(e){console.warn(e);setStatus("Click Connect Wallet to connect on Polygon.")}}});
+
+window.addEventListener("load",async()=>{
+ defaultDates();
+ if(window.ethereum){
+  try{
+   provider=new ethers.BrowserProvider(window.ethereum);
+   let ac=await provider.send("eth_accounts",[]);
+   if(ac.length){
+    wallet=ethers.getAddress(ac[0]);
+    await checkNetwork();
+    contract=new ethers.Contract(CONTRACT_ADDRESS,ABI,provider);
+    await readDecimals();
+    $("connectBtn").textContent="Connected: "+short(wallet);
+    const cached=loadCache(wallet);
+    if(cached){
+     lastScannedBlock=cached.lastBlock;
+     data={ico:cached.ico,referral:cached.referral,lapsed:cached.lapsed};
+     render();
+    }
+    loadIncomeData(false);
+   }
+   window.ethereum.on("accountsChanged",()=>location.reload());
+   window.ethereum.on("chainChanged",()=>location.reload());
+  }catch(e){console.warn(e);setStatus("Click Connect Wallet to connect on Polygon.")}
+ }
+});
 </script></body></html>
