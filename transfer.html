@@ -23,7 +23,7 @@
   <div class="stat-card"><div class="stat-title"><i class="fas fa-chart-line"></i>Net SIGMA Flow</div><div class="stat-value" id="netFlow">0</div><div class="stat-note" id="netStatus">Balanced</div></div>
  </div>
  <div class="main-card"><div class="card-header"><div class="card-icon"><i class="fas fa-filter"></i></div><div><div class="card-title">FILTER TRANSFERS</div><div class="card-subtitle">Filter SIGMA transfers by direction, date or wallet</div></div></div>
-  <div class="filter-section"><div class="filter-group"><label><i class="fas fa-arrow-right"></i></label><select id="directionFilter" onchange="applyFilters()"><option value="all">All Directions</option><option value="sent">Sent</option><option value="received">Received</option></select></div><div class="filter-group"><label><i class="far fa-calendar"></i></label><input type="date" id="startDate"></div><div class="filter-group"><label><i class="far fa-calendar"></i></label><input type="date" id="endDate"></div><div class="filter-group"><label><i class="fas fa-search"></i></label><input type="text" id="searchWallet" placeholder="Search wallet..." oninput="applyFilters()"></div><button class="nav-btn" onclick="applyFilters()"><i class="fas fa-check"></i> Apply</button></div>
+  <div class="filter-section"><div class="filter-group"><label><i class="fas fa-arrow-right"></i></label><select id="directionFilter" onchange="applyFilters()"><option value="all">All Directions</option><option value="sent">Sent</option><option value="received">Received</option></select></div><div class="filter-group"><label><i class="far fa-calendar"></i></label><input type="date" id="startDate" onchange="applyFilters()"></div><div class="filter-group"><label><i class="far fa-calendar"></i></label><input type="date" id="endDate" onchange="applyFilters()"></div><div class="filter-group"><label><i class="fas fa-search"></i></label><input type="text" id="searchWallet" placeholder="Search wallet..." oninput="applyFilters()"></div><button class="nav-btn" onclick="applyFilters()"><i class="fas fa-check"></i> Apply</button></div>
  </div>
  <div class="main-card"><div class="card-header"><div class="card-icon"><i class="fas fa-history"></i></div><div><div class="card-title">SIGMA TRANSFER HISTORY</div><div class="card-subtitle">Only SIGMA token Transfer events involving your connected wallet</div></div></div>
   <div class="table-responsive"><table><thead><tr><th>#</th><th>Date & Time</th><th>Direction</th><th>Sender</th><th>Receiver</th><th>Amount (SIGMA)</th><th>Transaction</th></tr></thead><tbody id="transferBody"><tr><td colspan="7" class="empty-state"><i class="fas fa-wallet"></i>Connect your wallet to load SIGMA history</td></tr></tbody></table></div>
@@ -32,19 +32,29 @@
 </div>
 <script>
 'use strict';
-// Contract address is used internally for event lookup; it is not displayed in the page.
 const SIGMA_CONTRACT = '0xaf215838d156f7d348a6d56ca962cbc680a2153f';
 const TRANSFER_TOPIC = ethers.id('Transfer(address,address,uint256)');
 const ZERO = '0x0000000000000000000000000000000000000000';
 const RPC_URLS = ['https://polygon-bor-rpc.publicnode.com','https://polygon.drpc.org'];
-const LOOKBACK_BLOCKS = 500000;
+// Purane/old transfers ke liye START_BLOCK ko deployment block (ya 0) par rakhein
+const START_BLOCK = 85000998;
+const SCAN_CHUNK = 5000;
+const SCAN_WORKERS = 4;
+
 let provider=null, wallet=null, transfers=[], filtered=[], scanBusy=false, scanCancelled=false;
 const $ = id => document.getElementById(id);
-function short(v){return v.slice(0,8)+'...'+v.slice(-6)}
+
+function escapeHtml(v){
+ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function short(v){return String(v).slice(0,8)+'...'+String(v).slice(-6)}
 function setStatus(msg){$('scanStatus').textContent=msg}
 function setProgress(p){$('progressBar').style.width=Math.max(0,Math.min(100,p))+'%'}
-function showMessage(msg,icon='fa-info-circle'){ $('transferBody').innerHTML=`<tr><td colspan="7" class="empty-state"><i class="fas ${icon}"></i>${msg}</td></tr>` }
+function showMessage(msg,icon='fa-info-circle'){
+ $('transferBody').innerHTML=`<tr><td colspan="7" class="empty-state"><i class="fas ${escapeHtml(icon)}"></i>${escapeHtml(msg)}</td></tr>`;
+}
 function padAddress(a){return '0x'+'0'.repeat(24)+a.slice(2).toLowerCase()}
+
 async function connectWallet(){
  if(!window.ethereum){alert('Please install MetaMask or a compatible wallet.');return}
  try{
@@ -54,6 +64,7 @@ async function connectWallet(){
   await finishConnect(accounts[0]);
  }catch(e){console.error(e);alert('Wallet connection failed: '+(e.shortMessage||e.message||'Unknown error'))}
 }
+
 async function finishConnect(address){
  wallet=address.toLowerCase();
  const network=await provider.getNetwork();
@@ -64,40 +75,88 @@ async function finishConnect(address){
  $('btnText').textContent=short(wallet);$('connectBtn').classList.add('connected');
  await loadData();
 }
+
 function handleAccountsChanged(accounts){
- if(!accounts.length){wallet=null;transfers=[];filtered=[];$('btnText').textContent='Connect Wallet';$('connectBtn').classList.remove('connected');resetStats();showMessage('Wallet disconnected. Connect wallet to view SIGMA history.','fa-wallet');setStatus('Wallet disconnected.');return}
- provider=new ethers.BrowserProvider(window.ethereum);finishConnect(accounts[0]).catch(console.error);
+ if(!accounts.length){
+  wallet=null;transfers=[];filtered=[];
+  $('btnText').textContent='Connect Wallet';$('connectBtn').classList.remove('connected');
+  resetStats();showMessage('Wallet disconnected. Connect wallet to view SIGMA history.','fa-wallet');setStatus('Wallet disconnected.');
+  return;
+ }
+ provider=new ethers.BrowserProvider(window.ethereum);
+ finishConnect(accounts[0]).catch(console.error);
 }
-function resetStats(){$('totalSent').textContent='0';$('totalReceived').textContent='0';$('totalTx').textContent='0';$('counterparties').textContent='0 counterparties';$('netFlow').textContent='0';$('netStatus').textContent='Balanced'}
+
+function resetStats(){
+ $('totalSent').textContent='0';$('totalReceived').textContent='0';$('totalTx').textContent='0';
+ $('counterparties').textContent='0 counterparties';$('netFlow').textContent='0';$('netStatus').textContent='Balanced';
+}
+
 async function rpcLogs(filter){
  let lastError;
  for(const url of RPC_URLS){
   try{const p=new ethers.JsonRpcProvider(url,137,{staticNetwork:true});return await p.send('eth_getLogs',[filter])}
   catch(e){lastError=e;console.warn('RPC log query failed:',url,e.message)}
  }
- // Last fallback: use the connected wallet's Polygon RPC.
  try{return await provider.send('eth_getLogs',[filter])}catch(e){throw lastError||e}
 }
-async function getLogsAdaptive(filter,from,to){
- let out=[],start=from,chunk=5000;
- while(start<=to){if(scanCancelled)break;let end=Math.min(start+chunk-1,to);
-  try{const logs=await rpcLogs({...filter,fromBlock:ethers.toQuantity(start),toBlock:ethers.toQuantity(end)});out.push(...logs);start=end+1;setProgress(((start-from)/(to-from+1))*100);setStatus(`Scanning Polygon blocks ${start.toLocaleString()} / ${to.toLocaleString()} · ${out.length} matching logs`)}
-  catch(e){if(chunk>250){chunk=Math.max(250,Math.floor(chunk/2));continue}throw new Error('Polygon RPC scan failed: '+(e.shortMessage||e.message||'Please retry'))}
+
+async function getLogsRange(filter,from,to){
+ if(from>to)return [];
+ const chunks=[];
+ for(let s=from;s<=to;s+=SCAN_CHUNK){
+  chunks.push({from:s,to:Math.min(s+SCAN_CHUNK-1,to)});
  }
+ let idx=0, done=0, fatalErr=null;
+ const out=[];
+ const totalBlocks=to-from+1;
+
+ const worker=async()=>{
+  while(!fatalErr && !scanCancelled){
+   const i=idx++;
+   if(i>=chunks.length)return;
+   let {from:cFrom,to:cTo}=chunks[i];
+   let step=cTo-cFrom+1;
+   let cur=cFrom;
+   while(cur<=cTo && !fatalErr && !scanCancelled){
+    const end=Math.min(cur+step-1,cTo);
+    try{
+     const logs=await rpcLogs({...filter,fromBlock:ethers.toQuantity(cur),toBlock:ethers.toQuantity(end)});
+     out.push(...logs);
+     done+=(end-cur+1);
+     setProgress((done/totalBlocks)*100);
+     setStatus(`Scanning blocks ${cur.toLocaleString()}–${end.toLocaleString()} / ${to.toLocaleString()} · ${out.length} logs`);
+     cur=end+1;
+    }catch(e){
+     if(step>250){step=Math.max(250,Math.floor(step/2));continue}
+     fatalErr=new Error('Polygon RPC scan failed: '+(e.shortMessage||e.message||'Please retry'));
+     return;
+    }
+   }
+  }
+ };
+
+ await Promise.all(Array.from({length:Math.min(SCAN_WORKERS,chunks.length)},worker));
+ if(fatalErr)throw fatalErr;
  return out;
 }
+
 async function loadData(){
  if(!wallet){showMessage('Please connect wallet to view SIGMA transfers.','fa-wallet');return}
- if(scanBusy)return;scanBusy=true;scanCancelled=false;transfers=[];filtered=[];setProgress(0);showMessage('Scanning SIGMA transfer events...','fa-spinner fa-spin');
+ if(scanBusy)return;
+ scanBusy=true;scanCancelled=false;transfers=[];filtered=[];
+ setProgress(0);showMessage('Scanning SIGMA transfer events from block '+START_BLOCK+'...','fa-spinner fa-spin');
  try{
-  const latest=await provider.getBlockNumber();const from=Math.max(0,latest-LOOKBACK_BLOCKS);
+  const latest=await provider.getBlockNumber();
+  const from=Math.max(0,START_BLOCK);
   const walletTopic=padAddress(wallet);
   const base={address:SIGMA_CONTRACT,topics:[TRANSFER_TOPIC]};
-  // Query sent and received separately: indexed topic positions are from and to.
+
   const [sent,received]=await Promise.all([
-   getLogsAdaptive({...base,topics:[TRANSFER_TOPIC,walletTopic]},from,latest),
-   getLogsAdaptive({...base,topics:[TRANSFER_TOPIC,null,walletTopic]},from,latest)
+   getLogsRange({...base,topics:[TRANSFER_TOPIC,walletTopic]},from,latest),
+   getLogsRange({...base,topics:[TRANSFER_TOPIC,null,walletTopic]},from,latest)
   ]);
+
   const unique=new Map();
   for(const log of [...sent,...received]){
    const key=(log.transactionHash||'').toLowerCase()+':'+String(log.logIndex??log.index??0);
@@ -105,43 +164,154 @@ async function loadData(){
   }
   const logs=[...unique.values()];
   const blockTimes=new Map();
+
   for(let i=0;i<logs.length;i++){
    if(scanCancelled)break;
-   const l=logs[i];const fromAddr='0x'+l.topics[1].slice(-40);const toAddr='0x'+l.topics[2].slice(-40);
-   if(fromAddr.toLowerCase()!==wallet&&toAddr.toLowerCase()!==wallet)continue;
-   if(fromAddr.toLowerCase()===ZERO||toAddr.toLowerCase()===ZERO)continue;
+   const l=logs[i];
+   if(!l.topics || l.topics.length<3)continue;
+   const fromAddr='0x'+l.topics[1].slice(-40);
+   const toAddr='0x'+l.topics[2].slice(-40);
+   if(fromAddr.toLowerCase()!==wallet && toAddr.toLowerCase()!==wallet)continue;
+   if(fromAddr.toLowerCase()===ZERO || toAddr.toLowerCase()===ZERO)continue;
+
    const bn=Number(BigInt(l.blockNumber));
    if(!blockTimes.has(bn)){
-    const block=await provider.getBlock(bn);
-    blockTimes.set(bn,block?Number(block.timestamp):0);
+    try{
+     const block=await provider.getBlock(bn);
+     blockTimes.set(bn,block && block.timestamp!=null?Number(block.timestamp):0);
+    }catch(e){blockTimes.set(bn,0)}
    }
-   const timestamp=blockTimes.get(bn);
+   const timestamp=blockTimes.get(bn)||0;
    const amount=Number(ethers.formatUnits(BigInt(l.data),18));
-   transfers.push({hash:l.transactionHash,logIndex:Number(BigInt(l.logIndex??l.index??0)),from:fromAddr.toLowerCase(),to:toAddr.toLowerCase(),amount,timestamp,date:new Date(timestamp*1000),blockNumber:bn});
+   transfers.push({
+    hash:l.transactionHash,
+    logIndex:Number(BigInt(l.logIndex??l.index??0)),
+    from:fromAddr.toLowerCase(),
+    to:toAddr.toLowerCase(),
+    amount,
+    timestamp,
+    date:timestamp>0?new Date(timestamp*1000):null,
+    blockNumber:bn
+   });
    if(i%20===0)setStatus(`Reading timestamps · ${i+1}/${logs.length} logs`);
   }
+
   transfers.sort((a,b)=>b.blockNumber-a.blockNumber||b.logIndex-a.logIndex);
-  applyFilters();updateStats();
-  setProgress(100);setStatus(`Scan complete · ${transfers.length} SIGMA transfers found · blocks ${from.toLocaleString()}–${latest.toLocaleString()}`);
-  if(!transfers.length)showMessage('No SIGMA transfers found for this wallet in the last 500,000 blocks.','fa-exchange-alt');
- }catch(e){console.error('SIGMA scan error:',e);showMessage('Scan failed: '+(e.message||'Unknown error'),'fa-exclamation-circle');setStatus('Scan failed. Press Refresh to try again.');}
- finally{scanBusy=false}
+  applyFilters();
+  setProgress(100);
+  setStatus(`Scan complete · ${transfers.length} SIGMA transfers found · blocks ${from.toLocaleString()}–${latest.toLocaleString()}`);
+  if(!transfers.length)showMessage(`No SIGMA transfers found for this wallet from block ${from.toLocaleString()} to ${latest.toLocaleString()}.`,'fa-exchange-alt');
+ }catch(e){
+  console.error('SIGMA scan error:',e);
+  showMessage('Scan failed: '+(e.message||'Unknown error'),'fa-exclamation-circle');
+  setStatus('Scan failed. Press Refresh to try again.');
+ }finally{
+  scanBusy=false;
+ }
 }
+
 function applyFilters(){
- const dir=$('directionFilter').value,start=$('startDate').value,end=$('endDate').value,search=$('searchWallet').value.trim().toLowerCase();
+ const dir=$('directionFilter').value;
+ const start=$('startDate').value;
+ const end=$('endDate').value;
+ const search=$('searchWallet').value.trim().toLowerCase();
+
  filtered=transfers.filter(t=>{
-  if(dir==='sent'&&t.from!==wallet)return false;if(dir==='received'&&t.to!==wallet)return false;
-  if(start&&t.timestamp<Math.floor(new Date(start+'T00:00:00').getTime()/1000))return false;
-  if(end&&t.timestamp>=Math.floor(new Date(end+'T00:00:00').getTime()/1000)+86400)return false;
-  if(search&&!t.from.includes(search)&&!t.to.includes(search))return false;return true;
- });displayTransfers();updateStats();
+  if(dir==='sent' && t.from!==wallet)return false;
+  if(dir==='received' && t.to!==wallet)return false;
+  if(start && t.timestamp>0 && t.timestamp<Math.floor(new Date(start+'T00:00:00').getTime()/1000))return false;
+  if(end && t.timestamp>0 && t.timestamp>=Math.floor(new Date(end+'T00:00:00').getTime()/1000)+86400)return false;
+  if(search && !t.from.includes(search) && !t.to.includes(search))return false;
+  return true;
+ });
+ displayTransfers();
+ updateStats();
 }
-function clearFilters(){$('directionFilter').value='all';$('startDate').value='';$('endDate').value='';$('searchWallet').value='';applyFilters()}
-function updateStats(){let sent=0,received=0,peers=new Set();for(const t of filtered){if(t.from===wallet){sent+=t.amount;peers.add(t.to)}if(t.to===wallet){received+=t.amount;peers.add(t.from)}}const net=received-sent;$('totalSent').textContent=sent.toLocaleString('en-US',{maximumFractionDigits:4});$('totalReceived').textContent=received.toLocaleString('en-US',{maximumFractionDigits:4});$('totalTx').textContent=filtered.length;$('counterparties').textContent=peers.size+' counterparties';$('netFlow').textContent=(net>0?'+':'')+net.toLocaleString('en-US',{maximumFractionDigits:4});$('netFlow').style.color=net>=0?'var(--success)':'var(--danger)';$('netStatus').textContent=net>0?'Net Received':net<0?'Net Sent':'Balanced'}
-function displayTransfers(){if(!filtered.length){showMessage('No matching SIGMA transfers.','fa-exchange-alt');return}let html='';filtered.forEach((t,i)=>{const sent=t.from===wallet,d=t.date;const date=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});const time=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});html+=`<tr><td>${i+1}</td><td><b>${date}</b><div style="color:#888;font-size:10px">${time}</div></td><td><span class="direction-badge ${sent?'sent':'received'}"><i class="fas fa-arrow-${sent?'up':'down'}"></i> ${sent?'SENT':'RECEIVED'}</span></td><td><span class="wallet-address" onclick="copyText('${t.from}')">${short(t.from)} <i class="fas fa-copy"></i></span></td><td><span class="wallet-address" onclick="copyText('${t.to}')">${short(t.to)} <i class="fas fa-copy"></i></span></td><td style="font-weight:800;color:${sent?'var(--danger)':'var(--success)'}">${sent?'-':'+'}${t.amount.toLocaleString('en-US',{maximumFractionDigits:6})}</td><td><a class="wallet-address" style="text-decoration:none" target="_blank" rel="noopener" href="https://polygonscan.com/tx/${t.hash}">${short(t.hash)} <i class="fas fa-external-link-alt"></i></a></td></tr>`});$('transferBody').innerHTML=html}
-function exportData(){if(!wallet){alert('Connect wallet first');return}const rows=[['#','Date','Time','Direction','Sender','Receiver','Amount SIGMA','Tx Hash']];filtered.forEach((t,i)=>rows.push([i+1,t.date.toLocaleDateString(),t.date.toLocaleTimeString(),t.from===wallet?'SENT':'RECEIVED',t.from,t.to,t.amount,t.hash]));const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='sigma_transfers.csv';a.click();URL.revokeObjectURL(a.href)}
-async function copyText(text){try{await navigator.clipboard.writeText(text);setStatus('Copied to clipboard: '+short(text))}catch(e){setStatus('Could not copy. Please copy manually.')}}
-async function autoConnect(){if(!window.ethereum){setStatus('No wallet detected. Install MetaMask or a compatible wallet.');return}try{provider=new ethers.BrowserProvider(window.ethereum);const accounts=await provider.send('eth_accounts',[]);if(accounts.length)await finishConnect(accounts[0]);else setStatus('Wallet detected. Click Connect Wallet to authorize access.')}catch(e){console.warn('Auto-connect:',e);setStatus('Click Connect Wallet to connect.')}}
-window.addEventListener('load',()=>{const today=new Date();$('endDate').valueAsDate=today;const start=new Date();start.setDate(start.getDate()-30);$('startDate').valueAsDate=start;autoConnect();if(window.ethereum){window.ethereum.on('accountsChanged',handleAccountsChanged);window.ethereum.on('chainChanged',()=>location.reload())}});
+
+function clearFilters(){
+ $('directionFilter').value='all';
+ $('startDate').value='';
+ $('endDate').value='';
+ $('searchWallet').value='';
+ applyFilters();
+}
+
+function updateStats(){
+ let sent=0,received=0,peers=new Set();
+ for(const t of filtered){
+  if(t.from===wallet){sent+=t.amount;peers.add(t.to)}
+  if(t.to===wallet){received+=t.amount;peers.add(t.from)}
+ }
+ const net=received-sent;
+ $('totalSent').textContent=sent.toLocaleString('en-US',{maximumFractionDigits:4});
+ $('totalReceived').textContent=received.toLocaleString('en-US',{maximumFractionDigits:4});
+ $('totalTx').textContent=filtered.length;
+ $('counterparties').textContent=peers.size+' counterparties';
+ $('netFlow').textContent=(net>0?'+':'')+net.toLocaleString('en-US',{maximumFractionDigits:4});
+ $('netFlow').style.color=net>=0?'var(--success)':'var(--danger)';
+ $('netStatus').textContent=net>0?'Net Received':net<0?'Net Sent':'Balanced';
+}
+
+function displayTransfers(){
+ if(!filtered.length){showMessage('No matching SIGMA transfers.','fa-exchange-alt');return}
+ let html='';
+ filtered.forEach((t,i)=>{
+  const sent=t.from===wallet;
+  const date=t.date?t.date.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Block #'+t.blockNumber;
+  const time=t.date?t.date.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true}):'';
+  const safeHash=escapeHtml(t.hash);
+  html+=`<tr>
+   <td>${i+1}</td>
+   <td><b>${escapeHtml(date)}</b><div style="color:#888;font-size:10px">${escapeHtml(time)}</div></td>
+   <td><span class="direction-badge ${sent?'sent':'received'}"><i class="fas fa-arrow-${sent?'up':'down'}"></i> ${sent?'SENT':'RECEIVED'}</span></td>
+   <td><span class="wallet-address" onclick="copyText('${escapeHtml(t.from)}')">${escapeHtml(short(t.from))} <i class="fas fa-copy"></i></span></td>
+   <td><span class="wallet-address" onclick="copyText('${escapeHtml(t.to)}')">${escapeHtml(short(t.to))} <i class="fas fa-copy"></i></span></td>
+   <td style="font-weight:800;color:${sent?'var(--danger)':'var(--success)'}">${sent?'-':'+'}${escapeHtml(t.amount.toLocaleString('en-US',{maximumFractionDigits:6}))}</td>
+   <td><a class="wallet-address" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://polygonscan.com/tx/${safeHash}">${escapeHtml(short(t.hash))} <i class="fas fa-external-link-alt"></i></a></td>
+  </tr>`;
+ });
+ $('transferBody').innerHTML=html;
+}
+
+function exportData(){
+ if(!wallet){alert('Connect wallet first');return}
+ const rows=[['#','Date','Time','Direction','Sender','Receiver','Amount SIGMA','Tx Hash']];
+ filtered.forEach((t,i)=>rows.push([
+  i+1,
+  t.date?t.date.toLocaleDateString():'',
+  t.date?t.date.toLocaleTimeString():'',
+  t.from===wallet?'SENT':'RECEIVED',
+  t.from,t.to,t.amount,t.hash
+ ]));
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ a.download='sigma_transfers.csv';
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);setStatus('Copied to clipboard: '+short(text))}
+ catch(e){setStatus('Could not copy. Please copy manually.')}
+}
+
+async function autoConnect(){
+ if(!window.ethereum){setStatus('No wallet detected. Install MetaMask or a compatible wallet.');return}
+ try{
+  provider=new ethers.BrowserProvider(window.ethereum);
+  const accounts=await provider.send('eth_accounts',[]);
+  if(accounts.length)await finishConnect(accounts[0]);
+  else setStatus('Wallet detected. Click Connect Wallet to authorize access.');
+ }catch(e){console.warn('Auto-connect:',e);setStatus('Click Connect Wallet to connect.')}
+}
+
+window.addEventListener('load',()=>{
+ autoConnect();
+ if(window.ethereum){
+  window.ethereum.on('accountsChanged',handleAccountsChanged);
+  window.ethereum.on('chainChanged',()=>location.reload());
+ }
+});
 </script>
 </body></html>
