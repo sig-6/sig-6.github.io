@@ -266,7 +266,7 @@ a {
 
  <div class="header">
   <h1>SIGMA SIX INCOME</h1>
-  <p>Polygon Mainnet · Incoming USDT0 &amp; SIGMA History · Auto Scan</p>
+  <p>Polygon Mainnet · Full Incoming USDT0 &amp; SIGMA History · Auto Scan</p>
  </div>
 
  <div class="panel">
@@ -274,7 +274,7 @@ a {
   <div class="actions">
    <button id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
    <button id="scanBtn" onclick="startScan(false)" disabled>Scan / Sync</button>
-   <button id="rescanBtn" class="accent" onclick="startScan(true)" disabled>Full Rescan</button>
+   <button id="rescanBtn" class="accent" onclick="clearAndRescan()" disabled>Clear Cache &amp; Full Rescan</button>
    <button id="autoScanBtn" class="secondary" onclick="toggleAutoScan()">Auto Scan: ON</button>
    <select id="tokenFilter" onchange="renderHistory()">
     <option value="ALL">All Income (USDT0 + SIGMA)</option>
@@ -352,7 +352,8 @@ a {
 const SIGMA_CONTRACT = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
 const USDT0_CONTRACT = "0xc2132d05d31c914a87c6611c10748aeb04b58e8f";
 const CONTRACT_START_BLOCK = 85000998;
-const EVENT_SCAN_CHUNK = 10000;
+const EVENT_SCAN_CHUNK = 5000;
+const FALLBACK_CHUNK = 2000;
 const EVENT_SCAN_WORKERS = 6;
 const TIMESTAMP_WORKERS = 10;
 const POLYGON_CHAIN_ID = "0x89";
@@ -401,7 +402,9 @@ function formatDateTime(sec){
   hour: "2-digit", minute: "2-digit", second: "2-digit"
  });
 }
-function getCacheKey(addr){ return "sigma6_income_cache_" + String(addr).toLowerCase(); }
+function getCacheKey(addr){
+ return "sigma6_income_cache_v2_" + String(addr).toLowerCase();
+}
 
 function loadCachedIncome(addr){
  try{
@@ -417,6 +420,15 @@ function saveCachedIncome(addr, lastScannedBlock, items){
  try{
   sessionStorage.setItem(getCacheKey(addr), JSON.stringify({ lastScannedBlock: Number(lastScannedBlock), items }));
  }catch(e){}
+}
+
+function clearAndRescan(){
+ if(!walletAddress) return;
+ try{ sessionStorage.removeItem(getCacheKey(walletAddress)); }catch(e){}
+ incomeData = [];
+ renderHistory();
+ updateTotals();
+ startScan(true);
 }
 
 function toggleAutoScan(){
@@ -540,6 +552,29 @@ async function attachTimestamps(items){
  }
 }
 
+async function fetchIncomingRange(from, to, walletTopic){
+ try{
+  const [uLogs, sLogs] = await Promise.all([
+   provider.send("eth_getLogs", [{ address: USDT0_CONTRACT, fromBlock: ethers.toQuantity(from), toBlock: ethers.toQuantity(to), topics: [TRANSFER_TOPIC, null, walletTopic] }]),
+   provider.send("eth_getLogs", [{ address: SIGMA_CONTRACT, fromBlock: ethers.toQuantity(from), toBlock: ethers.toQuantity(to), topics: [TRANSFER_TOPIC, null, walletTopic] }])
+  ]);
+  return { uLogs, sLogs };
+ }catch(primaryErr){
+  if((to - from + 1) <= FALLBACK_CHUNK) throw primaryErr;
+  const uAll = [], sAll = [];
+  for(let subFrom = from; subFrom <= to; subFrom += FALLBACK_CHUNK){
+   const subTo = Math.min(subFrom + FALLBACK_CHUNK - 1, to);
+   const [uSub, sSub] = await Promise.all([
+    provider.send("eth_getLogs", [{ address: USDT0_CONTRACT, fromBlock: ethers.toQuantity(subFrom), toBlock: ethers.toQuantity(subTo), topics: [TRANSFER_TOPIC, null, walletTopic] }]),
+    provider.send("eth_getLogs", [{ address: SIGMA_CONTRACT, fromBlock: ethers.toQuantity(subFrom), toBlock: ethers.toQuantity(subTo), topics: [TRANSFER_TOPIC, null, walletTopic] }])
+   ]);
+   uAll.push(...uSub);
+   sAll.push(...sSub);
+  }
+  return { uLogs: uAll, sLogs: sAll };
+ }
+}
+
 async function startScan(forceFullRescan = false){
  if(isScanning) return;
  if(!provider || !walletAddress){ alert("Please connect your wallet first."); return; }
@@ -594,10 +629,7 @@ async function startScan(forceFullRescan = false){
     if(i >= chunks.length) return;
     const { from, to } = chunks[i];
     try{
-     const [uLogs, sLogs] = await Promise.all([
-      provider.send("eth_getLogs", [{ address: USDT0_CONTRACT, fromBlock: ethers.toQuantity(from), toBlock: ethers.toQuantity(to), topics: [TRANSFER_TOPIC, null, walletTopic] }]),
-      provider.send("eth_getLogs", [{ address: SIGMA_CONTRACT, fromBlock: ethers.toQuantity(from), toBlock: ethers.toQuantity(to), topics: [TRANSFER_TOPIC, null, walletTopic] }])
-     ]);
+     const { uLogs, sLogs } = await fetchIncomingRange(from, to, walletTopic);
      for(const l of uLogs) allTaggedLogs.push({ token: "USDT0", decimals: usdt0Decimals, log: l });
      for(const l of sLogs) allTaggedLogs.push({ token: "SIGMA", decimals: sigmaDecimals, log: l });
      scannedBlocks += (to - from + 1);
@@ -660,7 +692,7 @@ async function startScan(forceFullRescan = false){
   saveCachedIncome(walletAddress, latestBlock, incomeData);
   renderHistory(); updateTotals();
   setProgress("Scan completed (" + incomeData.length + " entries).", 100);
-  $("scanDetails").textContent = "Wallet: " + walletAddress + " | Synced block: " + latestBlock.toLocaleString();
+  $("scanDetails").textContent = "Wallet: " + walletAddress + " | Range: " + CONTRACT_START_BLOCK.toLocaleString() + " - " + latestBlock.toLocaleString();
   $("csvBtn").disabled = incomeData.length === 0;
  }catch(e){
   setProgress("Scan failed.", 0);
