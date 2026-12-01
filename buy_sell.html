@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SIGMA SIX | Buy & Sell History</title>
+<title>SIGMA SIX | Buy, Sell & Transfer History</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -11,7 +11,7 @@ body{
  margin:0;padding:18px;background:#0b1220;color:#e8eefc;
  font-family:Arial,sans-serif
 }
-.container{max-width:1200px;margin:auto}
+.container{max-width:1260px;margin:auto}
 .header{
  display:flex;justify-content:space-between;align-items:center;
  flex-wrap:wrap;gap:12px;margin-bottom:20px
@@ -24,16 +24,18 @@ button{
 button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#334155}
 .green{background:#059669}
+.amber{background:#d97706}
 .cards{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));
  gap:12px;margin:18px 0
 }
 .card{
  background:#172338;border:1px solid #293a54;
- border-radius:12px;padding:17px
+ border-radius:12px;padding:16px
 }
-.card small{color:#9fb0c9}
-.card strong{display:block;font-size:22px;margin-top:9px;word-break:break-word}
+.card small{color:#9fb0c9;display:block}
+.card strong{display:block;font-size:21px;margin-top:8px;word-break:break-word}
+.card span{display:block;font-size:11px;color:#8fa3c0;margin-top:6px}
 .panel{
  background:#172338;border:1px solid #293a54;
  border-radius:12px;padding:17px;margin-bottom:16px
@@ -43,23 +45,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
  height:10px;background:#334155;border-radius:10px;
  overflow:hidden;margin:12px 0
 }
-.progress div{height:100%;width:0;background:#10b981;transition:width .2s}
+.progress div{height:100%;width:0;background:#10b981;transition:width .15s}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:860px}
+table{width:100%;border-collapse:collapse;min-width:900px}
 th,td{
  padding:12px 10px;border-bottom:1px solid #2c3b52;
  text-align:left;font-size:13px
 }
 th{color:#9fb0c9;background:#1c2b42}
-.buy{color:#34d399;font-weight:bold}
-.sell{color:#fb7185;font-weight:bold}
+.buy,.tin{color:#34d399;font-weight:bold}
+.sell,.tout{color:#fb7185;font-weight:bold}
 a{color:#60a5fa;text-decoration:none}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .empty{text-align:center;color:#9fb0c9;padding:28px}
 @media(max-width:600px){
  body{padding:10px}
  h1{font-size:20px}
- .card strong{font-size:19px}
+ .card strong{font-size:18px}
 }
 </style>
 </head>
@@ -68,8 +70,8 @@ a{color:#60a5fa;text-decoration:none}
 
  <div class="header">
   <div>
-   <h1>SIGMA SIX | BUY &amp; SELL HISTORY</h1>
-   <div class="status">Polygon Network · Full Transfer History &amp; Dates</div>
+   <h1>SIGMA SIX | BUY, SELL &amp; TRANSFER HISTORY</h1>
+   <div class="status">Polygon Network · Fast Incremental Scanner &amp; Auto Scan</div>
   </div>
   <button class="secondary" onclick="location.href='index.html'">
    ← Back to Dashboard
@@ -80,7 +82,9 @@ a{color:#60a5fa;text-decoration:none}
   <div class="status" id="walletStatus">Checking wallet connection...</div>
   <div class="actions">
    <button id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
-   <button id="scanBtn" class="green" onclick="startScan()" disabled>Scan History</button>
+   <button id="scanBtn" class="green" onclick="startScan(false)" disabled>Scan / Sync</button>
+   <button id="rescanBtn" class="amber" onclick="startScan(true)" disabled>Full Rescan</button>
+   <button id="autoScanBtn" class="secondary" onclick="toggleAutoScan()">Auto Scan: ON</button>
    <button class="secondary" onclick="location.reload()">Refresh</button>
   </div>
  </div>
@@ -89,18 +93,32 @@ a{color:#60a5fa;text-decoration:none}
   <div class="card">
    <small>Total Buy (SIGMA)</small>
    <strong id="totalBuy">0</strong>
+   <span id="netBuySell">Net Buy/Sell: 0</span>
   </div>
   <div class="card">
    <small>Total Sell (SIGMA)</small>
    <strong id="totalSell">0</strong>
+   <span>Burn / Sell Only</span>
   </div>
   <div class="card">
-   <small>Net SIGMA</small>
-   <strong id="netSigma">0</strong>
+   <small>Transfer In (SIGMA)</small>
+   <strong id="totalTransferIn">0</strong>
+   <span id="netTransfer">Net Transfer: 0</span>
   </div>
   <div class="card">
-   <small>Total Transactions</small>
-   <strong id="totalTx">0</strong>
+   <small>Transfer Out (SIGMA)</small>
+   <strong id="totalTransferOut">0</strong>
+   <span>Wallet-to-Wallet Out</span>
+  </div>
+  <div class="card">
+   <small>Total Net Flow (SIGMA)</small>
+   <strong id="totalNetFlow">0</strong>
+   <span id="totalTx">0 transactions</span>
+  </div>
+  <div class="card">
+   <small>Wallet Balance (SIGMA)</small>
+   <strong id="walletBalance">0</strong>
+   <span>Live Contract balanceOf</span>
   </div>
  </div>
 
@@ -122,7 +140,7 @@ a{color:#60a5fa;text-decoration:none}
      <tr>
       <th>#</th>
       <th>Date &amp; Time</th>
-      <th>Type</th>
+      <th>Category</th>
       <th>SIGMA Amount</th>
       <th>Rate (USDT)</th>
       <th>USDT Value</th>
@@ -131,7 +149,7 @@ a{color:#60a5fa;text-decoration:none}
      </tr>
     </thead>
     <tbody id="historyBody">
-     <tr><td colspan="8" class="empty">Connect wallet and scan history</td></tr>
+     <tr><td colspan="8" class="empty">Connect wallet to auto-scan history</td></tr>
     </tbody>
    </table>
   </div>
@@ -148,7 +166,8 @@ const CONTRACT = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
 const CONTRACT_START_BLOCK = 85000998;
 
 const EVENT_SCAN_CHUNK = 10000;
-const EVENT_SCAN_WORKERS = 4;
+const EVENT_SCAN_WORKERS = 6;
+const TIMESTAMP_WORKERS = 10;
 
 const POLYGON_CHAIN_ID = "0x89";
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
@@ -181,9 +200,11 @@ let contract = null;
 
 let sigmaDecimals = 18;
 let usdtDecimals = 6;
+let liveBalanceNum = 0;
 
 let historyData = [];
 let isScanning = false;
+let autoScanEnabled = true;
 let walletListenersAttached = false;
 const blockTimestampCache = new Map();
 
@@ -204,8 +225,16 @@ function shortAddress(address){
  return address.slice(0, 6) + "..." + address.slice(-4);
 }
 
-function addressTopic(address){
- return ethers.zeroPadValue(ethers.getAddress(address), 32).toLowerCase();
+function formatNum(val){
+ const n = Number(val);
+ if(!Number.isFinite(n)) return "0";
+ return n.toLocaleString("en-US", { maximumFractionDigits: 6 });
+}
+
+function formatSignedNum(val){
+ const n = Number(val);
+ if(!Number.isFinite(n)) return "0";
+ return (n > 0 ? "+" : "") + n.toLocaleString("en-US", { maximumFractionDigits: 6 });
 }
 
 function formatDateTime(timestampSec){
@@ -218,6 +247,45 @@ function formatDateTime(timestampSec){
   minute: "2-digit",
   second: "2-digit"
  });
+}
+
+function getCacheKey(addr){
+ return "sigma6_tx_cache_" + CONTRACT.toLowerCase() + "_" + String(addr).toLowerCase();
+}
+
+function loadCachedHistory(addr){
+ try{
+  const raw = sessionStorage.getItem(getCacheKey(addr));
+  if(!raw) return null;
+  const parsed = JSON.parse(raw);
+  if(!parsed || !Array.isArray(parsed.items)) return null;
+  return {
+   lastScannedBlock: Number(parsed.lastScannedBlock) || (CONTRACT_START_BLOCK - 1),
+   items: parsed.items
+  };
+ }catch(e){
+  return null;
+ }
+}
+
+function saveCachedHistory(addr, lastScannedBlock, items){
+ try{
+  sessionStorage.setItem(getCacheKey(addr), JSON.stringify({
+   lastScannedBlock: Number(lastScannedBlock),
+   items
+  }));
+ }catch(e){
+  console.warn("Session cache write skipped:", e);
+ }
+}
+
+function toggleAutoScan(){
+ autoScanEnabled = !autoScanEnabled;
+ $("autoScanBtn").textContent = "Auto Scan: " + (autoScanEnabled ? "ON" : "OFF");
+ $("autoScanBtn").className = autoScanEnabled ? "secondary" : "amber";
+ if(autoScanEnabled && walletAddress && !isScanning){
+  startScan(false);
+ }
 }
 
 /* ================= WALLET CONNECTION ================= */
@@ -234,9 +302,11 @@ function attachWalletListeners(){
    provider = null;
    signer = null;
    contract = null;
+   liveBalanceNum = 0;
    historyData = [];
    $("connectBtn").textContent = "Connect Wallet";
    $("scanBtn").disabled = true;
+   $("rescanBtn").disabled = true;
    $("csvBtn").disabled = true;
    renderHistory();
    updateTotals();
@@ -262,7 +332,7 @@ async function initializeWallet(){
   if(accounts && accounts.length){
    await setupWallet(accounts[0]);
   }else{
-   setStatus("Wallet found. Click Connect Wallet.");
+   setStatus("Wallet found. Click Connect Wallet to auto-scan.");
   }
  }catch(error){
   setStatus("Wallet initialization failed: " + error.message);
@@ -318,6 +388,7 @@ async function setupWallet(address){
   if(network !== POLYGON_CHAIN_ID){
    setStatus("Please switch your wallet to Polygon Mainnet.");
    $("scanBtn").disabled = true;
+   $("rescanBtn").disabled = true;
    return;
   }
 
@@ -327,15 +398,31 @@ async function setupWallet(address){
   walletAddress = ethers.getAddress(address);
   contract = new ethers.Contract(CONTRACT, ABI, provider);
 
+  await readDecimals();
+  await refreshWalletBalance();
+
+  const cached = loadCachedHistory(walletAddress);
+  if(cached && cached.items.length){
+   historyData = cached.items;
+   renderHistory();
+   updateTotals();
+   $("csvBtn").disabled = false;
+  }
+
   setStatus("Connected: " + shortAddress(walletAddress) + " | Polygon Mainnet");
   $("connectBtn").textContent = "Wallet Connected";
   $("scanBtn").disabled = isScanning;
+  $("rescanBtn").disabled = isScanning;
+
+  if(autoScanEnabled && !isScanning){
+   await startScan(false);
+  }
  }catch(error){
   setStatus("Wallet setup failed: " + error.message);
  }
 }
 
-/* ================= DECIMALS ================= */
+/* ================= DECIMALS & LIVE BALANCE ================= */
 
 async function readDecimals(){
  const validDecimals = value =>
@@ -369,6 +456,21 @@ async function readDecimals(){
  }
 }
 
+async function refreshWalletBalance(){
+ if(!contract || !walletAddress){
+  liveBalanceNum = 0;
+  $("walletBalance").textContent = "0";
+  return;
+ }
+ try{
+  const rawBal = await contract.balanceOf(walletAddress);
+  liveBalanceNum = Number(ethers.formatUnits(rawBal, sigmaDecimals));
+  $("walletBalance").textContent = formatNum(liveBalanceNum);
+ }catch(e){
+  console.warn("balanceOf read failed:", e);
+ }
+}
+
 /* ================= BLOCK TIMESTAMPS ================= */
 
 async function getBlockTimestamp(blockNumber){
@@ -382,35 +484,45 @@ async function getBlockTimestamp(blockNumber){
   blockTimestampCache.set(bn, ts);
   return ts;
  }catch(e){
-  console.warn("Block timestamp fetch failed for block", bn, e);
   return 0;
  }
 }
 
 async function attachTimestamps(items){
- const uniqueBlocks = [...new Set(items.map(item => Number(item.blockNumber)))];
- let nextIndex = 0;
+ const missingBlocks = [
+  ...new Set(
+   items
+    .filter(item => !item.timestamp || item.timestamp === 0)
+    .map(item => Number(item.blockNumber))
+  )
+ ];
 
+ let nextIndex = 0;
  async function worker(){
-  while(nextIndex < uniqueBlocks.length){
-   const bn = uniqueBlocks[nextIndex++];
+  while(nextIndex < missingBlocks.length){
+   const bn = missingBlocks[nextIndex++];
    await getBlockTimestamp(bn);
   }
  }
 
  await Promise.all(
-  Array.from({ length: Math.min(6, uniqueBlocks.length) }, () => worker())
+  Array.from({ length: Math.min(TIMESTAMP_WORKERS, missingBlocks.length) }, () => worker())
  );
 
  for(const item of items){
-  item.timestamp = blockTimestampCache.get(Number(item.blockNumber)) || 0;
-  item.dateText = formatDateTime(item.timestamp);
+  const bn = Number(item.blockNumber);
+  if(blockTimestampCache.has(bn)){
+   item.timestamp = blockTimestampCache.get(bn) || 0;
+   item.dateText = formatDateTime(item.timestamp);
+  }else if(item.timestamp){
+   item.dateText = formatDateTime(item.timestamp);
+  }
  }
 }
 
-/* ================= SCAN HISTORY (TRANSFER LOGS) ================= */
+/* ================= FAST SCAN HISTORY (BUY, SELL & TRANSFER IN/OUT) ================= */
 
-async function startScan(){
+async function startScan(forceFullRescan = false){
  if(isScanning) return;
 
  if(!provider || !walletAddress){
@@ -420,15 +532,13 @@ async function startScan(){
 
  isScanning = true;
  $("scanBtn").disabled = true;
+ $("rescanBtn").disabled = true;
  $("csvBtn").disabled = true;
 
- historyData = [];
- renderHistory();
- updateTotals();
-
  try{
-  setProgress("Reading contract settings...", 0);
+  setProgress("Syncing contract settings & block range...", 0);
   await readDecimals();
+  await refreshWalletBalance();
 
   let currentRateNum = null;
   try{
@@ -444,10 +554,32 @@ async function startScan(){
    throw new Error("Latest block is before contract start block.");
   }
 
-  const totalBlocks = latestBlock - CONTRACT_START_BLOCK + 1;
+  const cached = !forceFullRescan ? loadCachedHistory(walletAddress) : null;
+  const startFromBlock = cached && cached.lastScannedBlock >= CONTRACT_START_BLOCK
+   ? Math.min(cached.lastScannedBlock + 1, latestBlock)
+   : CONTRACT_START_BLOCK;
+
+  let existingItems = cached && cached.lastScannedBlock >= CONTRACT_START_BLOCK
+   ? [...cached.items]
+   : [];
+
+  if(cached && cached.lastScannedBlock >= latestBlock && existingItems.length){
+   historyData = existingItems;
+   renderHistory();
+   updateTotals();
+   setProgress("Up to date from cache (" + historyData.length + " transactions).", 100);
+   $("scanDetails").textContent =
+    "Contract: " + CONTRACT +
+    " | Wallet: " + walletAddress +
+    " | Cached up to block " + latestBlock.toLocaleString();
+   $("csvBtn").disabled = historyData.length === 0;
+   return;
+  }
+
+  const totalBlocks = latestBlock - startFromBlock + 1;
   const chunks = [];
 
-  for(let from = CONTRACT_START_BLOCK; from <= latestBlock; from += EVENT_SCAN_CHUNK){
+  for(let from = startFromBlock; from <= latestBlock; from += EVENT_SCAN_CHUNK){
    chunks.push({
     from,
     to: Math.min(from + EVENT_SCAN_CHUNK - 1, latestBlock)
@@ -459,13 +591,11 @@ async function startScan(){
   let completedChunks = 0;
   let scanError = null;
 
-  const walletTopic = addressTopic(walletAddress);
-  const zeroTopic = addressTopic(ZERO_ADDRESS);
   const allLogs = [];
   const startedAt = Date.now();
 
   function updateScanProgress(){
-   const percent = (scannedBlocks / totalBlocks) * 100;
+   const percent = totalBlocks > 0 ? (scannedBlocks / totalBlocks) * 100 : 100;
    const elapsed = (Date.now() - startedAt) / 1000;
    const speed = elapsed > 0 ? scannedBlocks / elapsed : 0;
    const remaining = speed > 0 ? (totalBlocks - scannedBlocks) / speed : 0;
@@ -482,7 +612,7 @@ async function startScan(){
     " / " + chunks.length +
     " | Speed: " + Math.round(speed).toLocaleString() +
     " blocks/sec" +
-    " | Estimated time left: " + Math.ceil(remaining) + " sec";
+    " | ETA: " + Math.ceil(remaining) + " sec";
   }
 
   updateScanProgress();
@@ -495,22 +625,15 @@ async function startScan(){
     const { from, to } = chunks[index];
 
     try{
-     const [buyLogs, sellLogs] = await Promise.all([
-      provider.send("eth_getLogs", [{
-       address: CONTRACT,
-       fromBlock: ethers.toQuantity(from),
-       toBlock: ethers.toQuantity(to),
-       topics: [TRANSFER_TOPIC, zeroTopic, walletTopic]
-      }]),
-      provider.send("eth_getLogs", [{
-       address: CONTRACT,
-       fromBlock: ethers.toQuantity(from),
-       toBlock: ethers.toQuantity(to),
-       topics: [TRANSFER_TOPIC, walletTopic, zeroTopic]
-      }])
-     ]);
+     // Single Transfer log request per chunk for fast scanning
+     const logs = await provider.send("eth_getLogs", [{
+      address: CONTRACT,
+      fromBlock: ethers.toQuantity(from),
+      toBlock: ethers.toQuantity(to),
+      topics: [TRANSFER_TOPIC]
+     }]);
 
-     allLogs.push(...buyLogs, ...sellLogs);
+     allLogs.push(...logs);
      scannedBlocks += (to - from + 1);
      completedChunks++;
      updateScanProgress();
@@ -533,7 +656,7 @@ async function startScan(){
 
   if(scanError) throw scanError;
 
-  setProgress("Loading transaction dates...", 97);
+  setProgress("Parsing & loading dates...", 98);
 
   const uniqueLogs = new Map();
   for(const log of allLogs){
@@ -541,7 +664,7 @@ async function startScan(){
    uniqueLogs.set(key, log);
   }
 
-  const parsedEvents = [];
+  const newEvents = [];
   const targetWallet = walletAddress.toLowerCase();
 
   for(const log of uniqueLogs.values()){
@@ -556,11 +679,17 @@ async function startScan(){
     const fromAddr = String(parsed.args.from).toLowerCase();
     const toAddr = String(parsed.args.to).toLowerCase();
 
-    let txType = null;
+    if(fromAddr === targetWallet && toAddr === targetWallet) continue;
+
+    let category = null;
     if(fromAddr === ZERO_ADDRESS && toAddr === targetWallet){
-     txType = "Buy";
+     category = "Buy";
     }else if(fromAddr === targetWallet && toAddr === ZERO_ADDRESS){
-     txType = "Sell";
+     category = "Sell";
+    }else if(toAddr === targetWallet){
+     category = "Transfer In";
+    }else if(fromAddr === targetWallet){
+     category = "Transfer Out";
     }else{
      continue;
     }
@@ -573,8 +702,8 @@ async function startScan(){
      ? (sigmaAmountNum * currentRateNum).toFixed(6) + " USDT"
      : "—";
 
-    parsedEvents.push({
-     type: txType,
+    newEvents.push({
+     category,
      amount: sigmaAmountStr,
      amountNum: sigmaAmountNum,
      rate: rateDisplay,
@@ -590,23 +719,31 @@ async function startScan(){
    }
   }
 
-  await attachTimestamps(parsedEvents);
+  const mergedMap = new Map();
+  for(const item of [...existingItems, ...newEvents]){
+   const key = String(item.transactionHash).toLowerCase() + ":" + String(Number(item.logIndex ?? 0));
+   mergedMap.set(key, item);
+  }
 
-  parsedEvents.sort((a, b) => (b.blockNumber - a.blockNumber) || (b.logIndex - a.logIndex));
-  historyData = parsedEvents;
+  const mergedList = [...mergedMap.values()];
+  await attachTimestamps(mergedList);
+  mergedList.sort((a, b) => (b.blockNumber - a.blockNumber) || (b.logIndex - a.logIndex));
+
+  historyData = mergedList;
+  saveCachedHistory(walletAddress, latestBlock, historyData);
 
   renderHistory();
   updateTotals();
 
   setProgress(
-   "Scan completed successfully. " + historyData.length + " Buy/Sell transactions found.",
+   "Scan completed (" + historyData.length + " transactions).",
    100
   );
 
   $("scanDetails").textContent =
    "Contract: " + CONTRACT +
    " | Wallet: " + walletAddress +
-   " | Blocks: " + CONTRACT_START_BLOCK.toLocaleString() + " - " + latestBlock.toLocaleString();
+   " | Synced up to block " + latestBlock.toLocaleString();
 
   $("csvBtn").disabled = historyData.length === 0;
  }catch(error){
@@ -617,15 +754,17 @@ async function startScan(){
  }finally{
   isScanning = false;
   $("scanBtn").disabled = !walletAddress;
+  $("rescanBtn").disabled = !walletAddress;
  }
 }
 
 /* ================= RENDER HISTORY ================= */
 
-function formatNumber(value){
- const number = Number(value);
- if(!Number.isFinite(number)) return value;
- return number.toLocaleString("en-US", { maximumFractionDigits: 6 });
+function getCategoryClass(category){
+ if(category === "Buy") return "buy";
+ if(category === "Sell") return "sell";
+ if(category === "Transfer In") return "tin";
+ return "tout";
 }
 
 function renderHistory(){
@@ -637,13 +776,13 @@ function renderHistory(){
  }
 
  body.innerHTML = historyData.map((item, index) => {
-  const isBuy = item.type === "Buy";
+  const isPositive = item.category === "Buy" || item.category === "Transfer In";
   return `
    <tr>
     <td>${index + 1}</td>
     <td>${item.dateText || "—"}</td>
-    <td class="${isBuy ? "buy" : "sell"}">${item.type}</td>
-    <td>${formatNumber(item.amount)}</td>
+    <td class="${getCategoryClass(item.category)}">${item.category}</td>
+    <td style="font-weight:bold;color:${isPositive ? "#34d399" : "#fb7185"}">${isPositive ? "+" : "-"}${formatNum(item.amount)}</td>
     <td>${item.rate}</td>
     <td>${item.usdt}</td>
     <td>${item.blockNumber.toLocaleString()}</td>
@@ -657,26 +796,40 @@ function renderHistory(){
  }).join("");
 }
 
-/* ================= TOTALS (BUY / SELL / NET) ================= */
+/* ================= SEPARATE TOTALS (BUY/SELL, TRANSFER IN/OUT & TOTAL) ================= */
 
 function updateTotals(){
  let buy = 0;
  let sell = 0;
+ let transferIn = 0;
+ let transferOut = 0;
 
  for(const item of historyData){
   const amt = Number(item.amountNum ?? item.amount);
   if(!Number.isFinite(amt)) continue;
 
-  if(item.type === "Buy") buy += amt;
-  if(item.type === "Sell") sell += amt;
+  if(item.category === "Buy") buy += amt;
+  else if(item.category === "Sell") sell += amt;
+  else if(item.category === "Transfer In") transferIn += amt;
+  else if(item.category === "Transfer Out") transferOut += amt;
  }
 
- const net = buy - sell;
+ const netBuySell = buy - sell;
+ const netTransfer = transferIn - transferOut;
+ const totalNetFlow = netBuySell + netTransfer;
 
- $("totalBuy").textContent = buy.toLocaleString("en-US", { maximumFractionDigits: 6 });
- $("totalSell").textContent = sell.toLocaleString("en-US", { maximumFractionDigits: 6 });
- $("netSigma").textContent = (net > 0 ? "+" : "") + net.toLocaleString("en-US", { maximumFractionDigits: 6 });
- $("totalTx").textContent = historyData.length.toLocaleString();
+ $("totalBuy").textContent = formatNum(buy);
+ $("totalSell").textContent = formatNum(sell);
+ $("netBuySell").textContent = "Net Buy/Sell: " + formatSignedNum(netBuySell);
+
+ $("totalTransferIn").textContent = formatNum(transferIn);
+ $("totalTransferOut").textContent = formatNum(transferOut);
+ $("netTransfer").textContent = "Net Transfer: " + formatSignedNum(netTransfer);
+
+ $("totalNetFlow").textContent = formatSignedNum(totalNetFlow);
+ $("totalNetFlow").style.color = totalNetFlow >= 0 ? "#34d399" : "#fb7185";
+ $("totalTx").textContent = historyData.length.toLocaleString() + " transactions";
+ $("walletBalance").textContent = formatNum(liveBalanceNum);
 }
 
 /* ================= SAFE CSV DOWNLOAD ================= */
@@ -685,13 +838,13 @@ function downloadCSV(){
  if(!historyData.length) return;
 
  const rows = [
-  ["Date & Time", "Type", "SIGMA Amount", "Rate USDT", "USDT Value", "Block", "Transaction Hash"]
+  ["Date & Time", "Category", "SIGMA Amount", "Rate USDT", "USDT Value", "Block", "Transaction Hash"]
  ];
 
  historyData.forEach(item => {
   rows.push([
    item.dateText || "",
-   item.type,
+   item.category,
    item.amount,
    item.rate,
    item.usdt,
@@ -709,7 +862,7 @@ function downloadCSV(){
  const a = document.createElement("a");
 
  a.href = url;
- a.download = "Sigma_Buy_Sell_History.csv";
+ a.download = "Sigma_Buy_Sell_Transfer_History.csv";
  document.body.appendChild(a);
  a.click();
  a.remove();
