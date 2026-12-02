@@ -257,7 +257,7 @@ tr:hover td{background:rgba(255,255,255,.04)}
 }
 .progress-fill{
  height:100%;width:0;background:var(--primary);
- transition:width .2s
+ transition:width .15s linear
 }
 
 /* TABS */
@@ -441,7 +441,8 @@ tr:hover td{background:rgba(255,255,255,.04)}
 
  <div class="nav-container">
   <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
-  <button class="nav-btn" onclick="loadPriceHistory(true)"><i class="fas fa-sync-alt"></i> Refresh Data</button>
+  <button class="nav-btn" onclick="loadPriceHistory(false)"><i class="fas fa-sync-alt"></i> Sync New Blocks</button>
+  <button class="nav-btn" onclick="loadPriceHistory(true)"><i class="fas fa-rotate"></i> Full Rescan</button>
   <button class="nav-btn" onclick="exportData()"><i class="fas fa-download"></i> Export CSV</button>
   <button class="nav-btn" onclick="clearFilters()"><i class="fas fa-times"></i> Clear Filters</button>
  </div>
@@ -627,8 +628,8 @@ tr:hover td{background:rgba(255,255,255,.04)}
 /* CONFIGURATION */
 const SIGMA_ADDRESS = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
 const START_BLOCK = 85000998;
-const EVENT_SCAN_CHUNK = 2500;
-const EVENT_SCAN_WORKERS = 1; // Sequential single worker for Trust Wallet & TokenPocket WebViews
+const EVENT_SCAN_CHUNK = 8000;
+const EVENT_SCAN_WORKERS = 2;
 const POLYGON_CHAIN_ID = "0x89";
 const CACHE_KEY = "sigma_price_history_cache_v1";
 
@@ -671,13 +672,14 @@ let athTimestamp = 0;
 let atlRecord = null;
 let isLoading = false;
 let activeTab = "daily";
+let lastStatusPaintAt = 0;
 
 let monthlyPriceChart = null;
 let monthlyChangeChart = null;
 
 function $(id) { return document.getElementById(id); }
 
-function withTimeout(promise, ms = 7000, label = "RPC timeout") {
+function withTimeout(promise, ms = 6500, label = "RPC timeout") {
  return Promise.race([
   promise,
   new Promise((_, reject) => setTimeout(() => reject(new Error(label)), ms))
@@ -690,7 +692,12 @@ function escapeHTML(value) {
  })[c]);
 }
 
-function setStatus(message, percent = null) {
+function setStatus(message, percent = null, forcePaint = false) {
+ const now = Date.now();
+ if (!forcePaint && percent !== null && percent < 100 && (now - lastStatusPaintAt) < 250) {
+  return;
+ }
+ lastStatusPaintAt = now;
  const status = $("scan-status");
  if (status && status.firstChild) status.firstChild.textContent = message;
  if (percent !== null && $("progress-fill")) {
@@ -756,12 +763,12 @@ function showMonthlyMessage(message, icon = "fa-info-circle") {
 function createParticles() {
  const container = $("particles");
  if (!container) return;
- for (let i = 0; i < 20; i++) {
+ for (let i = 0; i < 14; i++) {
   const particle = document.createElement("div");
   particle.className = "particle";
   particle.style.left = Math.random() * 100 + "%";
-  particle.style.animationDuration = 15 + Math.random() * 20 + "s";
-  particle.style.animationDelay = Math.random() * 20 + "s";
+  particle.style.animationDuration = 16 + Math.random() * 18 + "s";
+  particle.style.animationDelay = Math.random() * 16 + "s";
   container.appendChild(particle);
  }
 }
@@ -790,14 +797,14 @@ function saveCache(data) {
  }
 }
 
-/* FAST RPC INITIALIZATION (PUBLIC RPC FIRST FOR TRUST WALLET & TOKENPOCKET) */
+/* FAST RPC INITIALIZATION */
 async function getFastProvider(forceReset = false) {
  if (readProvider && !forceReset) return readProvider;
 
  for (const url of FAST_RPCS) {
   try {
    const p = new ethers.JsonRpcProvider(url, 137, { staticNetwork: true });
-   const blkNum = await withTimeout(p.getBlockNumber(), 4000);
+   const blkNum = await withTimeout(p.getBlockNumber(), 3500);
    if (Number(blkNum) > 0) {
     readProvider = p;
     return readProvider;
@@ -808,7 +815,7 @@ async function getFastProvider(forceReset = false) {
  if (window.ethereum) {
   try {
    const wp = new ethers.BrowserProvider(window.ethereum);
-   const blkNum = await withTimeout(wp.getBlockNumber(), 4000);
+   const blkNum = await withTimeout(wp.getBlockNumber(), 3500);
    if (Number(blkNum) > 0) {
     readProvider = wp;
     return readProvider;
@@ -877,7 +884,7 @@ function renderMonthlyCharts() {
    responsive: true,
    maintainAspectRatio: false,
    interaction: { mode: "index", intersect: false },
-   animation: { duration: 600, easing: "easeOutQuart" },
+   animation: { duration: 500, easing: "easeOutQuart" },
    plugins: {
     legend: { position: "bottom", labels: { color: "#c4d0df", usePointStyle: true, pointStyle: "circle", padding: 22, font: { family: "Inter", size: 11, weight: "600" } } },
     tooltip: { backgroundColor: "rgba(8,13,23,.96)", titleColor: "#00ffcc", bodyColor: "#ffffff", borderColor: "rgba(0,255,204,.4)", borderWidth: 1, padding: 13, displayColors: true, callbacks: { label: ctx => ctx.dataset.label + ": " + Number(ctx.parsed.y).toFixed(6) + " USDT" } }
@@ -902,7 +909,7 @@ function renderMonthlyCharts() {
   options: {
    responsive: true,
    maintainAspectRatio: false,
-   animation: { duration: 600, easing: "easeOutQuart" },
+   animation: { duration: 500, easing: "easeOutQuart" },
    plugins: {
     legend: { display: false },
     tooltip: { backgroundColor: "rgba(8,13,23,.96)", titleColor: "#00ffcc", bodyColor: "#ffffff", borderColor: "rgba(0,255,204,.4)", borderWidth: 1, padding: 13, callbacks: { label: ctx => { const v = Number(ctx.parsed.y); return "Monthly Change: " + (v > 0 ? "+" : "") + v.toFixed(2) + "%"; } } }
@@ -937,7 +944,7 @@ async function connectWallet() {
   await setupWallet(accounts[0]);
  } catch (error) {
   console.error(error);
-  setStatus("Wallet connection notice: " + error.message);
+  setStatus("Wallet connection notice: " + error.message, null, true);
  }
 }
 
@@ -983,17 +990,17 @@ async function autoConnect() {
 
 async function readDecimals() {
  const valid = value => Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 80;
- try { const value = Number(await withTimeout(contract.USDT_DECIMALS(), 3500)); if (valid(value)) { usdtDecimals = value; return; } } catch (e) {}
+ try { const value = Number(await withTimeout(contract.USDT_DECIMALS(), 3000)); if (valid(value)) { usdtDecimals = value; return; } } catch (e) {}
  try {
-  const tokenAddress = await withTimeout(contract.usdt(), 3500);
+  const tokenAddress = await withTimeout(contract.usdt(), 3000);
   const token = new ethers.Contract(tokenAddress, ERC20_ABI, readProvider);
-  const value = Number(await withTimeout(token.decimals(), 3500));
+  const value = Number(await withTimeout(token.decimals(), 3000));
   if (valid(value)) { usdtDecimals = value; return; }
  } catch (e) {}
  usdtDecimals = 6;
 }
 
-/* INCREMENTAL BLOCK SCANNER */
+/* FAST INCREMENTAL BLOCK SCANNER */
 async function scanEventsRange(fromBlock, toBlock) {
  if (fromBlock > toBlock) return [];
 
@@ -1003,17 +1010,18 @@ async function scanEventsRange(fromBlock, toBlock) {
   chunks.push({ from, to: Math.min(from + EVENT_SCAN_CHUNK - 1, toBlock) });
  }
 
- let nextChunk = 0, scannedBlocks = 0, completedChunks = 0;
+ let nextChunk = 0, scannedBlocks = 0;
  const allLogs = [];
  const startedAt = Date.now();
 
- function updateProgress() {
+ function updateProgress(force = false) {
   const percent = (scannedBlocks / totalBlocks) * 100;
   const elapsed = (Date.now() - startedAt) / 1000;
   const speed = elapsed > 0 ? scannedBlocks / elapsed : 0;
   setStatus(
    `Syncing blocks: ${scannedBlocks.toLocaleString()} / ${totalBlocks.toLocaleString()} | Speed: ${Math.round(speed).toLocaleString()} blocks/sec`,
-   percent
+   percent,
+   force
   );
  }
 
@@ -1033,26 +1041,26 @@ async function scanEventsRange(fromBlock, toBlock) {
       fromBlock: ethers.toQuantity(subFrom),
       toBlock: ethers.toQuantity(subTo),
       topics: [[BUY_TOPIC, SELL_TOPIC, ATH_TOPIC]]
-     }]), 7000, "getLogs timeout");
+     }]), 6500, "getLogs timeout");
      allLogs.push(...logs);
      scannedBlocks += (subTo - subFrom + 1);
      subFrom = subTo + 1;
     } catch (err) {
-     if (step <= 500) {
+     if (step <= 1000) {
       console.warn(`Skipped chunk ${subFrom}-${subTo}:`, err.message);
       scannedBlocks += (subTo - subFrom + 1);
       subFrom = subTo + 1;
      } else {
-      step = Math.max(500, Math.floor(step / 2));
+      step = Math.max(1000, Math.floor(step / 2));
      }
     }
    }
-   completedChunks++;
-   updateProgress();
+   updateProgress(false);
   }
  };
 
  await Promise.all(Array.from({ length: Math.min(EVENT_SCAN_WORKERS, chunks.length) }, () => worker()));
+ updateProgress(true);
  return allLogs;
 }
 
@@ -1063,20 +1071,20 @@ async function getBlockDatesBatch(logs) {
  if (!blockNumbers.length) return dateMap;
 
  let next = 0;
- const CONCURRENCY = 2;
+ const CONCURRENCY = 4;
 
  const worker = async () => {
   while (next < blockNumbers.length) {
    const bn = blockNumbers[next++];
    for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-     const blk = await withTimeout(readProvider.getBlock(bn), 5000, "getBlock timeout");
+     const blk = await withTimeout(readProvider.getBlock(bn), 4500, "getBlock timeout");
      if (blk && blk.timestamp != null) {
       dateMap.set(bn, Number(blk.timestamp) * 1000);
       break;
      }
     } catch (e) {
-     await new Promise(r => setTimeout(r, 150 * attempt));
+     await new Promise(r => setTimeout(r, 120 * attempt));
     }
    }
   }
@@ -1428,11 +1436,11 @@ function renderAllUI() {
 
 async function loadPriceHistory(forceFullRescan = false) {
  if (isLoading) {
-  setStatus("Scan already running, please wait...");
+  setStatus("Scan already running, please wait...", null, true);
   return;
  }
  isLoading = true;
- setStatus(forceFullRescan ? "Refreshing & scanning blocks..." : "Checking cache & RPC...", 5);
+ setStatus(forceFullRescan ? "Full rescan started..." : "Checking local cache & syncing...", 5, true);
 
  try {
   if (forceFullRescan) {
@@ -1459,7 +1467,7 @@ async function loadPriceHistory(forceFullRescan = false) {
    priceHistory = fillContinuousDailyHistory(dailyMap);
    buildMonthlyHistory();
    renderAllUI();
-   setStatus("Loaded from cache. Syncing new blocks...", 40);
+   setStatus("Instant cache loaded. Checking new blocks...", 40, true);
   } else {
    showTableMessage("Scanning Sigma blockchain...", "fa-spinner fa-spin");
    showMonthlyMessage("Scanning Sigma blockchain...", "fa-spinner fa-spin");
@@ -1468,24 +1476,24 @@ async function loadPriceHistory(forceFullRescan = false) {
   await readDecimals();
 
   try {
-   const rateBN = await withTimeout(contract.getCurrentBuyRate(), 4000);
+   const rateBN = await withTimeout(contract.getCurrentBuyRate(), 3500);
    currentBuyRate = Number(ethers.formatUnits(rateBN, usdtDecimals));
    $("current-price").textContent = formatPrice(currentBuyRate) + " USDT";
    $("current-price-inr").textContent = "≈ ₹" + (currentBuyRate * INR_RATE).toFixed(2);
   } catch (e) {}
 
   try {
-   const athBN = await withTimeout(contract.allTimeHigh(), 4000);
+   const athBN = await withTimeout(contract.allTimeHigh(), 3500);
    const contractATH = Number(ethers.formatUnits(athBN, usdtDecimals));
    if (contractATH > 0) athValue = contractATH;
   } catch (e) {}
 
-  const latestBlock = Number(await withTimeout(readProvider.getBlockNumber(), 5000, "getBlockNumber timeout"));
+  const latestBlock = Number(await withTimeout(readProvider.getBlockNumber(), 4500, "getBlockNumber timeout"));
 
   if (scanFrom <= latestBlock) {
    const newLogs = await scanEventsRange(scanFrom, latestBlock);
    if (newLogs.length > 0) {
-    setStatus(`Processing ${newLogs.length} events...`, 85);
+    setStatus(`Processing ${newLogs.length} events...`, 85, true);
     const dateMap = await getBlockDatesBatch(newLogs);
     const merged = mergeEventsIntoState(newLogs, dateMap, dailyMap, cachedATH, cachedATL);
     cachedATH = merged.latestATH;
@@ -1517,7 +1525,8 @@ async function loadPriceHistory(forceFullRescan = false) {
 
   setStatus(
    `Synced up to block #${latestBlock.toLocaleString()} • ${priceHistory.length} daily & ${monthlyHistory.length} monthly records ready.`,
-   100
+   100,
+   true
   );
  } catch (error) {
   console.error("Price history error:", error);
@@ -1526,7 +1535,7 @@ async function loadPriceHistory(forceFullRescan = false) {
    showMonthlyMessage(error.message, "fa-exclamation-triangle");
    showChartEmpty("Chart data unavailable due to scan error.");
   }
-  setStatus("Sync notice: " + error.message);
+  setStatus("Sync notice: " + error.message, null, true);
  } finally {
   isLoading = false;
  }
