@@ -152,7 +152,7 @@ a{color:#60a5fa;text-decoration:none}
       <th>Date &amp; Time</th>
       <th>Category</th>
       <th>SIGMA Amount</th>
-      <th>Rate (USDT)</th>
+      <th>Sigma Price</th>
       <th>USDT Value</th>
       <th>Block</th>
       <th>Transaction</th>
@@ -190,6 +190,7 @@ const ABI = [
  "function usdt() view returns (address)",
  "function balanceOf(address) view returns (uint256)",
  "function getCurrentBuyRate() view returns (uint256)",
+ "function getSellPrice() view returns (uint256)",
  "function getCurrentSellRate() view returns (uint256)",
  "function getSellRate() view returns (uint256)",
  "function sellRate() view returns (uint256)",
@@ -481,7 +482,7 @@ async function readSigmaRates(){
   buyRateNum = null;
  }
 
- const sellGetters = ["getCurrentSellRate", "getSellRate", "sellRate"];
+ const sellGetters = ["getSellPrice", "getCurrentSellRate", "getSellRate", "sellRate"];
  for(const fn of sellGetters){
   if(typeof contract[fn] !== "function") continue;
   try{
@@ -731,7 +732,7 @@ async function startScan(forceFullRescan = false){
     const sigmaAmountStr = ethers.formatUnits(parsed.args.value, sigmaDecimals);
     const sigmaAmountNum = Number(sigmaAmountStr);
 
-    const activeRate = category === "Sell" ? sellRateNum : buyRateNum;
+    const activeRate = category === "Sell" ? sellRateNum : category === "Buy" ? buyRateNum : buyRateNum;
     const rateDisplay = activeRate !== null ? activeRate.toFixed(6) : "—";
     const usdtDisplay = activeRate !== null
      ? (sigmaAmountNum * activeRate).toFixed(6) + " USDT"
@@ -915,7 +916,7 @@ function downloadCSV(){
  if(!historyData.length) return;
 
  const rows = [
-  ["Date & Time", "Category", "SIGMA Amount", "Rate USDT", "USDT Value", "Block", "Transaction Hash"]
+  ["Date & Time", "Category", "SIGMA Amount", "Sigma Price", "USDT Value", "Block", "Transaction Hash"]
  ];
 
  historyData.forEach(item => {
