@@ -1,0 +1,573 @@
+{
+  "address": "0xaF215838d156F7d348A6d56cA962cbC680A2153F",
+  "lastBlock": 98353038,
+  "updatedAt": "2026-12-02T18:11:17.350Z",
+  "daily": [
+    {
+      "tsMs": 1775150147000,
+      "dateKey": "2026-04-02",
+      "buyRate": 0.43929999999999997,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1775228783000,
+      "dateKey": "2026-04-03",
+      "buyRate": 0.45089999999999997,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1775466081000,
+      "dateKey": "2026-04-06",
+      "buyRate": 0.4507,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1775654961000,
+      "dateKey": "2026-04-08",
+      "buyRate": 0.5229,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1775827741000,
+      "dateKey": "2026-04-10",
+      "buyRate": 0.6161,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1775727095000,
+      "dateKey": "2026-04-09",
+      "buyRate": 0.5757,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1775901679000,
+      "dateKey": "2026-04-11",
+      "buyRate": 0.5111,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776002647000,
+      "dateKey": "2026-04-12",
+      "buyRate": 0.5298999999999999,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776078189000,
+      "dateKey": "2026-04-13",
+      "buyRate": 0.5487,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776183919000,
+      "dateKey": "2026-04-14",
+      "buyRate": 0.5893,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776223428000,
+      "dateKey": "2026-04-15",
+      "buyRate": 0.5659,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776332574000,
+      "dateKey": "2026-04-16",
+      "buyRate": 0.5581,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776522578000,
+      "dateKey": "2026-04-18",
+      "buyRate": 0.6387,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776452264000,
+      "dateKey": "2026-04-17",
+      "buyRate": 0.5619,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776573306000,
+      "dateKey": "2026-04-19",
+      "buyRate": 0.6687,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776659718000,
+      "dateKey": "2026-04-20",
+      "buyRate": 0.6163,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776761940000,
+      "dateKey": "2026-04-21",
+      "buyRate": 0.6285,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776852170000,
+      "dateKey": "2026-04-22",
+      "buyRate": 0.6181,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1776941556000,
+      "dateKey": "2026-04-23",
+      "buyRate": 0.6923,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777032216000,
+      "dateKey": "2026-04-24",
+      "buyRate": 0.6975,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777142412000,
+      "dateKey": "2026-04-25",
+      "buyRate": 0.7629,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777209136000,
+      "dateKey": "2026-04-26",
+      "buyRate": 0.7635,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777256166000,
+      "dateKey": "2026-04-27",
+      "buyRate": 0.7500999999999999,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777370896000,
+      "dateKey": "2026-04-28",
+      "buyRate": 0.7335,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777452996000,
+      "dateKey": "2026-04-29",
+      "buyRate": 0.7848999999999999,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777511008000,
+      "dateKey": "2026-04-30",
+      "buyRate": 0.7781,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777627616000,
+      "dateKey": "2026-05-01",
+      "buyRate": 0.7428999999999999,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777706288000,
+      "dateKey": "2026-05-02",
+      "buyRate": 0.7457,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777877358000,
+      "dateKey": "2026-05-04",
+      "buyRate": 0.7381,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1777990314000,
+      "dateKey": "2026-05-05",
+      "buyRate": 0.6993,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1778173752000,
+      "dateKey": "2026-05-07",
+      "buyRate": 0.7183,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1778235834000,
+      "dateKey": "2026-05-08",
+      "buyRate": 0.7233,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1778302207000,
+      "dateKey": "2026-05-09",
+      "buyRate": 0.7261,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1778493363000,
+      "dateKey": "2026-05-11",
+      "buyRate": 0.7263,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1779045400000,
+      "dateKey": "2026-05-17",
+      "buyRate": 0.7425,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1779178379000,
+      "dateKey": "2026-05-19",
+      "buyRate": 0.7495,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1779369465000,
+      "dateKey": "2026-05-21",
+      "buyRate": 0.7579,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1779875330000,
+      "dateKey": "2026-05-27",
+      "buyRate": 0.7633,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1779982918000,
+      "dateKey": "2026-05-28",
+      "buyRate": 0.8093,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1780221375000,
+      "dateKey": "2026-05-31",
+      "buyRate": 0.8161,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1780298062000,
+      "dateKey": "2026-06-01",
+      "buyRate": 0.8201,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1780411190000,
+      "dateKey": "2026-06-02",
+      "buyRate": 0.8227,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1780643793000,
+      "dateKey": "2026-06-05",
+      "buyRate": 0.8190999999999999,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1780990749000,
+      "dateKey": "2026-06-09",
+      "buyRate": 0.8107,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1781099055000,
+      "dateKey": "2026-06-10",
+      "buyRate": 0.8151,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1781171188000,
+      "dateKey": "2026-06-11",
+      "buyRate": 0.8153,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1781424810000,
+      "dateKey": "2026-06-14",
+      "buyRate": 0.8175,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1781548078000,
+      "dateKey": "2026-06-15",
+      "buyRate": 0.8219,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1781630582000,
+      "dateKey": "2026-06-16",
+      "buyRate": 0.8047,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1781712151000,
+      "dateKey": "2026-06-17",
+      "buyRate": 0.8087,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1781882791000,
+      "dateKey": "2026-06-19",
+      "buyRate": 0.8129,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1781959450000,
+      "dateKey": "2026-06-20",
+      "buyRate": 0.8432999999999999,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1782041554000,
+      "dateKey": "2026-06-21",
+      "buyRate": 0.8481,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1782138007000,
+      "dateKey": "2026-06-22",
+      "buyRate": 0.8509,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1782214522000,
+      "dateKey": "2026-06-23",
+      "buyRate": 0.8495,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1782439831000,
+      "dateKey": "2026-06-26",
+      "buyRate": 0.8497,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1783055404000,
+      "dateKey": "2026-07-03",
+      "buyRate": 0.8541,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1783167362000,
+      "dateKey": "2026-07-04",
+      "buyRate": 0.8469,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1783274987000,
+      "dateKey": "2026-07-05",
+      "buyRate": 0.8733,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1783341113000,
+      "dateKey": "2026-07-06",
+      "buyRate": 0.8767,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1783413239000,
+      "dateKey": "2026-07-07",
+      "buyRate": 0.8843,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1783607810000,
+      "dateKey": "2026-07-09",
+      "buyRate": 0.8887,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1783769719000,
+      "dateKey": "2026-07-11",
+      "buyRate": 0.9011,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1783854619000,
+      "dateKey": "2026-07-12",
+      "buyRate": 0.9031,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1783957735000,
+      "dateKey": "2026-07-13",
+      "buyRate": 0.9031,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1784011661000,
+      "dateKey": "2026-07-14",
+      "buyRate": 0.9045,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1784196529000,
+      "dateKey": "2026-07-16",
+      "buyRate": 0.9050999999999999,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1784441943000,
+      "dateKey": "2026-07-19",
+      "buyRate": 0.8995,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1784552059000,
+      "dateKey": "2026-07-20",
+      "buyRate": 0.8983,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1784664207000,
+      "dateKey": "2026-07-21",
+      "buyRate": 0.9005,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1784727082000,
+      "dateKey": "2026-07-22",
+      "buyRate": 0.9137,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1784801904000,
+      "dateKey": "2026-07-23",
+      "buyRate": 0.9117,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1784907460000,
+      "dateKey": "2026-07-24",
+      "buyRate": 0.9119,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1784986720000,
+      "dateKey": "2026-07-25",
+      "buyRate": 0.9059,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1785750869000,
+      "dateKey": "2026-08-03",
+      "buyRate": 0.9035000000000001,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1786086709000,
+      "dateKey": "2026-08-07",
+      "buyRate": 0.9049,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1786608291000,
+      "dateKey": "2026-08-13",
+      "buyRate": 0.9053,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1786687090000,
+      "dateKey": "2026-08-14",
+      "buyRate": 0.9049,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1787453538000,
+      "dateKey": "2026-08-23",
+      "buyRate": 0.9047,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1787568235000,
+      "dateKey": "2026-08-24",
+      "buyRate": 0.9089,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1787648380000,
+      "dateKey": "2026-08-25",
+      "buyRate": 0.9087,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1787863612000,
+      "dateKey": "2026-08-27",
+      "buyRate": 0.9053,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1792072985000,
+      "dateKey": "2026-10-15",
+      "buyRate": 0.9067,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1792145290000,
+      "dateKey": "2026-10-16",
+      "buyRate": 0.9063,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1792244159000,
+      "dateKey": "2026-10-17",
+      "buyRate": 0.9078999999999999,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1792291662000,
+      "dateKey": "2026-10-18",
+      "buyRate": 0.9045,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1793430054000,
+      "dateKey": "2026-10-31",
+      "buyRate": 0.9043,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1793534967000,
+      "dateKey": "2026-11-01",
+      "buyRate": 0.9157,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1793872533000,
+      "dateKey": "2026-11-05",
+      "buyRate": 0.9158999999999999,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1793967699000,
+      "dateKey": "2026-11-06",
+      "buyRate": 0.9155,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1794166167000,
+      "dateKey": "2026-11-08",
+      "buyRate": 0.9149,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1794838027000,
+      "dateKey": "2026-11-16",
+      "buyRate": 0.9125,
+      "carriedForward": false
+    },
+    {
+      "tsMs": 1796110920000,
+      "dateKey": "2026-12-01",
+      "buyRate": 0.9122999999999999,
+      "carriedForward": false
+    }
+  ],
+  "ath": {
+    "timestamp": 1793534967,
+    "value": 0.9159
+  },
+  "atl": {
+    "buyRate": 0.4315,
+    "tsMs": 1775123755000
+  }
+}
