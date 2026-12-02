@@ -443,6 +443,7 @@ tr:hover td{background:rgba(255,255,255,.04)}
   <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
   <button class="nav-btn" onclick="loadPriceHistory(false)"><i class="fas fa-sync-alt"></i> Sync New Blocks</button>
   <button class="nav-btn" onclick="loadPriceHistory(true)"><i class="fas fa-rotate"></i> Full Rescan</button>
+  <button class="nav-btn" onclick="exportSnapshotJSON()"><i class="fas fa-code"></i> Save Snapshot JSON</button>
   <button class="nav-btn" onclick="exportData()"><i class="fas fa-download"></i> Export CSV</button>
   <button class="nav-btn" onclick="clearFilters()"><i class="fas fa-times"></i> Clear Filters</button>
  </div>
@@ -453,7 +454,7 @@ tr:hover td{background:rgba(255,255,255,.04)}
  </div>
 
  <div id="scan-status" class="scan-status">
-  Initializing fast price scanner...
+  Loading instant snapshot & cache...
   <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
  </div>
 
@@ -617,7 +618,7 @@ tr:hover td{background:rgba(255,255,255,.04)}
  </div>
 
  <div class="footer">
-  <p><i class="fas fa-chart-line"></i> Price history based on Buy/Sell events from Sigma blockchain contract from deployment block</p>
+  <p><i class="fas fa-chart-line"></i> Instant snapshot + incremental Polygon blockchain sync from deployment block</p>
   <p style="margin-top:8px">Polygon Mainnet · SIGMA SIX</p>
  </div>
 </div>
@@ -628,6 +629,7 @@ tr:hover td{background:rgba(255,255,255,.04)}
 /* CONFIGURATION */
 const SIGMA_ADDRESS = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
 const START_BLOCK = 85000998;
+const SNAPSHOT_URL = "./price-history.json";
 const EVENT_SCAN_CHUNK = 8000;
 const EVENT_SCAN_WORKERS = 2;
 const POLYGON_CHAIN_ID = "0x89";
@@ -673,6 +675,10 @@ let atlRecord = null;
 let isLoading = false;
 let activeTab = "daily";
 let lastStatusPaintAt = 0;
+let latestSyncedBlock = START_BLOCK;
+let rawDailyMap = new Map();
+let currentATHState = null;
+let currentATLState = null;
 
 let monthlyPriceChart = null;
 let monthlyChangeChart = null;
@@ -763,7 +769,7 @@ function showMonthlyMessage(message, icon = "fa-info-circle") {
 function createParticles() {
  const container = $("particles");
  if (!container) return;
- for (let i = 0; i < 14; i++) {
+ for (let i = 0; i < 12; i++) {
   const particle = document.createElement("div");
   particle.className = "particle";
   particle.style.left = Math.random() * 100 + "%";
@@ -773,14 +779,25 @@ function createParticles() {
  }
 }
 
-/* LOCALSTORAGE CACHE HELPERS */
+/* CACHE & STATIC SNAPSHOT HELPERS */
+function normalizePayload(raw) {
+ if (!raw || typeof raw !== "object") return null;
+ if (raw.address && String(raw.address).toLowerCase() !== SIGMA_ADDRESS.toLowerCase()) return null;
+ const daily = Array.isArray(raw.daily) ? raw.daily.filter(d => d && d.dateKey && Number(d.buyRate) > 0) : [];
+ const lastBlock = Number(raw.lastBlock || START_BLOCK);
+ return {
+  lastBlock: Number.isFinite(lastBlock) && lastBlock >= START_BLOCK ? lastBlock : START_BLOCK,
+  daily,
+  ath: raw.ath || null,
+  atl: raw.atl || null
+ };
+}
+
 function loadCache() {
  try {
   const raw = localStorage.getItem(CACHE_KEY);
   if (!raw) return null;
-  const parsed = JSON.parse(raw);
-  if (!parsed || parsed.address !== SIGMA_ADDRESS) return null;
-  return parsed;
+  return normalizePayload(JSON.parse(raw));
  } catch (e) {
   return null;
  }
@@ -795,6 +812,70 @@ function saveCache(data) {
  } catch (e) {
   console.warn("Cache save failed:", e);
  }
+}
+
+async function loadSnapshotJSON() {
+ try {
+  const res = await withTimeout(fetch(`${SNAPSHOT_URL}?t=${Date.now()}`, { cache: "no-store" }), 3500, "Snapshot fetch timeout");
+  if (!res.ok) return null;
+  return normalizePayload(await res.json());
+ } catch (e) {
+  return null;
+ }
+}
+
+function applySeedPayloadToState(payload, targetDailyMap) {
+ if (!payload) return;
+ for (const item of payload.daily) {
+  const prev = targetDailyMap.get(item.dateKey);
+  if (!prev || Number(item.buyRate) > Number(prev.buyRate)) {
+   targetDailyMap.set(item.dateKey, {
+    tsMs: Number(item.tsMs),
+    dateKey: String(item.dateKey),
+    buyRate: Number(item.buyRate),
+    carriedForward: Boolean(item.carriedForward)
+   });
+  }
+ }
+ if (payload.ath && Number(payload.ath.value) > 0) {
+  if (!currentATHState || Number(payload.ath.value) >= Number(currentATHState.value)) {
+   currentATHState = {
+    timestamp: Number(payload.ath.timestamp || 0),
+    value: Number(payload.ath.value)
+   };
+   athValue = currentATHState.value;
+   if (currentATHState.timestamp > 0) athTimestamp = currentATHState.timestamp;
+  }
+ }
+ if (payload.atl && Number(payload.atl.buyRate) > 0) {
+  if (!currentATLState || Number(payload.atl.buyRate) < Number(currentATLState.buyRate)) {
+   currentATLState = {
+    buyRate: Number(payload.atl.buyRate),
+    tsMs: Number(payload.atl.tsMs || Date.now())
+   };
+   atlRecord = currentATLState;
+  }
+ }
+}
+
+function exportSnapshotJSON() {
+ const snapshot = {
+  address: SIGMA_ADDRESS,
+  lastBlock: latestSyncedBlock,
+  updatedAt: new Date().toISOString(),
+  daily: Array.from(rawDailyMap.values()).filter(d => !d.carriedForward),
+  ath: currentATHState,
+  atl: currentATLState
+ };
+ const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json;charset=utf-8" });
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement("a");
+ link.href = url;
+ link.download = "price-history.json";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ URL.revokeObjectURL(url);
 }
 
 /* FAST RPC INITIALIZATION */
@@ -1000,7 +1081,7 @@ async function readDecimals() {
  usdtDecimals = 6;
 }
 
-/* FAST INCREMENTAL BLOCK SCANNER */
+/* INCREMENTAL BLOCK SCANNER FOR NEW BLOCKS */
 async function scanEventsRange(fromBlock, toBlock) {
  if (fromBlock > toBlock) return [];
 
@@ -1019,7 +1100,7 @@ async function scanEventsRange(fromBlock, toBlock) {
   const elapsed = (Date.now() - startedAt) / 1000;
   const speed = elapsed > 0 ? scannedBlocks / elapsed : 0;
   setStatus(
-   `Syncing blocks: ${scannedBlocks.toLocaleString()} / ${totalBlocks.toLocaleString()} | Speed: ${Math.round(speed).toLocaleString()} blocks/sec`,
+   `Syncing new blocks: ${scannedBlocks.toLocaleString()} / ${totalBlocks.toLocaleString()} | Speed: ${Math.round(speed).toLocaleString()} blocks/sec`,
    percent,
    force
   );
@@ -1130,7 +1211,7 @@ function mergeEventsIntoState(logs, dateMap, dailyMap, currentATH, currentATL) {
 
    const existing = dailyMap.get(dateKey);
    if (!existing || buyRate > existing.buyRate) {
-    dailyMap.set(dateKey, { tsMs, dateKey, buyRate });
+    dailyMap.set(dateKey, { tsMs, dateKey, buyRate, carriedForward: false });
    }
   } catch (error) {
    console.warn("Event parse error:", error);
@@ -1436,42 +1517,55 @@ function renderAllUI() {
 
 async function loadPriceHistory(forceFullRescan = false) {
  if (isLoading) {
-  setStatus("Scan already running, please wait...", null, true);
+  setStatus("Sync already in progress, please wait...", null, true);
   return;
  }
  isLoading = true;
- setStatus(forceFullRescan ? "Full rescan started..." : "Checking local cache & syncing...", 5, true);
+ setStatus(forceFullRescan ? "Full rescan from start block..." : "Loading instant snapshot & cache...", 5, true);
 
  try {
-  if (forceFullRescan) {
-   try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
-  }
-
-  await getFastProvider(forceFullRescan);
-  contract = new ethers.Contract(SIGMA_ADDRESS, SIGMA_ABI, readProvider);
-
-  const cached = forceFullRescan ? null : loadCache();
   const dailyMap = new Map();
-  let cachedATH = null;
-  let cachedATL = null;
+  currentATHState = null;
+  currentATLState = null;
+  athValue = 0;
+  athTimestamp = 0;
+  atlRecord = null;
   let scanFrom = START_BLOCK;
 
-  if (cached && Array.isArray(cached.daily) && cached.daily.length > 0) {
-   for (const item of cached.daily) dailyMap.set(item.dateKey, item);
-   cachedATH = cached.ath || null;
-   cachedATL = cached.atl || null;
-   if (cachedATH) { athValue = cachedATH.value; athTimestamp = cachedATH.timestamp; }
-   atlRecord = cachedATL;
-   scanFrom = (cached.lastBlock || START_BLOCK) + 1;
+  if (forceFullRescan) {
+   try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+  } else {
+   // 1. INSTANT LOAD FROM ./price-history.json AND localStorage CACHE
+   const [snapshot, cached] = await Promise.all([loadSnapshotJSON(), Promise.resolve(loadCache())]);
 
-   priceHistory = fillContinuousDailyHistory(dailyMap);
-   buildMonthlyHistory();
-   renderAllUI();
-   setStatus("Instant cache loaded. Checking new blocks...", 40, true);
+   if (snapshot && snapshot.daily.length > 0) {
+    applySeedPayloadToState(snapshot, dailyMap);
+    scanFrom = Math.max(scanFrom, snapshot.lastBlock + 1);
+   }
+
+   if (cached && cached.daily.length > 0) {
+    applySeedPayloadToState(cached, dailyMap);
+    scanFrom = Math.max(scanFrom, cached.lastBlock + 1);
+   }
+
+   if (dailyMap.size > 0) {
+    rawDailyMap = new Map(dailyMap);
+    latestSyncedBlock = scanFrom - 1;
+    priceHistory = fillContinuousDailyHistory(dailyMap);
+    buildMonthlyHistory();
+    renderAllUI();
+    setStatus(`Instant data loaded (up to block #${latestSyncedBlock.toLocaleString()}). Checking new blocks...`, 40, true);
+   } else {
+    showTableMessage("Scanning Sigma blockchain...", "fa-spinner fa-spin");
+    showMonthlyMessage("Scanning Sigma blockchain...", "fa-spinner fa-spin");
+   }
   } else {
    showTableMessage("Scanning Sigma blockchain...", "fa-spinner fa-spin");
    showMonthlyMessage("Scanning Sigma blockchain...", "fa-spinner fa-spin");
   }
+
+  await getFastProvider(forceFullRescan);
+  contract = new ethers.Contract(SIGMA_ADDRESS, SIGMA_ABI, readProvider);
 
   await readDecimals();
 
@@ -1485,34 +1579,39 @@ async function loadPriceHistory(forceFullRescan = false) {
   try {
    const athBN = await withTimeout(contract.allTimeHigh(), 3500);
    const contractATH = Number(ethers.formatUnits(athBN, usdtDecimals));
-   if (contractATH > 0) athValue = contractATH;
+   if (contractATH > athValue) athValue = contractATH;
   } catch (e) {}
 
   const latestBlock = Number(await withTimeout(readProvider.getBlockNumber(), 4500, "getBlockNumber timeout"));
 
+  // 2. SCAN ONLY NEWER BLOCKS SINCE SNAPSHOT / CACHE
   if (scanFrom <= latestBlock) {
    const newLogs = await scanEventsRange(scanFrom, latestBlock);
    if (newLogs.length > 0) {
-    setStatus(`Processing ${newLogs.length} events...`, 85, true);
+    setStatus(`Processing ${newLogs.length} new events...`, 85, true);
     const dateMap = await getBlockDatesBatch(newLogs);
-    const merged = mergeEventsIntoState(newLogs, dateMap, dailyMap, cachedATH, cachedATL);
-    cachedATH = merged.latestATH;
-    cachedATL = merged.lowest;
-    if (cachedATH) {
-     athTimestamp = cachedATH.timestamp;
-     if (cachedATH.value > athValue) athValue = cachedATH.value;
+    const merged = mergeEventsIntoState(newLogs, dateMap, dailyMap, currentATHState, currentATLState);
+    currentATHState = merged.latestATH;
+    currentATLState = merged.lowest;
+    if (currentATHState) {
+     athTimestamp = currentATHState.timestamp;
+     if (currentATHState.value > athValue) athValue = currentATHState.value;
     }
-    atlRecord = cachedATL;
+    atlRecord = currentATLState;
    }
 
+   latestSyncedBlock = latestBlock;
    saveCache({
     lastBlock: latestBlock,
     daily: Array.from(dailyMap.values()),
-    ath: cachedATH,
-    atl: cachedATL
+    ath: currentATHState,
+    atl: currentATLState
    });
+  } else {
+   latestSyncedBlock = Math.max(latestSyncedBlock, latestBlock);
   }
 
+  rawDailyMap = new Map(dailyMap);
   priceHistory = fillContinuousDailyHistory(dailyMap);
   buildMonthlyHistory();
   renderAllUI();
@@ -1524,7 +1623,7 @@ async function loadPriceHistory(forceFullRescan = false) {
   }
 
   setStatus(
-   `Synced up to block #${latestBlock.toLocaleString()} • ${priceHistory.length} daily & ${monthlyHistory.length} monthly records ready.`,
+   `Synced up to block #${latestSyncedBlock.toLocaleString()} • ${priceHistory.length} daily & ${monthlyHistory.length} monthly records ready.`,
    100,
    true
   );
