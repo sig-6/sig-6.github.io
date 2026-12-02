@@ -120,6 +120,16 @@ a{color:#60a5fa;text-decoration:none}
    <strong id="walletBalance">0</strong>
    <span>Live Contract balanceOf</span>
   </div>
+  <div class="card">
+   <small>1st Buy vs 1st Sell P&amp;L</small>
+   <strong id="firstBuySellPnl">0</strong>
+   <span id="firstBuySellNote">1st Buy: — · 1st Sell: —</span>
+  </div>
+  <div class="card">
+   <small>1st In vs 1st Out Trf P&amp;L</small>
+   <strong id="firstInOutPnl">0</strong>
+   <span id="firstInOutNote">1st In: — · 1st Out: —</span>
+  </div>
  </div>
 
  <div class="panel">
@@ -830,6 +840,48 @@ function updateTotals(){
  $("totalNetFlow").style.color = totalNetFlow >= 0 ? "#34d399" : "#fb7185";
  $("totalTx").textContent = historyData.length.toLocaleString() + " transactions";
  $("walletBalance").textContent = formatNum(liveBalanceNum);
+
+ const chronological = [...historyData].sort(
+  (a, b) => (a.blockNumber - b.blockNumber) || (Number(a.logIndex ?? 0) - Number(b.logIndex ?? 0))
+ );
+
+ const firstBuy = chronological.find(x => x.category === "Buy");
+ const firstSell = chronological.find(x => x.category === "Sell");
+ if(firstBuy && firstSell){
+  const buyAmt = Number(firstBuy.amountNum ?? firstBuy.amount);
+  const sellAmt = Number(firstSell.amountNum ?? firstSell.amount);
+  const pnl = sellAmt - buyAmt;
+  $("firstBuySellPnl").textContent = formatSignedNum(pnl);
+  $("firstBuySellPnl").style.color = pnl > 0 ? "#34d399" : pnl < 0 ? "#fb7185" : "#e8eefc";
+  $("firstBuySellNote").textContent =
+   "1st Buy: " + formatNum(buyAmt) + " · 1st Sell: " + formatNum(sellAmt) +
+   " (" + (pnl > 0 ? "Profit" : pnl < 0 ? "Loss" : "Even") + ")";
+ }else{
+  $("firstBuySellPnl").textContent = "0";
+  $("firstBuySellPnl").style.color = "#e8eefc";
+  $("firstBuySellNote").textContent =
+   "1st Buy: " + (firstBuy ? formatNum(firstBuy.amountNum ?? firstBuy.amount) : "—") +
+   " · 1st Sell: " + (firstSell ? formatNum(firstSell.amountNum ?? firstSell.amount) : "—");
+ }
+
+ const firstInTrf = chronological.find(x => x.category === "Transfer In");
+ const firstOutTrf = chronological.find(x => x.category === "Transfer Out");
+ if(firstInTrf && firstOutTrf){
+  const inAmt = Number(firstInTrf.amountNum ?? firstInTrf.amount);
+  const outAmt = Number(firstOutTrf.amountNum ?? firstOutTrf.amount);
+  const trfPnl = outAmt - inAmt;
+  $("firstInOutPnl").textContent = formatSignedNum(trfPnl);
+  $("firstInOutPnl").style.color = trfPnl > 0 ? "#34d399" : trfPnl < 0 ? "#fb7185" : "#e8eefc";
+  $("firstInOutNote").textContent =
+   "1st In: " + formatNum(inAmt) + " · 1st Out: " + formatNum(outAmt) +
+   " (" + (trfPnl > 0 ? "Profit" : trfPnl < 0 ? "Loss" : "Even") + ")";
+ }else{
+  $("firstInOutPnl").textContent = "0";
+  $("firstInOutPnl").style.color = "#e8eefc";
+  $("firstInOutNote").textContent =
+   "1st In: " + (firstInTrf ? formatNum(firstInTrf.amountNum ?? firstInTrf.amount) : "—") +
+   " · 1st Out: " + (firstOutTrf ? formatNum(firstOutTrf.amountNum ?? firstOutTrf.amount) : "—");
+ }
 }
 
 /* ================= SAFE CSV DOWNLOAD ================= */
