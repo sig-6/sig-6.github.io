@@ -1,370 +1,900 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sigma Six Income Report</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#090a0f;--panel:#151720;--line:#303342;--cyan:#00f5c8;--purple:#9b45df;--green:#00df8a;--red:#ff4e55;--gold:#ffd43b;--muted:#a7a9b8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Inter,Arial,sans-serif}.topline{height:4px;background:linear-gradient(90deg,var(--cyan),var(--purple),#ff4e91,var(--cyan))}.wrap{max-width:1400px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.btn{padding:11px 16px;border:0;border-radius:10px;font-weight:700;cursor:pointer}.connect{background:linear-gradient(100deg,var(--cyan),var(--purple));color:#080910}.primary{background:linear-gradient(100deg,#a34be3,#7628bd);color:white}.danger{background:#ff4e5515;border:1px solid var(--red);color:var(--red)}.outline{background:#00f5c814;border:1px solid #00f5c855;color:var(--cyan)}.hero{text-align:center;margin:28px 0}.hero h1{font-size:clamp(25px,4vw,40px);margin:0;background:linear-gradient(90deg,var(--cyan),#a64be4,#ff4e91);background-clip:text;color:transparent}.hero p,.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid #9b45df38;border-radius:18px;padding:20px;margin:18px 0}.panel h2{color:var(--cyan);font-size:20px;margin:0 0 17px}.filters{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}.field input,.field select{width:100%;background:#090a0f;color:white;border:1px solid #63358c;border-radius:10px;padding:13px;font:inherit}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.status{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}.warning{display:none;color:#ffd36a;border:1px solid #d69b29;border-radius:10px;padding:12px;margin:12px 0}.warning.show{display:block}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat{background:#1b1e29;border:1px solid var(--line);border-radius:15px;padding:19px 12px;text-align:center}.stat-label{color:var(--muted);font-size:13px;margin-bottom:12px}.stat-value{font-size:clamp(18px,2.4vw,29px);font-weight:800;overflow-wrap:anywhere}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}.cyan{color:var(--cyan)}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:680px}th{background:#9b45df1b;color:#c58cf0;text-align:left;padding:13px;font-size:11px}td{padding:12px;border-top:1px solid var(--line);font-size:13px}a{color:var(--cyan)}.positive{color:var(--green);font-weight:700}.negative{color:var(--red);font-weight:700}.goldtext{color:var(--gold);font-weight:700}.wallet{background:#00f5c811;color:var(--cyan);border:1px solid #00f5c844;border-radius:7px;padding:6px;font-family:monospace;cursor:pointer}.pill{background:#9b45df22;color:#c58cf0;border-radius:20px;padding:4px 9px;font-size:11px}.empty,.loading{text-align:center;padding:24px;color:var(--muted)}.mobile{display:none}.mcard{background:#1b1e29;border:1px solid #ffffff18;border-radius:12px;padding:14px;margin:10px 0}.mrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #ffffff12;font-size:12px}.mrow span:first-child{color:var(--muted)}.mrow span:last-child{text-align:right;overflow-wrap:anywhere}
-@media(max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.wrap{padding:11px}.top{flex-direction:column;align-items:stretch}.top button{width:100%}.filters{grid-template-columns:1fr}.panel{padding:15px}.desktop{display:none}.mobile{display:block}}@media(max-width:380px){.stats{grid-template-columns:1fr}}
-</style></head>
-<body><div class="topline"></div><main class="wrap">
-<div class="top"><a class="btn outline" href="index.html" style="text-decoration:none">← Back to Dashboard</a><b class="muted">SIGMA SIX · POLYGON NETWORK</b><button id="connectBtn" class="btn connect" onclick="connectWallet()">Connect Wallet</button></div>
-<div id="warning" class="warning">Please connect to Polygon Mainnet (Chain ID 137). <button class="btn outline" onclick="switchPolygon()">Switch Network</button></div>
-<header class="hero"><h1>SIGMA SIX | INCOME REPORT</h1><p>ICO Bonus (10%) · Team Referral · Lapsed Income</p></header>
-<section class="panel"><h2>⚑ Filter Income Data</h2><div class="filters">
-<div class="field"><label>Start Date</label><input type="date" id="startDate" onchange="render()"></div><div class="field"><label>End Date</label><input type="date" id="endDate" onchange="render()"></div>
-<div class="field"><label>Income Type</label><select id="incomeType" onchange="render()"><option value="all">All Types</option><option value="ico">ICO Bonus (10%)</option><option value="referral">Team Referral</option><option value="lapsed">Lapsed Income</option></select></div>
-<div class="field"><label>Search Wallet</label><input id="searchWallet" oninput="render()" placeholder="Enter wallet address..."></div></div>
-<div class="actions"><button class="btn primary" onclick="loadIncomeData(false)">↻ Sync New Blocks</button><button class="btn outline" onclick="setAllTimeAndLoad()">All Time (From Deploy)</button><button class="btn outline" onclick="loadIncomeData(true)">⚡ Force Full Rescan</button><button class="btn outline" onclick="downloadCSV()">⬇ Download CSV</button><button class="btn danger" onclick="resetFilters()">× Reset Filters</button></div><div id="status" class="status">Connect your wallet to view income history.</div><div id="scanCountdown" class="status" aria-live="polite">Scan status: Ready</div></section>
-<section class="panel"><h2>📈 Income Overview</h2><div class="stats">
-<div class="stat"><div class="stat-label">★ ICO Bonus (10%)</div><div id="totalIco" class="stat-value gold">0.000000 SIG6</div></div>
-<div class="stat"><div class="stat-label">♟ Referral Income</div><div id="totalReferral" class="stat-value green">0.000000 SIG6</div></div>
-<div class="stat"><div class="stat-label">⚠ Lapsed Income</div><div id="totalLapsed" class="stat-value red">0.000000 SIG6</div></div>
-<div class="stat"><div class="stat-label">Total Transactions</div><div id="totalTx" class="stat-value cyan">0</div></div></div></section>
-<section class="panel"><h2>★ ICO Bonus (10%)</h2><div class="table-wrap"><table class="desktop"><thead><tr><th>#</th><th>Date &amp; Time</th><th>Wallet</th><th>Bonus Amount</th><th>Block</th><th>Transaction</th></tr></thead><tbody id="icoTable"><tr><td colspan="6" class="empty">Connect wallet</td></tr></tbody></table></div><div id="icoMobile" class="mobile"></div></section>
-<section class="panel"><h2>♟ Team Referral Income</h2><div class="table-wrap"><table class="desktop"><thead><tr><th>#</th><th>Date &amp; Time</th><th>From Wallet</th><th>Level</th><th>Amount</th><th>Block</th><th>Transaction</th></tr></thead><tbody id="refTable"><tr><td colspan="7" class="empty">Connect wallet</td></tr></tbody></table></div><div id="refMobile" class="mobile"></div></section>
-<section class="panel"><h2>⚠ Lapsed Income</h2><div class="table-wrap"><table class="desktop"><thead><tr><th>#</th><th>Date &amp; Time</th><th>Wallet</th><th>Reason</th><th>Amount Lost</th><th>Block</th><th>Transaction</th></tr></thead><tbody id="lapTable"><tr><td colspan="7" class="empty">Connect wallet</td></tr></tbody></table></div><div id="lapMobile" class="mobile"></div></section>
-</main>
-<script>
-"use strict";
-const CONTRACT_ADDRESS="0xaF215838d156F7d348A6d56cA962cbC680A2153F";
-const DEPLOYMENT_BLOCK=85000998, POLYGON_CHAIN_ID=137, CHUNK_START=10000, CHUNK_MIN=500, SCAN_WORKERS=6;
-const ABI=[
- "event ICO(address indexed user,uint256 amount)",
- "event TeamReferral(address indexed from,address indexed to,uint256 amount,uint256 level)",
- "event IncomeLapsed(address indexed user,string reason,uint256 amount)",
- "function decimals() view returns (uint8)",
- "function SIGMA_DECIMALS() view returns (uint256)"
-];
-let provider=null,contract=null,wallet=null,decimals=18,busy=false;
-let scanCountdownInterval=null,scanCountdownValue=5;
-let lastFilteredRows={ico:[],referral:[],lapsed:[]};
-function startScanCountdown(){stopScanCountdown(false);scanCountdownValue=5;$("scanCountdown").textContent="Scan running · next status update in 5s";scanCountdownInterval=setInterval(()=>{scanCountdownValue--;if(scanCountdownValue<=0)scanCountdownValue=5;$("scanCountdown").textContent=`Scan running · next status update in ${scanCountdownValue}s`;},1000)}
-function stopScanCountdown(showComplete=true){if(scanCountdownInterval){clearInterval(scanCountdownInterval);scanCountdownInterval=null;}if(showComplete&&$("scanCountdown"))$("scanCountdown").textContent="Scan status: Complete"}
-let data={ico:[],referral:[],lapsed:[]},lastScannedBlock=DEPLOYMENT_BLOCK-1;
-const blockCache=new Map();
-const $=id=>document.getElementById(id);
-function setStatus(s){$("status").textContent=s}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function short(a){return a&&a.length>12?a.slice(0,6)+"..."+a.slice(-4):a}
-function amount(v){return Number(ethers.formatUnits(v,decimals)).toFixed(6)}
-function dateLabel(ts){return new Date(ts*1000).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
-function fmtDateInput(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
-function defaultDates(){const e=new Date(),s=new Date("2026-01-01T00:00:00");$("startDate").value=fmtDateInput(s);$("endDate").value=fmtDateInput(e)}
-function setAllTimeAndLoad(){$("startDate").value="2026-01-01";$("endDate").value=fmtDateInput(new Date());if(wallet)loadIncomeData(false);else setStatus("Start date set to 2026-01-01. Connect wallet to scan.")}
-function inputStart(s){return Math.floor(new Date(s+"T00:00:00").getTime()/1000)}
-function inputEnd(s){let d=new Date(s+"T00:00:00");d.setDate(d.getDate()+1);return Math.floor(d.getTime()/1000)}
-function cacheKey(addr){return "sig6_income_report_v1_"+String(addr||"").toLowerCase()}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>SIGMA SIX | Referral & Level Income</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00ffcc;
+            --secondary: #9d4edd;
+            --bg: #0a0b10;
+            --card: #161821;
+            --text: #ffffff;
+            --border: #2d2f3e;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff4d4d;
+            --gradient: linear-gradient(90deg, #00ffcc, #9d4edd, #ff2a6d, #00ffcc);
+        }
 
-function saveCache(addr,blockNum,evData){
- if(!addr)return;
- const ser=arr=>arr.map(e=>({
-  blockNumber:Number(e.blockNumber),
-  transactionHash:e.transactionHash,
-  index:Number(e.index ?? e.logIndex ?? 0),
-  timestamp:Number(e.timestamp||0),
-  args:e.args
- }));
- try{
-  sessionStorage.setItem(cacheKey(addr),JSON.stringify({
-   lastBlock:Number(blockNum),
-   ico:ser(evData.ico),
-   referral:ser(evData.referral),
-   lapsed:ser(evData.lapsed)
-  }));
- }catch(e){}
-}
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-function loadCache(addr){
- if(!addr)return null;
- try{
-  const raw=sessionStorage.getItem(cacheKey(addr));
-  if(!raw)return null;
-  const p=JSON.parse(raw);
-  if(!p||!Array.isArray(p.ico)||!Array.isArray(p.referral)||!Array.isArray(p.lapsed))return null;
-  return {
-   lastBlock:Number(p.lastBlock)||(DEPLOYMENT_BLOCK-1),
-   ico:p.ico,
-   referral:p.referral,
-   lapsed:p.lapsed
-  };
- }catch(e){return null}
-}
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
 
-async function getBlock(n){n=Number(n);if(!blockCache.has(n))blockCache.set(n,provider.getBlock(n).then(b=>{if(!b)throw Error("Block "+n+" unavailable from RPC");return {number:n,timestamp:Number(b.timestamp)}}));return blockCache.get(n)}
-async function checkNetwork(){const n=await provider.getNetwork();if(Number(n.chainId)!==POLYGON_CHAIN_ID){$("warning").classList.add("show");throw Error("Wrong network. Switch to Polygon Mainnet.")}$("warning").classList.remove("show")}
-async function switchPolygon(){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x89"}]})}catch(e){if(e.code===4902)await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x89",chainName:"Polygon Mainnet",nativeCurrency:{name:"POL",symbol:"POL",decimals:18},rpcUrls:["https://polygon-rpc.com"],blockExplorerUrls:["https://polygonscan.com"]}]});else setStatus(e.message)}}
-async function readDecimals(){try{let d=Number(await contract.decimals());if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return}}catch(e){}try{let d=Number(await contract.SIGMA_DECIMALS());if(Number.isInteger(d)&&d>=0&&d<=36)decimals=d}catch(e){}}
+        .rainbow-border {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient);
+            background-size: 400% 400%;
+            animation: rainbow 8s ease infinite;
+            z-index: 1000;
+        }
 
-async function connectWallet(){
- try{
-  if(!window.ethereum)throw Error("Install MetaMask or open a Web3 wallet.");
-  provider=new ethers.BrowserProvider(window.ethereum);
-  let ac=await provider.send("eth_requestAccounts",[]);
-  if(!ac.length)throw Error("No wallet account selected");
-  wallet=ethers.getAddress(ac[0]);
-  await checkNetwork();
-  contract=new ethers.Contract(CONTRACT_ADDRESS,ABI,provider);
-  await readDecimals();
-  $("connectBtn").textContent="Connected: "+short(wallet);
-  const cached=loadCache(wallet);
-  if(cached){
-   lastScannedBlock=cached.lastBlock;
-   data={ico:cached.ico,referral:cached.referral,lapsed:cached.lapsed};
-   render();
-  }
-  await loadIncomeData(false);
- }catch(e){console.error(e);setStatus("Wallet error: "+(e.shortMessage||e.message))}
-}
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
 
-function normalizeEvent(ev){
- const rawArgs=ev.args||{};
- return {
-  blockNumber:Number(ev.blockNumber),
-  transactionHash:ev.transactionHash,
-  index:Number(ev.index ?? ev.logIndex ?? 0),
-  timestamp:Number(ev.timestamp||0),
-  args:{
-   user:rawArgs.user ? String(rawArgs.user) : undefined,
-   from:rawArgs.from ? String(rawArgs.from) : undefined,
-   to:rawArgs.to ? String(rawArgs.to) : undefined,
-   level:rawArgs.level !== undefined ? String(rawArgs.level) : undefined,
-   reason:rawArgs.reason !== undefined ? String(rawArgs.reason) : undefined,
-   amount:rawArgs.amount !== undefined ? String(rawArgs.amount) : "0"
-  }
- };
-}
+        .bg-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 1200px;
+            height: 1200px;
+            background: radial-gradient(circle, rgba(157,78,221,0.15) 0%, rgba(0,255,204,0.1) 25%, transparent 70%);
+            z-index: -2;
+        }
 
-async function queryRangeParallel(filter,from,to,label){
- if(from>to)return [];
- const ranges=[];
- for(let cur=from;cur<=to;cur+=CHUNK_START){
-  ranges.push({start:cur,end:Math.min(to,cur+CHUNK_START-1)});
- }
- let nextIdx=0,doneBlocks=0,errFatal=null;
- const totalBlocks=to-from+1;
- const results=[];
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
 
- async function fetchRangeAdaptive(rStart,rEnd){
-  const q=[];
-  let c=rStart,step=rEnd-rStart+1;
-  while(c<=rEnd){
-   let e=Math.min(rEnd,c+step-1);
-   try{
-    const logs=await contract.queryFilter(filter,c,e);
-    q.push(...logs.map(normalizeEvent));
-    c=e+1;
-   }catch(err){
-    if(step<=CHUNK_MIN)throw Error(`${label} RPC error at ${c}-${e}: ${err.shortMessage||err.message}`);
-    step=Math.max(CHUNK_MIN,Math.floor(step/2));
-   }
-  }
-  return q;
- }
+        .connect-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: #000;
+            border: none;
+            border-radius: 15px;
+            padding: 12px 25px;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(0,255,204,0.3);
+            z-index: 1001;
+            transition: all 0.3s ease;
+        }
 
- async function worker(){
-  while(!errFatal){
-   const idx=nextIdx++;
-   if(idx>=ranges.length)return;
-   const r=ranges[idx];
-   try{
-    const evs=await fetchRangeAdaptive(r.start,r.end);
-    results.push(...evs);
-    doneBlocks+=(r.end-r.start+1);
-    const pct=Math.min(100,Math.round((doneBlocks/totalBlocks)*100));
-    setStatus(`${label}: ${pct}% (${doneBlocks.toLocaleString("en-IN")}/${totalBlocks.toLocaleString("en-IN")} blocks) · ${results.length} found`);
-   }catch(e){
-    errFatal=e;
-    return;
-   }
-  }
- }
+        .connect-btn.connected {
+            background: rgba(0,255,204,0.1);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
 
- await Promise.all(Array.from({length:Math.min(SCAN_WORKERS,ranges.length)},worker));
- if(errFatal)throw errFatal;
- return results;
-}
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 30px;
+        }
 
-async function addDates(events){
- let nums=[...new Set(events.filter(e=>!e.timestamp).map(e=>Number(e.blockNumber)))],i=0;
- await Promise.all(Array.from({length:8},async()=>{while(i<nums.length){let n=nums[i++];await getBlock(n)}}));
- for(let ev of events){
-  if(!ev.timestamp)ev.timestamp=(await getBlock(ev.blockNumber)).timestamp;
- }
-}
+        .header h1 {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            animation: rainbow 8s ease infinite;
+        }
 
-function mergeUnique(oldArr,newArr){
- const map=new Map();
- for(const item of [...oldArr,...newArr]){
-  const key=`${item.transactionHash}:${item.index}:${item.args.amount}:${item.args.level||""}`;
-  map.set(key,item);
- }
- return [...map.values()];
-}
+        .header p {
+            color: #aaa;
+            font-size: 16px;
+        }
 
-async function loadIncomeData(forceFull=false){
- if(busy)return;
- if(!wallet||!contract){setStatus("Connect wallet first.");return}
- busy=true;startScanCountdown();
- ["icoTable","refTable","lapTable"].forEach((id,i)=>$(id).innerHTML=`<tr><td colspan="${[6,7,7][i]}" class="loading">Scanning...</td></tr>`);
- try{
-  await checkNetwork();
-  const latest=await provider.getBlockNumber();
-  if(latest<DEPLOYMENT_BLOCK){
-   data={ico:[],referral:[],lapsed:[]};
-   render();
-   setStatus("Current block is earlier than deployment block "+DEPLOYMENT_BLOCK+".");
-   return;
-  }
-  const cached=!forceFull?loadCache(wallet):null;
-  const baseData=cached?{ico:cached.ico,referral:cached.referral,lapsed:cached.lapsed}:{ico:[],referral:[],lapsed:[]};
-  const scanFrom=(!forceFull&&cached&&cached.lastBlock>=DEPLOYMENT_BLOCK)
-   ?Math.min(cached.lastBlock+1,latest)
-   :DEPLOYMENT_BLOCK;
+        .nav-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
 
-  if(scanFrom<=latest){
-   setStatus(`Scanning blocks ${scanFrom.toLocaleString("en-IN")}–${latest.toLocaleString("en-IN")}...`);
-   const [newIco,newRef,newLap]=await Promise.all([
-    queryRangeParallel(contract.filters.ICO(wallet),scanFrom,latest,"ICO Bonus"),
-    queryRangeParallel(contract.filters.TeamReferral(null,wallet),scanFrom,latest,"Team Referral"),
-    queryRangeParallel(contract.filters.IncomeLapsed(wallet),scanFrom,latest,"Lapsed Income")
-   ]);
-   data={
-    ico:mergeUnique(baseData.ico,newIco),
-    referral:mergeUnique(baseData.referral,newRef),
-    lapsed:mergeUnique(baseData.lapsed,newLap)
-   };
-  }else{
-   data=baseData;
-  }
+        .back-btn, .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 12px 22px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+        }
 
-  const all=[...data.ico,...data.referral,...data.lapsed];
-  setStatus(`Loading timestamps for ${all.length} events...`);
-  await addDates(all);
-  lastScannedBlock=latest;
-  saveCache(wallet,latest,data);
-  render();
-  setStatus(`Complete · synced up to block ${latest.toLocaleString("en-IN")} · ICO ${data.ico.length} · Referral ${data.referral.length} · Lapsed ${data.lapsed.length} · decimals ${decimals}.`);
- }catch(e){
-  console.error(e);
-  setStatus("Error: "+(e.shortMessage||e.message));
-  $("icoTable").innerHTML=`<tr><td colspan="6" class="empty">${esc(e.message)}</td></tr>`;
-  $("refTable").innerHTML=`<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`;
-  $("lapTable").innerHTML=`<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`;
- }finally{busy=false;stopScanCountdown()}
-}
+        .back-btn {
+            color: var(--primary);
+            background: rgba(0,255,204,0.1);
+            border: 1px solid rgba(0,255,204,0.3);
+        }
 
-function tx(hash){return `<a href="https://polygonscan.com/tx/${hash}" target="_blank" rel="noopener">View Tx ↗</a>`}
-function block(n){return `<a href="https://polygonscan.com/block/${n}" target="_blank" rel="noopener">${Number(n).toLocaleString("en-IN")}</a>`}
-function walletBtn(a){return `<button class="wallet" onclick="copyWallet('${a}')">${short(a)} ⧉</button>`}
-function mobileCard(title,rows){return `<div class="mcard"><b>${title}</b>${rows.map(([k,v])=>`<div class="mrow"><span>${k}</span><span>${v}</span></div>`).join("")}</div>`}
+        .nav-btn {
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.03);
+            color: #aaa;
+        }
 
-function renderTable(kind,events){
- let sorted=[...events].sort((a,b)=>b.timestamp-a.timestamp),table=$(kind+"Table"),mob=$(kind+"Mobile");
- if(!sorted.length){
-  table.innerHTML=`<tr><td colspan="${kind==="ico"?6:7}" class="empty">No matching events found for this wallet and date range.</td></tr>`;
-  mob.innerHTML='<div class="empty">No matching events.</div>';
-  return;
- }
- let rows=[],cards=[];
- sorted.forEach((e,i)=>{
-  let dt=dateLabel(e.timestamp),a=e.args;
-  if(kind==="ico"){
-   rows.push(`<tr><td>${i+1}</td><td>${dt}</td><td>${walletBtn(a.user)}</td><td class="goldtext">+${amount(a.amount)} SIG6</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);
-   cards.push(mobileCard("ICO Bonus #"+(i+1),[["Date",dt],["Wallet",short(a.user)],["Bonus","+ "+amount(a.amount)+" SIG6"],["Block",block(e.blockNumber)],["Transaction",tx(e.transactionHash)]]));
-  }else if(kind==="ref"){
-   rows.push(`<tr><td>${i+1}</td><td>${dt}</td><td>${walletBtn(a.from)}</td><td><span class="pill">Level ${a.level}</span></td><td class="positive">${amount(a.amount)} SIG6</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);
-   cards.push(mobileCard("Referral #"+(i+1),[["Date",dt],["From",short(a.from)],["Level",String(a.level)],["Amount",amount(a.amount)+" SIG6"],["Block",block(e.blockNumber)],["Transaction",tx(e.transactionHash)]]));
-  }else{
-   rows.push(`<tr><td>${i+1}</td><td>${dt}</td><td>${walletBtn(a.user)}</td><td>${esc(a.reason)}</td><td class="negative">${amount(a.amount)} SIG6</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);
-   cards.push(mobileCard("Lapsed Income #"+(i+1),[["Date",dt],["Wallet",short(a.user)],["Reason",esc(a.reason)],["Lost",amount(a.amount)+" SIG6"],["Block",block(e.blockNumber)],["Transaction",tx(e.transactionHash)]]));
-  }
- });
- table.innerHTML=rows.join("");
- mob.innerHTML=cards.join("");
-}
+        .nav-btn:hover {
+            background: rgba(0,255,204,0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
 
-function inSelectedDates(ev){
- const sVal=$("startDate").value,eVal=$("endDate").value;
- const st=sVal?inputStart(sVal):-Infinity;
- const et=eVal?inputEnd(eVal):Infinity;
- const ts=Number(ev.timestamp||0);
- return ts>=st&&ts<et;
-}
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
 
-function render(){
- let type=$("incomeType").value,search=$("searchWallet").value.trim().toLowerCase();
- let filter=(arr,fields)=>arr.filter(e=>{
-  if(!inSelectedDates(e))return false;
-  if(!search)return true;
-  return fields.some(f=>String(e.args[f]||"").toLowerCase().includes(search));
- });
- let ico=filter(data.ico,["user"]),ref=filter(data.referral,["from","to"]),lap=filter(data.lapsed,["user"]);
- if(type==="ico"){ref=[];lap=[]}
- if(type==="referral"){ico=[];lap=[]}
- if(type==="lapsed"){ico=[];ref=[]}
- lastFilteredRows={ico,referral:ref,lapsed:lap};
- renderTable("ico",ico);renderTable("ref",ref);renderTable("lap",lap);
- let sum=arr=>arr.reduce((n,e)=>n+Number(ethers.formatUnits(e.args.amount,decimals)),0);
- $("totalIco").textContent=sum(ico).toFixed(6)+" SIG6";
- $("totalReferral").textContent=sum(ref).toFixed(6)+" SIG6";
- $("totalLapsed").textContent=sum(lap).toFixed(6)+" SIG6";
- $("totalTx").textContent=ico.length+ref.length+lap.length;
-}
+        .stat-card {
+            background: rgba(22,24,33,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(0,255,204,0.1);
+            position: relative;
+            overflow: hidden;
+        }
 
-function downloadCSV(){
- const rows=[["Type","Date & Time","Wallet / From","Level / Reason","Amount (SIG6)","Block","Transaction Hash"]];
- [...lastFilteredRows.ico].sort((a,b)=>b.timestamp-a.timestamp).forEach(e=>{
-  rows.push(["ICO Bonus",dateLabel(e.timestamp),e.args.user||"","—","+"+amount(e.args.amount),e.blockNumber,e.transactionHash]);
- });
- [...lastFilteredRows.referral].sort((a,b)=>b.timestamp-a.timestamp).forEach(e=>{
-  rows.push(["Team Referral",dateLabel(e.timestamp),e.args.from||"","Level "+(e.args.level||""),amount(e.args.amount),e.blockNumber,e.transactionHash]);
- });
- [...lastFilteredRows.lapsed].sort((a,b)=>b.timestamp-a.timestamp).forEach(e=>{
-  rows.push(["Lapsed Income",dateLabel(e.timestamp),e.args.user||"",e.args.reason||"","-"+amount(e.args.amount),e.blockNumber,e.transactionHash]);
- });
- if(rows.length===1){setStatus("No filtered income rows to export.");return;}
- const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
- const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="Sigma_Six_Income_Report.csv";
- document.body.appendChild(a);
- a.click();
- a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient);
+            background-size: 400% 400%;
+            animation: rainbow 8s ease infinite;
+        }
 
-function resetFilters(){defaultDates();$("incomeType").value="all";$("searchWallet").value="";render()}
-async function copyWallet(a){try{await navigator.clipboard.writeText(a);setStatus("Wallet address copied.")}catch(e){prompt("Copy wallet address",a)}}
+        .stat-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
 
-window.addEventListener("load",async()=>{
- defaultDates();
- if(window.ethereum){
-  try{
-   provider=new ethers.BrowserProvider(window.ethereum);
-   let ac=await provider.send("eth_accounts",[]);
-   if(ac.length){
-    wallet=ethers.getAddress(ac[0]);
-    await checkNetwork();
-    contract=new ethers.Contract(CONTRACT_ADDRESS,ABI,provider);
-    await readDecimals();
-    $("connectBtn").textContent="Connected: "+short(wallet);
-    const cached=loadCache(wallet);
-    if(cached){
-     lastScannedBlock=cached.lastBlock;
-     data={ico:cached.ico,referral:cached.referral,lapsed:cached.lapsed};
-     render();
-    }
-    loadIncomeData(false);
-   }
-   window.ethereum.on("accountsChanged",()=>location.reload());
-   window.ethereum.on("chainChanged",()=>location.reload());
-  }catch(e){console.warn(e);setStatus("Click Connect Wallet to connect on Polygon.")}
- }
-});
-</script></body></html>
+        .stat-title i { color: var(--primary); }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+
+        .stat-sub {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .filters-container, .main-card {
+            background: rgba(22,24,33,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(0,255,204,0.12);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient);
+            background-size: 400% 400%;
+            animation: rainbow 8s ease infinite;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            color: #aaa;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .filter-input, .filter-select {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: var(--text);
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .card-title {
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .results-count {
+            background: rgba(0,255,204,0.1);
+            color: var(--primary);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            display: none;
+            border: 1px solid rgba(0,255,204,0.3);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid rgba(45,47,62,0.5);
+            max-height: 600px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 980px;
+        }
+
+        thead {
+            background: linear-gradient(90deg, rgba(0,255,204,0.1), rgba(157,78,221,0.1));
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 16px 14px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--primary);
+            text-transform: uppercase;
+            border-bottom: 2px solid rgba(0,255,204,0.2);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid rgba(45,47,62,0.3);
+            font-size: 14px;
+        }
+
+        tr:hover td { background: rgba(255,255,255,0.03); }
+
+        .wallet-address {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            background: rgba(255,255,255,0.03);
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: inline-block;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+            background: rgba(0,255,204,0.12);
+            color: var(--primary);
+            border: 1px solid rgba(0,255,204,0.3);
+        }
+
+        .loading, .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            color: var(--primary);
+        }
+
+        .empty-state { color: #ff7a7a; }
+
+        @media screen and (max-width: 1100px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media screen and (max-width: 768px) {
+            .container { padding: 15px; }
+            .header h1 { font-size: 32px; }
+            .stats-grid { grid-template-columns: 1fr; gap: 15px; }
+            .connect-btn {
+                position: relative;
+                top: auto;
+                right: auto;
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 18px;
+            }
+            .back-btn, .nav-btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="rainbow-border"></div>
+    <div class="bg-glow"></div>
+
+    <button class="connect-btn" id="connectBtn" onclick="connectWallet()">
+        <i class="fas fa-wallet"></i> <span id="btn-text">Connect Wallet</span>
+    </button>
+
+    <div class="container">
+        <div class="nav-container">
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+            <button class="nav-btn" onclick="refreshIncome(false)"><i class="fas fa-sync-alt"></i> Fast Sync</button>
+            <button class="nav-btn" onclick="refreshIncome(true)"><i class="fas fa-bolt"></i> Full Rescan</button>
+            <button class="nav-btn" onclick="exportIncomeCsv()"><i class="fas fa-download"></i> Export CSV</button>
+        </div>
+
+        <div class="header">
+            <h1>REFERRAL &amp; LEVEL INCOME</h1>
+            <p>Track Your Direct &amp; Multi-Level Commissions • Fast Cache + Live Sync</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title"><i class="fas fa-coins"></i> Total Referral Earned</div>
+                <div class="stat-value" id="total-earned">0.00 SIG6</div>
+                <div class="stat-sub" id="total-earned-usdt">$0.00 USDT</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title"><i class="fas fa-list-ol"></i> Income Events</div>
+                <div class="stat-value" id="total-events">0</div>
+                <div class="stat-sub" id="unique-sources">From 0 unique wallets</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title"><i class="fas fa-user-check"></i> Direct Referrals</div>
+                <div class="stat-value" id="direct-count">0</div>
+                <div class="stat-sub" id="upline-display">Upline: —</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title"><i class="fas fa-chart-line"></i> Current Buy Rate</div>
+                <div class="stat-value" id="buy-rate">0.0000</div>
+                <div class="stat-sub" id="sell-rate">Sell: 0.0000 USDT</div>
+            </div>
+        </div>
+
+        <div class="filters-container">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label" for="type-filter"><i class="fas fa-filter"></i> Income Type</label>
+                    <select id="type-filter" class="filter-select" onchange="applyIncomeFilters()">
+                        <option value="all">All Income Events</option>
+                        <option value="referral">Referral / Level Reward</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="search-source"><i class="fas fa-search"></i> Search Wallet / Tx</label>
+                    <input id="search-source" type="text" class="filter-input" oninput="applyIncomeFilters()" placeholder="0x... address or tx hash">
+                </div>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-receipt"></i> INCOME HISTORY</div>
+            </div>
+
+            <div class="results-count" id="results-count">
+                <i class="fas fa-check-circle"></i> <span id="results-text">0 records</span>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Source / Buyer</th>
+                            <th>Event</th>
+                            <th>Earned (SIG6)</th>
+                            <th>Est. USDT</th>
+                            <th>Block</th>
+                            <th>Tx Hash</th>
+                        </tr>
+                    </thead>
+                    <tbody id="income-body">
+                        <tr><td colspan="7" class="loading"><i class="fas fa-spinner fa-spin"></i><br>Connect wallet to load your income history</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        "use strict";
+
+        const SIGMA_ADDR = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
+        const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
+        const CONTRACT_START_BLOCK = 85000998;
+        const EVENT_SCAN_CHUNK = 25000;
+        const EVENT_SCAN_WORKERS = 5;
+        const SELL_TAX = 0.09;
+
+        const FALLBACK_RPCS = [
+            "https://polygon.drpc.org",
+            "https://1rpc.io/matic",
+            "https://polygon-bor-rpc.publicnode.com"
+        ];
+
+        const SIGMA_ABI = [
+            "function getCurrentBuyRate() view returns (uint256)",
+            "function users(address) view returns (address upline, uint256 directCount, uint256 lastBuyTimestamp, uint256 totalReferralEarned, uint256 lastActionTime, uint256 lastActionBlock, bool hasBoughtBefore)",
+            "event Transfer(address indexed from, address indexed to, uint256 value)"
+        ];
+
+        let provider = null, userAddress = null, sigmaContract = null;
+        let readProviders = [], readContracts = [];
+        let incomeRecords = [], filteredRecords = [];
+        let buyRate = 0, sellRate = 0;
+        let isLoading = false;
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function showIncomeMessage(msg, isError = false) {
+            document.getElementById("income-body").innerHTML =
+                `<tr><td colspan="7" class="${isError ? 'empty-state' : 'loading'}">${isError ? '<i class="fas fa-exclamation-triangle"></i><br>' : ''}${escapeHtml(msg)}</td></tr>`;
+        }
+
+        function formatEta(seconds) {
+            if (!Number.isFinite(seconds) || seconds < 0) return "Calculating...";
+            const s = Math.ceil(seconds);
+            const m = Math.floor(s / 60);
+            const rem = s % 60;
+            return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
+        }
+
+        function setupReadPool(walletProv) {
+            readProviders = [];
+            for (const url of FALLBACK_RPCS) {
+                try {
+                    readProviders.push(new ethers.JsonRpcProvider(url, 137, { staticNetwork: true }));
+                } catch (e) {}
+            }
+            if (walletProv) readProviders.push(walletProv);
+            readContracts = readProviders.map(p => new ethers.Contract(SIGMA_ADDR, SIGMA_ABI, p));
+        }
+
+        function withTimeout(promise, ms = 3500) {
+            return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => reject(new Error("RPC timeout")), ms);
+                promise.then(
+                    val => { clearTimeout(timer); resolve(val); },
+                    err => { clearTimeout(timer); reject(err); }
+                );
+            });
+        }
+
+        function racePromises(promises) {
+            if (typeof Promise.any === "function") return Promise.any(promises);
+            return new Promise((resolve, reject) => {
+                let rejected = 0;
+                let lastErr = new Error("All RPCs failed");
+                promises.forEach(p => {
+                    Promise.resolve(p).then(resolve).catch(err => {
+                        lastErr = err;
+                        rejected++;
+                        if (rejected === promises.length) reject(lastErr);
+                    });
+                });
+            });
+        }
+
+        async function rpcSendFast(method, params, timeoutMs = 3500) {
+            const pool = readProviders.length ? readProviders : (provider ? [provider] : []);
+            if (!pool.length) throw new Error("No RPC provider available");
+            return await racePromises(pool.map(p => withTimeout(p.send(method, params), timeoutMs)));
+        }
+
+        function cacheKey() {
+            return `sig6_income_scan_v1_${SIGMA_ADDR.toLowerCase()}_${CONTRACT_START_BLOCK}_${userAddress || "guest"}`;
+        }
+
+        function saveIncomeCache(lastBlock, records) {
+            if (!userAddress) return;
+            try {
+                localStorage.setItem(cacheKey(), JSON.stringify({
+                    lastBlock: Number(lastBlock),
+                    records: Array.isArray(records) ? records : []
+                }));
+            } catch (e) {}
+        }
+
+        function loadIncomeCache() {
+            if (!userAddress) return null;
+            try {
+                const raw = localStorage.getItem(cacheKey());
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.records)) return null;
+                return {
+                    lastBlock: Number(parsed.lastBlock) || (CONTRACT_START_BLOCK - 1),
+                    records: parsed.records
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        window.onload = async () => {
+            setupReadPool(null);
+            try {
+                if (window.ethereum) {
+                    const browserProv = new ethers.BrowserProvider(window.ethereum);
+                    const accounts = await browserProv.send("eth_accounts", []);
+                    if (accounts && accounts.length > 0) await connectWallet(false);
+                    window.ethereum.on?.("accountsChanged", () => location.reload());
+                    window.ethereum.on?.("chainChanged", () => location.reload());
+                }
+            } catch (err) {
+                console.error("Auto-connect failed:", err);
+            }
+        };
+
+        async function connectWallet(requestAccess = true) {
+            if (!window.ethereum) {
+                alert("Please install MetaMask, Trust Wallet, or TokenPocket!");
+                return;
+            }
+            try {
+                let browserProv = new ethers.BrowserProvider(window.ethereum);
+                let network = await browserProv.getNetwork();
+                if (network.chainId !== 137n) {
+                    if (!requestAccess) {
+                        showIncomeMessage("Please switch wallet to Polygon Mainnet (Chain ID 137).");
+                        return;
+                    }
+                    await window.ethereum.request({
+                        method: "wallet_switchEthereumChain",
+                        params: [{ chainId: "0x89" }]
+                    });
+                    browserProv = new ethers.BrowserProvider(window.ethereum);
+                    network = await browserProv.getNetwork();
+                    if (network.chainId !== 137n) {
+                        throw new Error("Please switch wallet to Polygon Mainnet (Chain ID 137).");
+                    }
+                }
+
+                const accounts = requestAccess
+                    ? await browserProv.send("eth_requestAccounts", [])
+                    : await browserProv.send("eth_accounts", []);
+                if (!accounts || !accounts.length) throw new Error("No wallet account selected.");
+
+                provider = browserProv;
+                userAddress = ethers.getAddress(accounts[0]).toLowerCase();
+                sigmaContract = new ethers.Contract(SIGMA_ADDR, SIGMA_ABI, provider);
+                setupReadPool(provider);
+
+                document.getElementById("btn-text").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
+                document.getElementById("connectBtn").classList.add("connected");
+
+                await refreshIncome(false);
+            } catch (err) {
+                console.error("Connect failed:", err);
+                showIncomeMessage(err?.message || "Failed to connect wallet.", true);
+                if (requestAccess) alert("Connection failed: " + (err?.message || "Unknown error"));
+            }
+        }
+
+        async function refreshIncome(forceFull = false) {
+            if (!userAddress || isLoading) return;
+            isLoading = true;
+            try {
+                if (forceFull) {
+                    try { localStorage.removeItem(cacheKey()); } catch (e) {}
+                    incomeRecords = [];
+                } else {
+                    const cached = loadIncomeCache();
+                    if (cached && cached.records.length > 0) {
+                        incomeRecords = cached.records;
+                        applyIncomeFilters();
+                    }
+                }
+
+                await Promise.all([loadUserAndRates(), syncIncomeEvents(forceFull)]);
+                updateStats();
+                applyIncomeFilters();
+            } catch (err) {
+                console.error("Income sync failed:", err);
+                showIncomeMessage(err?.message || "Failed to load income data.", true);
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        async function loadUserAndRates() {
+            try {
+                const rateBN = await racePromises(
+                    readContracts.map(c => withTimeout(c.getCurrentBuyRate(), 3500))
+                );
+                buyRate = parseFloat(ethers.formatUnits(rateBN, 6)) || 0;
+                sellRate = buyRate * (1 - SELL_TAX);
+            } catch (e) {
+                buyRate = 0;
+                sellRate = 0;
+            }
+
+            document.getElementById("buy-rate").textContent = buyRate.toFixed(4) + " USDT";
+            document.getElementById("sell-rate").textContent = `Sell: ${sellRate.toFixed(4)} USDT`;
+
+            try {
+                const userStruct = await racePromises(
+                    readContracts.map(c => withTimeout(c.users(userAddress), 3500))
+                );
+                const upline = String(userStruct.upline || ZERO_ADDR).toLowerCase();
+                const directCount = Number(userStruct.directCount || 0);
+                const onChainEarned = Number(ethers.formatEther(userStruct.totalReferralEarned || 0n));
+
+                document.getElementById("direct-count").textContent = directCount;
+                document.getElementById("upline-display").textContent =
+                    upline === ZERO_ADDR ? "Upline: None" : `Upline: ${upline.slice(0, 6)}...${upline.slice(-4)}`;
+
+                if (incomeRecords.length === 0 && onChainEarned > 0) {
+                    document.getElementById("total-earned").textContent = onChainEarned.toFixed(2) + " SIG6";
+                    document.getElementById("total-earned-usdt").textContent = "$" + (onChainEarned * sellRate).toFixed(2) + " USDT";
+                }
+            } catch (e) {
+                console.error("User struct read failed:", e);
+            }
+        }
+
+        async function syncIncomeEvents(forceFull = false) {
+            const latestHex = await rpcSendFast("eth_blockNumber", [], 3500);
+            const latestBlock = Number(BigInt(latestHex));
+            if (latestBlock < CONTRACT_START_BLOCK) return;
+
+            const cached = !forceFull ? loadIncomeCache() : null;
+            const recordMap = new Map();
+            for (const r of (cached ? cached.records : incomeRecords)) {
+                recordMap.set(`${r.txHash}_${r.logIndex ?? 0}`, r);
+            }
+
+            const scanFrom = (!forceFull && cached && cached.lastBlock >= CONTRACT_START_BLOCK)
+                ? Math.min(cached.lastBlock + 1, latestBlock)
+                : CONTRACT_START_BLOCK;
+
+            if (scanFrom <= latestBlock) {
+                const transferTopic = ethers.id("Transfer(address,address,uint256)");
+                const toTopic = ethers.zeroPadValue(userAddress, 32);
+                const iface = new ethers.Interface(["event Transfer(address indexed from, address indexed to, uint256 value)"]);
+
+                const totalBlocks = latestBlock - scanFrom + 1;
+                const chunks = [];
+                for (let from = scanFrom; from <= latestBlock; from += EVENT_SCAN_CHUNK) {
+                    chunks.push({ from, to: Math.min(from + EVENT_SCAN_CHUNK - 1, latestBlock) });
+                }
+
+                let nextChunk = 0;
+                let scannedBlocks = 0;
+                let completedChunks = 0;
+                const startedAt = Date.now();
+                let scanError = null;
+
+                const updateProgress = () => {
+                    const elapsed = (Date.now() - startedAt) / 1000;
+                    const rate = scannedBlocks / Math.max(elapsed, 0.5);
+                    const eta = rate > 0 ? (totalBlocks - scannedBlocks) / rate : NaN;
+                    const pct = Math.min(100, (scannedBlocks / totalBlocks) * 100).toFixed(1);
+                    const prefix = recordMap.size > 0 ? "Cached income • Fast sync" : "Scanning income events";
+                    showIncomeMessage(`${prefix} (${scanFrom.toLocaleString()}–${latestBlock.toLocaleString()}): ${pct}% | ${completedChunks}/${chunks.length} batches | ETA: ${formatEta(eta)}`);
+                };
+                updateProgress();
+                const timer = setInterval(updateProgress, 1000);
+
+                const fetchLogsRecursive = async (fromBlk, toBlk, depth = 0) => {
+                    try {
+                        return await rpcSendFast("eth_getLogs", [{
+                            address: SIGMA_ADDR,
+                            fromBlock: ethers.toQuantity(fromBlk),
+                            toBlock: ethers.toQuantity(toBlk),
+                            topics: [transferTopic, null, toTopic]
+                        }], 3500);
+                    } catch (err) {
+                        if (fromBlk === toBlk || depth >= 10) throw err;
+                        const mid = Math.floor((fromBlk + toBlk) / 2);
+                        const left = await fetchLogsRecursive(fromBlk, mid, depth + 1);
+                        const right = await fetchLogsRecursive(mid + 1, toBlk, depth + 1);
+                        return [...left, ...right];
+                    }
+                };
+
+                const worker = async () => {
+                    while (!scanError) {
+                        const idx = nextChunk++;
+                        if (idx >= chunks.length) return;
+                        const { from, to } = chunks[idx];
+                        try {
+                            const logs = await fetchLogsRecursive(from, to);
+                            for (const log of logs) {
+                                const parsed = iface.parseLog(log);
+                                if (!parsed) continue;
+                                const fromAddr = String(parsed.args.from).toLowerCase();
+                                if (fromAddr === ZERO_ADDR) continue;
+                                const amount = Number(ethers.formatEther(parsed.args.value));
+                                if (amount <= 0) continue;
+                                const blkNum = Number(BigInt(log.blockNumber));
+                                const logIndex = Number(BigInt(log.logIndex || "0x0"));
+                                const key = `${log.transactionHash.toLowerCase()}_${logIndex}`;
+                                recordMap.set(key, {
+                                    source: fromAddr,
+                                    eventType: "referral",
+                                    eventLabel: "Referral / Level Reward",
+                                    amount,
+                                    blockNumber: blkNum,
+                                    txHash: log.transactionHash.toLowerCase(),
+                                    logIndex
+                                });
+                            }
+                            scannedBlocks += (to - from + 1);
+                            completedChunks++;
+                            updateProgress();
+                        } catch (err) {
+                            scanError = new Error(`Income scan failed at blocks ${from}-${to}: ${err.message}`);
+                            return;
+                        }
+                    }
+                };
+
+                try {
+                    await Promise.all(Array.from({ length: Math.min(EVENT_SCAN_WORKERS, chunks.length) }, () => worker()));
+                } finally {
+                    clearInterval(timer);
+                }
+                if (scanError) throw scanError;
+            }
+
+            incomeRecords = Array.from(recordMap.values()).sort((a, b) => b.blockNumber - a.blockNumber);
+            saveIncomeCache(latestBlock, incomeRecords);
+        }
+
+        function updateStats() {
+            const totalEarned = incomeRecords.reduce((acc, r) => acc + Number(r.amount || 0), 0);
+            const uniqueSources = new Set(incomeRecords.map(r => r.source)).size;
+
+            document.getElementById("total-earned").textContent = totalEarned.toFixed(2) + " SIG6";
+            document.getElementById("total-earned-usdt").textContent = "$" + (totalEarned * sellRate).toFixed(2) + " USDT";
+            document.getElementById("total-events").textContent = incomeRecords.length;
+            document.getElementById("unique-sources").textContent = `From ${uniqueSources} unique wallets`;
+        }
+
+        function applyIncomeFilters() {
+            const typeVal = document.getElementById("type-filter").value;
+            const searchVal = document.getElementById("search-source").value.trim().toLowerCase();
+
+            filteredRecords = incomeRecords.filter(r => {
+                if (typeVal !== "all" && r.eventType !== typeVal) return false;
+                if (searchVal && !r.source.includes(searchVal) && !r.txHash.includes(searchVal)) return false;
+                return true;
+            });
+
+            renderIncomeTable();
+        }
+
+        function renderIncomeTable() {
+            const tbody = document.getElementById("income-body");
+            const countBox = document.getElementById("results-count");
+
+            if (!filteredRecords.length) {
+                countBox.style.display = "none";
+                tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i><br>No income records found</td></tr>`;
+                return;
+            }
+
+            countBox.style.display = "inline-block";
+            document.getElementById("results-text").textContent = `${filteredRecords.length} income records`;
+
+            tbody.innerHTML = filteredRecords.map((r, idx) => {
+                const srcShort = `${r.source.slice(0, 6)}...${r.source.slice(-4)}`;
+                const txShort = `${r.txHash.slice(0, 8)}...${r.txHash.slice(-6)}`;
+                const usdtEst = (Number(r.amount || 0) * sellRate).toFixed(2);
+                return `<tr>
+                    <td>${idx + 1}</td>
+                    <td><span class="wallet-address">${escapeHtml(srcShort)}</span></td>
+                    <td><span class="badge">${escapeHtml(r.eventLabel)}</span></td>
+                    <td style="color:var(--primary);font-weight:700">${Number(r.amount || 0).toFixed(4)} SIG6</td>
+                    <td>$${escapeHtml(usdtEst)}</td>
+                    <td>${Number(r.blockNumber || 0).toLocaleString()}</td>
+                    <td><a href="https://polygonscan.com/tx/${escapeHtml(r.txHash)}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none">${escapeHtml(txShort)}</a></td>
+                </tr>`;
+            }).join("");
+        }
+
+        function exportIncomeCsv() {
+            const rowsToExport = filteredRecords.length ? filteredRecords : incomeRecords;
+            if (!rowsToExport.length) return;
+            const header = ["Source Wallet", "Event", "Earned (SIG6)", "Est. USDT", "Block", "Tx Hash"];
+            const lines = [header, ...rowsToExport.map(r => [
+                r.source,
+                r.eventLabel,
+                Number(r.amount || 0).toFixed(4),
+                (Number(r.amount || 0) * sellRate).toFixed(2),
+                r.blockNumber,
+                r.txHash
+            ])];
+            const csv = lines.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `sigma6_income_${new Date().toISOString().split("T")[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+    </script>
+</body>
+</html>
