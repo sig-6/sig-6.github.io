@@ -754,9 +754,9 @@
         const SELL_TAX = 0.09;
         const MAX_LEVEL = 10;
         const CONTRACT_START_BLOCK = 85000998;
-        const EVENT_SCAN_CHUNK = 5000;
-        const EVENT_SCAN_WORKERS = 3;
-        const BALANCE_BATCH_SIZE = 150;
+        const EVENT_SCAN_CHUNK = 25000;
+        const EVENT_SCAN_WORKERS = 5;
+        const BALANCE_BATCH_SIZE = 250;
 
         function escapeHtml(value) {
             return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -782,16 +782,16 @@
 
         function setupReadPool(walletProv) {
             readProviders = [];
-            if (walletProv) readProviders.push(walletProv);
             for (const url of FALLBACK_RPCS) {
                 try {
                     readProviders.push(new ethers.JsonRpcProvider(url, 137, { staticNetwork: true }));
                 } catch (e) {}
             }
+            if (walletProv) readProviders.push(walletProv);
             readContracts = readProviders.map(p => new ethers.Contract(SIGMA_ADDR, SIGMA_ABI, p));
         }
 
-        function withTimeout(promise, ms = 6000) {
+        function withTimeout(promise, ms = 4500) {
             return new Promise((resolve, reject) => {
                 const timer = setTimeout(() => reject(new Error("RPC timeout")), ms);
                 promise.then(
@@ -801,37 +801,49 @@
             });
         }
 
-        async function rpcSendWithFallback(method, params, timeoutMs = 7000) {
-            const pool = readProviders.length ? readProviders : (provider ? [provider] : []);
-            let lastErr = null;
-            for (const p of pool) {
-                try {
-                    return await withTimeout(p.send(method, params), timeoutMs);
-                } catch (err) {
-                    lastErr = err;
-                }
+        function racePromises(promises) {
+            if (typeof Promise.any === "function") {
+                return Promise.any(promises);
             }
-            throw lastErr || new Error(`All RPCs failed for ${method}`);
+            return new Promise((resolve, reject) => {
+                let rejectedCount = 0;
+                let lastError = new Error("All RPCs failed");
+                promises.forEach(p => {
+                    Promise.resolve(p).then(resolve).catch(err => {
+                        lastError = err;
+                        rejectedCount++;
+                        if (rejectedCount === promises.length) reject(lastError);
+                    });
+                });
+            });
+        }
+
+        async function rpcSendFast(method, params, timeoutMs = 4500) {
+            const pool = readProviders.length ? readProviders : (provider ? [provider] : []);
+            if (!pool.length) throw new Error("No RPC provider available");
+            const attempts = pool.map(p => withTimeout(p.send(method, params), timeoutMs));
+            return await racePromises(attempts);
         }
 
         async function getLatestBlockNumberFast() {
-            const hex = await rpcSendWithFallback("eth_blockNumber", [], 5000);
+            const hex = await rpcSendFast("eth_blockNumber", [], 3500);
             return Number(BigInt(hex));
         }
 
         async function getLatestBlockTimestampFast() {
-            const blk = await rpcSendWithFallback("eth_getBlockByNumber", ["latest", false], 5000);
+            const blk = await rpcSendFast("eth_getBlockByNumber", ["latest", false], 3500);
             if (blk && blk.timestamp) return Number(BigInt(blk.timestamp));
             return Math.floor(Date.now() / 1000);
         }
 
         async function readUserOnChain(addr) {
             const contracts = readContracts.length ? readContracts : (sigmaContract ? [sigmaContract] : []);
-            for (const c of contracts) {
-                try {
+            if (!contracts.length) return null;
+            try {
+                return await racePromises(contracts.map(async c => {
                     const [balanceBN, userStruct] = await withTimeout(
                         Promise.all([c.balanceOf(addr), c.users(addr)]),
-                        6000
+                        4500
                     );
                     return {
                         address: addr,
@@ -841,20 +853,23 @@
                         lastBuyTimestamp: Number(userStruct.lastBuyTimestamp),
                         hasBoughtBefore: Boolean(userStruct.hasBoughtBefore)
                     };
-                } catch (e) {}
+                }));
+            } catch (e) {
+                return null;
             }
-            return null;
         }
 
         async function readBuyRateOnChain() {
             const contracts = readContracts.length ? readContracts : (sigmaContract ? [sigmaContract] : []);
-            for (const c of contracts) {
-                try {
-                    const rateBN = await withTimeout(c.getCurrentBuyRate(), 5000);
+            if (!contracts.length) return 0;
+            try {
+                return await racePromises(contracts.map(async c => {
+                    const rateBN = await withTimeout(c.getCurrentBuyRate(), 3500);
                     return parseFloat(ethers.formatUnits(rateBN, 6));
-                } catch (e) {}
+                }));
+            } catch (e) {
+                return 0;
             }
-            return 0;
         }
 
         function cacheKey() {
@@ -1053,7 +1068,7 @@
                     const remainingBlocks = Math.max(0, totalBlocks - scannedBlocks);
                     const eta = rate > 0 ? remainingBlocks / rate : NaN;
                     const percent = Math.min(100, (scannedBlocks / totalBlocks) * 100).toFixed(1);
-                    const prefix = allUsersData.length > 0 ? "Cached team loaded • Delta BUY scan" : "Delta BUY scan";
+                    const prefix = allUsersData.length > 0 ? "Cached team loaded • Fast BUY scan" : "Fast BUY scan";
                     showTableMessage(`${prefix} (${scanFrom.toLocaleString()}–${latestBlock.toLocaleString()}): ${percent}% | ${completedChunks}/${chunks.length} batches | ETA: ${formatCountdown(eta)}`);
                 };
                 updateProgress();
@@ -1061,12 +1076,12 @@
 
                 const fetchRangeRecursive = async (fromBlk, toBlk, depth = 0) => {
                     try {
-                        return await rpcSendWithFallback("eth_getLogs", [{
+                        return await rpcSendFast("eth_getLogs", [{
                             address: SIGMA_ADDR,
                             fromBlock: ethers.toQuantity(fromBlk),
                             toBlock: ethers.toQuantity(toBlk),
                             topics: [buyTopic]
-                        }], 7000);
+                        }], 4500);
                     } catch (err) {
                         if (fromBlk === toBlk || depth >= 10) throw err;
                         const mid = Math.floor((fromBlk + toBlk) / 2);
