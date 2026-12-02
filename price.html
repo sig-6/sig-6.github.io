@@ -17,15 +17,25 @@ async function loadSnapshotJSON() {
 async function getFastProvider(forceReset = false) {
  if (readProvider && !forceReset) return readProvider;
 
- for (const url of FAST_RPCS) {
+ const probeUrl = async (url) => {
+  const p = new ethers.JsonRpcProvider(url, 137, { staticNetwork: true });
+  const blkNum = await withTimeout(p.getBlockNumber(), 2400, "RPC ping timeout");
+  if (Number(blkNum) > 0) return p;
+  throw new Error("Invalid block number");
+ };
+
+ if (typeof Promise.any === "function" && FAST_RPCS.length > 0) {
   try {
-   const p = new ethers.JsonRpcProvider(url, 137, { staticNetwork: true });
-   const blkNum = await withTimeout(p.getBlockNumber(), 2200, "RPC ping timeout");
-   if (Number(blkNum) > 0) {
-    readProvider = p;
-    return readProvider;
-   }
+   readProvider = await Promise.any(FAST_RPCS.map(url => probeUrl(url)));
+   return readProvider;
   } catch (e) {}
+ } else {
+  for (const url of FAST_RPCS) {
+   try {
+    readProvider = await probeUrl(url);
+    return readProvider;
+   } catch (e) {}
+  }
  }
 
  if (window.ethereum) {
