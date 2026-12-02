@@ -631,7 +631,7 @@ const EVENT_SCAN_WORKERS = 6;
 const POLYGON_CHAIN_ID = "0x89";
 const CACHE_KEY = "sigma_price_history_cache_v1";
 
-// Archive-safe Polygon RPC endpoints (PublicNode excluded due to archive token 403)
+// Archive-safe Polygon RPC endpoints
 const FAST_RPCS = [
  "https://1rpc.io/matic",
  "https://polygon.drpc.org",
@@ -723,6 +723,16 @@ function nextMonthKey(monthKey) {
  return `${year}-${String(month).padStart(2, "0")}`;
 }
 
+function nextDateKey(dateKey) {
+ const [year, month, day] = String(dateKey).split("-").map(Number);
+ const dt = new Date(Date.UTC(year, month - 1, day + 1));
+ return dt.toISOString().split("T")[0];
+}
+
+function getTodayDateKey() {
+ return new Date().toISOString().split("T")[0];
+}
+
 function showTableMessage(message, icon = "fa-info-circle") {
  $("price-body").innerHTML = `
  <tr><td colspan="4" class="empty-state">
@@ -778,7 +788,6 @@ function saveCache(data) {
 async function getFastProvider() {
  if (readProvider) return readProvider;
 
- // 1. Prefer connected Polygon wallet RPC if already on Polygon (usually fast & archive-capable)
  if (window.ethereum) {
   try {
    const chainId = await window.ethereum.request({ method: "eth_chainId" });
@@ -798,7 +807,6 @@ async function getFastProvider() {
   }
  }
 
- // 2. Test public RPCs for both latest block and historical archive block access
  for (const url of FAST_RPCS) {
   try {
    const p = new ethers.JsonRpcProvider(url, 137, { staticNetwork: true });
@@ -938,7 +946,7 @@ async function connectWallet() {
   if (!accounts.length) throw new Error("No wallet account found.");
   await ensurePolygon();
   await setupWallet(accounts[0]);
-  readProvider = null; // Reset provider so it uses newly connected Polygon wallet if needed
+  readProvider = null;
   await loadPriceHistory();
  } catch (error) {
   console.error(error);
@@ -1136,6 +1144,46 @@ function mergeEventsIntoState(logs, dateMap, dailyMap, currentATH, currentATL) {
  return { dailyMap, latestATH, lowest };
 }
 
+/* CONTINUOUS DAILY HISTORY (FILLS DAYS WITH NO BUY/SELL EVENTS) */
+function fillContinuousDailyHistory(dailyMap) {
+ const keys = [...dailyMap.keys()].sort();
+ if (!keys.length) return [];
+
+ const firstKey = keys[0];
+ const todayKey = getTodayDateKey();
+ const lastKey = keys[keys.length - 1] > todayKey ? keys[keys.length - 1] : todayKey;
+
+ const continuous = [];
+ let cursor = firstKey;
+ let prevRecord = dailyMap.get(firstKey);
+ let guard = 0;
+
+ while (cursor <= lastKey && guard < 3650) {
+  guard++;
+  if (dailyMap.has(cursor)) {
+   prevRecord = dailyMap.get(cursor);
+   continuous.push({
+    ...prevRecord,
+    dateKey: cursor,
+    tsMs: prevRecord.tsMs
+   });
+  } else {
+   const [y, m, d] = cursor.split("-").map(Number);
+   const fallbackTsMs = Date.UTC(y, m - 1, d, 12, 0, 0);
+   continuous.push({
+    dateKey: cursor,
+    buyRate: prevRecord.buyRate,
+    tsMs: fallbackTsMs,
+    carriedForward: true
+   });
+  }
+  if (cursor === lastKey) break;
+  cursor = nextDateKey(cursor);
+ }
+
+ return continuous.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+}
+
 function buildMonthlyHistory() {
  if (!priceHistory.length) {
   monthlyHistory = [];
@@ -1152,10 +1200,11 @@ function buildMonthlyHistory() {
     monthKey,
     opening: record.buyRate,
     closing: record.buyRate,
-    hasEvents: true
+    hasEvents: !record.carriedForward
    });
   } else {
    monthMap.get(monthKey).closing = record.buyRate;
+   if (!record.carriedForward) monthMap.get(monthKey).hasEvents = true;
   }
  });
 
@@ -1301,9 +1350,9 @@ function displayPriceTable() {
   const dateStr = formatDate(record.tsMs);
   let badge = "";
 
-  if (athValue > 0 && Math.abs(record.buyRate - athValue) / athValue < 0.001) {
+  if (!record.carriedForward && athValue > 0 && Math.abs(record.buyRate - athValue) / athValue < 0.001) {
    badge = '<span class="ath-badge"><i class="fas fa-crown"></i> ATH</span>';
-  } else if (lowestRate > 0 && Math.abs(record.buyRate - lowestRate) / lowestRate < 0.001) {
+  } else if (!record.carriedForward && lowestRate > 0 && Math.abs(record.buyRate - lowestRate) / lowestRate < 0.001) {
    badge = '<span class="atl-badge"><i class="fas fa-chart-line"></i> ATL</span>';
   }
 
@@ -1412,7 +1461,7 @@ async function loadPriceHistory(forceFullRescan = false) {
    atlRecord = cachedATL;
    scanFrom = (cached.lastBlock || START_BLOCK) + 1;
 
-   priceHistory = Array.from(dailyMap.values()).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+   priceHistory = fillContinuousDailyHistory(dailyMap);
    buildMonthlyHistory();
    renderAllUI();
    setStatus("Loaded from instant cache. Checking for new blocks...", 50);
@@ -1464,7 +1513,7 @@ async function loadPriceHistory(forceFullRescan = false) {
    });
   }
 
-  priceHistory = Array.from(dailyMap.values()).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+  priceHistory = fillContinuousDailyHistory(dailyMap);
   buildMonthlyHistory();
   renderAllUI();
 
