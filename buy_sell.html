@@ -190,10 +190,6 @@ const ABI = [
  "function usdt() view returns (address)",
  "function balanceOf(address) view returns (uint256)",
  "function getCurrentBuyRate() view returns (uint256)",
- "function getSellPrice() view returns (uint256)",
- "function getCurrentSellRate() view returns (uint256)",
- "function getSellRate() view returns (uint256)",
- "function sellRate() view returns (uint256)",
  "function symbol() view returns (string)",
  "function name() view returns (string)"
 ];
@@ -221,6 +217,7 @@ let isScanning = false;
 let autoScanEnabled = true;
 let walletListenersAttached = false;
 const blockTimestampCache = new Map();
+let buyRateByDate = loadBuyRateByDate();
 
 /* ================= ELEMENTS ================= */
 
@@ -251,6 +248,12 @@ function formatSignedNum(val){
  return (n > 0 ? "+" : "") + n.toLocaleString("en-US", { maximumFractionDigits: 6 });
 }
 
+function toIsoDateKey(timestampSec){
+ if(!timestampSec) return "";
+ const d = new Date(timestampSec * 1000);
+ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function formatDateTime(timestampSec){
  if(!timestampSec) return "—";
  return new Date(timestampSec * 1000).toLocaleString("en-IN", {
@@ -261,6 +264,73 @@ function formatDateTime(timestampSec){
   minute: "2-digit",
   second: "2-digit"
  });
+}
+
+function getBuyRateStorageKey(){
+ return "sigma6_buy_rate_by_date_v1_" + CONTRACT.toLowerCase();
+}
+
+function loadBuyRateByDate(){
+ try{
+  const raw = localStorage.getItem(getBuyRateStorageKey());
+  if(!raw) return {};
+  const parsed = JSON.parse(raw);
+  return parsed && typeof parsed === "object" ? parsed : {};
+ }catch(e){
+  return {};
+ }
+}
+
+function saveBuyRateByDate(){
+ try{
+  localStorage.setItem(getBuyRateStorageKey(), JSON.stringify(buyRateByDate));
+ }catch(e){
+  console.warn("Buy rate date map save skipped:", e);
+ }
+}
+
+function recordBuyRateForDate(dateKey, rateNum){
+ if(!dateKey || !Number.isFinite(rateNum) || rateNum <= 0) return;
+ buyRateByDate[dateKey] = Number(rateNum);
+ saveBuyRateByDate();
+}
+
+function getRateForDateKey(dateKey, fallbackRateNum){
+ if(dateKey && Number.isFinite(Number(buyRateByDate[dateKey])) && Number(buyRateByDate[dateKey]) > 0){
+  return Number(buyRateByDate[dateKey]);
+ }
+ const sortedDates = Object.keys(buyRateByDate).sort();
+ if(dateKey && sortedDates.length){
+  let priorKey = "";
+  for(const k of sortedDates){
+   if(k <= dateKey) priorKey = k;
+   else break;
+  }
+  if(priorKey && Number(buyRateByDate[priorKey]) > 0){
+   return Number(buyRateByDate[priorKey]);
+  }
+ }
+ return Number.isFinite(Number(fallbackRateNum)) && Number(fallbackRateNum) > 0
+  ? Number(fallbackRateNum)
+  : null;
+}
+
+function applyDateRatesToHistory(items, fallbackRateNum){
+ for(const item of items){
+  const dateKey = item.dateKey || toIsoDateKey(item.timestamp);
+  item.dateKey = dateKey;
+  const activeRate = getRateForDateKey(dateKey, fallbackRateNum);
+  const amtNum = Number(item.amountNum ?? item.amount);
+  if(activeRate !== null){
+   item.rate = activeRate.toFixed(6);
+   item.usdt = Number.isFinite(amtNum)
+    ? (amtNum * activeRate).toFixed(6) + " USDT"
+    : "—";
+  }else{
+   item.rate = "—";
+   item.usdt = "—";
+  }
+ }
 }
 
 function getCacheKey(addr){
@@ -418,6 +488,7 @@ async function setupWallet(address){
   const cached = loadCachedHistory(walletAddress);
   if(cached && cached.items.length){
    historyData = cached.items;
+   applyDateRatesToHistory(historyData, null);
    renderHistory();
    updateTotals();
    $("csvBtn").disabled = false;
@@ -436,7 +507,7 @@ async function setupWallet(address){
  }
 }
 
-/* ================= DECIMALS, RATES & LIVE BALANCE ================= */
+/* ================= DECIMALS, BUY RATE & LIVE BALANCE ================= */
 
 async function readDecimals(){
  const validDecimals = value =>
@@ -470,32 +541,13 @@ async function readDecimals(){
  }
 }
 
-async function readSigmaRates(){
- let buyRateNum = null;
- let sellRateNum = null;
-
+async function readCurrentBuyRate(){
  try{
-  const rawBuy = await contract.getCurrentBuyRate();
-  const parsedBuy = Number(ethers.formatUnits(rawBuy, usdtDecimals));
-  if(Number.isFinite(parsedBuy) && parsedBuy > 0) buyRateNum = parsedBuy;
- }catch(e){
-  buyRateNum = null;
- }
-
- const sellGetters = ["getSellPrice", "getCurrentSellRate", "getSellRate", "sellRate"];
- for(const fn of sellGetters){
-  if(typeof contract[fn] !== "function") continue;
-  try{
-   const rawSell = await contract[fn]();
-   const parsedSell = Number(ethers.formatUnits(rawSell, usdtDecimals));
-   if(Number.isFinite(parsedSell) && parsedSell > 0){
-    sellRateNum = parsedSell;
-    break;
-   }
-  }catch(e){}
- }
-
- return { buyRateNum, sellRateNum };
+  const rawRate = await contract.getCurrentBuyRate();
+  const parsedRate = Number(ethers.formatUnits(rawRate, usdtDecimals));
+  if(Number.isFinite(parsedRate) && parsedRate > 0) return parsedRate;
+ }catch(e){}
+ return null;
 }
 
 async function refreshWalletBalance(){
@@ -555,8 +607,10 @@ async function attachTimestamps(items){
   const bn = Number(item.blockNumber);
   if(blockTimestampCache.has(bn)){
    item.timestamp = blockTimestampCache.get(bn) || 0;
+   item.dateKey = toIsoDateKey(item.timestamp);
    item.dateText = formatDateTime(item.timestamp);
   }else if(item.timestamp){
+   item.dateKey = toIsoDateKey(item.timestamp);
    item.dateText = formatDateTime(item.timestamp);
   }
  }
@@ -582,11 +636,16 @@ async function startScan(forceFullRescan = false){
   await readDecimals();
   await refreshWalletBalance();
 
-  const { buyRateNum, sellRateNum } = await readSigmaRates();
+  const currentBuyRateNum = await readCurrentBuyRate();
 
   const latestBlock = await provider.getBlockNumber();
   if(latestBlock < CONTRACT_START_BLOCK){
    throw new Error("Latest block is before contract start block.");
+  }
+
+  const todayKey = toIsoDateKey(Math.floor(Date.now() / 1000));
+  if(currentBuyRateNum !== null && todayKey){
+   recordBuyRateForDate(todayKey, currentBuyRateNum);
   }
 
   const cached = !forceFullRescan ? loadCachedHistory(walletAddress) : null;
@@ -599,7 +658,15 @@ async function startScan(forceFullRescan = false){
    : [];
 
   if(cached && cached.lastScannedBlock >= latestBlock && existingItems.length){
+   await attachTimestamps(existingItems);
+   for(const it of existingItems){
+    if(it.dateKey && currentBuyRateNum !== null && !buyRateByDate[it.dateKey]){
+     recordBuyRateForDate(it.dateKey, currentBuyRateNum);
+    }
+   }
+   applyDateRatesToHistory(existingItems, currentBuyRateNum);
    historyData = existingItems;
+   saveCachedHistory(walletAddress, latestBlock, historyData);
    renderHistory();
    updateTotals();
    setProgress("Up to date from cache (" + historyData.length + " transactions).", 100);
@@ -732,20 +799,15 @@ async function startScan(forceFullRescan = false){
     const sigmaAmountStr = ethers.formatUnits(parsed.args.value, sigmaDecimals);
     const sigmaAmountNum = Number(sigmaAmountStr);
 
-    const activeRate = category === "Sell" ? sellRateNum : category === "Buy" ? buyRateNum : buyRateNum;
-    const rateDisplay = activeRate !== null ? activeRate.toFixed(6) : "—";
-    const usdtDisplay = activeRate !== null
-     ? (sigmaAmountNum * activeRate).toFixed(6) + " USDT"
-     : "—";
-
     newEvents.push({
      category,
      amount: sigmaAmountStr,
      amountNum: sigmaAmountNum,
-     rate: rateDisplay,
-     usdt: usdtDisplay,
+     rate: "—",
+     usdt: "—",
      blockNumber: Number(log.blockNumber),
      timestamp: 0,
+     dateKey: "",
      dateText: "—",
      transactionHash: log.transactionHash,
      logIndex: Number(log.index ?? log.logIndex ?? 0)
@@ -763,6 +825,12 @@ async function startScan(forceFullRescan = false){
 
   const mergedList = [...mergedMap.values()];
   await attachTimestamps(mergedList);
+  for(const it of mergedList){
+   if(it.dateKey && currentBuyRateNum !== null && !buyRateByDate[it.dateKey]){
+    recordBuyRateForDate(it.dateKey, currentBuyRateNum);
+   }
+  }
+  applyDateRatesToHistory(mergedList, currentBuyRateNum);
   mergedList.sort((a, b) => (b.blockNumber - a.blockNumber) || (b.logIndex - a.logIndex));
 
   historyData = mergedList;
