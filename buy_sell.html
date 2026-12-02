@@ -190,6 +190,9 @@ const ABI = [
  "function usdt() view returns (address)",
  "function balanceOf(address) view returns (uint256)",
  "function getCurrentBuyRate() view returns (uint256)",
+ "function getCurrentSellRate() view returns (uint256)",
+ "function getSellRate() view returns (uint256)",
+ "function sellRate() view returns (uint256)",
  "function symbol() view returns (string)",
  "function name() view returns (string)"
 ];
@@ -432,7 +435,7 @@ async function setupWallet(address){
  }
 }
 
-/* ================= DECIMALS & LIVE BALANCE ================= */
+/* ================= DECIMALS, RATES & LIVE BALANCE ================= */
 
 async function readDecimals(){
  const validDecimals = value =>
@@ -464,6 +467,34 @@ async function readDecimals(){
    usdtDecimals = 6;
   }
  }
+}
+
+async function readSigmaRates(){
+ let buyRateNum = null;
+ let sellRateNum = null;
+
+ try{
+  const rawBuy = await contract.getCurrentBuyRate();
+  const parsedBuy = Number(ethers.formatUnits(rawBuy, usdtDecimals));
+  if(Number.isFinite(parsedBuy) && parsedBuy > 0) buyRateNum = parsedBuy;
+ }catch(e){
+  buyRateNum = null;
+ }
+
+ const sellGetters = ["getCurrentSellRate", "getSellRate", "sellRate"];
+ for(const fn of sellGetters){
+  if(typeof contract[fn] !== "function") continue;
+  try{
+   const rawSell = await contract[fn]();
+   const parsedSell = Number(ethers.formatUnits(rawSell, usdtDecimals));
+   if(Number.isFinite(parsedSell) && parsedSell > 0){
+    sellRateNum = parsedSell;
+    break;
+   }
+  }catch(e){}
+ }
+
+ return { buyRateNum, sellRateNum };
 }
 
 async function refreshWalletBalance(){
@@ -550,14 +581,7 @@ async function startScan(forceFullRescan = false){
   await readDecimals();
   await refreshWalletBalance();
 
-  let currentRateNum = null;
-  try{
-   const rawRate = await contract.getCurrentBuyRate();
-   currentRateNum = Number(ethers.formatUnits(rawRate, usdtDecimals));
-   if(!Number.isFinite(currentRateNum) || currentRateNum <= 0) currentRateNum = null;
-  }catch(e){
-   currentRateNum = null;
-  }
+  const { buyRateNum, sellRateNum } = await readSigmaRates();
 
   const latestBlock = await provider.getBlockNumber();
   if(latestBlock < CONTRACT_START_BLOCK){
@@ -707,9 +731,10 @@ async function startScan(forceFullRescan = false){
     const sigmaAmountStr = ethers.formatUnits(parsed.args.value, sigmaDecimals);
     const sigmaAmountNum = Number(sigmaAmountStr);
 
-    const rateDisplay = currentRateNum !== null ? currentRateNum.toFixed(6) : "—";
-    const usdtDisplay = currentRateNum !== null
-     ? (sigmaAmountNum * currentRateNum).toFixed(6) + " USDT"
+    const activeRate = category === "Sell" ? sellRateNum : buyRateNum;
+    const rateDisplay = activeRate !== null ? activeRate.toFixed(6) : "—";
+    const usdtDisplay = activeRate !== null
+     ? (sigmaAmountNum * activeRate).toFixed(6) + " USDT"
      : "—";
 
     newEvents.push({
