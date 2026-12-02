@@ -31,7 +31,13 @@
 <script>
 "use strict";
 const CONTRACT_ADDRESS="0xaF215838d156F7d348A6d56cA962cbC680A2153F";
-const DEPLOYMENT_BLOCK=85000998, POLYGON_CHAIN_ID=137, CHUNK_START=10000, CHUNK_MIN=500, SCAN_WORKERS=6;
+const DEPLOYMENT_BLOCK=85000998, POLYGON_CHAIN_ID=137, CHUNK_START=25000, CHUNK_MIN=500, SCAN_WORKERS=10;
+const FAST_RPCS=[
+ "https://polygon-bor-rpc.publicnode.com",
+ "https://1rpc.io/matic",
+ "https://rpc-mainnet.matic.quiknode.pro",
+ "https://polygon-rpc.com"
+];
 const ABI=[
  "event ICO(address indexed user,uint256 amount)",
  "event TeamReferral(address indexed from,address indexed to,uint256 amount,uint256 level)",
@@ -39,9 +45,24 @@ const ABI=[
  "function decimals() view returns (uint8)",
  "function SIGMA_DECIMALS() view returns (uint256)"
 ];
-let provider=null,contract=null,wallet=null,decimals=18,busy=false;
+let provider=null,readProvider=null,contract=null,readContract=null,wallet=null,decimals=18,busy=false;
 let scanCountdownInterval=null,scanCountdownValue=5;
 let lastFilteredRows={ico:[],referral:[],lapsed:[]};
+let rpcCursor=0;
+
+function getReadProviders(){
+ const list=FAST_RPCS.map(url=>new ethers.JsonRpcProvider(url,POLYGON_CHAIN_ID,{staticNetwork:true}));
+ if(provider)list.unshift(provider);
+ return list;
+}
+
+function getActiveReadContract(){
+ const list=getReadProviders();
+ const p=list[rpcCursor%list.length];
+ rpcCursor=(rpcCursor+1)%list.length;
+ return {provider:p,contract:new ethers.Contract(CONTRACT_ADDRESS,ABI,p)};
+}
+
 function startScanCountdown(){stopScanCountdown(false);scanCountdownValue=5;$("scanCountdown").textContent="Scan running · next status update in 5s";scanCountdownInterval=setInterval(()=>{scanCountdownValue--;if(scanCountdownValue<=0)scanCountdownValue=5;$("scanCountdown").textContent=`Scan running · next status update in ${scanCountdownValue}s`;},1000)}
 function stopScanCountdown(showComplete=true){if(scanCountdownInterval){clearInterval(scanCountdownInterval);scanCountdownInterval=null;}if(showComplete&&$("scanCountdown"))$("scanCountdown").textContent="Scan status: Complete"}
 let data={ico:[],referral:[],lapsed:[]},lastScannedBlock=DEPLOYMENT_BLOCK-1;
@@ -68,36 +89,65 @@ function saveCache(addr,blockNum,evData){
   timestamp:Number(e.timestamp||0),
   args:e.args
  }));
- try{
-  sessionStorage.setItem(cacheKey(addr),JSON.stringify({
-   lastBlock:Number(blockNum),
-   ico:ser(evData.ico),
-   referral:ser(evData.referral),
-   lapsed:ser(evData.lapsed)
-  }));
- }catch(e){}
+ const payload=JSON.stringify({
+  lastBlock:Number(blockNum),
+  ico:ser(evData.ico),
+  referral:ser(evData.referral),
+  lapsed:ser(evData.lapsed)
+ });
+ try{localStorage.setItem(cacheKey(addr),payload)}catch(e){}
+ try{sessionStorage.setItem(cacheKey(addr),payload)}catch(e){}
 }
 
 function loadCache(addr){
  if(!addr)return null;
- try{
-  const raw=sessionStorage.getItem(cacheKey(addr));
-  if(!raw)return null;
-  const p=JSON.parse(raw);
-  if(!p||!Array.isArray(p.ico)||!Array.isArray(p.referral)||!Array.isArray(p.lapsed))return null;
-  return {
-   lastBlock:Number(p.lastBlock)||(DEPLOYMENT_BLOCK-1),
-   ico:p.ico,
-   referral:p.referral,
-   lapsed:p.lapsed
-  };
- }catch(e){return null}
+ const rawList=[
+  (()=>{try{return sessionStorage.getItem(cacheKey(addr))}catch(e){return null}})(),
+  (()=>{try{return localStorage.getItem(cacheKey(addr))}catch(e){return null}})()
+ ];
+ for(const raw of rawList){
+  if(!raw)continue;
+  try{
+   const p=JSON.parse(raw);
+   if(p&&Array.isArray(p.ico)&&Array.isArray(p.referral)&&Array.isArray(p.lapsed)){
+    return {
+     lastBlock:Number(p.lastBlock)||(DEPLOYMENT_BLOCK-1),
+     ico:p.ico,
+     referral:p.referral,
+     lapsed:p.lapsed
+    };
+   }
+  }catch(e){}
+ }
+ return null;
 }
 
-async function getBlock(n){n=Number(n);if(!blockCache.has(n))blockCache.set(n,provider.getBlock(n).then(b=>{if(!b)throw Error("Block "+n+" unavailable from RPC");return {number:n,timestamp:Number(b.timestamp)}}));return blockCache.get(n)}
+async function getFastBlockNumber(){
+ const providers=getReadProviders();
+ return await Promise.any(providers.map(p=>p.getBlockNumber()));
+}
+
+async function getBlock(n){
+ n=Number(n);
+ if(!blockCache.has(n)){
+  const providers=getReadProviders();
+  blockCache.set(n,Promise.any(providers.map(p=>p.getBlock(n).then(b=>{
+   if(!b||!b.timestamp)throw Error("Block "+n+" unavailable");
+   return {number:n,timestamp:Number(b.timestamp)};
+  }))));
+ }
+ return blockCache.get(n);
+}
+
 async function checkNetwork(){const n=await provider.getNetwork();if(Number(n.chainId)!==POLYGON_CHAIN_ID){$("warning").classList.add("show");throw Error("Wrong network. Switch to Polygon Mainnet.")}$("warning").classList.remove("show")}
-async function switchPolygon(){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x89"}]})}catch(e){if(e.code===4902)await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x89",chainName:"Polygon Mainnet",nativeCurrency:{name:"POL",symbol:"POL",decimals:18},rpcUrls:["https://polygon-rpc.com"],blockExplorerUrls:["https://polygonscan.com"]}]});else setStatus(e.message)}}
-async function readDecimals(){try{let d=Number(await contract.decimals());if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return}}catch(e){}try{let d=Number(await contract.SIGMA_DECIMALS());if(Number.isInteger(d)&&d>=0&&d<=36)decimals=d}catch(e){}}
+async function switchPolygon(){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x89"}]})}catch(e){if(e.code===4902)await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x89",chainName:"Polygon Mainnet",nativeCurrency:{name:"POL",symbol:"POL",decimals:18},rpcUrls:FAST_RPCS,blockExplorerUrls:["https://polygonscan.com"]}]});else setStatus(e.message)}}
+async function readDecimals(){
+ const {contract:rc}=getActiveReadContract();
+ try{let d=Number(await rc.decimals());if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return}}catch(e){}
+ try{let d=Number(await rc.SIGMA_DECIMALS());if(Number.isInteger(d)&&d>=0&&d<=36)decimals=d;return}catch(e){}
+ try{let d=Number(await contract.decimals());if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return}}catch(e){}
+ try{let d=Number(await contract.SIGMA_DECIMALS());if(Number.isInteger(d)&&d>=0&&d<=36)decimals=d}catch(e){}
+}
 
 async function connectWallet(){
  try{
@@ -108,7 +158,6 @@ async function connectWallet(){
   wallet=ethers.getAddress(ac[0]);
   await checkNetwork();
   contract=new ethers.Contract(CONTRACT_ADDRESS,ABI,provider);
-  await readDecimals();
   $("connectBtn").textContent="Connected: "+short(wallet);
   const cached=loadCache(wallet);
   if(cached){
@@ -116,7 +165,7 @@ async function connectWallet(){
    data={ico:cached.ico,referral:cached.referral,lapsed:cached.lapsed};
    render();
   }
-  await loadIncomeData(false);
+  await Promise.all([readDecimals(),loadIncomeData(false)]);
  }catch(e){console.error(e);setStatus("Wallet error: "+(e.shortMessage||e.message))}
 }
 
@@ -138,6 +187,21 @@ function normalizeEvent(ev){
  };
 }
 
+async function queryLogsWithFallback(filter,c,e){
+ const providers=getReadProviders();
+ let lastErr=null;
+ for(let attempt=0;attempt<providers.length;attempt++){
+  const p=providers[(rpcCursor+attempt)%providers.length];
+  try{
+   const ct=new ethers.Contract(CONTRACT_ADDRESS,ABI,p);
+   return await ct.queryFilter(filter,c,e);
+  }catch(err){
+   lastErr=err;
+  }
+ }
+ throw lastErr||Error("RPC query failed");
+}
+
 async function queryRangeParallel(filter,from,to,label){
  if(from>to)return [];
  const ranges=[];
@@ -154,7 +218,7 @@ async function queryRangeParallel(filter,from,to,label){
   while(c<=rEnd){
    let e=Math.min(rEnd,c+step-1);
    try{
-    const logs=await contract.queryFilter(filter,c,e);
+    const logs=await queryLogsWithFallback(filter,c,e);
     q.push(...logs.map(normalizeEvent));
     c=e+1;
    }catch(err){
@@ -190,7 +254,7 @@ async function queryRangeParallel(filter,from,to,label){
 
 async function addDates(events){
  let nums=[...new Set(events.filter(e=>!e.timestamp).map(e=>Number(e.blockNumber)))],i=0;
- await Promise.all(Array.from({length:8},async()=>{while(i<nums.length){let n=nums[i++];await getBlock(n)}}));
+ await Promise.all(Array.from({length:16},async()=>{while(i<nums.length){let n=nums[i++];await getBlock(n)}}));
  for(let ev of events){
   if(!ev.timestamp)ev.timestamp=(await getBlock(ev.blockNumber)).timestamp;
  }
@@ -209,10 +273,12 @@ async function loadIncomeData(forceFull=false){
  if(busy)return;
  if(!wallet||!contract){setStatus("Connect wallet first.");return}
  busy=true;startScanCountdown();
- ["icoTable","refTable","lapTable"].forEach((id,i)=>$(id).innerHTML=`<tr><td colspan="${[6,7,7][i]}" class="loading">Scanning...</td></tr>`);
+ if(!loadCache(wallet)||forceFull){
+  ["icoTable","refTable","lapTable"].forEach((id,i)=>$(id).innerHTML=`<tr><td colspan="${[6,7,7][i]}" class="loading">Scanning...</td></tr>`);
+ }
  try{
   await checkNetwork();
-  const latest=await provider.getBlockNumber();
+  const latest=await getFastBlockNumber();
   if(latest<DEPLOYMENT_BLOCK){
    data={ico:[],referral:[],lapsed:[]};
    render();
@@ -242,8 +308,11 @@ async function loadIncomeData(forceFull=false){
   }
 
   const all=[...data.ico,...data.referral,...data.lapsed];
-  setStatus(`Loading timestamps for ${all.length} events...`);
-  await addDates(all);
+  const missingTs=all.filter(e=>!e.timestamp);
+  if(missingTs.length){
+   setStatus(`Loading timestamps for ${missingTs.length} events...`);
+   await addDates(missingTs);
+  }
   lastScannedBlock=latest;
   saveCache(wallet,latest,data);
   render();
@@ -352,7 +421,6 @@ window.addEventListener("load",async()=>{
     wallet=ethers.getAddress(ac[0]);
     await checkNetwork();
     contract=new ethers.Contract(CONTRACT_ADDRESS,ABI,provider);
-    await readDecimals();
     $("connectBtn").textContent="Connected: "+short(wallet);
     const cached=loadCache(wallet);
     if(cached){
@@ -360,7 +428,7 @@ window.addEventListener("load",async()=>{
      data={ico:cached.ico,referral:cached.referral,lapsed:cached.lapsed};
      render();
     }
-    loadIncomeData(false);
+    Promise.all([readDecimals(),loadIncomeData(false)]);
    }
    window.ethereum.on("accountsChanged",()=>location.reload());
    window.ethereum.on("chainChanged",()=>location.reload());
