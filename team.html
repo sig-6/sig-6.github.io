@@ -725,6 +725,11 @@
         const SIGMA_ADDR = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
         const CREATOR_WALLET = "0xDf572e4D93582a9b2EEA65BDb0C588FB5fD4EC4b".toLowerCase();
         const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
+        const FALLBACK_RPCS = [
+            "https://polygon.drpc.org",
+            "https://1rpc.io/matic",
+            "https://polygon-bor-rpc.publicnode.com"
+        ];
 
         const SIGMA_ABI = [
             "function getCurrentBuyRate() view returns (uint256)",
@@ -734,6 +739,8 @@
         ];
 
         let provider = null, signer = null, userAddress = null, sigmaContract = null;
+        let readProviders = [];
+        let readContracts = [];
         let teamMembers = [];
         let filteredMembers = [];
         let buyRate = 0, sellRate = 0;
@@ -747,9 +754,9 @@
         const SELL_TAX = 0.09;
         const MAX_LEVEL = 10;
         const CONTRACT_START_BLOCK = 85000998;
-        const EVENT_SCAN_CHUNK = 25000;
-        const EVENT_SCAN_WORKERS = 4;
-        const BALANCE_BATCH_SIZE = 200;
+        const EVENT_SCAN_CHUNK = 5000;
+        const EVENT_SCAN_WORKERS = 3;
+        const BALANCE_BATCH_SIZE = 150;
 
         function escapeHtml(value) {
             return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -771,6 +778,83 @@
             if (hours > 0) return `${hours}h ${minutes}m ${secs}s`;
             if (minutes > 0) return `${minutes}m ${secs}s`;
             return `${secs}s`;
+        }
+
+        function setupReadPool(walletProv) {
+            readProviders = [];
+            if (walletProv) readProviders.push(walletProv);
+            for (const url of FALLBACK_RPCS) {
+                try {
+                    readProviders.push(new ethers.JsonRpcProvider(url, 137, { staticNetwork: true }));
+                } catch (e) {}
+            }
+            readContracts = readProviders.map(p => new ethers.Contract(SIGMA_ADDR, SIGMA_ABI, p));
+        }
+
+        function withTimeout(promise, ms = 6000) {
+            return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => reject(new Error("RPC timeout")), ms);
+                promise.then(
+                    val => { clearTimeout(timer); resolve(val); },
+                    err => { clearTimeout(timer); reject(err); }
+                );
+            });
+        }
+
+        async function rpcSendWithFallback(method, params, timeoutMs = 7000) {
+            const pool = readProviders.length ? readProviders : (provider ? [provider] : []);
+            let lastErr = null;
+            for (const p of pool) {
+                try {
+                    return await withTimeout(p.send(method, params), timeoutMs);
+                } catch (err) {
+                    lastErr = err;
+                }
+            }
+            throw lastErr || new Error(`All RPCs failed for ${method}`);
+        }
+
+        async function getLatestBlockNumberFast() {
+            const hex = await rpcSendWithFallback("eth_blockNumber", [], 5000);
+            return Number(BigInt(hex));
+        }
+
+        async function getLatestBlockTimestampFast() {
+            const blk = await rpcSendWithFallback("eth_getBlockByNumber", ["latest", false], 5000);
+            if (blk && blk.timestamp) return Number(BigInt(blk.timestamp));
+            return Math.floor(Date.now() / 1000);
+        }
+
+        async function readUserOnChain(addr) {
+            const contracts = readContracts.length ? readContracts : (sigmaContract ? [sigmaContract] : []);
+            for (const c of contracts) {
+                try {
+                    const [balanceBN, userStruct] = await withTimeout(
+                        Promise.all([c.balanceOf(addr), c.users(addr)]),
+                        6000
+                    );
+                    return {
+                        address: addr,
+                        balance: Number(ethers.formatEther(balanceBN)),
+                        upline: String(userStruct.upline || ZERO_ADDR).toLowerCase(),
+                        directCount: Number(userStruct.directCount),
+                        lastBuyTimestamp: Number(userStruct.lastBuyTimestamp),
+                        hasBoughtBefore: Boolean(userStruct.hasBoughtBefore)
+                    };
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        async function readBuyRateOnChain() {
+            const contracts = readContracts.length ? readContracts : (sigmaContract ? [sigmaContract] : []);
+            for (const c of contracts) {
+                try {
+                    const rateBN = await withTimeout(c.getCurrentBuyRate(), 5000);
+                    return parseFloat(ethers.formatUnits(rateBN, 6));
+                } catch (e) {}
+            }
+            return 0;
         }
 
         function cacheKey() {
@@ -823,7 +907,6 @@
 
         function renderDownlineFromCurrentState() {
             if (!userAddress) return;
-            nowSecCache = Math.floor(Date.now() / 1000);
             teamMembers = getDownline(userAddress, 1, MAX_LEVEL).map(m => {
                 const usdtVal = m.balance * sellRate;
                 const within30Days = m.lastBuyTimestamp > 0 && nowSecCache <= (m.lastBuyTimestamp + ACTIVE_WINDOW_SECONDS);
@@ -842,6 +925,7 @@
         }
 
         window.onload = async () => {
+            setupReadPool(null);
             try {
                 if (window.ethereum) {
                     const browserProv = new ethers.BrowserProvider(window.ethereum);
@@ -894,6 +978,7 @@
                 userAddress = ethers.getAddress(accounts[0]).toLowerCase();
                 signer = await provider.getSigner();
                 sigmaContract = new ethers.Contract(SIGMA_ADDR, SIGMA_ABI, provider);
+                setupReadPool(provider);
 
                 document.getElementById('btn-text').textContent = userAddress.slice(0, 6) + '...' + userAddress.slice(-4);
                 document.getElementById('connectBtn').classList.add('connected');
@@ -907,7 +992,7 @@
         }
 
         async function refreshTeam(forceFull = false) {
-            if (!userAddress || isLoading || !provider || !sigmaContract) return;
+            if (!userAddress || isLoading) return;
             isLoading = true;
             try {
                 if (forceFull) {
@@ -931,7 +1016,7 @@
         }
 
         async function loadAllAddresses(forceFull = false) {
-            const latestBlock = Number(await provider.getBlockNumber());
+            const latestBlock = await getLatestBlockNumberFast();
             if (latestBlock < CONTRACT_START_BLOCK) {
                 throw new Error(`Current Polygon block (${latestBlock}) is earlier than contract start block (${CONTRACT_START_BLOCK}).`);
             }
@@ -976,14 +1061,14 @@
 
                 const fetchRangeRecursive = async (fromBlk, toBlk, depth = 0) => {
                     try {
-                        return await provider.send("eth_getLogs", [{
+                        return await rpcSendWithFallback("eth_getLogs", [{
                             address: SIGMA_ADDR,
                             fromBlock: ethers.toQuantity(fromBlk),
                             toBlock: ethers.toQuantity(toBlk),
                             topics: [buyTopic]
-                        }]);
+                        }], 7000);
                     } catch (err) {
-                        if (fromBlk === toBlk || depth >= 6) throw err;
+                        if (fromBlk === toBlk || depth >= 10) throw err;
                         const mid = Math.floor((fromBlk + toBlk) / 2);
                         const left = await fetchRangeRecursive(fromBlk, mid, depth + 1);
                         const right = await fetchRangeRecursive(mid + 1, toBlk, depth + 1);
@@ -1026,28 +1111,23 @@
                 showTableMessage(`Loaded ${addressSet.size.toLocaleString()} addresses. Fetching live balances & uplines...`);
             }
 
+            const prevMap = new Map(allUsersData.map(u => [u.address, u]));
             const addresses = Array.from(addressSet);
             const freshUsers = [];
+
             for (let i = 0; i < addresses.length; i += BALANCE_BATCH_SIZE) {
                 const batch = addresses.slice(i, i + BALANCE_BATCH_SIZE);
                 const results = await Promise.all(batch.map(async addr => {
-                    try {
-                        const [balanceBN, userStruct] = await Promise.all([
-                            sigmaContract.balanceOf(addr),
-                            sigmaContract.users(addr)
-                        ]);
-                        return {
-                            address: addr,
-                            balance: Number(ethers.formatEther(balanceBN)),
-                            upline: String(userStruct.upline || ZERO_ADDR).toLowerCase(),
-                            directCount: Number(userStruct.directCount),
-                            lastBuyTimestamp: Number(userStruct.lastBuyTimestamp),
-                            hasBoughtBefore: Boolean(userStruct.hasBoughtBefore)
-                        };
-                    } catch (error) {
-                        const prev = allUsersData.find(u => u.address === addr);
-                        return prev || { address: addr, balance: 0, upline: ZERO_ADDR, directCount: 0, lastBuyTimestamp: 0, hasBoughtBefore: false };
-                    }
+                    const live = await readUserOnChain(addr);
+                    if (live) return live;
+                    return prevMap.get(addr) || {
+                        address: addr,
+                        balance: 0,
+                        upline: ZERO_ADDR,
+                        directCount: 0,
+                        lastBuyTimestamp: 0,
+                        hasBoughtBefore: false
+                    };
                 }));
                 freshUsers.push(...results);
                 if (allUsersData.length === 0) {
@@ -1084,15 +1164,8 @@
                 showTableMessage("Building your team structure...");
             }
 
-            try {
-                const rateBN = await sigmaContract.getCurrentBuyRate();
-                buyRate = parseFloat(ethers.formatUnits(rateBN, 6));
-                sellRate = buyRate * (1 - SELL_TAX);
-            } catch (e) {
-                console.error("Rate fetch error:", e);
-                buyRate = 0;
-                sellRate = 0;
-            }
+            buyRate = await readBuyRateOnChain();
+            sellRate = buyRate * (1 - SELL_TAX);
 
             document.getElementById('buy-rate').textContent = buyRate.toFixed(4) + ' USDT';
             document.getElementById('sell-rate').textContent = `Sell: ${sellRate.toFixed(4)} USDT`;
@@ -1108,8 +1181,7 @@
             }
 
             try {
-                const latestBlock = await provider.getBlock("latest");
-                nowSecCache = latestBlock ? Number(latestBlock.timestamp) : Math.floor(Date.now() / 1000);
+                nowSecCache = await getLatestBlockTimestampFast();
             } catch (e) {
                 nowSecCache = Math.floor(Date.now() / 1000);
             }
@@ -1329,7 +1401,3 @@
     </script>
 </body>
 </html>
-```[cite: 3]
-
-### Agla Step
-Is poore code ko `team.html` mein save karke GitHub Pages (`sig-6.github.io/team.html`) par push karein — ek baar sync complete hone ke baad `localStorage` mein `lastBlock`, `addresses`, aur `users` save ho jayenge, jisse agle reload ya **Fast Sync** par cached team turant dikhegi aur scan sirf naye blocks par chalega[cite: 3].
