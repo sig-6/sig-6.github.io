@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-    <title>SIGMA SIX | Referral & Level Income</title>
+    <title>SIGMA SIX | Referral, Level & Lapse Income</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -202,6 +202,10 @@
             word-break: break-word;
         }
 
+        .stat-value.lapse-val {
+            color: var(--warning);
+        }
+
         .stat-sub {
             font-size: 13px;
             color: #888;
@@ -299,7 +303,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 980px;
+            min-width: 1120px;
         }
 
         thead {
@@ -349,6 +353,12 @@
             border: 1px solid rgba(0,255,204,0.3);
         }
 
+        .badge.lapse {
+            background: rgba(255,170,0,0.14);
+            color: var(--warning);
+            border-color: rgba(255,170,0,0.35);
+        }
+
         .loading, .empty-state {
             text-align: center;
             padding: 55px 20px;
@@ -395,26 +405,26 @@
 
         <div class="header">
             <h1>REFERRAL &amp; LEVEL INCOME</h1>
-            <p>Track Your Direct &amp; Multi-Level Commissions • Fast Cache + Live Sync</p>
+            <p>Referral Income • Level Rewards • Lapse Income • Date &amp; Block Details</p>
         </div>
 
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-title"><i class="fas fa-coins"></i> Total Referral Earned</div>
+                <div class="stat-title"><i class="fas fa-coins"></i> Total Referral &amp; Level Earned</div>
                 <div class="stat-value" id="total-earned">0.00 SIG6</div>
                 <div class="stat-sub" id="total-earned-usdt">$0.00 USDT</div>
             </div>
 
             <div class="stat-card">
-                <div class="stat-title"><i class="fas fa-list-ol"></i> Income Events</div>
-                <div class="stat-value" id="total-events">0</div>
-                <div class="stat-sub" id="unique-sources">From 0 unique wallets</div>
+                <div class="stat-title"><i class="fas fa-hourglass-end"></i> Lapse Income</div>
+                <div class="stat-value lapse-val" id="total-lapse">0.00 SIG6</div>
+                <div class="stat-sub" id="total-lapse-count">0 lapse events</div>
             </div>
 
             <div class="stat-card">
-                <div class="stat-title"><i class="fas fa-user-check"></i> Direct Referrals</div>
-                <div class="stat-value" id="direct-count">0</div>
-                <div class="stat-sub" id="upline-display">Upline: —</div>
+                <div class="stat-title"><i class="fas fa-list-ol"></i> Income &amp; Lapse Events</div>
+                <div class="stat-value" id="total-events">0</div>
+                <div class="stat-sub" id="unique-sources">From 0 unique wallets</div>
             </div>
 
             <div class="stat-card">
@@ -429,20 +439,21 @@
                 <div class="filter-group">
                     <label class="filter-label" for="type-filter"><i class="fas fa-filter"></i> Income Type</label>
                     <select id="type-filter" class="filter-select" onchange="applyIncomeFilters()">
-                        <option value="all">All Income Events</option>
-                        <option value="referral">Referral / Level Reward</option>
+                        <option value="all">All Records (Income + Lapse)</option>
+                        <option value="referral">Referral / Level Income</option>
+                        <option value="lapse">Lapse Income Only</option>
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label class="filter-label" for="search-source"><i class="fas fa-search"></i> Search Wallet / Tx</label>
-                    <input id="search-source" type="text" class="filter-input" oninput="applyIncomeFilters()" placeholder="0x... address or tx hash">
+                    <label class="filter-label" for="search-source"><i class="fas fa-search"></i> Search Wallet / Tx / Date</label>
+                    <input id="search-source" type="text" class="filter-input" oninput="applyIncomeFilters()" placeholder="0x... address, tx hash, or date">
                 </div>
             </div>
         </div>
 
         <div class="main-card">
             <div class="card-header">
-                <div class="card-title"><i class="fas fa-receipt"></i> INCOME HISTORY</div>
+                <div class="card-title"><i class="fas fa-receipt"></i> INCOME &amp; LAPSE HISTORY</div>
             </div>
 
             <div class="results-count" id="results-count">
@@ -454,16 +465,17 @@
                     <thead>
                         <tr>
                             <th>#</th>
+                            <th>Date</th>
                             <th>Source / Buyer</th>
-                            <th>Event</th>
-                            <th>Earned (SIG6)</th>
+                            <th>Event Type</th>
+                            <th>Amount (SIG6)</th>
                             <th>Est. USDT</th>
                             <th>Block</th>
                             <th>Tx Hash</th>
                         </tr>
                     </thead>
                     <tbody id="income-body">
-                        <tr><td colspan="7" class="loading"><i class="fas fa-spinner fa-spin"></i><br>Connect wallet to load your income history</td></tr>
+                        <tr><td colspan="8" class="loading"><i class="fas fa-spinner fa-spin"></i><br>Connect wallet to load your income &amp; lapse history</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -495,6 +507,7 @@
         let provider = null, userAddress = null, sigmaContract = null;
         let readProviders = [], readContracts = [];
         let incomeRecords = [], filteredRecords = [];
+        let blockTimeMap = new Map();
         let buyRate = 0, sellRate = 0;
         let isLoading = false;
 
@@ -506,7 +519,7 @@
 
         function showIncomeMessage(msg, isError = false) {
             document.getElementById("income-body").innerHTML =
-                `<tr><td colspan="7" class="${isError ? 'empty-state' : 'loading'}">${isError ? '<i class="fas fa-exclamation-triangle"></i><br>' : ''}${escapeHtml(msg)}</td></tr>`;
+                `<tr><td colspan="8" class="${isError ? 'empty-state' : 'loading'}">${isError ? '<i class="fas fa-exclamation-triangle"></i><br>' : ''}${escapeHtml(msg)}</td></tr>`;
         }
 
         function formatEta(seconds) {
@@ -515,6 +528,17 @@
             const m = Math.floor(s / 60);
             const rem = s % 60;
             return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
+        }
+
+        function formatTimestamp(tsSec) {
+            if (!tsSec || tsSec <= 0) return "—";
+            return new Date(Number(tsSec) * 1000).toLocaleString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
         }
 
         function setupReadPool(walletProv) {
@@ -559,8 +583,42 @@
             return await racePromises(pool.map(p => withTimeout(p.send(method, params), timeoutMs)));
         }
 
+        async function getBlockTimestampCached(blockNumber) {
+            const key = Number(blockNumber);
+            if (!key) return 0;
+            if (blockTimeMap.has(key)) return blockTimeMap.get(key);
+            try {
+                const blk = await rpcSendFast("eth_getBlockByNumber", [ethers.toQuantity(key), false], 3000);
+                const ts = blk && blk.timestamp ? Number(BigInt(blk.timestamp)) : 0;
+                if (ts > 0) blockTimeMap.set(key, ts);
+                return ts;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        async function hydrateTimestampsForRecords(records) {
+            const uniqueBlocks = [...new Set(
+                records
+                    .filter(r => !r.timestamp || r.timestamp <= 0)
+                    .map(r => Number(r.blockNumber))
+                    .filter(b => b > 0)
+            )];
+            const batchSize = 25;
+            for (let i = 0; i < uniqueBlocks.length; i += batchSize) {
+                const batch = uniqueBlocks.slice(i, i + batchSize);
+                await Promise.all(batch.map(b => getBlockTimestampCached(b)));
+            }
+            for (const r of records) {
+                if (!r.timestamp || r.timestamp <= 0) {
+                    const cachedTs = blockTimeMap.get(Number(r.blockNumber)) || 0;
+                    if (cachedTs > 0) r.timestamp = cachedTs;
+                }
+            }
+        }
+
         function cacheKey() {
-            return `sig6_income_scan_v1_${SIGMA_ADDR.toLowerCase()}_${CONTRACT_START_BLOCK}_${userAddress || "guest"}`;
+            return `sig6_income_scan_v2_${SIGMA_ADDR.toLowerCase()}_${CONTRACT_START_BLOCK}_${userAddress || "guest"}`;
         }
 
         function saveIncomeCache(lastBlock, records) {
@@ -660,22 +718,32 @@
                     const cached = loadIncomeCache();
                     if (cached && cached.records.length > 0) {
                         incomeRecords = cached.records;
+                        for (const r of incomeRecords) {
+                            if (r.timestamp > 0 && r.blockNumber > 0) {
+                                blockTimeMap.set(Number(r.blockNumber), Number(r.timestamp));
+                            }
+                        }
                         applyIncomeFilters();
                     }
                 }
 
-                await Promise.all([loadUserAndRates(), syncIncomeEvents(forceFull)]);
+                await Promise.all([loadRates(), syncIncomeAndLapseEvents(forceFull)]);
+                await hydrateTimestampsForRecords(incomeRecords);
+                saveIncomeCache(
+                    Math.max(CONTRACT_START_BLOCK - 1, ...(loadIncomeCache()?.lastBlock ? [loadIncomeCache().lastBlock] : []), ...incomeRecords.map(r => Number(r.blockNumber) || 0)),
+                    incomeRecords
+                );
                 updateStats();
                 applyIncomeFilters();
             } catch (err) {
                 console.error("Income sync failed:", err);
-                showIncomeMessage(err?.message || "Failed to load income data.", true);
+                showIncomeMessage(err?.message || "Failed to load income & lapse data.", true);
             } finally {
                 isLoading = false;
             }
         }
 
-        async function loadUserAndRates() {
+        async function loadRates() {
             try {
                 const rateBN = await racePromises(
                     readContracts.map(c => withTimeout(c.getCurrentBuyRate(), 3500))
@@ -689,29 +757,9 @@
 
             document.getElementById("buy-rate").textContent = buyRate.toFixed(4) + " USDT";
             document.getElementById("sell-rate").textContent = `Sell: ${sellRate.toFixed(4)} USDT`;
-
-            try {
-                const userStruct = await racePromises(
-                    readContracts.map(c => withTimeout(c.users(userAddress), 3500))
-                );
-                const upline = String(userStruct.upline || ZERO_ADDR).toLowerCase();
-                const directCount = Number(userStruct.directCount || 0);
-                const onChainEarned = Number(ethers.formatEther(userStruct.totalReferralEarned || 0n));
-
-                document.getElementById("direct-count").textContent = directCount;
-                document.getElementById("upline-display").textContent =
-                    upline === ZERO_ADDR ? "Upline: None" : `Upline: ${upline.slice(0, 6)}...${upline.slice(-4)}`;
-
-                if (incomeRecords.length === 0 && onChainEarned > 0) {
-                    document.getElementById("total-earned").textContent = onChainEarned.toFixed(2) + " SIG6";
-                    document.getElementById("total-earned-usdt").textContent = "$" + (onChainEarned * sellRate).toFixed(2) + " USDT";
-                }
-            } catch (e) {
-                console.error("User struct read failed:", e);
-            }
         }
 
-        async function syncIncomeEvents(forceFull = false) {
+        async function syncIncomeAndLapseEvents(forceFull = false) {
             const latestHex = await rpcSendFast("eth_blockNumber", [], 3500);
             const latestBlock = Number(BigInt(latestHex));
             if (latestBlock < CONTRACT_START_BLOCK) return;
@@ -719,7 +767,7 @@
             const cached = !forceFull ? loadIncomeCache() : null;
             const recordMap = new Map();
             for (const r of (cached ? cached.records : incomeRecords)) {
-                recordMap.set(`${r.txHash}_${r.logIndex ?? 0}`, r);
+                recordMap.set(`${r.txHash}_${r.logIndex ?? 0}_${r.eventType}`, r);
             }
 
             const scanFrom = (!forceFull && cached && cached.lastBlock >= CONTRACT_START_BLOCK)
@@ -728,7 +776,9 @@
 
             if (scanFrom <= latestBlock) {
                 const transferTopic = ethers.id("Transfer(address,address,uint256)");
-                const toTopic = ethers.zeroPadValue(userAddress, 32);
+                const toUserTopic = ethers.zeroPadValue(userAddress, 32);
+                const fromUserTopic = ethers.zeroPadValue(userAddress, 32);
+                const zeroTopic = ethers.zeroPadValue(ZERO_ADDR, 32);
                 const iface = new ethers.Interface(["event Transfer(address indexed from, address indexed to, uint256 value)"]);
 
                 const totalBlocks = latestBlock - scanFrom + 1;
@@ -748,25 +798,22 @@
                     const rate = scannedBlocks / Math.max(elapsed, 0.5);
                     const eta = rate > 0 ? (totalBlocks - scannedBlocks) / rate : NaN;
                     const pct = Math.min(100, (scannedBlocks / totalBlocks) * 100).toFixed(1);
-                    const prefix = recordMap.size > 0 ? "Cached income • Fast sync" : "Scanning income events";
+                    const prefix = recordMap.size > 0 ? "Cached records • Fast sync" : "Scanning income & lapse events";
                     showIncomeMessage(`${prefix} (${scanFrom.toLocaleString()}–${latestBlock.toLocaleString()}): ${pct}% | ${completedChunks}/${chunks.length} batches | ETA: ${formatEta(eta)}`);
                 };
                 updateProgress();
                 const timer = setInterval(updateProgress, 1000);
 
-                const fetchLogsRecursive = async (fromBlk, toBlk, depth = 0) => {
+                const fetchLogsRecursive = async (filterObj, depth = 0) => {
                     try {
-                        return await rpcSendFast("eth_getLogs", [{
-                            address: SIGMA_ADDR,
-                            fromBlock: ethers.toQuantity(fromBlk),
-                            toBlock: ethers.toQuantity(toBlk),
-                            topics: [transferTopic, null, toTopic]
-                        }], 3500);
+                        return await rpcSendFast("eth_getLogs", [filterObj], 3500);
                     } catch (err) {
+                        const fromBlk = Number(BigInt(filterObj.fromBlock));
+                        const toBlk = Number(BigInt(filterObj.toBlock));
                         if (fromBlk === toBlk || depth >= 10) throw err;
                         const mid = Math.floor((fromBlk + toBlk) / 2);
-                        const left = await fetchLogsRecursive(fromBlk, mid, depth + 1);
-                        const right = await fetchLogsRecursive(mid + 1, toBlk, depth + 1);
+                        const left = await fetchLogsRecursive({ ...filterObj, fromBlock: ethers.toQuantity(fromBlk), toBlock: ethers.toQuantity(mid) }, depth + 1);
+                        const right = await fetchLogsRecursive({ ...filterObj, fromBlock: ethers.toQuantity(mid + 1), toBlock: ethers.toQuantity(toBlk) }, depth + 1);
                         return [...left, ...right];
                     }
                 };
@@ -777,8 +824,22 @@
                         if (idx >= chunks.length) return;
                         const { from, to } = chunks[idx];
                         try {
-                            const logs = await fetchLogsRecursive(from, to);
-                            for (const log of logs) {
+                            const [earnedLogs, lapseLogs] = await Promise.all([
+                                fetchLogsRecursive({
+                                    address: SIGMA_ADDR,
+                                    fromBlock: ethers.toQuantity(from),
+                                    toBlock: ethers.toQuantity(to),
+                                    topics: [transferTopic, null, toUserTopic]
+                                }),
+                                fetchLogsRecursive({
+                                    address: SIGMA_ADDR,
+                                    fromBlock: ethers.toQuantity(from),
+                                    toBlock: ethers.toQuantity(to),
+                                    topics: [transferTopic, fromUserTopic, zeroTopic]
+                                })
+                            ]);
+
+                            for (const log of earnedLogs) {
                                 const parsed = iface.parseLog(log);
                                 if (!parsed) continue;
                                 const fromAddr = String(parsed.args.from).toLowerCase();
@@ -787,22 +848,44 @@
                                 if (amount <= 0) continue;
                                 const blkNum = Number(BigInt(log.blockNumber));
                                 const logIndex = Number(BigInt(log.logIndex || "0x0"));
-                                const key = `${log.transactionHash.toLowerCase()}_${logIndex}`;
-                                recordMap.set(key, {
+                                const txHash = log.transactionHash.toLowerCase();
+                                recordMap.set(`${txHash}_${logIndex}_referral`, {
                                     source: fromAddr,
                                     eventType: "referral",
                                     eventLabel: "Referral / Level Reward",
                                     amount,
                                     blockNumber: blkNum,
-                                    txHash: log.transactionHash.toLowerCase(),
+                                    timestamp: blockTimeMap.get(blkNum) || 0,
+                                    txHash,
                                     logIndex
                                 });
                             }
+
+                            for (const log of lapseLogs) {
+                                const parsed = iface.parseLog(log);
+                                if (!parsed) continue;
+                                const amount = Number(ethers.formatEther(parsed.args.value));
+                                if (amount <= 0) continue;
+                                const blkNum = Number(BigInt(log.blockNumber));
+                                const logIndex = Number(BigInt(log.logIndex || "0x0"));
+                                const txHash = log.transactionHash.toLowerCase();
+                                recordMap.set(`${txHash}_${logIndex}_lapse`, {
+                                    source: userAddress,
+                                    eventType: "lapse",
+                                    eventLabel: "Lapse Income",
+                                    amount,
+                                    blockNumber: blkNum,
+                                    timestamp: blockTimeMap.get(blkNum) || 0,
+                                    txHash,
+                                    logIndex
+                                });
+                            }
+
                             scannedBlocks += (to - from + 1);
                             completedChunks++;
                             updateProgress();
                         } catch (err) {
-                            scanError = new Error(`Income scan failed at blocks ${from}-${to}: ${err.message}`);
+                            scanError = new Error(`Income/Lapse scan failed at blocks ${from}-${to}: ${err.message}`);
                             return;
                         }
                     }
@@ -817,15 +900,22 @@
             }
 
             incomeRecords = Array.from(recordMap.values()).sort((a, b) => b.blockNumber - a.blockNumber);
+            await hydrateTimestampsForRecords(incomeRecords);
             saveIncomeCache(latestBlock, incomeRecords);
         }
 
         function updateStats() {
-            const totalEarned = incomeRecords.reduce((acc, r) => acc + Number(r.amount || 0), 0);
-            const uniqueSources = new Set(incomeRecords.map(r => r.source)).size;
+            const referralList = incomeRecords.filter(r => r.eventType === "referral");
+            const lapseList = incomeRecords.filter(r => r.eventType === "lapse");
+
+            const totalEarned = referralList.reduce((acc, r) => acc + Number(r.amount || 0), 0);
+            const totalLapse = lapseList.reduce((acc, r) => acc + Number(r.amount || 0), 0);
+            const uniqueSources = new Set(referralList.map(r => r.source)).size;
 
             document.getElementById("total-earned").textContent = totalEarned.toFixed(2) + " SIG6";
             document.getElementById("total-earned-usdt").textContent = "$" + (totalEarned * sellRate).toFixed(2) + " USDT";
+            document.getElementById("total-lapse").textContent = totalLapse.toFixed(2) + " SIG6";
+            document.getElementById("total-lapse-count").textContent = `${lapseList.length} lapse events ($${(totalLapse * sellRate).toFixed(2)} USDT)`;
             document.getElementById("total-events").textContent = incomeRecords.length;
             document.getElementById("unique-sources").textContent = `From ${uniqueSources} unique wallets`;
         }
@@ -836,8 +926,14 @@
 
             filteredRecords = incomeRecords.filter(r => {
                 if (typeVal !== "all" && r.eventType !== typeVal) return false;
-                if (searchVal && !r.source.includes(searchVal) && !r.txHash.includes(searchVal)) return false;
-                return true;
+                if (!searchVal) return true;
+                const dateText = formatTimestamp(r.timestamp).toLowerCase();
+                return (
+                    r.source.includes(searchVal) ||
+                    r.txHash.includes(searchVal) ||
+                    String(r.blockNumber).includes(searchVal) ||
+                    dateText.includes(searchVal)
+                );
             });
 
             renderIncomeTable();
@@ -849,22 +945,25 @@
 
             if (!filteredRecords.length) {
                 countBox.style.display = "none";
-                tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i><br>No income records found</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="empty-state"><i class="fas fa-inbox"></i><br>No income or lapse records found</td></tr>`;
                 return;
             }
 
             countBox.style.display = "inline-block";
-            document.getElementById("results-text").textContent = `${filteredRecords.length} income records`;
+            document.getElementById("results-text").textContent = `${filteredRecords.length} records`;
 
             tbody.innerHTML = filteredRecords.map((r, idx) => {
                 const srcShort = `${r.source.slice(0, 6)}...${r.source.slice(-4)}`;
                 const txShort = `${r.txHash.slice(0, 8)}...${r.txHash.slice(-6)}`;
                 const usdtEst = (Number(r.amount || 0) * sellRate).toFixed(2);
+                const dateStr = formatTimestamp(r.timestamp);
+                const isLapse = r.eventType === "lapse";
                 return `<tr>
                     <td>${idx + 1}</td>
+                    <td>${escapeHtml(dateStr)}</td>
                     <td><span class="wallet-address">${escapeHtml(srcShort)}</span></td>
-                    <td><span class="badge">${escapeHtml(r.eventLabel)}</span></td>
-                    <td style="color:var(--primary);font-weight:700">${Number(r.amount || 0).toFixed(4)} SIG6</td>
+                    <td><span class="badge ${isLapse ? 'lapse' : ''}">${escapeHtml(r.eventLabel)}</span></td>
+                    <td style="color:${isLapse ? 'var(--warning)' : 'var(--primary)'};font-weight:700">${Number(r.amount || 0).toFixed(4)} SIG6</td>
                     <td>$${escapeHtml(usdtEst)}</td>
                     <td>${Number(r.blockNumber || 0).toLocaleString()}</td>
                     <td><a href="https://polygonscan.com/tx/${escapeHtml(r.txHash)}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none">${escapeHtml(txShort)}</a></td>
@@ -875,8 +974,9 @@
         function exportIncomeCsv() {
             const rowsToExport = filteredRecords.length ? filteredRecords : incomeRecords;
             if (!rowsToExport.length) return;
-            const header = ["Source Wallet", "Event", "Earned (SIG6)", "Est. USDT", "Block", "Tx Hash"];
+            const header = ["Date", "Source Wallet", "Event Type", "Amount (SIG6)", "Est. USDT", "Block", "Tx Hash"];
             const lines = [header, ...rowsToExport.map(r => [
+                formatTimestamp(r.timestamp),
                 r.source,
                 r.eventLabel,
                 Number(r.amount || 0).toFixed(4),
