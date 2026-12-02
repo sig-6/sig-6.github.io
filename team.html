@@ -29,11 +29,6 @@
             --level8: #ff2a6d;
             --level9: #d44eff;
             --level10: #aa55ff;
-            --level11: #ff66cc;
-            --level12: #66ff66;
-            --level13: #ff9966;
-            --level14: #66ccff;
-            --level15: #ff66aa;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -752,9 +747,9 @@
         const SELL_TAX = 0.09;
         const MAX_LEVEL = 10;
         const CONTRACT_START_BLOCK = 85000998;
-        const EVENT_SCAN_CHUNK = 8000;
-        const EVENT_SCAN_WORKERS = 2;
-        const BALANCE_BATCH_SIZE = 120;
+        const EVENT_SCAN_CHUNK = 25000;
+        const EVENT_SCAN_WORKERS = 4;
+        const BALANCE_BATCH_SIZE = 200;
 
         function escapeHtml(value) {
             return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -782,13 +777,22 @@
             return `sig6_team_scan_v2_${SIGMA_ADDR.toLowerCase()}_${CONTRACT_START_BLOCK}`;
         }
 
-        function saveScanCache(lastBlock, addresses) {
+        function saveScanCache(lastBlock, addresses, usersList = allUsersData) {
             try {
-                localStorage.setItem(cacheKey(), JSON.stringify({
+                const payload = {
                     lastBlock: Number(lastBlock),
-                    addresses: Array.from(addresses)
-                }));
-            } catch (e) {}
+                    addresses: Array.from(addresses),
+                    users: Array.isArray(usersList) ? usersList : []
+                };
+                localStorage.setItem(cacheKey(), JSON.stringify(payload));
+            } catch (e) {
+                try {
+                    localStorage.setItem(cacheKey(), JSON.stringify({
+                        lastBlock: Number(lastBlock),
+                        addresses: Array.from(addresses)
+                    }));
+                } catch (_) {}
+            }
         }
 
         function loadScanCache() {
@@ -797,13 +801,44 @@
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
                 if (!parsed || !Array.isArray(parsed.addresses)) return null;
+                const users = Array.isArray(parsed.users)
+                    ? parsed.users.filter(u => u && u.address).map(u => ({
+                        address: String(u.address).toLowerCase(),
+                        balance: Number(u.balance) || 0,
+                        upline: String(u.upline || ZERO_ADDR).toLowerCase(),
+                        directCount: Number(u.directCount) || 0,
+                        lastBuyTimestamp: Number(u.lastBuyTimestamp) || 0,
+                        hasBoughtBefore: Boolean(u.hasBoughtBefore)
+                    }))
+                    : [];
                 return {
                     lastBlock: Number(parsed.lastBlock) || (CONTRACT_START_BLOCK - 1),
-                    addresses: parsed.addresses.map(a => String(a).toLowerCase())
+                    addresses: parsed.addresses.map(a => String(a).toLowerCase()),
+                    users
                 };
             } catch (e) {
                 return null;
             }
+        }
+
+        function renderDownlineFromCurrentState() {
+            if (!userAddress) return;
+            nowSecCache = Math.floor(Date.now() / 1000);
+            teamMembers = getDownline(userAddress, 1, MAX_LEVEL).map(m => {
+                const usdtVal = m.balance * sellRate;
+                const within30Days = m.lastBuyTimestamp > 0 && nowSecCache <= (m.lastBuyTimestamp + ACTIVE_WINDOW_SECONDS);
+                return {
+                    ...m,
+                    usdtValue: usdtVal,
+                    isActive: usdtVal >= ACTIVE_THRESHOLD_USDT && within30Days,
+                    joinDate: m.lastBuyTimestamp > 0 ? new Date(m.lastBuyTimestamp * 1000) : null
+                };
+            });
+            filteredMembers = [...teamMembers];
+            sortData(filteredMembers);
+            updateStats();
+            updateLevelFilter();
+            updateTeamTable();
         }
 
         window.onload = async () => {
@@ -823,8 +858,7 @@
 
         async function connectWallet(requestAccess = true) {
             if (!window.ethereum) {
-                alert("Please install MetaMask!");
-                window.open("https://metamask.io/download/", "_blank");
+                alert("Please install MetaMask, Trust Wallet, or TokenPocket!");
                 return;
             }
 
@@ -834,7 +868,7 @@
 
                 if (network.chainId !== 137n) {
                     if (!requestAccess) {
-                        showTableMessage("Please switch MetaMask to Polygon Mainnet (Chain ID 137).");
+                        showTableMessage("Please switch wallet to Polygon Mainnet (Chain ID 137).");
                         return;
                     }
                     await window.ethereum.request({
@@ -844,7 +878,7 @@
                     browserProv = new ethers.BrowserProvider(window.ethereum);
                     network = await browserProv.getNetwork();
                     if (network.chainId !== 137n) {
-                        throw new Error("Please switch MetaMask to Polygon Mainnet (Chain ID 137).");
+                        throw new Error("Please switch wallet to Polygon Mainnet (Chain ID 137).");
                     }
                 }
 
@@ -864,8 +898,7 @@
                 document.getElementById('btn-text').textContent = userAddress.slice(0, 6) + '...' + userAddress.slice(-4);
                 document.getElementById('connectBtn').classList.add('connected');
 
-                await loadAllAddresses(false);
-                await loadTeamData();
+                await refreshTeam(false);
             } catch (error) {
                 console.error("Wallet/team connection failed:", error);
                 showTableMessage(error?.message || "Connection or blockchain scan failed.", true);
@@ -874,24 +907,33 @@
         }
 
         async function refreshTeam(forceFull = false) {
-            if (!userAddress || isLoading) return;
+            if (!userAddress || isLoading || !provider || !sigmaContract) return;
+            isLoading = true;
             try {
                 if (forceFull) {
                     try { localStorage.removeItem(cacheKey()); } catch (e) {}
+                    allUsersData = [];
+                } else {
+                    const cached = loadScanCache();
+                    if (cached && cached.users.length > 0) {
+                        allUsersData = cached.users;
+                        renderDownlineFromCurrentState();
+                    }
                 }
-                allUsersData = [];
                 await loadAllAddresses(forceFull);
                 await loadTeamData();
             } catch (error) {
                 console.error("Refresh failed:", error);
                 showTableMessage(error?.message || "Refresh failed.", true);
+            } finally {
+                isLoading = false;
             }
         }
 
         async function loadAllAddresses(forceFull = false) {
-            const latestBlock = await provider.getBlockNumber();
+            const latestBlock = Number(await provider.getBlockNumber());
             if (latestBlock < CONTRACT_START_BLOCK) {
-                throw new Error(`Current Polygon block (${latestBlock}) is earlier than the supplied contract start block (${CONTRACT_START_BLOCK}).`);
+                throw new Error(`Current Polygon block (${latestBlock}) is earlier than contract start block (${CONTRACT_START_BLOCK}).`);
             }
 
             const cached = !forceFull ? loadScanCache() : null;
@@ -922,14 +964,32 @@
 
                 const updateProgress = () => {
                     const elapsed = (Date.now() - startedAt) / 1000;
-                    const rate = scannedBlocks / Math.max(elapsed, 1);
+                    const rate = scannedBlocks / Math.max(elapsed, 0.5);
                     const remainingBlocks = Math.max(0, totalBlocks - scannedBlocks);
                     const eta = rate > 0 ? remainingBlocks / rate : NaN;
-                    const percent = Math.min(100, scannedBlocks / totalBlocks * 100).toFixed(1);
-                    showTableMessage(`Delta BUY scan (${scanFrom.toLocaleString()}–${latestBlock.toLocaleString()}): ${percent}% | ${completedChunks}/${chunks.length} batches | ETA: ${formatCountdown(eta)}`);
+                    const percent = Math.min(100, (scannedBlocks / totalBlocks) * 100).toFixed(1);
+                    const prefix = allUsersData.length > 0 ? "Cached team loaded • Delta BUY scan" : "Delta BUY scan";
+                    showTableMessage(`${prefix} (${scanFrom.toLocaleString()}–${latestBlock.toLocaleString()}): ${percent}% | ${completedChunks}/${chunks.length} batches | ETA: ${formatCountdown(eta)}`);
                 };
                 updateProgress();
                 const progressTimer = setInterval(updateProgress, 1000);
+
+                const fetchRangeRecursive = async (fromBlk, toBlk, depth = 0) => {
+                    try {
+                        return await provider.send("eth_getLogs", [{
+                            address: SIGMA_ADDR,
+                            fromBlock: ethers.toQuantity(fromBlk),
+                            toBlock: ethers.toQuantity(toBlk),
+                            topics: [buyTopic]
+                        }]);
+                    } catch (err) {
+                        if (fromBlk === toBlk || depth >= 6) throw err;
+                        const mid = Math.floor((fromBlk + toBlk) / 2);
+                        const left = await fetchRangeRecursive(fromBlk, mid, depth + 1);
+                        const right = await fetchRangeRecursive(mid + 1, toBlk, depth + 1);
+                        return [...left, ...right];
+                    }
+                };
 
                 const worker = async () => {
                     while (!scanError) {
@@ -937,12 +997,7 @@
                         if (index >= chunks.length) return;
                         const { from, to } = chunks[index];
                         try {
-                            const logs = await provider.send("eth_getLogs", [{
-                                address: SIGMA_ADDR,
-                                fromBlock: ethers.toQuantity(from),
-                                toBlock: ethers.toQuantity(to),
-                                topics: [buyTopic]
-                            }]);
+                            const logs = await fetchRangeRecursive(from, to);
                             for (const log of logs) {
                                 const parsed = eventInterface.parseLog(log);
                                 if (parsed && parsed.name === "Buy") {
@@ -953,7 +1008,7 @@
                             completedChunks++;
                             updateProgress();
                         } catch (err) {
-                            scanError = new Error(`Sigma contract BUY scan failed at blocks ${from}-${to}: ${err.message}. Try reducing EVENT_SCAN_CHUNK.`);
+                            scanError = new Error(`Sigma contract BUY scan failed at blocks ${from}-${to}: ${err.message}`);
                             return;
                         }
                     }
@@ -967,11 +1022,12 @@
                 if (scanError) throw scanError;
             }
 
-            saveScanCache(latestBlock, addressSet);
-            showTableMessage(`Using cached + synced addresses (${addressSet.size.toLocaleString()}). Fetching live balances & uplines...`);
+            if (allUsersData.length === 0) {
+                showTableMessage(`Loaded ${addressSet.size.toLocaleString()} addresses. Fetching live balances & uplines...`);
+            }
 
             const addresses = Array.from(addressSet);
-            allUsersData = [];
+            const freshUsers = [];
             for (let i = 0; i < addresses.length; i += BALANCE_BATCH_SIZE) {
                 const batch = addresses.slice(i, i + BALANCE_BATCH_SIZE);
                 const results = await Promise.all(batch.map(async addr => {
@@ -989,12 +1045,18 @@
                             hasBoughtBefore: Boolean(userStruct.hasBoughtBefore)
                         };
                     } catch (error) {
-                        return { address: addr, balance: 0, upline: ZERO_ADDR, directCount: 0, lastBuyTimestamp: 0, hasBoughtBefore: false };
+                        const prev = allUsersData.find(u => u.address === addr);
+                        return prev || { address: addr, balance: 0, upline: ZERO_ADDR, directCount: 0, lastBuyTimestamp: 0, hasBoughtBefore: false };
                     }
                 }));
-                allUsersData.push(...results);
-                showTableMessage(`Loading wallet balances: ${Math.min(i + batch.length, addresses.length).toLocaleString()} / ${addresses.length.toLocaleString()}`);
+                freshUsers.push(...results);
+                if (allUsersData.length === 0) {
+                    showTableMessage(`Loading wallet balances: ${Math.min(i + batch.length, addresses.length).toLocaleString()} / ${addresses.length.toLocaleString()}`);
+                }
             }
+
+            allUsersData = freshUsers;
+            saveScanCache(latestBlock, addressSet, allUsersData);
         }
 
         function getDownline(startAddress, currentLevel = 1, maxLevel = MAX_LEVEL, visited = new Set()) {
@@ -1016,70 +1078,53 @@
         }
 
         async function loadTeamData() {
-            if (!userAddress || isLoading) return;
-            isLoading = true;
+            if (!userAddress) return;
+
+            if (!allUsersData.length) {
+                showTableMessage("Building your team structure...");
+            }
 
             try {
-                showTableMessage("Building your team structure...");
-
-                try {
-                    const rateBN = await sigmaContract.getCurrentBuyRate();
-                    buyRate = parseFloat(ethers.formatUnits(rateBN, 6));
-                    sellRate = buyRate * (1 - SELL_TAX);
-                } catch (e) {
-                    console.error("Rate fetch error:", e);
-                    buyRate = 0;
-                    sellRate = 0;
-                }
-
-                document.getElementById('buy-rate').textContent = buyRate.toFixed(4) + ' USDT';
-                document.getElementById('sell-rate').textContent = `Sell: ${sellRate.toFixed(4)} USDT`;
-
-                if (!allUsersData.length) {
-                    teamMembers = [];
-                    filteredMembers = [];
-                    updateStats();
-                    updateLevelFilter();
-                    updateTeamTable();
-                    showTableMessage("No contract event addresses were found. Check RPC access and contract event history.", true);
-                    return;
-                }
-
-                try {
-                    const latestBlock = await provider.getBlock("latest");
-                    nowSecCache = latestBlock ? Number(latestBlock.timestamp) : Math.floor(Date.now() / 1000);
-                } catch (e) {
-                    nowSecCache = Math.floor(Date.now() / 1000);
-                }
-
-                teamMembers = getDownline(userAddress, 1, MAX_LEVEL).map(m => {
-                    const usdtVal = m.balance * sellRate;
-                    const within30Days = m.lastBuyTimestamp > 0 && nowSecCache <= (m.lastBuyTimestamp + ACTIVE_WINDOW_SECONDS);
-                    return {
-                        ...m,
-                        usdtValue: usdtVal,
-                        isActive: usdtVal >= ACTIVE_THRESHOLD_USDT && within30Days,
-                        joinDate: m.lastBuyTimestamp > 0 ? new Date(m.lastBuyTimestamp * 1000) : null
-                    };
-                });
-
-                applyFilters();
-            } catch (error) {
-                console.error("Error loading team:", error);
-                showTableMessage("Error: " + (error?.message || "Unknown error"), true);
-            } finally {
-                isLoading = false;
+                const rateBN = await sigmaContract.getCurrentBuyRate();
+                buyRate = parseFloat(ethers.formatUnits(rateBN, 6));
+                sellRate = buyRate * (1 - SELL_TAX);
+            } catch (e) {
+                console.error("Rate fetch error:", e);
+                buyRate = 0;
+                sellRate = 0;
             }
+
+            document.getElementById('buy-rate').textContent = buyRate.toFixed(4) + ' USDT';
+            document.getElementById('sell-rate').textContent = `Sell: ${sellRate.toFixed(4)} USDT`;
+
+            if (!allUsersData.length) {
+                teamMembers = [];
+                filteredMembers = [];
+                updateStats();
+                updateLevelFilter();
+                updateTeamTable();
+                showTableMessage("No contract event addresses were found.", true);
+                return;
+            }
+
+            try {
+                const latestBlock = await provider.getBlock("latest");
+                nowSecCache = latestBlock ? Number(latestBlock.timestamp) : Math.floor(Date.now() / 1000);
+            } catch (e) {
+                nowSecCache = Math.floor(Date.now() / 1000);
+            }
+
+            renderDownlineFromCurrentState();
         }
 
         function updateStats() {
             const total = teamMembers.length;
             const direct = teamMembers.filter(m => m.level === 1).length;
             const qualifiedDirects = teamMembers.filter(m => m.level === 1 && m.isActive).length;
-            const totalSigma = teamMembers.reduce((sum, m) => sum + m.balance, 0);
-            const totalUsdt = teamMembers.reduce((sum, m) => sum + m.usdtValue, 0);
+            const totalSigma = teamMembers.reduce((sum, m) => sum + Number(m.balance || 0), 0);
+            const totalUsdt = teamMembers.reduce((sum, m) => sum + Number(m.usdtValue || 0), 0);
             const active = teamMembers.filter(m => m.isActive).length;
-            const inactive = teamMembers.filter(m => !m.isActive).length;
+            const inactive = total - active;
 
             document.getElementById('total-members').textContent = total;
             document.getElementById('stats-breakdown').textContent = `Active: ${active} | Inactive: ${inactive}`;
@@ -1286,5 +1331,5 @@
 </html>
 ```[cite: 3]
 
-### Next Step
-Is poore code ko **`team.html`** mein save karke GitHub Pages (`sig-6.github.io/team.html`) par push karein — ab wallet connect karne ke baad **Fast Sync** naye blocks hi scan karega aur connected wallet (`userAddress`) ki directs aur 10-level downline dikhayega[cite: 3].
+### Agla Step
+Is poore code ko `team.html` mein save karke GitHub Pages (`sig-6.github.io/team.html`) par push karein — ek baar sync complete hone ke baad `localStorage` mein `lastBlock`, `addresses`, aur `users` save ho jayenge, jisse agle reload ya **Fast Sync** par cached team turant dikhegi aur scan sirf naye blocks par chalega[cite: 3].
