@@ -471,7 +471,6 @@
             color: var(--primary);
             text-decoration: none;
             font-weight: 600;
-            margin-bottom: 20px;
             padding: 10px 20px;
             border-radius: 12px;
             background: rgba(0,255,204,0.1);
@@ -554,7 +553,8 @@
                 max-width: 100%;
                 justify-content: center;
             }
-            .nav-container, .back-btn, .nav-btn { width: 100%; justify-content: center; flex-direction: column; }
+            .nav-container { flex-direction: column; }
+            .back-btn, .nav-btn { width: 100%; justify-content: center; flex-direction: row; }
             .stat-value { font-size: 24px; }
             .wallet-address { font-size: 11px; padding: 5px 8px; }
             .results-count { width: 100%; text-align: center; }
@@ -722,6 +722,8 @@
     <script>
         "use strict";
 
+        const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzmb-Xu3CPDvHz4XG6nwqZTy3WMZVdoKYC-ph8jeb14_1WktjlFK_h50Nt0LcxVmYZW/exec";
+
         const SIGMA_ADDR = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
         const CREATOR_WALLET = "0xDf572e4D93582a9b2EEA65BDb0C588FB5fD4EC4b".toLowerCase();
         const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
@@ -735,7 +737,8 @@
             "function getCurrentBuyRate() view returns (uint256)",
             "function balanceOf(address) view returns (uint256)",
             "function users(address) view returns (address upline, uint256 directCount, uint256 lastBuyTimestamp, uint256 totalReferralEarned, uint256 lastActionTime, uint256 lastActionBlock, bool hasBoughtBefore)",
-            "event Buy(address indexed user, uint256 amount, uint256 rate, uint256 usdtSpent)"
+            "event Buy(address indexed user, uint256 amount, uint256 rate, uint256 usdtSpent)",
+            "event Transfer(address indexed from, address indexed to, uint256 value)"
         ];
 
         let provider = null, signer = null, userAddress = null, sigmaContract = null;
@@ -872,8 +875,22 @@
             }
         }
 
+        async function fetchTeamFromAppsScript(walletAddr) {
+            const baseUrl = String(APPS_SCRIPT_WEB_APP_URL || "").trim();
+            if (!baseUrl || !walletAddr) return null;
+            const sep = baseUrl.includes("?") ? "&" : "?";
+            const url = `${baseUrl}${sep}page=team&wallet=${encodeURIComponent(walletAddr.toLowerCase())}`;
+            const res = await withTimeout(fetch(url, { cache: "no-store" }), 8000);
+            if (!res.ok) throw new Error(`Apps Script HTTP ${res.status}`);
+            const payload = await res.json();
+            if (!payload || payload.status !== "ok" || !Array.isArray(payload.data)) {
+                throw new Error(payload?.message || "Invalid Apps Script response");
+            }
+            return payload.data;
+        }
+
         function cacheKey() {
-            return `sig6_team_scan_v2_${SIGMA_ADDR.toLowerCase()}_${CONTRACT_START_BLOCK}`;
+            return `sig6_team_scan_v3_${SIGMA_ADDR.toLowerCase()}_${CONTRACT_START_BLOCK}`;
         }
 
         function saveScanCache(lastBlock, addresses, usersList = allUsersData) {
@@ -914,7 +931,7 @@
 
         function renderDownlineFromCurrentState() {
             if (!userAddress) return;
-            teamMembers = getDownline(userAddress, 1, MAX_LEVEL).map(m => {
+            teamMembers = getDownline(userAddress, MAX_LEVEL).map(m => {
                 const usdtVal = m.balance * sellRate;
                 const within30Days = m.lastBuyTimestamp > 0 && nowSecCache <= (m.lastBuyTimestamp + ACTIVE_WINDOW_SECONDS);
                 return {
@@ -924,11 +941,7 @@
                     joinDate: m.lastBuyTimestamp > 0 ? new Date(m.lastBuyTimestamp * 1000) : null
                 };
             });
-            filteredMembers = [...teamMembers];
-            sortData(filteredMembers);
-            updateStats();
-            updateLevelFilter();
-            updateTeamTable();
+            applyFilters();
         }
 
         window.onload = async () => {
@@ -1012,7 +1025,69 @@
                         renderDownlineFromCurrentState();
                     }
                 }
-                await loadAllAddresses(forceFull);
+
+                let syncedViaAppsScript = false;
+                if (!forceFull && String(APPS_SCRIPT_WEB_APP_URL || "").trim()) {
+                    try {
+                        showTableMessage("Syncing team tree from Apps Script...");
+                        const sheetRows = await fetchTeamFromAppsScript(userAddress);
+                        if (Array.isArray(sheetRows) && sheetRows.length > 0) {
+                            const map = new Map(allUsersData.map(u => [u.address, u]));
+                            const candidateSet = new Set([CREATOR_WALLET, userAddress]);
+                            for (const r of sheetRows) {
+                                const usr = String(r.UserAddress || "").trim().toLowerCase();
+                                const ref = String(r.ReferrerAddress || "").trim().toLowerCase();
+                                if (usr && usr !== ZERO_ADDR) {
+                                    candidateSet.add(usr);
+                                    if (!map.has(usr)) {
+                                        map.set(usr, {
+                                            address: usr,
+                                            balance: 0,
+                                            upline: ref || ZERO_ADDR,
+                                            directCount: 0,
+                                            lastBuyTimestamp: 0,
+                                            hasBoughtBefore: false
+                                        });
+                                    }
+                                }
+                                if (ref && ref !== ZERO_ADDR) candidateSet.add(ref);
+                            }
+
+                            const list = Array.from(candidateSet);
+                            for (let i = 0; i < list.length; i += BALANCE_BATCH_SIZE) {
+                                const batch = list.slice(i, i + BALANCE_BATCH_SIZE);
+                                const liveResults = await Promise.all(batch.map(async addr => {
+                                    const live = await readUserOnChain(addr);
+                                    const prev = map.get(addr);
+                                    if (live) {
+                                        return {
+                                            ...live,
+                                            upline: live.upline !== ZERO_ADDR ? live.upline : (prev?.upline || ZERO_ADDR)
+                                        };
+                                    }
+                                    return prev || {
+                                        address: addr,
+                                        balance: 0,
+                                        upline: ZERO_ADDR,
+                                        directCount: 0,
+                                        lastBuyTimestamp: 0,
+                                        hasBoughtBefore: false
+                                    };
+                                }));
+                                for (const item of liveResults) map.set(item.address, item);
+                            }
+
+                            allUsersData = Array.from(map.values());
+                            syncedViaAppsScript = true;
+                        }
+                    } catch (err) {
+                        console.warn("Apps Script sync fallback to RPC:", err);
+                    }
+                }
+
+                if (!syncedViaAppsScript) {
+                    await loadAllAddresses(forceFull);
+                }
                 await loadTeamData();
             } catch (error) {
                 console.error("Refresh failed:", error);
@@ -1040,8 +1115,10 @@
 
             if (scanFrom <= latestBlock) {
                 const buyTopic = ethers.id("Buy(address,uint256,uint256,uint256)");
+                const transferTopic = ethers.id("Transfer(address,address,uint256)");
                 const eventInterface = new ethers.Interface([
-                    "event Buy(address indexed user, uint256 amount, uint256 rate, uint256 usdtSpent)"
+                    "event Buy(address indexed user, uint256 amount, uint256 rate, uint256 usdtSpent)",
+                    "event Transfer(address indexed from, address indexed to, uint256 value)"
                 ]);
                 const totalBlocks = latestBlock - scanFrom + 1;
                 const chunks = [];
@@ -1061,7 +1138,7 @@
                     const remainingBlocks = Math.max(0, totalBlocks - scannedBlocks);
                     const eta = rate > 0 ? remainingBlocks / rate : NaN;
                     const percent = Math.min(100, (scannedBlocks / totalBlocks) * 100).toFixed(1);
-                    const prefix = allUsersData.length > 0 ? "Cached team • Fast delta scan" : "Fast BUY scan";
+                    const prefix = allUsersData.length > 0 ? "Cached team • Fast delta scan" : "Scanning Buy & Transfer events";
                     showTableMessage(`${prefix} (${scanFrom.toLocaleString()}–${latestBlock.toLocaleString()}): ${percent}% | ${completedChunks}/${chunks.length} batches | ETA: ${formatCountdown(eta)}`);
                 };
                 updateProgress();
@@ -1073,7 +1150,7 @@
                             address: SIGMA_ADDR,
                             fromBlock: ethers.toQuantity(fromBlk),
                             toBlock: ethers.toQuantity(toBlk),
-                            topics: [buyTopic]
+                            topics: [[buyTopic, transferTopic]]
                         }], 3500);
                     } catch (err) {
                         if (fromBlk === toBlk || depth >= 10) throw err;
@@ -1093,17 +1170,29 @@
                             const logs = await fetchRangeRecursive(from, to);
                             for (const log of logs) {
                                 const parsed = eventInterface.parseLog(log);
-                                if (parsed && parsed.name === "Buy") {
+                                if (!parsed) continue;
+                                if (parsed.name === "Buy") {
                                     const buyer = String(parsed.args.user).toLowerCase();
                                     addressSet.add(buyer);
                                     newlyDiscovered.add(buyer);
+                                } else if (parsed.name === "Transfer") {
+                                    const fromAddr = String(parsed.args.from).toLowerCase();
+                                    const toAddr = String(parsed.args.to).toLowerCase();
+                                    if (fromAddr !== ZERO_ADDR && fromAddr !== SIGMA_ADDR.toLowerCase()) {
+                                        addressSet.add(fromAddr);
+                                        newlyDiscovered.add(fromAddr);
+                                    }
+                                    if (toAddr !== ZERO_ADDR && toAddr !== SIGMA_ADDR.toLowerCase()) {
+                                        addressSet.add(toAddr);
+                                        newlyDiscovered.add(toAddr);
+                                    }
                                 }
                             }
                             scannedBlocks += (to - from + 1);
                             completedChunks++;
                             updateProgress();
                         } catch (err) {
-                            scanError = new Error(`Sigma contract BUY scan failed at blocks ${from}-${to}: ${err.message}`);
+                            scanError = new Error(`Sigma contract event scan failed at blocks ${from}-${to}: ${err.message}`);
                             return;
                         }
                     }
@@ -1118,7 +1207,7 @@
             }
 
             const prevMap = new Map(allUsersData.map(u => [u.address, u]));
-            const addressesToFetch = forceFull || prevMap.size === 0
+            const addressesToFetch = forceFull || prevMap.size === 0 || newlyDiscovered.size > 2
                 ? Array.from(addressSet)
                 : Array.from(addressSet).filter(addr => {
                     if (newlyDiscovered.has(addr)) return true;
@@ -1148,6 +1237,9 @@
                 }));
                 for (const item of results) {
                     updatedMap.set(item.address, item);
+                    if (item.upline && item.upline !== ZERO_ADDR && !addressSet.has(item.upline)) {
+                        addressSet.add(item.upline);
+                    }
                 }
                 if (allUsersData.length === 0) {
                     showTableMessage(`Loading wallet balances: ${Math.min(i + batch.length, addressesToFetch.length).toLocaleString()} / ${addressesToFetch.length.toLocaleString()}`);
@@ -1171,20 +1263,38 @@
             saveScanCache(latestBlock, addressSet, allUsersData);
         }
 
-        function getDownline(startAddress, currentLevel = 1, maxLevel = MAX_LEVEL, visited = new Set()) {
-            if (!startAddress || currentLevel > maxLevel) return [];
+        function getDownline(startAddress, maxLevel = MAX_LEVEL) {
+            if (!startAddress) return [];
             const root = String(startAddress).toLowerCase();
-            const members = [];
-            const directDownline = allUsersData.filter(u =>
-                u.upline === root && u.address !== root && !visited.has(u.address)
-            );
+            const childrenByUpline = new Map();
 
-            for (const member of directDownline) {
-                const address = member.address.toLowerCase();
-                if (visited.has(address)) continue;
-                visited.add(address);
-                members.push({ ...member, level: currentLevel });
-                members.push(...getDownline(address, currentLevel + 1, maxLevel, visited));
+            for (const u of allUsersData) {
+                if (!u || !u.address) continue;
+                const addr = String(u.address).toLowerCase();
+                const up = String(u.upline || ZERO_ADDR).toLowerCase();
+                if (up === ZERO_ADDR || addr === up || addr === root) continue;
+                if (!childrenByUpline.has(up)) childrenByUpline.set(up, []);
+                childrenByUpline.get(up).push({ ...u, address: addr, upline: up });
+            }
+
+            const visited = new Set([root]);
+            const queue = [{ address: root, level: 0 }];
+            const members = [];
+
+            while (queue.length > 0) {
+                const current = queue.shift();
+                if (current.level >= maxLevel) continue;
+                const nextLevel = current.level + 1;
+                const directs = childrenByUpline.get(current.address) || [];
+
+                for (const child of directs) {
+                    if (visited.has(child.address)) continue;
+                    visited.add(child.address);
+                    members.push({ ...child, level: nextLevel });
+                    if (nextLevel < maxLevel) {
+                        queue.push({ address: child.address, level: nextLevel });
+                    }
+                }
             }
             return members;
         }
@@ -1364,7 +1474,7 @@
                 currentSort.order = currentSort.order === 'asc' ? 'desc' : 'asc';
             } else {
                 currentSort.field = field;
-                currentSort.order = 'asc';
+                currentSort.order = field === 'balance' || field === 'date' ? 'desc' : 'asc';
             }
             sortData(filteredMembers);
             updateTeamTable();
@@ -1374,12 +1484,26 @@
             data.sort((a, b) => {
                 let comparison = 0;
                 switch (currentSort.field) {
-                    case 'balance': comparison = b.balance - a.balance; break;
-                    case 'date': comparison = b.lastBuyTimestamp - a.lastBuyTimestamp; break;
-                    default: comparison = a.level - b.level;
+                    case 'balance':
+                        comparison = b.balance - a.balance;
+                        break;
+                    case 'date': {
+                        const tsA = Number(a.lastBuyTimestamp || 0);
+                        const tsB = Number(b.lastBuyTimestamp || 0);
+                        if (tsA === 0 && tsB === 0) comparison = 0;
+                        else if (tsA === 0) comparison = 1;
+                        else if (tsB === 0) comparison = -1;
+                        else comparison = tsB - tsA;
+                        break;
+                    }
+                    default:
+                        comparison = a.level - b.level;
                 }
-                return currentSort.order === 'asc' ? comparison : -comparison;
+                return currentSort.order === 'desc' ? comparison : -comparison;
             });
+            if (currentSort.field === 'level' && currentSort.order === 'asc') {
+                data.sort((a, b) => a.level - b.level);
+            }
         }
 
         async function copyAddress(addr) {
