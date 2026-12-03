@@ -270,7 +270,7 @@
                 <a href="plan.html" class="nav-btn"><i class="fas fa-crown"></i> Plan</a>
             </div>
             <div class="nav-group">
-                <button class="sync-btn" onclick="loadTeamData(true)"><i class="fas fa-rotate"></i> Refresh</button>
+                <button class="sync-btn" onclick="loadTeamData(true)"><i class="fas fa-rotate"></i> Scan &amp; Refresh</button>
                 <button class="connect-btn" id="connectBtn" onclick="connectWallet()">
                     <i class="fas fa-wallet"></i> <span id="connectText">Connect Wallet</span>
                 </button>
@@ -281,7 +281,7 @@
             <div class="header">
                 <div>
                     <h1>TEAM NETWORK (L1 - L10)</h1>
-                    <p>On-Chain Direct &amp; 10-Level Status • Min 10 USDT Activation &amp; 30-Day Rule</p>
+                    <p>On-Chain &amp; Sheet 10-Level Tree • Min 10 USDT Activation &amp; 30-Day Rule</p>
                 </div>
                 <div class="mono" id="walletLabel" style="color:var(--primary);">Not connected</div>
             </div>
@@ -293,12 +293,12 @@
                     <div class="stat-sub" id="directActiveSub">Active: 0 • Inactive: 0</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-label">Indexed Team (Level 1 - 10)</div>
+                    <div class="stat-label">Found Team (Level 1 - 10)</div>
                     <div class="stat-value" id="teamTotal">0</div>
                     <div class="stat-sub" id="teamActiveSub">Active: 0 • Inactive: 0</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-label">Level 10 Indexed Members</div>
+                    <div class="stat-label">Level 10 Members</div>
                     <div class="stat-value" id="level10Total">0</div>
                     <div class="stat-sub" id="level10Sub">Req Directs: 15 Active</div>
                 </div>
@@ -324,7 +324,7 @@
                             <th>Level</th>
                             <th>Direct Condition</th>
                             <th>Unlock Status</th>
-                            <th>Indexed Members</th>
+                            <th>Members</th>
                             <th>Active</th>
                             <th>Inactive</th>
                         </tr>
@@ -338,8 +338,8 @@
 
         <div class="card">
             <div class="section-title">
-                <span id="memberListTitle"><i class="fas fa-users"></i> Indexed Team Wallets (Level 1 to Level 10)</span>
-                <span class="mono" id="memberCountBadge" style="font-size:12px;color:#aaa;">0 wallets</span>
+                <span id="memberListTitle"><i class="fas fa-users"></i> Team Members (Level 1 to Level 10)</span>
+                <span class="mono" id="memberCountBadge" style="font-size:12px;color:#aaa;">0 members</span>
             </div>
             <div class="table-wrap">
                 <table>
@@ -355,7 +355,7 @@
                         </tr>
                     </thead>
                     <tbody id="memberTableBody">
-                        <tr><td colspan="7" style="text-align:center;color:#888;">No team event data loaded yet</td></tr>
+                        <tr><td colspan="7" style="text-align:center;color:#888;">No team data loaded yet</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -363,24 +363,34 @@
     </div>
 
     <script>
-        // Paste your deployed Google Apps Script Web App URL here
+        // Optional Google Apps Script Web App URL
         const APPS_SCRIPT_URL = "";
         const SIGMA_ADDRESS = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
+        const TRANSFER_TOPIC0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+
+        const PUBLIC_RPCS = [
+            "https://polygon-bor-rpc.publicnode.com",
+            "https://polygon-rpc.com",
+            "https://1rpc.io/matic",
+            "https://polygon.drpc.org"
+        ];
+
         const SIGMA_ABI = [
             "function users(address) view returns (address upline, uint256 directCount, uint256 lastBuyTimestamp, uint256 totalReferralEarned, uint256 lastActionTime, uint256 lastActionBlock, bool hasBoughtBefore)",
             "function checkActiveStatus(address _user) view returns (bool)",
             "function balanceOf(address account) view returns (uint256)"
         ];
 
-        let provider, sigmaContract, userAddress;
+        let walletProvider, readProvider, sigmaContract, userAddress;
         let allMembers = [];
         let selectedLevelFilter = 0;
 
         window.onload = async () => {
             renderEmptyLevels();
+            readProvider = new ethers.JsonRpcProvider(PUBLIC_RPCS[0], 137);
             if (window.ethereum) {
-                provider = new ethers.BrowserProvider(window.ethereum);
-                const accounts = await provider.send("eth_accounts", []);
+                walletProvider = new ethers.BrowserProvider(window.ethereum);
+                const accounts = await walletProvider.send("eth_accounts", []);
                 if (accounts && accounts.length > 0) {
                     await connectWallet();
                 }
@@ -393,10 +403,10 @@
                 return;
             }
             try {
-                provider = new ethers.BrowserProvider(window.ethereum);
-                const accounts = await provider.send("eth_requestAccounts", []);
+                walletProvider = new ethers.BrowserProvider(window.ethereum);
+                const accounts = await walletProvider.send("eth_requestAccounts", []);
                 userAddress = accounts[0].toLowerCase();
-                sigmaContract = new ethers.Contract(SIGMA_ADDRESS, SIGMA_ABI, provider);
+                sigmaContract = new ethers.Contract(SIGMA_ADDRESS, SIGMA_ABI, readProvider);
 
                 document.getElementById("connectBtn").classList.add("connected");
                 document.getElementById("connectText").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
@@ -436,9 +446,109 @@
             tbody.innerHTML = html;
         }
 
+        async function rpcPost(method, params) {
+            for (let i = 0; i < PUBLIC_RPCS.length; i++) {
+                try {
+                    const res = await fetch(PUBLIC_RPCS[i], {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+                    });
+                    const json = await res.json();
+                    if (json && json.result !== undefined) return json.result;
+                } catch (e) {}
+            }
+            throw new Error("RPC log fetch failed");
+        }
+
+        async function scanChainDownline(rootWallet, maxChunks) {
+            const latestHex = await rpcPost("eth_blockNumber", []);
+            const latestBlock = parseInt(latestHex, 16);
+            const chunkSize = 2000;
+            const totalLookback = maxChunks * chunkSize;
+            const startBlock = Math.max(0, latestBlock - totalLookback);
+
+            const childrenByUpline = new Map();
+            const uplineByUser = new Map();
+
+            function addLink(child, upline) {
+                const c = String(child || "").toLowerCase();
+                const u = String(upline || "").toLowerCase();
+                if (!ethers.isAddress(c) || !ethers.isAddress(u)) return;
+                if (c === ethers.ZeroAddress || u === ethers.ZeroAddress || c === u) return;
+                if (!uplineByUser.has(c)) uplineByUser.set(c, u);
+                if (!childrenByUpline.has(u)) childrenByUpline.set(u, new Set());
+                childrenByUpline.get(u).add(c);
+            }
+
+            let curFrom = startBlock;
+            let chunks = 0;
+            while (curFrom <= latestBlock && chunks < maxChunks) {
+                const curTo = Math.min(curFrom + chunkSize - 1, latestBlock);
+                const logs = await rpcPost("eth_getLogs", [{
+                    address: SIGMA_ADDRESS,
+                    fromBlock: "0x" + curFrom.toString(16),
+                    toBlock: "0x" + curTo.toString(16)
+                }]);
+
+                if (Array.isArray(logs)) {
+                    for (let i = 0; i < logs.length; i++) {
+                        const log = logs[i];
+                        const topics = log.topics || [];
+                        const t0 = (topics[0] || "").toLowerCase();
+                        if (t0 === TRANSFER_TOPIC0) continue;
+
+                        const dataHex = (log.data || "0x").replace(/^0x/, "");
+                        const words = [];
+                        for (let w = 0; w < dataHex.length; w += 64) {
+                            words.push("0x" + dataHex.slice(w, w + 64));
+                        }
+
+                        // TeamReferral(address indexed from, address indexed to, uint256 amount, uint256 level)
+                        if (topics.length === 3 && words.length === 2) {
+                            const fromAddr = ("0x" + topics[1].slice(-40)).toLowerCase();
+                            const toAddr = ("0x" + topics[2].slice(-40)).toLowerCase();
+                            addLink(fromAddr, toAddr);
+                        }
+                    }
+                }
+
+                curFrom = curTo + 1;
+                chunks++;
+            }
+
+            // Traverse Level 1 to Level 10 from rootWallet
+            const visited = new Set([rootWallet]);
+            const queue = [];
+            if (childrenByUpline.has(rootWallet)) {
+                childrenByUpline.get(rootWallet).forEach((d) => queue.push({ wallet: d, level: 1 }));
+            }
+
+            const result = [];
+            while (queue.length > 0) {
+                const item = queue.shift();
+                const w = item.wallet;
+                const lvl = item.level;
+                if (!w || visited.has(w) || lvl > 10) continue;
+                visited.add(w);
+
+                result.push({
+                    level: lvl,
+                    wallet: w,
+                    upline: uplineByUser.get(w) || rootWallet
+                });
+
+                if (lvl < 10 && childrenByUpline.has(w)) {
+                    childrenByUpline.get(w).forEach((nxt) => queue.push({ wallet: nxt, level: lvl + 1 }));
+                }
+            }
+
+            return result;
+        }
+
         async function loadTeamData(forceSync) {
             if (!userAddress) return;
-            const cacheKey = "sigma_team_onchain_cache_" + userAddress;
+            const cacheKey = "sigma_team_v3_" + userAddress;
 
             if (!forceSync) {
                 const cached = localStorage.getItem(cacheKey);
@@ -449,42 +559,48 @@
                 }
             }
 
-            let rawMembers = [];
-            let sheetOk = false;
+            setStatus(forceSync ? "Scanning Polygon blocks & Sheet..." : "Loading team network...");
 
+            const memberMap = new Map();
+
+            // 1. Optional Google Sheet fetch
             if (APPS_SCRIPT_URL) {
-                setStatus("Fetching L1-L10 event tree from Google Sheet...");
                 try {
-                    const url = APPS_SCRIPT_URL + "?action=team&wallet=" + encodeURIComponent(userAddress);
-                    const res = await fetch(url);
+                    const res = await fetch(APPS_SCRIPT_URL + "?action=team&wallet=" + encodeURIComponent(userAddress));
                     const json = await res.json();
-                    if (json && json.ok && json.team) {
-                        sheetOk = true;
-                        if (Array.isArray(json.team.members) && json.team.members.length > 0) {
-                            rawMembers = json.team.members;
-                        } else if (Array.isArray(json.team.directs)) {
-                            rawMembers = json.team.directs.map((d) => Object.assign({ level: 1 }, d));
-                        }
+                    if (json && json.ok && json.team && Array.isArray(json.team.members)) {
+                        json.team.members.forEach((m) => {
+                            if (m && m.wallet && ethers.isAddress(m.wallet)) {
+                                const w = String(m.wallet).toLowerCase();
+                                memberMap.set(w, {
+                                    level: Number(m.level) || 1,
+                                    wallet: w,
+                                    upline: String(m.upline || userAddress).toLowerCase()
+                                });
+                            }
+                        });
                     }
-                } catch (e) {
-                    setStatus("Sheet fetch warning: " + e.message);
-                }
-            } else {
-                setStatus("Add APPS_SCRIPT_URL to fetch indexed event downline wallets.");
+                } catch (e) {}
             }
 
-            const enrichedMembers = [];
-            for (let i = 0; i < rawMembers.length; i++) {
-                const m = rawMembers[i];
-                const w = String(m.wallet || "").toLowerCase().trim();
-                if (!ethers.isAddress(w)) continue;
+            // 2. Direct on-chain event scan fallback/merge (25 chunks = 50,000 blocks when refreshing, 10 chunks normally)
+            try {
+                const chainMembers = await scanChainDownline(userAddress, forceSync ? 25 : 10);
+                chainMembers.forEach((m) => {
+                    if (!memberMap.has(m.wallet)) {
+                        memberMap.set(m.wallet, m);
+                    }
+                });
+            } catch (e) {}
 
+            const enrichedMembers = [];
+            for (const m of memberMap.values()) {
                 let balNum = 0;
                 let active = false;
                 try {
                     const [balWei, actFlag] = await Promise.all([
-                        sigmaContract.balanceOf(w),
-                        sigmaContract.checkActiveStatus(w)
+                        sigmaContract.balanceOf(m.wallet),
+                        sigmaContract.checkActiveStatus(m.wallet)
                     ]);
                     balNum = parseFloat(ethers.formatEther(balWei));
                     active = Boolean(actFlag);
@@ -492,8 +608,8 @@
 
                 enrichedMembers.push({
                     level: Number(m.level) || 1,
-                    wallet: w,
-                    upline: String(m.upline || userAddress).toLowerCase(),
+                    wallet: m.wallet,
+                    upline: m.upline,
                     sigmaBalance: balNum,
                     isActive: active
                 });
@@ -522,15 +638,7 @@
 
             localStorage.setItem(cacheKey, JSON.stringify(dataset));
             applyTeamDataset(dataset);
-
-            if (enrichedMembers.length === 0 && myDirectCount > 0) {
-                setStatus(
-                    `Contract reports ${myDirectCount} directs, but no referral/transfer event links found yet in sheet` +
-                    (sheetOk ? "." : " (set APPS_SCRIPT_URL and run syncPolygonEvents).")
-                );
-            } else {
-                setStatus("Team data updated (" + enrichedMembers.length + " indexed wallets).");
-            }
+            setStatus(`Updated: ${enrichedMembers.length} team members found across L1-L10.`);
         }
 
         function applyTeamDataset(dataset) {
@@ -616,13 +724,13 @@
                 : allMembers;
 
             document.getElementById("memberListTitle").innerHTML = selectedLevelFilter > 0
-                ? `<i class="fas fa-users"></i> Level ${selectedLevelFilter} Indexed Wallets`
-                : `<i class="fas fa-users"></i> Indexed Team Wallets (Level 1 to Level 10)`;
+                ? `<i class="fas fa-users"></i> Level ${selectedLevelFilter} Members`
+                : `<i class="fas fa-users"></i> Team Members (Level 1 to Level 10)`;
 
-            document.getElementById("memberCountBadge").textContent = `${filtered.length} wallets`;
+            document.getElementById("memberCountBadge").textContent = `${filtered.length} members`;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No indexed wallets found for this selection.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No members found for this selection.</td></tr>`;
                 return;
             }
 
