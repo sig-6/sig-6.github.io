@@ -337,7 +337,7 @@
 
         <div class="card">
             <div class="section-title">
-                <span id="memberListTitle"><i class="fas fa-users"></i> Team Members (Direct &amp; Downline)</span>
+                <span id="memberListTitle"><i class="fas fa-users"></i> Team Members (Level 1 to Level 10)</span>
                 <span class="mono" id="memberCountBadge" style="font-size:12px;color:#aaa;">0 members</span>
             </div>
             <div class="table-wrap">
@@ -362,14 +362,13 @@
     </div>
 
     <script>
-        // Paste your deployed Google Apps Script Web App URL here when ready
+        // Paste your deployed Google Apps Script Web App URL here
         const APPS_SCRIPT_URL = "";
         const SIGMA_ADDRESS = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
         const SIGMA_ABI = [
             "function users(address) view returns (address upline, uint256 directCount, uint256 lastBuyTimestamp, uint256 totalReferralEarned, uint256 lastActionTime, uint256 lastActionBlock, bool hasBoughtBefore)",
             "function checkActiveStatus(address _user) view returns (bool)",
-            "function balanceOf(address account) view returns (uint256)",
-            "function getCurrentBuyRate() view returns (uint256)"
+            "function balanceOf(address account) view returns (uint256)"
         ];
 
         let provider, sigmaContract, userAddress;
@@ -421,7 +420,7 @@
             const tbody = document.getElementById("levelTableBody");
             let html = "";
             for (let lvl = 1; lvl <= 10; lvl++) {
-                const reqText = lvl <= 5 ? "Free (No Direct Req)" : (11 + (lvl - 6)) + " Directs Req";
+                const reqText = lvl <= 5 ? "Free (Active Self)" : `${11 + (lvl - 6)} Directs + Active`;
                 html += `
                     <tr class="clickable-row" onclick="selectLevelFilter(${lvl})">
                         <td><strong>Level ${lvl}</strong></td>
@@ -444,87 +443,127 @@
                 const cached = localStorage.getItem(cacheKey);
                 if (cached) {
                     try {
-                        const parsed = JSON.parse(cached);
-                        applyTeamDataset(parsed);
-                        setStatus("Loaded cached team data. Refreshing...");
+                        applyTeamDataset(JSON.parse(cached));
                     } catch (e) {}
                 }
-            } else {
-                setStatus("Syncing team data...");
             }
 
-            let directsFromSheet = [];
+            let sheetMembers = [];
+            let sheetOk = false;
+
             if (APPS_SCRIPT_URL) {
+                setStatus("Fetching L1-L10 tree from Google Sheet...");
                 try {
                     const url = APPS_SCRIPT_URL + "?action=team&wallet=" + encodeURIComponent(userAddress);
                     const res = await fetch(url);
                     const json = await res.json();
-                    if (json && json.ok && json.team && Array.isArray(json.team.directs)) {
-                        directsFromSheet = json.team.directs;
+                    if (json && json.ok && json.team) {
+                        sheetOk = true;
+                        if (Array.isArray(json.team.members) && json.team.members.length > 0) {
+                            sheetMembers = json.team.members;
+                        } else if (Array.isArray(json.team.directs)) {
+                            sheetMembers = json.team.directs.map((d) => Object.assign({ level: 1 }, d));
+                        }
                     }
-                } catch (e) {}
+                } catch (e) {
+                    setStatus("Sheet fetch warning: " + e.message);
+                }
+            } else {
+                setStatus("Tip: Add APPS_SCRIPT_URL in team.html to load all Sheet downline members.");
             }
 
-            // Also include any locally saved profile directs if present
-            const knownMap = new Map();
-            directsFromSheet.forEach((d) => {
-                if (d && d.wallet) {
-                    knownMap.set(String(d.wallet).toLowerCase(), {
-                        wallet: String(d.wallet).toLowerCase(),
-                        upline: String(d.upline || userAddress).toLowerCase(),
-                        name: d.name || "",
-                        mobile: d.mobile || ""
-                    });
-                }
-            });
-
-            // Scan localStorage for any profiles pointing to userAddress
+            const localProfiles = [];
             for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
                 if (k && k.startsWith("sigma_profile_")) {
                     try {
                         const p = JSON.parse(localStorage.getItem(k));
-                        if (p && p.wallet && String(p.upline || "").toLowerCase() === userAddress) {
-                            const w = String(p.wallet).toLowerCase();
-                            if (!knownMap.has(w)) {
-                                knownMap.set(w, {
-                                    wallet: w,
-                                    upline: userAddress,
-                                    name: p.name || "",
-                                    mobile: p.mobile || ""
-                                });
-                            }
+                        if (p && p.wallet) {
+                            localProfiles.push({
+                                wallet: String(p.wallet).toLowerCase(),
+                                upline: String(p.upline || "").toLowerCase(),
+                                name: p.name || "",
+                                mobile: p.mobile || ""
+                            });
                         }
                     } catch (e) {}
                 }
             }
 
-            // Enrich each direct with live contract balance and active status
-            const enrichedDirects = [];
-            for (const member of knownMap.values()) {
+            const memberMap = new Map();
+            sheetMembers.forEach((m) => {
+                if (m && m.wallet) {
+                    const w = String(m.wallet).toLowerCase();
+                    memberMap.set(w, {
+                        level: Number(m.level) || 1,
+                        wallet: w,
+                        upline: String(m.upline || "").toLowerCase(),
+                        name: m.name || "",
+                        mobile: m.mobile || ""
+                    });
+                }
+            });
+
+            const childrenMap = new Map();
+            localProfiles.forEach((p) => {
+                if (p.upline) {
+                    if (!childrenMap.has(p.upline)) childrenMap.set(p.upline, []);
+                    childrenMap.get(p.upline).push(p);
+                }
+            });
+
+            const queue = [];
+            (childrenMap.get(userAddress) || []).forEach((c) => queue.push({ p: c, lvl: 1 }));
+            const seenLocal = new Set([userAddress]);
+
+            while (queue.length > 0) {
+                const curr = queue.shift();
+                const w = curr.p.wallet;
+                const lvl = curr.lvl;
+                if (!w || seenLocal.has(w) || lvl > 10) continue;
+                seenLocal.add(w);
+
+                if (!memberMap.has(w)) {
+                    memberMap.set(w, {
+                        level: lvl,
+                        wallet: w,
+                        upline: curr.p.upline,
+                        name: curr.p.name,
+                        mobile: curr.p.mobile
+                    });
+                }
+
+                if (lvl < 10 && childrenMap.has(w)) {
+                    childrenMap.get(w).forEach((nxt) => queue.push({ p: nxt, lvl: lvl + 1 }));
+                }
+            }
+
+            const enrichedMembers = [];
+            for (const m of memberMap.values()) {
                 let balNum = 0;
                 let active = false;
                 try {
                     const [balWei, actFlag] = await Promise.all([
-                        sigmaContract.balanceOf(member.wallet),
-                        sigmaContract.checkActiveStatus(member.wallet)
+                        sigmaContract.balanceOf(m.wallet),
+                        sigmaContract.checkActiveStatus(m.wallet)
                     ]);
                     balNum = parseFloat(ethers.formatEther(balWei));
                     active = Boolean(actFlag);
                 } catch (e) {}
 
-                enrichedDirects.push({
-                    level: 1,
-                    wallet: member.wallet,
-                    name: member.name,
-                    mobile: member.mobile,
+                enrichedMembers.push({
+                    level: Number(m.level) || 1,
+                    wallet: m.wallet,
+                    name: m.name,
+                    mobile: m.mobile,
                     sigmaBalance: balNum,
                     isActive: active
                 });
             }
 
-            // Read user's own contract directCount & active status for accurate level unlock calculation
-            let myDirectCount = enrichedDirects.length;
+            enrichedMembers.sort((a, b) => a.level - b.level);
+
+            let myDirectCount = enrichedMembers.filter((m) => m.level === 1).length;
             let myActive = false;
             try {
                 const [uInfo, act] = await Promise.all([
@@ -540,12 +579,20 @@
             const dataset = {
                 myDirectCount: myDirectCount,
                 myActive: myActive,
-                members: enrichedDirects
+                members: enrichedMembers
             };
 
             localStorage.setItem(cacheKey, JSON.stringify(dataset));
             applyTeamDataset(dataset);
-            setStatus("Team data updated.");
+
+            if (enrichedMembers.length === 0 && myDirectCount > 0) {
+                setStatus(
+                    `Contract shows ${myDirectCount} directs, but 0 downline wallets are in Profiles/Logs yet` +
+                    (sheetOk ? " (Sheet connected)." : " (set APPS_SCRIPT_URL and run syncPolygonEvents).")
+                );
+            } else {
+                setStatus("Team data updated (" + enrichedMembers.length + " downline wallets loaded).");
+            }
         }
 
         function applyTeamDataset(dataset) {
@@ -572,8 +619,6 @@
 
             document.getElementById("level10Total").textContent = String(level10Members.length);
 
-            // Determine highest unlocked level based on plan rules:
-            // L1-L5: active self; L6-L10: active self + 11, 12, 13, 14, 15 directs
             let unlockedMax = 0;
             const effectiveDirects = Number(dataset.myDirectCount || 0);
             if (dataset.myActive) {
@@ -590,7 +635,6 @@
             document.getElementById("maxLevelSub").textContent =
                 dataset.myActive ? `Self Active • Directs: ${effectiveDirects}` : "Self Inactive (Min 10 USDT / 30d)";
 
-            // Render L1 - L10 table
             const levelBody = document.getElementById("levelTableBody");
             let lvlHtml = "";
             for (let lvl = 1; lvl <= 10; lvl++) {
@@ -635,7 +679,7 @@
 
             document.getElementById("memberListTitle").innerHTML = selectedLevelFilter > 0
                 ? `<i class="fas fa-users"></i> Level ${selectedLevelFilter} Members`
-                : `<i class="fas fa-users"></i> Team Members (Direct &amp; Downline)`;
+                : `<i class="fas fa-users"></i> Team Members (Level 1 to Level 10)`;
 
             document.getElementById("memberCountBadge").textContent = `${filtered.length} members`;
 
