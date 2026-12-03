@@ -1,785 +1,290 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGMA SIX | TEAM NETWORK (L1 - L10)</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary: #00ffcc;
-            --secondary: #9d4edd;
-            --bg: #0a0b10;
-            --card: #161821;
-            --text: #ffffff;
-            --border: #2d2f3e;
-            --success: #00ff88;
-            --warning: #ffaa00;
-            --danger: #ff4d4d;
-            --gradient: linear-gradient(90deg, #00ffcc, #9d4edd, #ff2a6d, #00ffcc);
+const POLYGON_RPC_URL = 'https://polygon-rpc.com'; // Apna RPC URL daalein
+const SIGMA_CONTRACT_ADDRESS = '0xYOUR_SIGMA_CONTRACT_ADDRESS'; // Apna contract address
+const DEPLOY_START_BLOCK = 98380000; // Apna deployment block number daalein
+const BLOCK_CHUNK_SIZE = 2000;
+const TEAM_PAGE_SHEET = 'Team_Page';
+
+// Keccak256 topic0 hashes for SigmaSix events:
+// Buy(address indexed user, uint256 amount, uint256 rate, uint256 usdtSpent)
+const TOPIC_BUY = '0x27c4f040c02f177eb0336c8c3386b86859e06478fc6443d32409e38987b867ee';
+// TeamReferral(address indexed from, address indexed to, uint256 amount, uint256 level)
+const TOPIC_TEAM_REFERRAL = '0x' + computeTopic0('TeamReferral(address,address,uint256,uint256)');
+
+function computeTopic0(sig) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.KECCAK_256, sig);
+  return bytes.map((b) => ('0' + ((b < 0 ? b + 256 : b).toString(16))).slice(-2)).join('');
+}
+
+function rpcCall(method, params) {
+  const res = UrlFetchApp.fetch(POLYGON_RPC_URL, {
+    method: 'post',
+    contentType: 'application/json',
+    muteHttpExceptions: true,
+    payload: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+  });
+  const json = JSON.parse(res.getContentText());
+  if (json.error) throw new Error('RPC Error: ' + JSON.stringify(json.error));
+  return json.result;
+}
+
+function parseHexAddress(topicOrWord) {
+  if (!topicOrWord || topicOrWord.length < 42) return '';
+  return '0x' + topicOrWord.slice(-40).toLowerCase();
+}
+
+function parseHexUint(hexWord) {
+  if (!hexWord || hexWord === '0x') return 0;
+  return Number(BigInt(hexWord));
+}
+
+function getLastSyncedBlock(metaSheet) {
+  const rows = metaSheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0] || '').trim() === 'last_synced_block') {
+      const val = Number(rows[i][1] || 0);
+      return val > 0 ? val : DEPLOY_START_BLOCK;
+    }
+  }
+  return DEPLOY_START_BLOCK;
+}
+
+function setLastSyncedBlock(metaSheet, blockNum, syncIso) {
+  const rows = metaSheet.getDataRange().getValues();
+  let uBlock = false;
+  let uTime = false;
+  for (let i = 1; i < rows.length; i++) {
+    const key = String(rows[i][0] || '').trim();
+    if (key === 'last_synced_block') {
+      metaSheet.getRange(i + 1, 2).setValue(blockNum);
+      uBlock = true;
+    } else if (key === 'last_sync_time') {
+      metaSheet.getRange(i + 1, 2).setValue(syncIso);
+      uTime = true;
+    }
+  }
+  if (!uBlock) metaSheet.appendRow(['last_synced_block', blockNum]);
+  if (!uTime) metaSheet.appendRow(['last_sync_time', syncIso]);
+}
+
+function backfillPolygonHistoryChunk() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const metaSheet = ss.getSheetByName('Meta') || ss.insertSheet('Meta');
+  const buySellSheet = ss.getSheetByName('Buy_Sell') || ss.insertSheet('Buy_Sell');
+  const incomeSheet = ss.getSheetByName('Income_Lapse') || ss.insertSheet('Income_Lapse');
+
+  const latestBlock = parseInt(rpcCall('eth_blockNumber', []), 16);
+  const lastBlock = getLastSyncedBlock(metaSheet);
+  const fromBlock = lastBlock > DEPLOY_START_BLOCK ? lastBlock + 1 : DEPLOY_START_BLOCK;
+
+  if (fromBlock > latestBlock) {
+    runTeamPageSync();
+    return;
+  }
+
+  const toBlock = Math.min(fromBlock + BLOCK_CHUNK_SIZE - 1, latestBlock);
+  const buyTopic0 = '0x' + computeTopic0('Buy(address,uint256,uint256,uint256)');
+  const refTopic0 = '0x' + computeTopic0('TeamReferral(address,address,uint256,uint256)');
+
+  const logs = rpcCall('eth_getLogs', [{
+    address: SIGMA_CONTRACT_ADDRESS,
+    fromBlock: '0x' + fromBlock.toString(16),
+    toBlock: '0x' + toBlock.toString(16),
+    topics: [[buyTopic0, refTopic0]]
+  }]);
+
+  const existingBuyKeys = new Set(
+    buySellSheet.getDataRange().getValues().slice(1).map((r) => `${String(r[0]).toLowerCase()}_${r[1]}`)
+  );
+  const existingIncomeKeys = new Set(
+    incomeSheet.getDataRange().getValues().slice(1).map((r) => `${String(r[0]).toLowerCase()}_${r[1]}`)
+  );
+
+  const newBuyRows = [];
+  const newIncomeRows = [];
+  const nowSec = Math.floor(Date.now() / 1000);
+
+  for (let i = 0; i < logs.length; i++) {
+    const log = logs[i];
+    const txHash = String(log.transactionHash || '').toLowerCase();
+    const logIndex = parseInt(log.logIndex, 16);
+    const blockNum = parseInt(log.blockNumber, 16);
+    const key = `${txHash}_${logIndex}`;
+    const t0 = String((log.topics && log.topics[0]) || '').toLowerCase();
+    const dataHex = String(log.data || '0x').replace(/^0x/, '');
+
+    if (t0 === buyTopic0 && !existingBuyKeys.has(key)) {
+      const user = parseHexAddress(log.topics[1]);
+      const amountSigma = parseHexUint('0x' + dataHex.slice(0, 64)) / 1e18;
+      const rateUsdt = parseHexUint('0x' + dataHex.slice(64, 128)) / 1e6;
+      const usdtSpent = parseHexUint('0x' + dataHex.slice(128, 192)) / 1e6;
+
+      newBuyRows.push([
+        txHash, logIndex, 'BUY', user, amountSigma, rateUsdt, usdtSpent, nowSec, blockNum
+      ]);
+      existingBuyKeys.add(key);
+    } else if (t0 === refTopic0 && !existingIncomeKeys.has(key)) {
+      const fromW = parseHexAddress(log.topics[1]);
+      const toW = parseHexAddress(log.topics[2]);
+      const rewardSigma = parseHexUint('0x' + dataHex.slice(0, 64)) / 1e18;
+      const level = parseHexUint('0x' + dataHex.slice(64, 128));
+
+      newIncomeRows.push([
+        txHash, logIndex, 'REFERRAL', fromW, toW, level, 'TeamReferral', rewardSigma, nowSec, blockNum
+      ]);
+      existingIncomeKeys.add(key);
+    }
+  }
+
+  if (newBuyRows.length > 0) {
+    buySellSheet.getRange(buySellSheet.getLastRow() + 1, 1, newBuyRows.length, 9).setValues(newBuyRows);
+  }
+  if (newIncomeRows.length > 0) {
+    incomeSheet.getRange(incomeSheet.getLastRow() + 1, 1, newIncomeRows.length, 10).setValues(newIncomeRows);
+  }
+
+  setLastSyncedBlock(metaSheet, toBlock, new Date().toISOString());
+  runTeamPageSync();
+  Logger.log(`Blocks ${fromBlock}-${toBlock}: +${newBuyRows.length} Buy, +${newIncomeRows.length} Referral`);
+}
+
+function runTeamPageSync() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const incomeSheet = ss.getSheetByName('Income_Lapse');
+  const buySellSheet = ss.getSheetByName('Buy_Sell');
+  if (!incomeSheet) return;
+
+  const buySigmaMap = new Map();
+  const buyUsdtMap = new Map();
+
+  if (buySellSheet) {
+    const buyRows = buySellSheet.getDataRange().getValues();
+    for (let i = 1; i < buyRows.length; i++) {
+      if (String(buyRows[i][2] || '').trim().toUpperCase() !== 'BUY') continue;
+      const w = String(buyRows[i][3] || '').trim().toLowerCase();
+      if (!w) continue;
+      buySigmaMap.set(w, (buySigmaMap.get(w) || 0) + (Number(buyRows[i][4] || 0) || 0));
+      buyUsdtMap.set(w, (buyUsdtMap.get(w) || 0) + (Number(buyRows[i][6] || 0) || 0));
+    }
+  }
+
+  const incomeRows = incomeSheet.getDataRange().getValues();
+  const allWallets = new Set();
+  const uplineOf = new Map();
+  const directChildren = new Map();
+  const levelMembersByUpline = new Map();
+
+  function ensureUplineSlot(u) {
+    if (!levelMembersByUpline.has(u)) {
+      levelMembersByUpline.set(u, Array.from({ length: 11 }, () => new Set()));
+    }
+    return levelMembersByUpline.get(u);
+  }
+
+  for (let i = 1; i < incomeRows.length; i++) {
+    if (String(incomeRows[i][2] || '').trim().toUpperCase() !== 'REFERRAL') continue;
+    const fromW = String(incomeRows[i][3] || '').trim().toLowerCase();
+    const toW = String(incomeRows[i][4] || '').trim().toLowerCase();
+    const level = Number(incomeRows[i][5] || 0);
+
+    if (fromW) allWallets.add(fromW);
+    if (toW) allWallets.add(toW);
+
+    if (toW && fromW && level >= 1 && level <= 10) {
+      ensureUplineSlot(toW)[level].add(fromW);
+      if (level === 1) {
+        if (!uplineOf.has(fromW)) uplineOf.set(fromW, toW);
+        if (!directChildren.has(toW)) directChildren.set(toW, new Set());
+        directChildren.get(toW).add(fromW);
+      }
+    }
+  }
+
+  function getAllDownlineCount(rootW) {
+    const visited = new Set();
+    const queue = [...(directChildren.get(rootW) || [])];
+    while (queue.length > 0) {
+      const curr = queue.shift();
+      if (!curr || visited.has(curr) || curr === rootW) continue;
+      visited.add(curr);
+      const nextSet = directChildren.get(curr);
+      if (nextSet) nextSet.forEach((child) => { if (!visited.has(child)) queue.push(child); });
+    }
+    return visited.size;
+  }
+
+  const headers = ['wallet', 'upline', 'direct_team_count', 'all_downline_count', 'achiever_tag'];
+  for (let lv = 1; lv <= 10; lv++) {
+    headers.push(`l${lv}_team_count`, `l${lv}_buying_qty`);
+  }
+  headers.push('total_l1_l10_team_count', 'total_l1_l10_buying_qty', 'updated_at');
+
+  const nowIso = new Date().toISOString();
+  const rowsOut = [headers];
+
+  allWallets.forEach((w) => {
+    const lvSets = ensureUplineSlot(w);
+    const directCount = lvSets[1].size;
+    const allDownlineCount = getAllDownlineCount(w);
+    const userBuyUsdt = buyUsdtMap.get(w) || 0;
+    const achieverTag = (directCount >= 15 && userBuyUsdt >= 10) ? 'ACHIEVER' : '';
+
+    const row = [w, uplineOf.get(w) || '', directCount, allDownlineCount, achieverTag];
+    let totalCount = 0;
+    let totalQty = 0;
+
+    for (let lv = 1; lv <= 10; lv++) {
+      const cnt = lvSets[lv].size;
+      let qty = 0;
+      lvSets[lv].forEach((mWallet) => { qty += buySigmaMap.get(mWallet) || 0; });
+      totalCount += cnt;
+      totalQty += qty;
+      row.push(cnt, qty);
+    }
+
+    row.push(totalCount, totalQty, nowIso);
+    rowsOut.push(row);
+  });
+
+  let teamSheet = ss.getSheetByName(TEAM_PAGE_SHEET);
+  if (!teamSheet) teamSheet = ss.insertSheet(TEAM_PAGE_SHEET);
+  teamSheet.clearContents();
+  teamSheet.getRange(1, 1, rowsOut.length, headers.length).setValues(rowsOut);
+}
+
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) || {};
+    const targetWallet = String(params.wallet || '').trim().toLowerCase();
+    if (String(params.sync || '').trim() === '1') {
+      runTeamPageSync();
+    }
+
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TEAM_PAGE_SHEET);
+    const values = sheet ? sheet.getDataRange().getValues() : [];
+    const records = [];
+
+    if (values.length > 1) {
+      const headers = values[0].map((h) => String(h || '').trim());
+      for (let r = 1; r < values.length; r++) {
+        const obj = {};
+        for (let c = 0; c < headers.length; c++) obj[headers[c]] = values[r][c];
+        records.push(obj);
+      }
+    }
+
+    const payload = targetWallet
+      ? {
+          ok: true,
+          wallet: targetWallet,
+          data: records.find((item) => String(item.wallet || '').toLowerCase() === targetWallet) || null,
+          updated_at: new Date().toISOString()
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-            padding: 20px;
-            overflow-x: hidden;
-            position: relative;
-        }
-        .rainbow-border {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: var(--gradient);
-            background-size: 400% 400%;
-            animation: rainbow 8s ease infinite;
-            z-index: 1000;
-        }
-        @keyframes rainbow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        .wrap {
-            max-width: 1120px;
-            margin: 16px auto 48px;
-            position: relative;
-            z-index: 1;
-        }
-        .top-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 22px;
-        }
-        .nav-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .nav-btn, .connect-btn, .sync-btn {
-            background: rgba(22, 24, 33, 0.9);
-            color: var(--text);
-            border: 1px solid rgba(0, 255, 204, 0.25);
-            border-radius: 14px;
-            padding: 11px 16px;
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            text-decoration: none;
-            transition: all 0.2s ease;
-        }
-        .nav-btn:hover, .sync-btn:hover {
-            border-color: var(--primary);
-            transform: translateY(-2px);
-        }
-        .connect-btn {
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            color: #000;
-            border: none;
-            font-weight: 800;
-        }
-        .connect-btn.connected {
-            background: rgba(0, 255, 204, 0.12);
-            color: var(--primary);
-            border: 1px solid var(--primary);
-        }
-        .card {
-            background: rgba(22, 24, 33, 0.88);
-            backdrop-filter: blur(10px);
-            border-radius: 24px;
-            padding: 26px;
-            border: 1px solid rgba(0, 255, 204, 0.2);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-            position: relative;
-            overflow: hidden;
-            margin-bottom: 22px;
-        }
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: var(--gradient);
-            background-size: 400% 400%;
-            animation: rainbow 8s ease infinite;
-        }
-        .header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 22px;
-        }
-        .header h1 {
-            background: var(--gradient);
-            background-size: 400% 400%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            font-size: 30px;
-            font-weight: 800;
-            animation: rainbow 8s ease infinite;
-        }
-        .header p {
-            color: #aaa;
-            font-size: 13px;
-            margin-top: 4px;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 14px;
-            margin-bottom: 10px;
-        }
-        .stat-box {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 18px;
-        }
-        .stat-label {
-            font-size: 11px;
-            color: #888;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 8px;
-        }
-        .stat-value {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-        .stat-sub {
-            font-size: 12px;
-            color: #aaa;
-            margin-top: 6px;
-        }
-        .section-title {
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--primary);
-            margin-bottom: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            background: rgba(0, 0, 0, 0.28);
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 640px;
-            font-size: 13px;
-        }
-        th, td {
-            padding: 13px 14px;
-            text-align: left;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-        }
-        th {
-            background: rgba(255, 255, 255, 0.04);
-            color: #bbb;
-            font-weight: 700;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-        }
-        tr:hover td {
-            background: rgba(0, 255, 204, 0.04);
-        }
-        tr.clickable-row {
-            cursor: pointer;
-        }
-        tr.selected-row td {
-            background: rgba(157, 78, 221, 0.16);
-        }
-        .mono {
-            font-family: monospace;
-            font-size: 12px;
-        }
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-        .b-active {
-            background: rgba(0, 255, 136, 0.14);
-            color: var(--success);
-        }
-        .b-inactive {
-            background: rgba(255, 77, 77, 0.14);
-            color: var(--danger);
-        }
-        .b-locked {
-            background: rgba(255, 170, 0, 0.14);
-            color: var(--warning);
-        }
-        .mini-btn {
-            background: rgba(0, 255, 204, 0.12);
-            border: 1px solid rgba(0, 255, 204, 0.35);
-            color: var(--primary);
-            border-radius: 8px;
-            padding: 5px 9px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        #statusMsg {
-            font-size: 13px;
-            color: #aaa;
-            margin-top: 10px;
-            min-height: 18px;
-        }
-    </style>
-</head>
-<body>
-    <div class="rainbow-border"></div>
-    <div class="wrap">
-        <div class="top-bar">
-            <div class="nav-group">
-                <a href="index.html" class="nav-btn"><i class="fas fa-home"></i> Home</a>
-                <a href="income.html" class="nav-btn"><i class="fas fa-chart-line"></i> Income</a>
-                <a href="buy_sell.html" class="nav-btn"><i class="fas fa-exchange-alt"></i> Buy/Sell</a>
-                <a href="transfer.html" class="nav-btn"><i class="fas fa-paper-plane"></i> Transfers</a>
-                <a href="plan.html" class="nav-btn"><i class="fas fa-crown"></i> Plan</a>
-            </div>
-            <div class="nav-group">
-                <button class="sync-btn" onclick="loadTeamData(true)"><i class="fas fa-rotate"></i> Scan &amp; Refresh</button>
-                <button class="connect-btn" id="connectBtn" onclick="connectWallet()">
-                    <i class="fas fa-wallet"></i> <span id="connectText">Connect Wallet</span>
-                </button>
-            </div>
-        </div>
+      : { ok: true, count: records.length, data: records, updated_at: new Date().toISOString() };
 
-        <div class="card">
-            <div class="header">
-                <div>
-                    <h1>TEAM NETWORK (L1 - L10)</h1>
-                    <p>Contract Upline Tree &amp; Event Sync • Min 10 USDT Activation &amp; 30-Day Rule</p>
-                </div>
-                <div class="mono" id="walletLabel" style="color:var(--primary);">Not connected</div>
-            </div>
-
-            <div class="stats-grid">
-                <div class="stat-box">
-                    <div class="stat-label">Direct Team (Level 1)</div>
-                    <div class="stat-value" id="directTotal">0</div>
-                    <div class="stat-sub" id="directActiveSub">Active: 0 • Inactive: 0</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Found Team (Level 1 - 10)</div>
-                    <div class="stat-value" id="teamTotal">0</div>
-                    <div class="stat-sub" id="teamActiveSub">Active: 0 • Inactive: 0</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Level 10 Members</div>
-                    <div class="stat-value" id="level10Total">0</div>
-                    <div class="stat-sub" id="level10Sub">Req Directs: 15 Active</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-label">Max Unlocked Level</div>
-                    <div class="stat-value" id="maxLevelVal">L0</div>
-                    <div class="stat-sub" id="maxLevelSub">L1-L5 Free • L6-L10 (11-15)</div>
-                </div>
-            </div>
-
-            <div id="statusMsg"></div>
-        </div>
-
-        <div class="card">
-            <div class="section-title">
-                <span><i class="fas fa-layer-group"></i> Level 1 to Level 10 Summary (Click a row to filter members)</span>
-                <button class="mini-btn" onclick="selectLevelFilter(0)">Show All Levels</button>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Level</th>
-                            <th>Direct Condition</th>
-                            <th>Unlock Status</th>
-                            <th>Members</th>
-                            <th>Active</th>
-                            <th>Inactive</th>
-                        </tr>
-                    </thead>
-                    <tbody id="levelTableBody">
-                        <tr><td colspan="6" style="text-align:center;color:#888;">Connect wallet to view level summary</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="section-title">
-                <span id="memberListTitle"><i class="fas fa-users"></i> Team Members (Level 1 to Level 10)</span>
-                <span class="mono" id="memberCountBadge" style="font-size:12px;color:#aaa;">0 members</span>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Level</th>
-                            <th>Wallet Address</th>
-                            <th>Upline Wallet</th>
-                            <th>SIG6 Holding</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="memberTableBody">
-                        <tr><td colspan="7" style="text-align:center;color:#888;">No team data loaded yet</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Optional Google Apps Script Web App URL
-        const APPS_SCRIPT_URL = "";
-        const SIGMA_ADDRESS = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
-
-        const PUBLIC_RPCS = [
-            "https://polygon-bor-rpc.publicnode.com",
-            "https://polygon-rpc.com",
-            "https://1rpc.io/matic",
-            "https://polygon.drpc.org"
-        ];
-
-        const SIGMA_ABI = [
-            "function users(address) view returns (address upline, uint256 directCount, uint256 lastBuyTimestamp, uint256 totalReferralEarned, uint256 lastActionTime, uint256 lastActionBlock, bool hasBoughtBefore)",
-            "function checkActiveStatus(address _user) view returns (bool)",
-            "function balanceOf(address account) view returns (uint256)"
-        ];
-
-        let walletProvider, readProvider, sigmaContract, userAddress;
-        let allMembers = [];
-        let selectedLevelFilter = 0;
-
-        window.onload = async () => {
-            renderEmptyLevels();
-            readProvider = new ethers.JsonRpcProvider(PUBLIC_RPCS[0], 137);
-            if (window.ethereum) {
-                walletProvider = new ethers.BrowserProvider(window.ethereum);
-                const accounts = await walletProvider.send("eth_accounts", []);
-                if (accounts && accounts.length > 0) {
-                    await connectWallet();
-                }
-            }
-        };
-
-        async function connectWallet() {
-            if (!window.ethereum) {
-                setStatus("No Web3 wallet found. Open in MetaMask, Bitget, or Trust Wallet.");
-                return;
-            }
-            try {
-                walletProvider = new ethers.BrowserProvider(window.ethereum);
-                const accounts = await walletProvider.send("eth_requestAccounts", []);
-                userAddress = accounts[0].toLowerCase();
-                sigmaContract = new ethers.Contract(SIGMA_ADDRESS, SIGMA_ABI, readProvider);
-
-                document.getElementById("connectBtn").classList.add("connected");
-                document.getElementById("connectText").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
-                document.getElementById("walletLabel").textContent = userAddress;
-
-                await loadTeamData(false);
-
-                window.ethereum.on("accountsChanged", async (accs) => {
-                    if (accs && accs.length > 0) {
-                        userAddress = accs[0].toLowerCase();
-                        document.getElementById("connectText").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
-                        document.getElementById("walletLabel").textContent = userAddress;
-                        await loadTeamData(false);
-                    }
-                });
-            } catch (e) {
-                setStatus("Wallet connection failed.");
-            }
-        }
-
-        function renderEmptyLevels() {
-            const tbody = document.getElementById("levelTableBody");
-            let html = "";
-            for (let lvl = 1; lvl <= 10; lvl++) {
-                const reqText = lvl <= 5 ? "Free (Active Self)" : `${11 + (lvl - 6)} Directs + Active`;
-                html += `
-                    <tr class="clickable-row" onclick="selectLevelFilter(${lvl})">
-                        <td><strong>Level ${lvl}</strong></td>
-                        <td>${reqText}</td>
-                        <td><span class="badge b-locked">Pending</span></td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
-                `;
-            }
-            tbody.innerHTML = html;
-        }
-
-        async function rpcPost(method, params) {
-            for (let i = 0; i < PUBLIC_RPCS.length; i++) {
-                try {
-                    const res = await fetch(PUBLIC_RPCS[i], {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
-                    });
-                    const json = await res.json();
-                    if (json && json.result !== undefined) return json.result;
-                } catch (e) {}
-            }
-            throw new Error("RPC log fetch failed");
-        }
-
-        function extractAddressesFromLog(log) {
-            const found = new Set();
-            const topics = log.topics || [];
-            for (let t = 1; t < topics.length; t++) {
-                const raw = String(topics[t] || "").toLowerCase();
-                if (raw.length >= 42) {
-                    const addr = "0x" + raw.slice(-40);
-                    if (ethers.isAddress(addr) && addr !== ethers.ZeroAddress) {
-                        found.add(addr);
-                    }
-                }
-            }
-            const dataHex = String(log.data || "0x").replace(/^0x/, "").toLowerCase();
-            for (let off = 0; off + 64 <= dataHex.length; off += 64) {
-                const word = dataHex.slice(off, off + 64);
-                if (word.startsWith("000000000000000000000000")) {
-                    const addr = "0x" + word.slice(24);
-                    if (ethers.isAddress(addr) && addr !== ethers.ZeroAddress) {
-                        found.add(addr);
-                    }
-                }
-            }
-            return Array.from(found);
-        }
-
-        async function collectCandidateAddresses(rootWallet, maxChunks) {
-            const candidates = new Set();
-
-            // 1. Optional Google Sheet rows
-            if (APPS_SCRIPT_URL) {
-                try {
-                    const res = await fetch(APPS_SCRIPT_URL + "?action=team&wallet=" + encodeURIComponent(rootWallet));
-                    const json = await res.json();
-                    if (json && json.ok && json.team) {
-                        const arr = Array.isArray(json.team.members) ? json.team.members : (json.team.directs || []);
-                        arr.forEach((m) => {
-                            if (m && m.wallet && ethers.isAddress(m.wallet)) {
-                                candidates.add(String(m.wallet).toLowerCase());
-                            }
-                        });
-                    }
-                } catch (e) {}
-            }
-
-            // 2. Scan contract logs for any addresses interacting with SIGMA_CONTRACT
-            try {
-                const latestHex = await rpcPost("eth_blockNumber", []);
-                const latestBlock = parseInt(latestHex, 16);
-                const chunkSize = 2000;
-                const startBlock = Math.max(0, latestBlock - (maxChunks * chunkSize));
-
-                let curFrom = startBlock;
-                let chunks = 0;
-                while (curFrom <= latestBlock && chunks < maxChunks) {
-                    const curTo = Math.min(curFrom + chunkSize - 1, latestBlock);
-                    const logs = await rpcPost("eth_getLogs", [{
-                        address: SIGMA_ADDRESS,
-                        fromBlock: "0x" + curFrom.toString(16),
-                        toBlock: "0x" + curTo.toString(16)
-                    }]);
-
-                    if (Array.isArray(logs)) {
-                        for (let i = 0; i < logs.length; i++) {
-                            const addrs = extractAddressesFromLog(logs[i]);
-                            addrs.forEach((a) => {
-                                if (a !== SIGMA_ADDRESS.toLowerCase() && a !== rootWallet) {
-                                    candidates.add(a);
-                                }
-                            });
-                        }
-                    }
-                    curFrom = curTo + 1;
-                    chunks++;
-                }
-            } catch (e) {}
-
-            return Array.from(candidates);
-        }
-
-        async function buildTreeFromContractUsers(rootWallet, candidateAddresses) {
-            // Query users(addr) for each candidate to read exact on-chain upline
-            const childrenByUpline = new Map();
-            const uplineByUser = new Map();
-            const userStateCache = new Map();
-
-            const batchSize = 8;
-            for (let i = 0; i < candidateAddresses.length; i += batchSize) {
-                const slice = candidateAddresses.slice(i, i + batchSize);
-                await Promise.all(slice.map(async (addr) => {
-                    try {
-                        const u = await sigmaContract.users(addr);
-                        const up = String(u.upline || "").toLowerCase();
-                        userStateCache.set(addr, u);
-                        if (ethers.isAddress(up) && up !== ethers.ZeroAddress && up !== addr) {
-                            uplineByUser.set(addr, up);
-                            if (!childrenByUpline.has(up)) childrenByUpline.set(up, new Set());
-                            childrenByUpline.get(up).add(addr);
-                        }
-                    } catch (e) {}
-                }));
-            }
-
-            // BFS from rootWallet up to Level 10
-            const visited = new Set([rootWallet]);
-            const queue = [];
-            if (childrenByUpline.has(rootWallet)) {
-                childrenByUpline.get(rootWallet).forEach((d) => queue.push({ wallet: d, level: 1 }));
-            }
-
-            const treeMembers = [];
-            while (queue.length > 0) {
-                const curr = queue.shift();
-                const w = curr.wallet;
-                const lvl = curr.level;
-                if (!w || visited.has(w) || lvl > 10) continue;
-                visited.add(w);
-
-                treeMembers.push({
-                    level: lvl,
-                    wallet: w,
-                    upline: uplineByUser.get(w) || rootWallet
-                });
-
-                if (lvl < 10 && childrenByUpline.has(w)) {
-                    childrenByUpline.get(w).forEach((nxt) => queue.push({ wallet: nxt, level: lvl + 1 }));
-                }
-            }
-
-            // Fetch balanceOf & checkActiveStatus for found team members
-            const enriched = [];
-            for (let j = 0; j < treeMembers.length; j += batchSize) {
-                const part = treeMembers.slice(j, j + batchSize);
-                await Promise.all(part.map(async (m) => {
-                    let balNum = 0;
-                    let active = false;
-                    try {
-                        const [balWei, actFlag] = await Promise.all([
-                            sigmaContract.balanceOf(m.wallet),
-                            sigmaContract.checkActiveStatus(m.wallet)
-                        ]);
-                        balNum = parseFloat(ethers.formatEther(balWei));
-                        active = Boolean(actFlag);
-                    } catch (e) {}
-
-                    enriched.push({
-                        level: m.level,
-                        wallet: m.wallet,
-                        upline: m.upline,
-                        sigmaBalance: balNum,
-                        isActive: active
-                    });
-                }));
-            }
-
-            enriched.sort((a, b) => a.level - b.level);
-            return enriched;
-        }
-
-        async function loadTeamData(forceSync) {
-            if (!userAddress) return;
-            const cacheKey = "sigma_team_v4_" + userAddress;
-
-            if (!forceSync) {
-                const cached = localStorage.getItem(cacheKey);
-                if (cached) {
-                    try {
-                        applyTeamDataset(JSON.parse(cached));
-                    } catch (e) {}
-                }
-            }
-
-            setStatus(forceSync ? "Deep scanning Polygon blocks & contract uplines..." : "Loading team tree...");
-
-            const candidates = await collectCandidateAddresses(userAddress, forceSync ? 60 : 25);
-            const enrichedMembers = await buildTreeFromContractUsers(userAddress, candidates);
-
-            let myDirectCount = enrichedMembers.filter((m) => m.level === 1).length;
-            let myActive = false;
-            try {
-                const [uInfo, act] = await Promise.all([
-                    sigmaContract.users(userAddress),
-                    sigmaContract.checkActiveStatus(userAddress)
-                ]);
-                myActive = Boolean(act);
-                if (uInfo && uInfo.directCount !== undefined) {
-                    myDirectCount = Math.max(myDirectCount, Number(uInfo.directCount));
-                }
-            } catch (e) {}
-
-            const dataset = {
-                myDirectCount: myDirectCount,
-                myActive: myActive,
-                members: enrichedMembers
-            };
-
-            localStorage.setItem(cacheKey, JSON.stringify(dataset));
-            applyTeamDataset(dataset);
-            setStatus(`Updated: ${enrichedMembers.length} team members mapped across L1-L10 (from ${candidates.length} seen wallets).`);
-        }
-
-        function applyTeamDataset(dataset) {
-            const members = Array.isArray(dataset.members) ? dataset.members : [];
-            allMembers = members;
-
-            const directMembers = members.filter((m) => Number(m.level) === 1);
-            const directActiveCount = directMembers.filter((m) => m.isActive).length;
-            const directInactiveCount = Math.max(0, directMembers.length - directActiveCount);
-
-            const totalTeamCount = members.length;
-            const totalTeamActive = members.filter((m) => m.isActive).length;
-            const totalTeamInactive = Math.max(0, totalTeamCount - totalTeamActive);
-
-            const level10Members = members.filter((m) => Number(m.level) === 10);
-
-            document.getElementById("directTotal").textContent = String(dataset.myDirectCount || directMembers.length);
-            document.getElementById("directActiveSub").textContent =
-                `Active: ${directActiveCount} • Inactive: ${directInactiveCount}`;
-
-            document.getElementById("teamTotal").textContent = String(totalTeamCount);
-            document.getElementById("teamActiveSub").textContent =
-                `Active: ${totalTeamActive} • Inactive: ${totalTeamInactive}`;
-
-            document.getElementById("level10Total").textContent = String(level10Members.length);
-
-            let unlockedMax = 0;
-            const effectiveDirects = Number(dataset.myDirectCount || 0);
-            if (dataset.myActive) {
-                unlockedMax = 5;
-                for (let lvl = 6; lvl <= 10; lvl++) {
-                    const req = 11 + (lvl - 6);
-                    if (effectiveDirects >= req) {
-                        unlockedMax = lvl;
-                    }
-                }
-            }
-
-            document.getElementById("maxLevelVal").textContent = unlockedMax > 0 ? "L" + unlockedMax : "Locked";
-            document.getElementById("maxLevelSub").textContent =
-                dataset.myActive ? `Self Active • Directs: ${effectiveDirects}` : "Self Inactive (Min 10 USDT / 30d)";
-
-            const levelBody = document.getElementById("levelTableBody");
-            let lvlHtml = "";
-            for (let lvl = 1; lvl <= 10; lvl++) {
-                const reqDirects = lvl <= 5 ? 0 : (11 + (lvl - 6));
-                const condLabel = lvl <= 5 ? "Free (Active Self)" : `${reqDirects} Directs + Active`;
-                const isUnlocked = Boolean(dataset.myActive) && (lvl <= 5 || effectiveDirects >= reqDirects);
-                const statusBadge = isUnlocked
-                    ? `<span class="badge b-active"><i class="fas fa-unlock"></i> Unlocked</span>`
-                    : `<span class="badge b-locked"><i class="fas fa-lock"></i> Locked</span>`;
-
-                const lvlList = members.filter((m) => Number(m.level) === lvl);
-                const lvlActive = lvlList.filter((m) => m.isActive).length;
-                const lvlInactive = Math.max(0, lvlList.length - lvlActive);
-                const rowCls = selectedLevelFilter === lvl ? "clickable-row selected-row" : "clickable-row";
-
-                lvlHtml += `
-                    <tr class="${rowCls}" onclick="selectLevelFilter(${lvl})">
-                        <td><strong>Level ${lvl}</strong></td>
-                        <td>${condLabel}</td>
-                        <td>${statusBadge}</td>
-                        <td>${lvlList.length}</td>
-                        <td style="color:var(--success);font-weight:700;">${lvlActive}</td>
-                        <td style="color:var(--danger);font-weight:700;">${lvlInactive}</td>
-                    </tr>
-                `;
-            }
-            levelBody.innerHTML = lvlHtml;
-
-            renderMemberRows();
-        }
-
-        function selectLevelFilter(lvl) {
-            selectedLevelFilter = lvl;
-            renderMemberRows();
-        }
-
-        function renderMemberRows() {
-            const tbody = document.getElementById("memberTableBody");
-            const filtered = selectedLevelFilter > 0
-                ? allMembers.filter((m) => Number(m.level) === selectedLevelFilter)
-                : allMembers;
-
-            document.getElementById("memberListTitle").innerHTML = selectedLevelFilter > 0
-                ? `<i class="fas fa-users"></i> Level ${selectedLevelFilter} Members`
-                : `<i class="fas fa-users"></i> Team Members (Level 1 to Level 10)`;
-
-            document.getElementById("memberCountBadge").textContent = `${filtered.length} members`;
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No members found for this selection.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map((m, idx) => {
-                const statusBadge = m.isActive
-                    ? `<span class="badge b-active">Active</span>`
-                    : `<span class="badge b-inactive">Inactive</span>`;
-                const shortUpline = m.upline ? (m.upline.slice(0, 6) + "..." + m.upline.slice(-4)) : "--";
-                return `
-                    <tr>
-                        <td>${idx + 1}</td>
-                        <td><strong>L${m.level}</strong></td>
-                        <td class="mono">${m.wallet}</td>
-                        <td class="mono" title="${m.upline || ""}">${shortUpline}</td>
-                        <td>${Number(m.sigmaBalance || 0).toFixed(2)} SIG6</td>
-                        <td>${statusBadge}</td>
-                        <td><button class="mini-btn" onclick="copyAddr('${m.wallet}')"><i class="fas fa-copy"></i> Copy</button></td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        function copyAddr(addr) {
-            navigator.clipboard.writeText(addr);
-            setStatus("Copied wallet: " + addr);
-        }
-
-        function setStatus(msg) {
-            document.getElementById("statusMsg").textContent = msg;
-        }
-    </script>
-</body>
-</html>
+    return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(
+      JSON.stringify({ ok: false, error: err && err.message ? err.message : String(err) })
+    ).setMimeType(ContentService.MimeType.JSON);
+  }
+}
