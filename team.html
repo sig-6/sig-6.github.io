@@ -554,8 +554,7 @@
                 max-width: 100%;
                 justify-content: center;
             }
-            .nav-container { flex-direction: column; }
-            .back-btn, .nav-btn { width: 100%; justify-content: center; flex-direction: row; }
+            .nav-container, .back-btn, .nav-btn { width: 100%; justify-content: center; flex-direction: column; }
             .stat-value { font-size: 24px; }
             .wallet-address { font-size: 11px; padding: 5px 8px; }
             .results-count { width: 100%; text-align: center; }
@@ -624,13 +623,13 @@
 
             <div class="stat-card">
                 <div class="stat-title"><i class="fas fa-coins"></i> Team Holdings</div>
-                <div class="stat-value" id="team-sigma">0.00 SIG6</div>
+                <div class="stat-value" id="team-sigma">0</div>
                 <div class="stat-sub" id="team-sigma-usdt">$0.00 USDT</div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-title"><i class="fas fa-chart-line"></i> Current Rates</div>
-                <div class="stat-value" id="buy-rate">0.0000 USDT</div>
+                <div class="stat-value" id="buy-rate">0.0000</div>
                 <div class="stat-sub" id="sell-rate">Sell: 0.0000 USDT</div>
             </div>
         </div>
@@ -723,11 +722,12 @@
     <script>
         "use strict";
 
-        const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzmb-Xu3CPDvHz4XG6nwqZTy3WMZVdoKYC-ph8jeb14_1WktjlFK_h50Nt0LcxVmYZW/exec";
-
         const SIGMA_ADDR = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
         const CREATOR_WALLET = "0xDf572e4D93582a9b2EEA65BDb0C588FB5fD4EC4b".toLowerCase();
         const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
+        const POLYGONSCAN_API_KEY = "CHDSDQJMXJHAGVY27ZWQIMRHTFV4J2TC3Q";
+        const POLYGONSCAN_API_V2 = "https://api.etherscan.io/v2/api";
+        const POLYGONSCAN_API_V1 = "https://api.polygonscan.com/api";
         const FALLBACK_RPCS = [
             "https://polygon.drpc.org",
             "https://1rpc.io/matic",
@@ -738,10 +738,7 @@
             "function getCurrentBuyRate() view returns (uint256)",
             "function balanceOf(address) view returns (uint256)",
             "function users(address) view returns (address upline, uint256 directCount, uint256 lastBuyTimestamp, uint256 totalReferralEarned, uint256 lastActionTime, uint256 lastActionBlock, bool hasBoughtBefore)",
-            "event Buy(address indexed user, uint256 amount, uint256 rate, uint256 usdtSpent)",
-            "event Transfer(address indexed from, address indexed to, uint256 value)",
-            "event SigmaM(address indexed user, address indexed upline, uint256 balance)",
-            "event TeamReferral(address indexed from, address indexed to, uint256 amount, uint256 level)"
+            "event Buy(address indexed user, uint256 amount, uint256 rate, uint256 usdtSpent)"
         ];
 
         let provider = null, signer = null, userAddress = null, sigmaContract = null;
@@ -753,7 +750,6 @@
         let currentSort = { field: 'level', order: 'asc' };
         let isLoading = false;
         let allUsersData = [];
-        let sheetLevelByUser = new Map();
         let nowSecCache = Math.floor(Date.now() / 1000);
 
         const ACTIVE_THRESHOLD_USDT = 10;
@@ -763,13 +759,7 @@
         const CONTRACT_START_BLOCK = 85000998;
         const EVENT_SCAN_CHUNK = 10000;
         const EVENT_SCAN_WORKERS = 6;
-        const BALANCE_BATCH_SIZE = 200;
-
-        function normAddr(addr) {
-            if (!addr) return "";
-            const s = String(addr).trim().toLowerCase();
-            return /^0x[0-9a-f]{40}$/.test(s) ? s : "";
-        }
+        const BALANCE_BATCH_SIZE = 60;
 
         function escapeHtml(value) {
             return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -793,6 +783,10 @@
             return `${secs}s`;
         }
 
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
         function setupReadPool(walletProv) {
             readProviders = [];
             for (const url of FALLBACK_RPCS) {
@@ -804,7 +798,7 @@
             readContracts = readProviders.map(p => new ethers.Contract(SIGMA_ADDR, SIGMA_ABI, p));
         }
 
-        function withTimeout(promise, ms = 4000) {
+        function withTimeout(promise, ms = 3500) {
             return new Promise((resolve, reject) => {
                 const timer = setTimeout(() => reject(new Error("RPC timeout")), ms);
                 promise.then(
@@ -831,7 +825,7 @@
             });
         }
 
-        async function rpcSendFast(method, params, timeoutMs = 4000) {
+        async function rpcSendFast(method, params, timeoutMs = 3500) {
             const pool = readProviders.length ? readProviders : (provider ? [provider] : []);
             if (!pool.length) throw new Error("No RPC provider available");
             const attempts = pool.map(p => withTimeout(p.send(method, params), timeoutMs));
@@ -839,31 +833,29 @@
         }
 
         async function getLatestBlockNumberFast() {
-            const hex = await rpcSendFast("eth_blockNumber", [], 3500);
+            const hex = await rpcSendFast("eth_blockNumber", [], 3000);
             return Number(BigInt(hex));
         }
 
         async function getLatestBlockTimestampFast() {
-            const blk = await rpcSendFast("eth_getBlockByNumber", ["latest", false], 3500);
+            const blk = await rpcSendFast("eth_getBlockByNumber", ["latest", false], 3000);
             if (blk && blk.timestamp) return Number(BigInt(blk.timestamp));
             return Math.floor(Date.now() / 1000);
         }
 
         async function readUserOnChain(addr) {
-            const cleanAddr = normAddr(addr);
-            if (!cleanAddr) return null;
             const contracts = readContracts.length ? readContracts : (sigmaContract ? [sigmaContract] : []);
             if (!contracts.length) return null;
             try {
                 return await racePromises(contracts.map(async c => {
                     const [balanceBN, userStruct] = await withTimeout(
-                        Promise.all([c.balanceOf(cleanAddr), c.users(cleanAddr)]),
-                        4000
+                        Promise.all([c.balanceOf(addr), c.users(addr)]),
+                        3500
                     );
                     return {
-                        address: cleanAddr,
+                        address: addr,
                         balance: Number(ethers.formatEther(balanceBN)),
-                        upline: normAddr(userStruct.upline) || ZERO_ADDR,
+                        upline: String(userStruct.upline || ZERO_ADDR).toLowerCase(),
                         directCount: Number(userStruct.directCount),
                         lastBuyTimestamp: Number(userStruct.lastBuyTimestamp),
                         hasBoughtBefore: Boolean(userStruct.hasBoughtBefore)
@@ -879,7 +871,7 @@
             if (!contracts.length) return 0;
             try {
                 return await racePromises(contracts.map(async c => {
-                    const rateBN = await withTimeout(c.getCurrentBuyRate(), 3500);
+                    const rateBN = await withTimeout(c.getCurrentBuyRate(), 3000);
                     return parseFloat(ethers.formatUnits(rateBN, 6));
                 }));
             } catch (e) {
@@ -887,23 +879,86 @@
             }
         }
 
-        async function fetchTeamFromAppsScript(walletAddr) {
-            const baseUrl = String(APPS_SCRIPT_WEB_APP_URL || "").trim();
-            const cleanWallet = normAddr(walletAddr);
-            if (!baseUrl || !cleanWallet) return null;
-            const sep = baseUrl.includes("?") ? "&" : "?";
-            const url = `${baseUrl}${sep}page=team&wallet=${encodeURIComponent(cleanWallet)}`;
-            const res = await withTimeout(fetch(url, { cache: "no-store" }), 9000);
-            if (!res.ok) throw new Error(`Apps Script HTTP ${res.status}`);
-            const payload = await res.json();
-            if (!payload || payload.status !== "ok" || !Array.isArray(payload.data)) {
-                throw new Error(payload?.message || "Invalid Apps Script response");
+        async function fetchBuyAddressesViaPolygonscan(fromBlock, toBlock) {
+            if (!POLYGONSCAN_API_KEY) return null;
+
+            const buyTopic = ethers.id("Buy(address,uint256,uint256,uint256)");
+            const sigmaMTopic = ethers.id("SigmaM(address,address,uint256)");
+            const found = new Set();
+
+            const queryLogs = async (baseUrl, isV2, topic0) => {
+                let cursorFrom = fromBlock;
+                let safetyLoops = 0;
+
+                while (cursorFrom <= toBlock && safetyLoops < 25) {
+                    safetyLoops++;
+                    const params = new URLSearchParams({
+                        module: "logs",
+                        action: "getLogs",
+                        fromBlock: String(cursorFrom),
+                        toBlock: String(toBlock),
+                        address: SIGMA_ADDR,
+                        topic0,
+                        page: "1",
+                        offset: "1000",
+                        apikey: POLYGONSCAN_API_KEY
+                    });
+                    if (isV2) params.set("chainid", "137");
+
+                    const res = await withTimeout(fetch(`${baseUrl}?${params.toString()}`), 6000);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+
+                    if (json.status === "0" && typeof json.message === "string" && json.message.toLowerCase().includes("no records")) {
+                        break;
+                    }
+                    if (!Array.isArray(json.result)) {
+                        throw new Error(json.result || json.message || "Invalid Polygonscan logs response");
+                    }
+
+                    let maxBlockSeen = cursorFrom;
+                    for (const item of json.result) {
+                        if (Array.isArray(item.topics) && item.topics[1] && item.topics[1].length === 66) {
+                            const addr = ("0x" + item.topics[1].slice(26)).toLowerCase();
+                            if (addr !== ZERO_ADDR) found.add(addr);
+                        }
+                        if (topic0 === sigmaMTopic && Array.isArray(item.topics) && item.topics[2] && item.topics[2].length === 66) {
+                            const up = ("0x" + item.topics[2].slice(26)).toLowerCase();
+                            if (up !== ZERO_ADDR) found.add(up);
+                        }
+                        if (item.blockNumber) {
+                            const bn = Number(BigInt(item.blockNumber));
+                            if (bn > maxBlockSeen) maxBlockSeen = bn;
+                        }
+                    }
+
+                    if (json.result.length < 1000) break;
+                    if (maxBlockSeen <= cursorFrom) break;
+                    cursorFrom = maxBlockSeen;
+                    await sleep(220);
+                }
+            };
+
+            const endpoints = [
+                { url: POLYGONSCAN_API_V2, isV2: true },
+                { url: POLYGONSCAN_API_V1, isV2: false }
+            ];
+
+            for (const ep of endpoints) {
+                try {
+                    showTableMessage(`Instant Polygonscan API sync (${fromBlock.toLocaleString()}–${toBlock.toLocaleString()})...`);
+                    await queryLogs(ep.url, ep.isV2, buyTopic);
+                    await queryLogs(ep.url, ep.isV2, sigmaMTopic);
+                    return found;
+                } catch (err) {
+                    console.warn("Polygonscan API endpoint fallback:", ep.url, err?.message);
+                }
             }
-            return payload.data;
+            return null;
         }
 
         function cacheKey() {
-            return `sig6_team_scan_v4_${SIGMA_ADDR.toLowerCase()}_${CONTRACT_START_BLOCK}`;
+            return `sig6_team_scan_v3_${SIGMA_ADDR.toLowerCase()}_${CONTRACT_START_BLOCK}`;
         }
 
         function saveScanCache(lastBlock, addresses, usersList = allUsersData) {
@@ -923,10 +978,10 @@
                 const parsed = JSON.parse(raw);
                 if (!parsed || !Array.isArray(parsed.addresses)) return null;
                 const users = Array.isArray(parsed.users)
-                    ? parsed.users.filter(u => u && normAddr(u.address)).map(u => ({
-                        address: normAddr(u.address),
+                    ? parsed.users.filter(u => u && u.address).map(u => ({
+                        address: String(u.address).toLowerCase(),
                         balance: Number(u.balance) || 0,
-                        upline: normAddr(u.upline) || ZERO_ADDR,
+                        upline: String(u.upline || ZERO_ADDR).toLowerCase(),
                         directCount: Number(u.directCount) || 0,
                         lastBuyTimestamp: Number(u.lastBuyTimestamp) || 0,
                         hasBoughtBefore: Boolean(u.hasBoughtBefore)
@@ -934,7 +989,7 @@
                     : [];
                 return {
                     lastBlock: Number(parsed.lastBlock) || (CONTRACT_START_BLOCK - 1),
-                    addresses: parsed.addresses.map(normAddr).filter(Boolean),
+                    addresses: parsed.addresses.map(a => String(a).toLowerCase()),
                     users
                 };
             } catch (e) {
@@ -942,88 +997,23 @@
             }
         }
 
-        function getDownline(startAddress, maxLevel = MAX_LEVEL) {
-            const root = normAddr(startAddress);
-            if (!root) return [];
-
-            const childrenByUpline = new Map();
-            for (const u of allUsersData) {
-                if (!u) continue;
-                const addr = normAddr(u.address);
-                const up = normAddr(u.upline);
-                if (!addr || !up || up === ZERO_ADDR || addr === up || addr === root) continue;
-                if (!childrenByUpline.has(up)) childrenByUpline.set(up, []);
-                childrenByUpline.get(up).push({ ...u, address: addr, upline: up });
-            }
-
-            const visited = new Set([root]);
-            const queue = [{ address: root, level: 0 }];
-            const members = [];
-
-            while (queue.length > 0) {
-                const current = queue.shift();
-                if (current.level >= maxLevel) continue;
-                const nextLevel = current.level + 1;
-                const directs = childrenByUpline.get(current.address) || [];
-
-                for (const child of directs) {
-                    if (visited.has(child.address)) continue;
-                    visited.add(child.address);
-                    const sheetLvl = Number(sheetLevelByUser.get(child.address));
-                    const finalLevel = (sheetLvl >= 1 && sheetLvl <= maxLevel) ? sheetLvl : nextLevel;
-                    members.push({ ...child, level: finalLevel });
-                    if (finalLevel < maxLevel) {
-                        queue.push({ address: child.address, level: finalLevel });
-                    }
-                }
-            }
-
-            // Agar sheet mein koi direct/level-1 row thi jo upline chain se miss hui ho, to usko bhi include karein
-            for (const [usr, lvl] of sheetLevelByUser.entries()) {
-                if (!visited.has(usr) && Number(lvl) === 1) {
-                    const userObj = allUsersData.find(x => normAddr(x.address) === usr) || {
-                        address: usr,
-                        upline: root,
-                        balance: 0,
-                        directCount: 0,
-                        lastBuyTimestamp: 0,
-                        hasBoughtBefore: false
-                    };
-                    visited.add(usr);
-                    members.push({
-                        ...userObj,
-                        address: usr,
-                        upline: userObj.upline && userObj.upline !== ZERO_ADDR ? userObj.upline : root,
-                        level: 1
-                    });
-                }
-            }
-
-            return members;
-        }
-
         function renderDownlineFromCurrentState() {
             if (!userAddress) return;
-            const effectiveSellRate = sellRate > 0 ? sellRate : (buyRate * (1 - SELL_TAX));
-
-            teamMembers = getDownline(userAddress, MAX_LEVEL).map(m => {
-                const bal = Number(m.balance || 0);
-                const usdtVal = bal * effectiveSellRate;
-                const ts = Number(m.lastBuyTimestamp || 0);
-                const within30Days = ts > 0 && nowSecCache <= (ts + ACTIVE_WINDOW_SECONDS);
+            teamMembers = getDownline(userAddress, 1, MAX_LEVEL).map(m => {
+                const usdtVal = m.balance * sellRate;
+                const within30Days = m.lastBuyTimestamp > 0 && nowSecCache <= (m.lastBuyTimestamp + ACTIVE_WINDOW_SECONDS);
                 return {
                     ...m,
-                    balance: bal,
-                    lastBuyTimestamp: ts,
                     usdtValue: usdtVal,
                     isActive: usdtVal >= ACTIVE_THRESHOLD_USDT && within30Days,
-                    joinDate: ts > 0 ? new Date(ts * 1000) : null
+                    joinDate: m.lastBuyTimestamp > 0 ? new Date(m.lastBuyTimestamp * 1000) : null
                 };
             });
-
+            filteredMembers = [...teamMembers];
+            sortData(filteredMembers);
             updateStats();
             updateLevelFilter();
-            applyFilters();
+            updateTeamTable();
         }
 
         window.onload = async () => {
@@ -1077,7 +1067,7 @@
                 }
 
                 provider = browserProv;
-                userAddress = normAddr(ethers.getAddress(accounts[0]));
+                userAddress = ethers.getAddress(accounts[0]).toLowerCase();
                 signer = await provider.getSigner();
                 sigmaContract = new ethers.Contract(SIGMA_ADDR, SIGMA_ABI, provider);
                 setupReadPool(provider);
@@ -1097,21 +1087,9 @@
             if (!userAddress || isLoading) return;
             isLoading = true;
             try {
-                buyRate = await readBuyRateOnChain();
-                sellRate = buyRate * (1 - SELL_TAX);
-                document.getElementById('buy-rate').textContent = buyRate.toFixed(4) + ' USDT';
-                document.getElementById('sell-rate').textContent = `Sell: ${sellRate.toFixed(4)} USDT`;
-
-                try {
-                    nowSecCache = await getLatestBlockTimestampFast();
-                } catch (e) {
-                    nowSecCache = Math.floor(Date.now() / 1000);
-                }
-
                 if (forceFull) {
                     try { localStorage.removeItem(cacheKey()); } catch (e) {}
                     allUsersData = [];
-                    sheetLevelByUser.clear();
                 } else {
                     const cached = loadScanCache();
                     if (cached && cached.users.length > 0) {
@@ -1119,95 +1097,7 @@
                         renderDownlineFromCurrentState();
                     }
                 }
-
-                let syncedViaAppsScript = false;
-                if (!forceFull && String(APPS_SCRIPT_WEB_APP_URL || "").trim()) {
-                    try {
-                        showTableMessage("Syncing team tree from Apps Script...");
-                        const sheetRows = await fetchTeamFromAppsScript(userAddress);
-                        if (Array.isArray(sheetRows) && sheetRows.length > 0) {
-                            const map = new Map(allUsersData.map(u => [normAddr(u.address), { ...u }]));
-                            const candidateSet = new Set([CREATOR_WALLET, userAddress]);
-                            sheetLevelByUser.clear();
-
-                            for (const r of sheetRows) {
-                                const usr = normAddr(r.UserAddress || r.userAddress || r.user);
-                                const ref = normAddr(r.ReferrerAddress || r.referrerAddress || r.upline || r.referrer);
-                                const lvl = Number(r.Level || r.level || 1);
-
-                                if (usr && usr !== ZERO_ADDR) {
-                                    candidateSet.add(usr);
-                                    if (lvl >= 1 && lvl <= MAX_LEVEL) {
-                                        sheetLevelByUser.set(usr, lvl);
-                                    }
-                                    const prev = map.get(usr) || {
-                                        address: usr,
-                                        balance: 0,
-                                        upline: ZERO_ADDR,
-                                        directCount: 0,
-                                        lastBuyTimestamp: 0,
-                                        hasBoughtBefore: false
-                                    };
-                                    if (ref && ref !== ZERO_ADDR && ref !== usr) {
-                                        prev.upline = ref;
-                                    } else if (lvl === 1 && (!prev.upline || prev.upline === ZERO_ADDR)) {
-                                        prev.upline = userAddress;
-                                    }
-                                    map.set(usr, prev);
-                                }
-
-                                if (ref && ref !== ZERO_ADDR) {
-                                    candidateSet.add(ref);
-                                    if (!map.has(ref)) {
-                                        map.set(ref, {
-                                            address: ref,
-                                            balance: 0,
-                                            upline: ZERO_ADDR,
-                                            directCount: 0,
-                                            lastBuyTimestamp: 0,
-                                            hasBoughtBefore: false
-                                        });
-                                    }
-                                }
-                            }
-
-                            // Pehle sheet upline ke saath immediate render taaki zero na dikhe
-                            allUsersData = Array.from(map.values());
-                            renderDownlineFromCurrentState();
-
-                            const list = Array.from(candidateSet);
-                            for (let i = 0; i < list.length; i += BALANCE_BATCH_SIZE) {
-                                const batch = list.slice(i, i + BALANCE_BATCH_SIZE);
-                                const liveResults = await Promise.all(batch.map(async addr => {
-                                    const live = await readUserOnChain(addr);
-                                    const prev = map.get(addr);
-                                    if (live) {
-                                        return {
-                                            ...live,
-                                            upline: (live.upline && live.upline !== ZERO_ADDR)
-                                                ? live.upline
-                                                : (prev?.upline || ZERO_ADDR)
-                                        };
-                                    }
-                                    return prev;
-                                }));
-                                for (const item of liveResults) {
-                                    if (item && item.address) map.set(normAddr(item.address), item);
-                                }
-                            }
-
-                            allUsersData = Array.from(map.values());
-                            syncedViaAppsScript = true;
-                        }
-                    } catch (err) {
-                        console.warn("Apps Script sync fallback to RPC:", err);
-                    }
-                }
-
-                if (!syncedViaAppsScript) {
-                    await loadAllAddresses(forceFull);
-                }
-
+                await loadAllAddresses(forceFull);
                 await loadTeamData();
             } catch (error) {
                 console.error("Refresh failed:", error);
@@ -1229,143 +1119,114 @@
             addressSet.add(CREATOR_WALLET);
             addressSet.add(userAddress);
 
-            const uplineByUser = new Map();
-            for (const u of allUsersData) {
-                if (u.upline && u.upline !== ZERO_ADDR) {
-                    uplineByUser.set(normAddr(u.address), normAddr(u.upline));
-                }
-            }
-
             const scanFrom = (!forceFull && cached && cached.lastBlock >= CONTRACT_START_BLOCK)
                 ? Math.min(cached.lastBlock + 1, latestBlock)
                 : CONTRACT_START_BLOCK;
 
             if (scanFrom <= latestBlock) {
-                const buyTopic = ethers.id("Buy(address,uint256,uint256,uint256)");
-                const transferTopic = ethers.id("Transfer(address,address,uint256)");
-                const sigmaMTopic = ethers.id("SigmaM(address,address,uint256)");
-                const teamRefTopic = ethers.id("TeamReferral(address,address,uint256,uint256)");
+                const apiAddrs = await fetchBuyAddressesViaPolygonscan(scanFrom, latestBlock);
 
-                const eventInterface = new ethers.Interface([
-                    "event Buy(address indexed user, uint256 amount, uint256 rate, uint256 usdtSpent)",
-                    "event Transfer(address indexed from, address indexed to, uint256 value)",
-                    "event SigmaM(address indexed user, address indexed upline, uint256 balance)",
-                    "event TeamReferral(address indexed from, address indexed to, uint256 amount, uint256 level)"
-                ]);
-
-                const totalBlocks = latestBlock - scanFrom + 1;
-                const chunks = [];
-                for (let from = scanFrom; from <= latestBlock; from += EVENT_SCAN_CHUNK) {
-                    chunks.push({ from, to: Math.min(from + EVENT_SCAN_CHUNK - 1, latestBlock) });
-                }
-
-                let nextChunk = 0;
-                let scannedBlocks = 0;
-                let completedChunks = 0;
-                const startedAt = Date.now();
-                let scanError = null;
-
-                const updateProgress = () => {
-                    const elapsed = (Date.now() - startedAt) / 1000;
-                    const rate = scannedBlocks / Math.max(elapsed, 0.5);
-                    const remainingBlocks = Math.max(0, totalBlocks - scannedBlocks);
-                    const eta = rate > 0 ? remainingBlocks / rate : NaN;
-                    const percent = Math.min(100, (scannedBlocks / totalBlocks) * 100).toFixed(1);
-                    const prefix = allUsersData.length > 0 ? "Cached team • Fast delta scan" : "Scanning contract events";
-                    showTableMessage(`${prefix} (${scanFrom.toLocaleString()}–${latestBlock.toLocaleString()}): ${percent}% | ${completedChunks}/${chunks.length} batches | ETA: ${formatCountdown(eta)}`);
-                };
-                updateProgress();
-                const progressTimer = setInterval(updateProgress, 1000);
-
-                const fetchRangeRecursive = async (fromBlk, toBlk, depth = 0) => {
-                    try {
-                        return await rpcSendFast("eth_getLogs", [{
-                            address: SIGMA_ADDR,
-                            fromBlock: ethers.toQuantity(fromBlk),
-                            toBlock: ethers.toQuantity(toBlk),
-                            topics: [[buyTopic, transferTopic, sigmaMTopic, teamRefTopic]]
-                        }], 4000);
-                    } catch (err) {
-                        if (fromBlk === toBlk || depth >= 10) throw err;
-                        const mid = Math.floor((fromBlk + toBlk) / 2);
-                        const left = await fetchRangeRecursive(fromBlk, mid, depth + 1);
-                        const right = await fetchRangeRecursive(mid + 1, toBlk, depth + 1);
-                        return [...left, ...right];
+                if (apiAddrs !== null) {
+                    for (const addr of apiAddrs) {
+                        addressSet.add(addr);
+                        newlyDiscovered.add(addr);
                     }
-                };
+                } else {
+                    const buyTopic = ethers.id("Buy(address,uint256,uint256,uint256)");
+                    const sigmaMTopic = ethers.id("SigmaM(address,address,uint256)");
+                    const eventInterface = new ethers.Interface([
+                        "event Buy(address indexed user, uint256 amount, uint256 rate, uint256 usdtSpent)",
+                        "event SigmaM(address indexed user, address indexed upline, uint256 balance)"
+                    ]);
+                    const totalBlocks = latestBlock - scanFrom + 1;
+                    const chunks = [];
+                    for (let from = scanFrom; from <= latestBlock; from += EVENT_SCAN_CHUNK) {
+                        chunks.push({ from, to: Math.min(from + EVENT_SCAN_CHUNK - 1, latestBlock) });
+                    }
 
-                const worker = async () => {
-                    while (!scanError) {
-                        const index = nextChunk++;
-                        if (index >= chunks.length) return;
-                        const { from, to } = chunks[index];
+                    let nextChunk = 0;
+                    let scannedBlocks = 0;
+                    let completedChunks = 0;
+                    const startedAt = Date.now();
+                    let scanError = null;
+
+                    const updateProgress = () => {
+                        const elapsed = (Date.now() - startedAt) / 1000;
+                        const rate = scannedBlocks / Math.max(elapsed, 0.5);
+                        const remainingBlocks = Math.max(0, totalBlocks - scannedBlocks);
+                        const eta = rate > 0 ? remainingBlocks / rate : NaN;
+                        const percent = Math.min(100, (scannedBlocks / totalBlocks) * 100).toFixed(1);
+                        const prefix = allUsersData.length > 0 ? "Cached team • Fast delta scan" : "Fast BUY scan";
+                        showTableMessage(`${prefix} (${scanFrom.toLocaleString()}–${latestBlock.toLocaleString()}): ${percent}% | ${completedChunks}/${chunks.length} batches | ETA: ${formatCountdown(eta)}`);
+                    };
+                    updateProgress();
+                    const progressTimer = setInterval(updateProgress, 1000);
+
+                    const fetchRangeRecursive = async (fromBlk, toBlk, depth = 0) => {
                         try {
-                            const logs = await fetchRangeRecursive(from, to);
-                            for (const log of logs) {
-                                const parsed = eventInterface.parseLog(log);
-                                if (!parsed) continue;
-                                if (parsed.name === "Buy") {
-                                    const buyer = normAddr(parsed.args.user);
-                                    if (buyer) {
+                            return await rpcSendFast("eth_getLogs", [{
+                                address: SIGMA_ADDR,
+                                fromBlock: ethers.toQuantity(fromBlk),
+                                toBlock: ethers.toQuantity(toBlk),
+                                topics: [[buyTopic, sigmaMTopic]]
+                            }], 3500);
+                        } catch (err) {
+                            if (fromBlk === toBlk || depth >= 10) throw err;
+                            const mid = Math.floor((fromBlk + toBlk) / 2);
+                            const left = await fetchRangeRecursive(fromBlk, mid, depth + 1);
+                            const right = await fetchRangeRecursive(mid + 1, toBlk, depth + 1);
+                            return [...left, ...right];
+                        }
+                    };
+
+                    const worker = async () => {
+                        while (!scanError) {
+                            const index = nextChunk++;
+                            if (index >= chunks.length) return;
+                            const { from, to } = chunks[index];
+                            try {
+                                const logs = await fetchRangeRecursive(from, to);
+                                for (const log of logs) {
+                                    const parsed = eventInterface.parseLog(log);
+                                    if (!parsed) continue;
+                                    if (parsed.name === "Buy") {
+                                        const buyer = String(parsed.args.user).toLowerCase();
                                         addressSet.add(buyer);
                                         newlyDiscovered.add(buyer);
-                                    }
-                                } else if (parsed.name === "SigmaM") {
-                                    const usr = normAddr(parsed.args.user);
-                                    const upl = normAddr(parsed.args.upline);
-                                    if (usr) { addressSet.add(usr); newlyDiscovered.add(usr); }
-                                    if (upl) { addressSet.add(upl); newlyDiscovered.add(upl); }
-                                    if (usr && upl && upl !== ZERO_ADDR && usr !== upl) {
-                                        uplineByUser.set(usr, upl);
-                                    }
-                                } else if (parsed.name === "TeamReferral") {
-                                    const frm = normAddr(parsed.args.from);
-                                    const toUpl = normAddr(parsed.args.to);
-                                    const lvl = Number(parsed.args.level || 0);
-                                    if (frm) { addressSet.add(frm); newlyDiscovered.add(frm); }
-                                    if (toUpl) { addressSet.add(toUpl); newlyDiscovered.add(toUpl); }
-                                    if (lvl === 1 && frm && toUpl && toUpl !== ZERO_ADDR && frm !== toUpl) {
-                                        uplineByUser.set(frm, toUpl);
-                                    }
-                                } else if (parsed.name === "Transfer") {
-                                    const fromAddr = normAddr(parsed.args.from);
-                                    const toAddr = normAddr(parsed.args.to);
-                                    if (fromAddr && fromAddr !== ZERO_ADDR && fromAddr !== SIGMA_ADDR.toLowerCase()) {
-                                        addressSet.add(fromAddr);
-                                        newlyDiscovered.add(fromAddr);
-                                    }
-                                    if (toAddr && toAddr !== ZERO_ADDR && toAddr !== SIGMA_ADDR.toLowerCase()) {
-                                        addressSet.add(toAddr);
-                                        newlyDiscovered.add(toAddr);
+                                    } else if (parsed.name === "SigmaM") {
+                                        const u = String(parsed.args.user).toLowerCase();
+                                        const up = String(parsed.args.upline).toLowerCase();
+                                        if (u !== ZERO_ADDR) { addressSet.add(u); newlyDiscovered.add(u); }
+                                        if (up !== ZERO_ADDR) { addressSet.add(up); newlyDiscovered.add(up); }
                                     }
                                 }
+                                scannedBlocks += (to - from + 1);
+                                completedChunks++;
+                                updateProgress();
+                            } catch (err) {
+                                scanError = new Error(`Sigma contract scan failed at blocks ${from}-${to}: ${err.message}`);
+                                return;
                             }
-                            scannedBlocks += (to - from + 1);
-                            completedChunks++;
-                            updateProgress();
-                        } catch (err) {
-                            scanError = new Error(`Sigma contract event scan failed at blocks ${from}-${to}: ${err.message}`);
-                            return;
                         }
-                    }
-                };
+                    };
 
-                try {
-                    await Promise.all(Array.from({ length: Math.min(EVENT_SCAN_WORKERS, chunks.length) }, () => worker()));
-                } finally {
-                    clearInterval(progressTimer);
+                    try {
+                        await Promise.all(Array.from({ length: Math.min(EVENT_SCAN_WORKERS, chunks.length) }, () => worker()));
+                    } finally {
+                        clearInterval(progressTimer);
+                    }
+                    if (scanError) throw scanError;
                 }
-                if (scanError) throw scanError;
             }
 
-            const prevMap = new Map(allUsersData.map(u => [normAddr(u.address), u]));
-            const addressesToFetch = forceFull || prevMap.size === 0 || newlyDiscovered.size > 2
+            const prevMap = new Map(allUsersData.map(u => [u.address, u]));
+            const addressesToFetch = forceFull || prevMap.size === 0
                 ? Array.from(addressSet)
                 : Array.from(addressSet).filter(addr => {
                     if (newlyDiscovered.has(addr)) return true;
                     const old = prevMap.get(addr);
                     if (!old) return true;
-                    return old.balance > 0 || old.directCount > 0 || !old.upline || old.upline === ZERO_ADDR;
+                    return old.balance > 0 || old.directCount > 0;
                 });
 
             if (addressesToFetch.length > 0 && allUsersData.length === 0) {
@@ -1377,33 +1238,24 @@
                 const batch = addressesToFetch.slice(i, i + BALANCE_BATCH_SIZE);
                 const results = await Promise.all(batch.map(async addr => {
                     const live = await readUserOnChain(addr);
-                    const prev = prevMap.get(addr);
-                    const eventUpline = uplineByUser.get(addr);
-                    if (live) {
-                        const resolvedUpline = (live.upline && live.upline !== ZERO_ADDR)
-                            ? live.upline
-                            : (eventUpline || prev?.upline || ZERO_ADDR);
-                        return { ...live, upline: resolvedUpline };
-                    }
-                    return {
+                    if (live) return live;
+                    return prevMap.get(addr) || {
                         address: addr,
-                        balance: prev?.balance || 0,
-                        upline: eventUpline || prev?.upline || ZERO_ADDR,
-                        directCount: prev?.directCount || 0,
-                        lastBuyTimestamp: prev?.lastBuyTimestamp || 0,
-                        hasBoughtBefore: prev?.hasBoughtBefore || false
+                        balance: 0,
+                        upline: ZERO_ADDR,
+                        directCount: 0,
+                        lastBuyTimestamp: 0,
+                        hasBoughtBefore: false
                     };
                 }));
-
                 for (const item of results) {
                     updatedMap.set(item.address, item);
-                    if (item.upline && item.upline !== ZERO_ADDR && !addressSet.has(item.upline)) {
-                        addressSet.add(item.upline);
-                    }
                 }
-
                 if (allUsersData.length === 0) {
                     showTableMessage(`Loading wallet balances: ${Math.min(i + batch.length, addressesToFetch.length).toLocaleString()} / ${addressesToFetch.length.toLocaleString()}`);
+                }
+                if (i + BALANCE_BATCH_SIZE < addressesToFetch.length) {
+                    await sleep(40);
                 }
             }
 
@@ -1412,7 +1264,7 @@
                     updatedMap.set(addr, {
                         address: addr,
                         balance: 0,
-                        upline: uplineByUser.get(addr) || ZERO_ADDR,
+                        upline: ZERO_ADDR,
                         directCount: 0,
                         lastBuyTimestamp: 0,
                         hasBoughtBefore: false
@@ -1424,6 +1276,40 @@
             saveScanCache(latestBlock, addressSet, allUsersData);
         }
 
+        function buildChildrenIndex() {
+            const childrenByUpline = new Map();
+            for (const u of allUsersData) {
+                if (!u.upline || u.upline === ZERO_ADDR) continue;
+                const up = u.upline.toLowerCase();
+                let list = childrenByUpline.get(up);
+                if (!list) {
+                    list = [];
+                    childrenByUpline.set(up, list);
+                }
+                list.push(u);
+            }
+            return childrenByUpline;
+        }
+
+        function getDownline(startAddress, currentLevel = 1, maxLevel = MAX_LEVEL, visited = new Set(), childrenIndex = null) {
+            if (!startAddress || currentLevel > maxLevel) return [];
+            const index = childrenIndex || buildChildrenIndex();
+            const root = String(startAddress).toLowerCase();
+            const members = [];
+            const directDownline = (index.get(root) || []).filter(u =>
+                u.address !== root && !visited.has(u.address)
+            );
+
+            for (const member of directDownline) {
+                const address = member.address.toLowerCase();
+                if (visited.has(address)) continue;
+                visited.add(address);
+                members.push({ ...member, level: currentLevel });
+                members.push(...getDownline(address, currentLevel + 1, maxLevel, visited, index));
+            }
+            return members;
+        }
+
         async function loadTeamData() {
             if (!userAddress) return;
 
@@ -1431,10 +1317,8 @@
                 showTableMessage("Building your team structure...");
             }
 
-            if (buyRate <= 0) {
-                buyRate = await readBuyRateOnChain();
-                sellRate = buyRate * (1 - SELL_TAX);
-            }
+            buyRate = await readBuyRateOnChain();
+            sellRate = buyRate * (1 - SELL_TAX);
 
             document.getElementById('buy-rate').textContent = buyRate.toFixed(4) + ' USDT';
             document.getElementById('sell-rate').textContent = `Sell: ${sellRate.toFixed(4)} USDT`;
@@ -1445,8 +1329,14 @@
                 updateStats();
                 updateLevelFilter();
                 updateTeamTable();
-                showTableMessage("No team or contract event data found for this wallet.", true);
+                showTableMessage("No contract event addresses were found.", true);
                 return;
+            }
+
+            try {
+                nowSecCache = await getLatestBlockTimestampFast();
+            } catch (e) {
+                nowSecCache = Math.floor(Date.now() / 1000);
             }
 
             renderDownlineFromCurrentState();
@@ -1519,7 +1409,7 @@
             document.getElementById('results-text').textContent = `${filteredMembers.length} members (${activeCount} active)`;
 
             tbody.innerHTML = filteredMembers.map((member, i) => {
-                const uplineShort = (!member.upline || member.upline === ZERO_ADDR)
+                const uplineShort = member.upline === ZERO_ADDR
                     ? '—'
                     : member.upline.slice(0, 6) + '...' + member.upline.slice(-4);
 
@@ -1595,7 +1485,7 @@
                 currentSort.order = currentSort.order === 'asc' ? 'desc' : 'asc';
             } else {
                 currentSort.field = field;
-                currentSort.order = field === 'balance' || field === 'date' ? 'desc' : 'asc';
+                currentSort.order = 'asc';
             }
             sortData(filteredMembers);
             updateTeamTable();
@@ -1605,26 +1495,12 @@
             data.sort((a, b) => {
                 let comparison = 0;
                 switch (currentSort.field) {
-                    case 'balance':
-                        comparison = b.balance - a.balance;
-                        break;
-                    case 'date': {
-                        const tsA = Number(a.lastBuyTimestamp || 0);
-                        const tsB = Number(b.lastBuyTimestamp || 0);
-                        if (tsA === 0 && tsB === 0) comparison = 0;
-                        else if (tsA === 0) comparison = 1;
-                        else if (tsB === 0) comparison = -1;
-                        else comparison = tsB - tsA;
-                        break;
-                    }
-                    default:
-                        comparison = a.level - b.level;
+                    case 'balance': comparison = b.balance - a.balance; break;
+                    case 'date': comparison = b.lastBuyTimestamp - a.lastBuyTimestamp; break;
+                    default: comparison = a.level - b.level;
                 }
-                return currentSort.order === 'desc' ? comparison : -comparison;
+                return currentSort.order === 'asc' ? comparison : -comparison;
             });
-            if (currentSort.field === 'level' && currentSort.order === 'asc') {
-                data.sort((a, b) => a.level - b.level);
-            }
         }
 
         async function copyAddress(addr) {
@@ -1643,7 +1519,12 @@
         function viewMember(addr) {
             const m = teamMembers.find(item => item.address === addr);
             if (m) {
-                alert(`Member: ${addr}\nLevel: ${m.level}\nBalance: ${m.balance.toFixed(2)} SIG6\nValue: $${m.usdtValue.toFixed(2)}\nDirects: ${m.directCount}\nStatus: ${m.isActive ? 'Active' : 'Inactive'}`);
+                alert(`Member: ${addr}
+Level: ${m.level}
+Balance: ${m.balance.toFixed(2)} SIG6
+Value: $${m.usdtValue.toFixed(2)}
+Directs: ${m.directCount}
+Status: ${m.isActive ? 'Active' : 'Inactive'}`);
             }
         }
 
@@ -1664,7 +1545,8 @@
                     m.directCount
                 ]);
             });
-            const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(",")).join("\n");
+            const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(",")).join("
+");
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
