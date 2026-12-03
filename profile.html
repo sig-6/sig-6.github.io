@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGMA SIX | MEMBER PROFILE</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00ffcc;
+            --secondary: #9d4edd;
+            --bg: #0a0b10;
+            --card: #161821;
+            --text: #ffffff;
+            --border: #2d2f3e;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff4d4d;
+            --gradient: linear-gradient(90deg, #00ffcc, #9d4edd, #ff2a6d, #00ffcc);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .rainbow-border {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient);
+            background-size: 400% 400%;
+            animation: rainbow 8s ease infinite;
+            z-index: 1000;
+        }
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .wrap {
+            max-width: 780px;
+            margin: 16px auto 40px;
+            position: relative;
+            z-index: 1;
+        }
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+        .nav-btn, .connect-btn {
+            background: rgba(22, 24, 33, 0.9);
+            color: var(--text);
+            border: 1px solid rgba(0, 255, 204, 0.25);
+            border-radius: 14px;
+            padding: 12px 18px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+        .nav-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .connect-btn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: #000;
+            border: none;
+            font-weight: 800;
+        }
+        .connect-btn.connected {
+            background: rgba(0, 255, 204, 0.12);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        .card {
+            background: rgba(22, 24, 33, 0.88);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 28px;
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient);
+            background-size: 400% 400%;
+            animation: rainbow 8s ease infinite;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .header h1 {
+            background: var(--gradient);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            animation: rainbow 8s ease infinite;
+        }
+        .header p {
+            color: #aaa;
+            font-size: 13px;
+        }
+        .info-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        .info-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .info-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+        .info-val {
+            font-family: monospace;
+            font-size: 13px;
+            color: var(--primary);
+            word-break: break-all;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .card { padding: 20px; }
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .field.full {
+            grid-column: 1 / -1;
+        }
+        label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #ccc;
+            letter-spacing: 0.4px;
+        }
+        input {
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px 15px;
+            color: #fff;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        input:focus {
+            border-color: var(--primary);
+        }
+        input[readonly] {
+            color: #9aa0b4;
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+        .save-btn {
+            flex: 1;
+            min-width: 200px;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 15px;
+            background: var(--gradient);
+            background-size: 400% 400%;
+            color: #000;
+            font-weight: 800;
+            font-size: 15px;
+            text-transform: uppercase;
+            cursor: pointer;
+            animation: rainbow 8s ease infinite;
+        }
+        .save-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .secondary-btn {
+            padding: 16px 18px;
+            border-radius: 15px;
+            border: 1px solid var(--secondary);
+            background: rgba(157, 78, 221, 0.12);
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        #statusBox {
+            margin-top: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            min-height: 20px;
+        }
+        .ok { color: var(--success); }
+        .err { color: var(--danger); }
+        .warn { color: var(--warning); }
+    </style>
+</head>
+<body>
+    <div class="rainbow-border"></div>
+    <div class="wrap">
+        <div class="top-bar">
+            <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i> Back to DApp</a>
+            <button class="connect-btn" id="connectBtn" onclick="connectWallet()">
+                <i class="fas fa-wallet"></i> <span id="connectText">Connect Wallet</span>
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="header">
+                <h1>MEMBER PROFILE</h1>
+                <p>Optional Profile &amp; Upline Record • Buy/Sell on Home Remains Independent</p>
+            </div>
+
+            <div class="info-strip">
+                <div class="info-box">
+                    <div class="info-label">Connected Wallet</div>
+                    <div class="info-val" id="walletDisplay">Not connected</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">Contract Status</div>
+                    <div class="info-val" id="statusDisplay">--</div>
+                </div>
+            </div>
+
+            <form id="profileForm" onsubmit="handleSaveProfile(event)">
+                <div class="form-grid">
+                    <div class="field full">
+                        <label for="uplineInput">Upline Wallet Address</label>
+                        <input type="text" id="uplineInput" placeholder="0x0000000000000000000000000000000000000000">
+                    </div>
+                    <div class="field">
+                        <label for="nameInput">Full Name *</label>
+                        <input type="text" id="nameInput" required placeholder="Enter full name">
+                    </div>
+                    <div class="field">
+                        <label for="mobileInput">Mobile Number *</label>
+                        <input type="tel" id="mobileInput" required placeholder="Enter mobile number">
+                    </div>
+                    <div class="field">
+                        <label for="dobInput">Date of Birth *</label>
+                        <input type="date" id="dobInput" required>
+                    </div>
+                    <div class="field">
+                        <label for="anniversaryInput">Anniversary Date (Optional)</label>
+                        <input type="date" id="anniversaryInput">
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="save-btn" id="saveBtn" disabled>
+                        <i class="fas fa-save"></i> Save Profile
+                    </button>
+                    <button type="button" class="secondary-btn" onclick="loadFromSheetAndChain()">
+                        <i class="fas fa-rotate"></i> Reload
+                    </button>
+                </div>
+            </form>
+
+            <div id="statusBox"></div>
+        </div>
+    </div>
+
+    <script>
+        // Paste your deployed Google Apps Script Web App URL here when ready
+        const APPS_SCRIPT_URL = "";
+        const SIGMA_ADDRESS = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
+        const SIGMA_ABI = [
+            "function users(address) view returns (address upline, uint256 directCount, uint256 lastBuyTimestamp, uint256 totalReferralEarned, uint256 lastActionTime, uint256 lastActionBlock, bool hasBoughtBefore)",
+            "function checkActiveStatus(address _user) view returns (bool)"
+        ];
+
+        let provider, signer, sigmaContract, userAddress;
+
+        window.onload = async () => {
+            applyUrlRefIfPresent();
+            if (window.ethereum) {
+                provider = new ethers.BrowserProvider(window.ethereum);
+                const accounts = await provider.send("eth_accounts", []);
+                if (accounts && accounts.length > 0) {
+                    await connectWallet();
+                }
+            }
+        };
+
+        function applyUrlRefIfPresent() {
+            const params = new URLSearchParams(window.location.search);
+            const ref = params.get("ref");
+            if (ref && ethers.isAddress(ref)) {
+                localStorage.setItem("sigma_referrer", ref.toLowerCase());
+                document.getElementById("uplineInput").value = ref.toLowerCase();
+            } else {
+                const stored = localStorage.getItem("sigma_referrer");
+                if (stored && ethers.isAddress(stored)) {
+                    document.getElementById("uplineInput").value = stored.toLowerCase();
+                }
+            }
+        }
+
+        async function connectWallet() {
+            if (!window.ethereum) {
+                setStatus("No Web3 wallet detected. Open in MetaMask, Bitget, or Trust Wallet.", "err");
+                return;
+            }
+            try {
+                provider = new ethers.BrowserProvider(window.ethereum);
+                const network = await provider.getNetwork();
+                if (network.chainId !== 137n) {
+                    try {
+                        await window.ethereum.request({
+                            method: "wallet_switchEthereumChain",
+                            params: [{ chainId: "0x89" }]
+                        });
+                    } catch (switchErr) {
+                        setStatus("Please switch to Polygon Mainnet (Chain ID 137).", "warn");
+                    }
+                }
+                const accounts = await provider.send("eth_requestAccounts", []);
+                userAddress = accounts[0].toLowerCase();
+                signer = await provider.getSigner();
+                sigmaContract = new ethers.Contract(SIGMA_ADDRESS, SIGMA_ABI, signer);
+
+                document.getElementById("connectBtn").classList.add("connected");
+                document.getElementById("connectText").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
+                document.getElementById("walletDisplay").textContent = userAddress;
+                document.getElementById("saveBtn").disabled = false;
+
+                await loadFromSheetAndChain();
+
+                window.ethereum.on("accountsChanged", async (accs) => {
+                    if (accs && accs.length > 0) {
+                        userAddress = accs[0].toLowerCase();
+                        document.getElementById("connectText").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
+                        document.getElementById("walletDisplay").textContent = userAddress;
+                        await loadFromSheetAndChain();
+                    }
+                });
+            } catch (err) {
+                setStatus("Wallet connection cancelled or failed.", "err");
+            }
+        }
+
+        async function loadFromSheetAndChain() {
+            if (!userAddress) return;
+            setStatus("Loading profile and contract status...", "warn");
+
+            // 1. Load local cache first for instant display
+            const localKey = "sigma_profile_" + userAddress;
+            const cachedRaw = localStorage.getItem(localKey);
+            if (cachedRaw) {
+                try {
+                    fillForm(JSON.parse(cachedRaw));
+                } catch (e) {}
+            }
+
+            // 2. Read contract upline & active status
+            let contractUpline = "";
+            let isActive = false;
+            try {
+                const [uData, activeFlag] = await Promise.all([
+                    sigmaContract.users(userAddress),
+                    sigmaContract.checkActiveStatus(userAddress)
+                ]);
+                isActive = Boolean(activeFlag);
+                if (uData && uData.upline && uData.upline !== ethers.ZeroAddress) {
+                    contractUpline = String(uData.upline).toLowerCase();
+                    document.getElementById("uplineInput").value = contractUpline;
+                }
+                document.getElementById("statusDisplay").textContent = isActive ? "ACTIVE (30d + Min Buy)" : "INACTIVE / LOCKED";
+            } catch (e) {
+                document.getElementById("statusDisplay").textContent = "RPC Read Unavailable";
+            }
+
+            // 3. Fetch saved profile from Google Apps Script if URL is configured
+            if (APPS_SCRIPT_URL) {
+                try {
+                    const url = APPS_SCRIPT_URL + "?action=profile&wallet=" + encodeURIComponent(userAddress);
+                    const res = await fetch(url);
+                    const json = await res.json();
+                    if (json && json.ok && json.profile) {
+                        const merged = Object.assign({}, json.profile);
+                        if (contractUpline) merged.upline = contractUpline;
+                        fillForm(merged);
+                        localStorage.setItem(localKey, JSON.stringify(merged));
+                    }
+                } catch (e) {
+                    // Non-blocking fallback to localStorage
+                }
+            }
+
+            setStatus("Ready.", "ok");
+        }
+
+        function fillForm(data) {
+            if (!data) return;
+            if (data.upline) document.getElementById("uplineInput").value = data.upline;
+            if (data.name) document.getElementById("nameInput").value = data.name;
+            if (data.mobile) document.getElementById("mobileInput").value = data.mobile;
+            if (data.dob) document.getElementById("dobInput").value = data.dob;
+            if (data.anniversary) document.getElementById("anniversaryInput").value = data.anniversary;
+        }
+
+        async function handleSaveProfile(event) {
+            event.preventDefault();
+            if (!userAddress) {
+                setStatus("Connect your wallet first.", "err");
+                return;
+            }
+
+            const uplineVal = document.getElementById("uplineInput").value.trim().toLowerCase();
+            if (uplineVal && !ethers.isAddress(uplineVal)) {
+                setStatus("Enter a valid 0x upline wallet address or leave empty.", "err");
+                return;
+            }
+
+            const payload = {
+                action: "save_profile",
+                wallet: userAddress,
+                upline: uplineVal,
+                name: document.getElementById("nameInput").value.trim(),
+                mobile: document.getElementById("mobileInput").value.trim(),
+                dob: document.getElementById("dobInput").value.trim(),
+                anniversary: document.getElementById("anniversaryInput").value.trim()
+            };
+
+            localStorage.setItem("sigma_profile_" + userAddress, JSON.stringify(payload));
+
+            if (!APPS_SCRIPT_URL) {
+                setStatus("Saved locally in browser. Add APPS_SCRIPT_URL to sync with Google Sheet.", "warn");
+                return;
+            }
+
+            const btn = document.getElementById("saveBtn");
+            btn.disabled = true;
+            setStatus("Saving profile to Google Sheet...", "warn");
+
+            try {
+                // Apps Script web apps work reliably with text/plain or standard POST
+                await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                setStatus("Profile saved! Syncing with sheet records.", "ok");
+            } catch (err) {
+                setStatus("Saved locally; sheet sync failed: " + err.message, "warn");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function setStatus(msg, cls) {
+            const box = document.getElementById("statusBox");
+            box.textContent = msg;
+            box.className = cls || "";
+        }
+    </script>
+</body>
+</html>
