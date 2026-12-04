@@ -205,7 +205,7 @@ async function getBlk(n){
 
 async function checkNet(){
  const n=await provider.getNetwork();
- if(+n.chainId!==CHAIN){$("warning").classList.add("show");throw Error("Wrong network");}
+ if(Number(n.chainId)!==CHAIN){$("warning").classList.add("show");throw Error("Wrong network");}
  $("warning").classList.remove("show");
 }
 async function switchPolygon(){
@@ -259,12 +259,12 @@ function norm(ev){
    level:a.level!==undefined?String(a.level):undefined,reason:a.reason!==undefined?String(a.reason):undefined,amount:a.amount!==undefined?String(a.amount):"0"}};
 }
 
-async function qFilter(filter,from,to){
+async function qFilter(filter,from,endBlock){
  const ps=providers();
  let last=null;
  for(let i=0;i<ps.length;i++){
   const p=ps[(rpcIdx+i)%ps.length];
-  try{const ct=new ethers.Contract(CONTRACT,ABI,p);return await to(ct.queryFilter(filter,from,to),TIMEOUT,"qf");}
+  try{const ct=new ethers.Contract(CONTRACT,ABI,p);return await Promise.race([ct.queryFilter(filter,from,endBlock),new Promise((_,reject)=>setTimeout(()=>reject(new Error("qf timeout")),TIMEOUT))]);}
   catch(e){last=e;}
  }
  throw last||Error("RPC fail");
