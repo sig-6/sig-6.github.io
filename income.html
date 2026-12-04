@@ -216,8 +216,8 @@ async function switchPolygon(){
 async function readDec(){
  for(const p of providers()){
   const c=new ethers.Contract(CONTRACT,ABI,p);
-  try{let d=+await to(c.decimals(),1800);if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return;}}catch(e){}
-  try{let d=+await to(c.SIGMA_DECIMALS(),1800);if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return;}}catch(e){}
+  try{let d=Number(await to(c.decimals(),1800));if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return;}}catch(e){}
+  try{let d=Number(await to(c.SIGMA_DECIMALS(),1800));if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return;}}catch(e){}
  }
 }
  async function connectWallet(){
