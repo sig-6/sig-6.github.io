@@ -132,7 +132,8 @@
         </div>
         <div style="text-align: right;">
           <div class="sub">Wallet: <strong id="walletAddr" class="mono">Connecting...</strong></div>
-          <div class="sub">Rate: <strong id="sigmaRateLabel" class="gold-text">1 SIGMA = $0.10 USDT</strong></div>
+          <div class="sub">Buy Rate: <strong id="sigmaRateLabel" class="gold-text">Loading Buy Price...</strong></div>
+          <div class="sub" id="rateSourceLabel" style="font-size: 11px;">Source: Checking...</div>
         </div>
       </div>
       <div id="globalStatus" class="status"></div>
@@ -168,7 +169,7 @@
         <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Buy किया हुआ SIGMA Lock करें</h3>
         <div class="sub">Transaction Confirm होते ही Deposit स्थायी रूप से Lock होगा।</div>
 
-        <input id="depositAmount" type="number" min="1" step="any" placeholder="SIGMA मात्रा डालें (उदा. 1000)" />
+        <input id="depositAmount" type="number" min="1" step="any" placeholder="SIGMA मात्रा डालें" />
 
         <div class="sub" style="margin-top: 8px;">
           1X Reward Cap: <strong id="calc1x" class="gold-text">0.00</strong> SIGMA • 2X Total Cap: <strong id="calc2x" class="gold-text">0.00</strong> SIGMA
@@ -189,7 +190,7 @@
       <div class="card">
         <span class="badge">STEP 2 • RECEIVE REWARD PROCESS</span>
         <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Daily Reward Check & Claim</h3>
-        <div class="sub">न्यूनतम Claim: <strong class="gold-text">10 USDT</strong> या <strong id="minSigmaText" class="gold-text">100.00 SIGMA</strong> के बराबर</div>
+        <div class="sub">न्यूनतम Claim: <strong class="gold-text">10 USDT</strong> या <strong id="minSigmaText" class="gold-text">-- SIGMA</strong> के बराबर</div>
 
         <div class="radio-group">
           <label class="radio-card">
@@ -239,6 +240,13 @@
       "function approve(address spender, uint256 amount) returns (bool)"
     ];
 
+    const SIGMA_PRICE_ABI = [
+      "function getBuyPrice() view returns (uint256)",
+      "function buyPrice() view returns (uint256)",
+      "function tokenPrice() view returns (uint256)",
+      "function price() view returns (uint256)"
+    ];
+
     const STAKING_ABI = [
       "function depositSigma(uint256 _amount) external",
       "function claimReward(bool _inUsdt) external",
@@ -249,7 +257,8 @@
 
     let provider, signer, account, sigmaContract, stakingContract;
     let sigmaDecimals = 18;
-    let sigmaPriceUsdt = 0.10;
+    let sigmaPriceUsdt = null;
+    let rateSourceText = "Waiting...";
     let currentPendingSigma = 0;
     let rewardChecked = false;
 
@@ -262,6 +271,97 @@
 
     function isStakingDeployed() {
       return STAKING_CONTRACT_ADDRESS && STAKING_CONTRACT_ADDRESS !== "0x0000000000000000000000000000000000000000";
+    }
+
+    // 1. SIGMA Token Contract से Buy Price पढ़ने का प्रयास
+    async function fetchFromSigmaContract() {
+      const runner = signer || provider;
+      if (!runner) return null;
+
+      const priceContract = new ethers.Contract(SIGMA_TOKEN_ADDRESS, SIGMA_PRICE_ABI, runner);
+      const methods = ["getBuyPrice", "buyPrice", "tokenPrice", "price"];
+
+      for (const fn of methods) {
+        try {
+          const raw = await priceContract[fn]();
+          if (raw !== undefined && raw !== null) {
+            const asUsdt6 = Number(ethers.formatUnits(raw, 6));
+            const asTokenDec = Number(ethers.formatUnits(raw, sigmaDecimals));
+            const val = asUsdt6 > 0 && asUsdt6 < 1000000 ? asUsdt6 : asTokenDec;
+            if (val > 0) {
+              return { price: val, source: `SIGMA Contract (${fn}())` };
+            }
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    // 2. Index / LocalStorage से Buy Price पढ़ने का Fallback
+    async function fetchFromIndex() {
+      const stored = parseFloat(localStorage.getItem("sigma_buy_price_usdt") || localStorage.getItem("sigmaPriceUsdt"));
+      if (stored > 0) {
+        return { price: stored, source: "Index / Local Storage" };
+      }
+
+      try {
+        const res = await fetch("index.html", { cache: "no-store" });
+        if (res.ok) {
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          const el = doc.querySelector("[data-sigma-price], #sigmaBuyPrice, #sigma-price, #sigmaLivePrice, .sigma-buy-price");
+          const rawText = el?.getAttribute("data-sigma-price") || el?.textContent || "";
+          const match = rawText.match(/([0-9]+(?:\.[0-9]+)?)/);
+          const parsed = match ? parseFloat(match[1]) : NaN;
+          if (parsed > 0) {
+            localStorage.setItem("sigma_buy_price_usdt", String(parsed));
+            return { price: parsed, source: "Index Page (index.html)" };
+          }
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    async function refreshBuyPrice() {
+      const fromContract = await fetchFromSigmaContract();
+      if (fromContract) {
+        sigmaPriceUsdt = fromContract.price;
+        rateSourceText = `Source: ${fromContract.source}`;
+      } else {
+        const fromIdx = await fetchFromIndex();
+        if (fromIdx) {
+          sigmaPriceUsdt = fromIdx.price;
+          rateSourceText = `Source: ${fromIdx.source}`;
+        } else if (isStakingDeployed() && stakingContract) {
+          try {
+            const raw = await stakingContract.sigmaPriceInUsdt();
+            const onChain = Number(ethers.formatUnits(raw, 6));
+            if (onChain > 0) {
+              sigmaPriceUsdt = onChain;
+              rateSourceText = "Source: Staking Contract";
+            }
+          } catch (_) {}
+        }
+      }
+
+      if (!sigmaPriceUsdt) {
+        rateSourceText = "Source: Contract / Index Rate Not Found";
+      }
+
+      renderRateUI();
+      updateClaimUI();
+    }
+
+    function formatRate(val) {
+      if (!val || val <= 0) return "--";
+      return val < 0.01 ? `$${val.toFixed(6)}` : `$${val.toFixed(4)}`;
+    }
+
+    function renderRateUI() {
+      document.getElementById("sigmaRateLabel").textContent =
+        sigmaPriceUsdt ? `1 SIGMA = ${formatRate(sigmaPriceUsdt)} USDT` : "Rate Unavailable";
+      document.getElementById("rateSourceLabel").textContent = rateSourceText;
     }
 
     async function ensurePolygon() {
@@ -304,23 +404,28 @@
 
     function updateClaimUI() {
       const selectedAsset = document.querySelector('input[name="claimAsset"]:checked').value;
-      const usdtValue = currentPendingSigma * sigmaPriceUsdt;
-      const minSigmaReq = sigmaPriceUsdt > 0 ? (MIN_CLAIM_USDT / sigmaPriceUsdt) : 0;
+      const hasRate = typeof sigmaPriceUsdt === "number" && sigmaPriceUsdt > 0;
+      const usdtValue = hasRate ? currentPendingSigma * sigmaPriceUsdt : 0;
+      const minSigmaReq = hasRate ? (MIN_CLAIM_USDT / sigmaPriceUsdt) : 0;
 
-      document.getElementById("minSigmaText").textContent = `${minSigmaReq.toFixed(2)} SIGMA`;
+      document.getElementById("minSigmaText").textContent =
+        hasRate ? `${minSigmaReq.toFixed(2)} SIGMA` : "-- SIGMA";
       document.getElementById("pendingRewardSigma").textContent = `${currentPendingSigma.toFixed(2)} SIGMA`;
-      document.getElementById("pendingRewardUsdt").textContent = `$${usdtValue.toFixed(2)} USDT`;
+      document.getElementById("pendingRewardUsdt").textContent =
+        hasRate ? `$${usdtValue.toFixed(2)} USDT` : "$-- USDT";
 
       const checkBtn = document.getElementById("checkRewardBtn");
       const claimBtn = document.getElementById("confirmClaimBtn");
 
       checkBtn.disabled = !account;
 
-      if (!account || usdtValue < MIN_CLAIM_USDT || !rewardChecked) {
+      if (!account || !hasRate || usdtValue < MIN_CLAIM_USDT || !rewardChecked) {
         claimBtn.disabled = true;
-        claimBtn.textContent = usdtValue < MIN_CLAIM_USDT
-          ? `2. Confirm & Claim (Min 10 USDT)`
-          : `2. Confirm & Claim`;
+        claimBtn.textContent = !hasRate
+          ? "2. Confirm & Claim (Rate Pending)"
+          : usdtValue < MIN_CLAIM_USDT
+            ? `2. Confirm & Claim (Min 10 USDT)`
+            : `2. Confirm & Claim`;
       } else {
         claimBtn.disabled = false;
         const payout = selectedAsset === "USDT"
@@ -331,7 +436,11 @@
     }
 
     async function loadDashboard() {
-      if (!account) return;
+      if (!account) {
+        await refreshBuyPrice();
+        return;
+      }
+
       try {
         const [rawBal, dec] = await Promise.all([
           sigmaContract.balanceOf(account),
@@ -344,14 +453,14 @@
         console.warn("SIGMA balance warning:", e);
       }
 
+      await refreshBuyPrice();
+
       if (isStakingDeployed()) {
         try {
-          const [pendingRaw, userInfo, priceRaw] = await Promise.all([
+          const [pendingRaw, userInfo] = await Promise.all([
             stakingContract.pendingRewardSigma(account),
-            stakingContract.users(account),
-            stakingContract.sigmaPriceInUsdt()
+            stakingContract.users(account)
           ]);
-          if (priceRaw > 0n) sigmaPriceUsdt = Number(ethers.formatUnits(priceRaw, 6));
           const lockedNum = Number(ethers.formatUnits(userInfo.totalDeposited, sigmaDecimals));
           const maxCapNum = Number(ethers.formatUnits(userInfo.maxRewardCap, sigmaDecimals));
           currentPendingSigma = Number(ethers.formatUnits(pendingRaw, sigmaDecimals));
@@ -363,7 +472,6 @@
         }
       }
 
-      document.getElementById("sigmaRateLabel").textContent = `1 SIGMA = $${sigmaPriceUsdt.toFixed(2)} USDT`;
       updateLockButtons();
       updateClaimUI();
     }
@@ -406,8 +514,11 @@
     }
 
     window.addEventListener("load", async () => {
+      await fetchFromIndex();
+      renderRateUI();
       await connectWallet(true);
       if (!account && window.ethereum) await connectWallet(false);
+      await refreshBuyPrice();
     });
 
     if (window.ethereum) {
@@ -418,9 +529,9 @@
     document.getElementById("connectBtn").addEventListener("click", () => connectWallet(false));
 
     document.getElementById("refreshBtn").addEventListener("click", async () => {
-      showStatus("बैलेंस अपडेट किया जा रहा है...");
+      showStatus("Buy Price और बैलेंस अपडेट किया जा रहा है...");
       await loadDashboard();
-      showStatus("बैलेंस अपडेट हो गया।");
+      showStatus("Buy Price और बैलेंस अपडेट हो गया।");
     });
 
     document.getElementById("depositAmount").addEventListener("input", updateLockButtons);
@@ -476,8 +587,12 @@
 
     document.getElementById("checkRewardBtn").addEventListener("click", async () => {
       try {
-        showStatus("लाइव Reward और 10 USDT पात्रता जाँची जा रही है...");
+        showStatus("Buy Price और Reward पात्रता जाँची जा रही है...");
         await loadDashboard();
+        if (!sigmaPriceUsdt || sigmaPriceUsdt <= 0) {
+          showStatus("Contract या Index से SIGMA Buy Price नहीं मिल पाया।", true);
+          return;
+        }
         const usdtVal = currentPendingSigma * sigmaPriceUsdt;
         if (usdtVal >= MIN_CLAIM_USDT) {
           rewardChecked = true;
