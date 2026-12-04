@@ -189,14 +189,15 @@ function providers(){
  return list;
 }
 async function latestBlock(){
- return Promise.any(providers().map(p=>to(p.getBlockNumber(),2200,"b")));
+ const n = await Promise.any(providers().map(p=>to(p.getBlockNumber(),2200,"b")));
+ return Number(n);
 }
 async function getBlk(n){
  n=+n;
  if(!blockCache.has(n)){
   blockCache.set(n,Promise.any(providers().map(p=>to(p.getBlock(n),2500,"gb").then(b=>{
    if(!b||!b.timestamp)throw Error("x");
-   return{number:n,timestamp:+b.timestamp};
+   return{number:Number(n),timestamp:Number(b.timestamp)};
   }))));
  }
  return blockCache.get(n);
@@ -219,27 +220,41 @@ async function readDec(){
   try{let d=+await to(c.SIGMA_DECIMALS(),1800);if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return;}}catch(e){}
  }
 }
-
-async function connectWallet(){
+ async function connectWallet(){
  try{
-  if(!window.ethereum)throw Error("Open in Trust Wallet");
-  provider=new ethers.BrowserProvider(window.ethereum);
-  const ac=await to(provider.send("eth_requestAccounts",[]),7000);
-  if(!ac.length)throw Error("No account");
-  wallet=ethers.getAddress(ac[0]);
-  await checkNet();
-  contract=new ethers.Contract(CONTRACT,ABI,provider);
-  $("btn-text").textContent=short(wallet);
+  if(!window.ethereum){
+   status("Open this page inside Trust Wallet DApp browser");
+   alert("Please open this page inside Trust Wallet browser (DApps).");
+   return;
+  }
+  provider = new ethers.BrowserProvider(window.ethereum);
+  status("Connecting...");
+  const ac = await to(provider.send("eth_requestAccounts",[]), 10000);
+  if(!ac.length) throw Error("No account selected");
+  wallet = ethers.getAddress(ac[0]);
+  try{ await checkNet(); }catch(e){ status("Connected but wrong network — switch to Polygon"); }
+  contract = new ethers.Contract(CONTRACT, ABI, provider);
+  $("btn-text").textContent = short(wallet);
   $("connectBtn").classList.add("connected");
-  const c=load(wallet);
-  if(c){lastBlock=c.lastBlock;data={ico:c.ico,referral:c.referral,lapsed:c.lapsed};render();status("Cache ready. Quick Sync for new blocks...");}
-  await Promise.all([readDec(),loadIncomeData(false)]);
- }catch(e){status("Error: "+(e.shortMessage||e.message));}
+  const c = load(wallet);
+  if(c){
+   lastBlock = Number(c.lastBlock) || lastBlock;
+   data = {ico:c.ico, referral:c.referral, lapsed:c.lapsed};
+   render();
+   status("Connected · Cache ready");
+  } else {
+   status("Connected · Loading income...");
+  }
+  await Promise.all([readDec(), loadIncomeData(false)]);
+ }catch(e){
+  console.error(e);
+  status("Connect error: " + (e.shortMessage || e.message || "try again"));
+ }
 }
 
 function norm(ev){
  const a=ev.args||{};
- return{blockNumber:+ev.blockNumber,transactionHash:ev.transactionHash,index:+(ev.index??ev.logIndex??0),timestamp:+(ev.timestamp||0),
+ return{blockNumber:Number(ev.blockNumber),transactionHash:ev.transactionHash,index:Number(ev.index??ev.logIndex??0),timestamp:Number(ev.timestamp||0),
   args:{user:a.user?String(a.user):undefined,from:a.from?String(a.from):undefined,to:a.to?String(a.to):undefined,
    level:a.level!==undefined?String(a.level):undefined,reason:a.reason!==undefined?String(a.reason):undefined,amount:a.amount!==undefined?String(a.amount):"0"}};
 }
@@ -307,20 +322,20 @@ async function loadIncomeData(full=false){
  busy=true;
  try{
   await checkNet();
-  const latest=await latestBlock();
-  if(latest<DEPLOY){data={ico:[],referral:[],lapsed:[]};render();status("Too early");return;}
+  const latest = Number(await latestBlock());
+  if(latest < DEPLOY){data={ico:[],referral:[],lapsed:[]};render();status("Too early");return;}
 
   const cached=!full?load(wallet):null;
   const base=cached?{ico:cached.ico,referral:cached.referral,lapsed:cached.lapsed}:{ico:[],referral:[],lapsed:[]};
 
   let from;
   if(full){
-   from=DEPLOY;
+   from = DEPLOY;
    status("Full rescan (slow on mobile)...");
-  }else if(cached&&cached.lastBlock>=DEPLOY){
-   from=Math.min(cached.lastBlock+1,latest);
+  }else if(cached && Number(cached.lastBlock) >= DEPLOY){
+   from = Math.min(Number(cached.lastBlock) + 1, latest);
   }else{
-   from=Math.max(DEPLOY, latest-QUICK_BLOCKS);
+   from = Math.max(DEPLOY, latest - QUICK_BLOCKS);
    status("Quick scan (recent blocks). Use Full Rescan for complete history.");
   }
 
@@ -415,24 +430,53 @@ async function copy(a){try{await navigator.clipboard.writeText(a);status("Copied
 
 window.addEventListener("load",async()=>{
  defDates();
- if(window.ethereum){
+
+ async function tryAutoConnect(){
+  if(!window.ethereum){
+   status("Open this page inside Trust Wallet browser");
+   return;
+  }
   try{
-   provider=new ethers.BrowserProvider(window.ethereum);
-   const ac=await to(provider.send("eth_accounts",[]),1500);
-   if(ac.length){
-    wallet=ethers.getAddress(ac[0]);
-    await checkNet();
-    contract=new ethers.Contract(CONTRACT,ABI,provider);
-    $("btn-text").textContent=short(wallet);
-    $("connectBtn").classList.add("connected");
-    const c=load(wallet);
-    if(c){lastBlock=c.lastBlock;data={ico:c.ico,referral:c.referral,lapsed:c.lapsed};render();status("Cache loaded");}
-    setTimeout(()=>Promise.all([readDec(),loadIncomeData(false)]),200);
+   provider = new ethers.BrowserProvider(window.ethereum);
+   let ac = [];
+   try{ ac = await to(provider.send("eth_accounts",[]), 2200); }catch(e){}
+   if(!ac.length){
+    await new Promise(r => setTimeout(r, 450));
+    try{ ac = await to(provider.send("eth_accounts",[]), 2200); }catch(e){}
    }
-   window.ethereum.on("accountsChanged",()=>location.reload());
-   window.ethereum.on("chainChanged",()=>location.reload());
-  }catch(e){status("Connect wallet");}
+   if(ac.length){
+    wallet = ethers.getAddress(ac[0]);
+    try{ await checkNet(); }catch(e){}
+    contract = new ethers.Contract(CONTRACT, ABI, provider);
+    $("btn-text").textContent = short(wallet);
+    $("connectBtn").classList.add("connected");
+    const c = load(wallet);
+    if(c){
+     lastBlock = Number(c.lastBlock) || lastBlock;
+     data = {ico:c.ico, referral:c.referral, lapsed:c.lapsed};
+     render();
+     status("Connected · Cache ready");
+    } else {
+     status("Connected · Loading...");
+    }
+    setTimeout(() => Promise.all([readDec(), loadIncomeData(false)]), 280);
+   } else {
+    status("Tap Connect to link your wallet");
+   }
+   if(!window.__sigmaIncListen){
+    window.__sigmaIncListen = true;
+    try{
+     window.ethereum.on("accountsChanged", () => location.reload());
+     window.ethereum.on("chainChanged", () => location.reload());
+    }catch(e){}
+   }
+  }catch(e){
+   console.warn(e);
+   status("Tap Connect Wallet");
+  }
  }
+
+ setTimeout(tryAutoConnect, 400);
 });
 </script>
 </body>
