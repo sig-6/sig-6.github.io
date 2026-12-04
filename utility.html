@@ -25,7 +25,7 @@
       padding: 18px;
       line-height: 1.5;
     }
-    .container { max-width: 880px; margin: 0 auto; display: grid; gap: 16px; }
+    .container { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
     .card {
       background: linear-gradient(180deg, var(--surface) 0%, #0a0c11 100%);
       border: 1px solid var(--border);
@@ -34,7 +34,7 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
     .title {
       font-size: 20px; font-weight: 800; letter-spacing: 0.4px;
       background: linear-gradient(90deg, #f5c84c, #d4af37, #b88a1e);
@@ -47,8 +47,8 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       background: linear-gradient(135deg, var(--gold-bright), var(--gold));
       color: #090a0e; border: 1px solid rgba(245, 200, 76, 0.6);
-      border-radius: 10px; padding: 10px 15px; font-weight: 700;
-      cursor: pointer; font-size: 13.5px; text-decoration: none; transition: 0.18s ease;
+      border-radius: 10px; padding: 10px 14px; font-weight: 700;
+      cursor: pointer; font-size: 13px; text-decoration: none; transition: 0.18s ease;
     }
     button:hover, a.btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
     button:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
@@ -79,7 +79,7 @@
       border-radius: 12px; padding: 13px;
     }
     .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-val { font-size: 18px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .stat-val { font-size: 17px; font-weight: 800; margin-top: 4px; color: var(--text); }
     .gold-text { color: var(--gold-bright); }
     .green-text { color: var(--green); }
 
@@ -93,7 +93,7 @@
     .radio-card {
       display: flex; align-items: center; gap: 10px;
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px; cursor: pointer; font-size: 13.5px;
+      border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 13px;
     }
     .radio-card input[type="radio"] { accent-color: var(--gold-bright); }
     .confirm-check {
@@ -127,7 +127,7 @@
       <div class="row">
         <div>
           <span class="badge">SIGMA UTILITY • POLYGON</span>
-          <div class="title">Permanent Lock & Daily Reward</div>
+          <div class="title">Permanent Lock & Reward System</div>
           <div class="sub">Existing SIGMA: <span class="mono">0xaF215838d156F7d348A6d56cA962cbC680A2153F</span></div>
         </div>
         <div style="text-align: right;">
@@ -146,78 +146,120 @@
         <div id="walletSigmaBal" class="stat-val">0.00 SIGMA</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">Permanently Locked SIGMA (1X Deposit)</div>
-        <div id="lockedSigmaBal" class="stat-val gold-text">0.00 SIGMA</div>
+        <div class="stat-label">Locked SIGMA (Daily 1X / Monthly 2.5X)</div>
+        <div id="lockedSigmaBal" class="stat-val gold-text">0.00 / 0.00 SIGMA</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">Available Reward (Mon–Fri 0.50%)</div>
-        <div id="pendingRewardSigma" class="stat-val green-text">0.00 SIGMA</div>
-        <div id="pendingRewardUsdt" class="sub">$0.00 USDT</div>
+        <div class="stat-label">Daily Reward (1X Cap) • Mon–Fri 0.50%</div>
+        <div id="dailyRewardSigma" class="stat-val green-text">0.00 SIGMA</div>
+        <div id="dailyRewardUsdt" class="sub">$0.00 USDT</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label" id="capBoxLabel">Max Reward Cap (1X) / Total Cap (2X)</div>
-        <div id="capInfo" class="stat-val gold-text">0.00 / 0.00 SIGMA</div>
+        <div class="stat-label">Monthly Reward (2.5X Cap) • Mon–Fri 0.50%</div>
+        <div id="monthlyRewardSigma" class="stat-val green-text">0.00 SIGMA</div>
+        <div id="monthlyRewardUsdt" class="sub">$0.00 USDT</div>
       </div>
     </div>
 
-    <!-- Lock & Claim Cards -->
+    <!-- LOCK CARDS ROW: Daily Lock Card + Monthly Lock Card -->
     <div class="grid-2">
 
-      <!-- 1. Lock Process -->
+      <!-- 1A. Daily Lock Card (1X Reward / 2X Total Cap) -->
       <div class="card">
-        <span class="badge">STEP 1 • LOCK PROCESS</span>
-        <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Buy किया हुआ SIGMA Lock करें</h3>
-        <div class="sub">Transaction Confirm होते ही Deposit स्थायी रूप से Lock होगा।</div>
+        <span class="badge">LOCK CARD • DAILY (1X REWARD / 2X TOTAL)</span>
+        <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Daily Lock SIGMA</h3>
+        <div class="sub">Deposit स्थायी रूप से Lock होगा • Max Reward <strong>1X</strong> (Total <strong>2X</strong>)</div>
 
-        <input id="depositAmount" type="number" min="1" step="any" placeholder="SIGMA मात्रा डालें" />
+        <input id="dailyDepositAmount" type="number" min="1" step="any" placeholder="Daily Lock के लिए SIGMA मात्रा डालें" />
 
-        <div class="radio-group" style="margin-top: 10px; margin-bottom: 6px;">
-          <label class="radio-card">
-            <input type="radio" name="rewardPlan" value="DAILY" checked />
-            <span><strong>Daily Mode</strong> — Max Reward <strong>1X</strong> (Total Cap <strong>2X</strong>)</span>
-          </label>
-          <label class="radio-card">
-            <input type="radio" name="rewardPlan" value="MONTHLY" />
-            <span><strong>Monthly Mode</strong> — Max Reward <strong>2.5X</strong> (Total Cap <strong>3.5X</strong>)</span>
-          </label>
-        </div>
-
-        <div class="sub" style="margin-top: 6px;">
-          Max Reward Cap (<strong id="planMultLabel" class="gold-text">1X</strong>): <strong id="calcRewardCap" class="gold-text">0.00</strong> SIGMA •
-          Total Cap (<strong id="planTotalMultLabel" class="gold-text">2X</strong>): <strong id="calcTotalCap" class="gold-text">0.00</strong> SIGMA
+        <div class="sub" style="margin-top: 8px;">
+          Reward Cap (1X): <strong id="dailyCalc1x" class="gold-text">0.00</strong> SIGMA •
+          Total Cap (2X): <strong id="dailyCalc2x" class="gold-text">0.00</strong> SIGMA
         </div>
 
         <label class="confirm-check">
-          <input id="lockAckCheckbox" type="checkbox" />
-          <span>मैं सहमत हूँ कि यह SIGMA Deposit स्थायी रूप से (Permanently) Lock रहेगा।</span>
+          <input id="dailyLockAck" type="checkbox" />
+          <span>मैं सहमत हूँ कि यह SIGMA Deposit स्थायी रूप से Lock रहेगा (1X Reward Cap)।</span>
         </label>
 
         <div class="btn-row">
-          <button id="approveBtn" class="dark-gold" disabled>1. Approve SIGMA</button>
-          <button id="confirmLockBtn" class="gold-solid" disabled>2. Check & Confirm Lock</button>
+          <button id="dailyApproveBtn" class="dark-gold" disabled>1. Approve SIGMA</button>
+          <button id="dailyConfirmLockBtn" class="gold-solid" disabled>2. Check & Confirm Lock</button>
         </div>
       </div>
 
-      <!-- 2. Receive Reward Process -->
+      <!-- 1B. Monthly Lock Card (2.5X Reward / 3.5X Total Cap) -->
       <div class="card">
-        <span class="badge">STEP 2 • RECEIVE REWARD PROCESS</span>
-        <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Daily Reward Check & Claim</h3>
-        <div class="sub">न्यूनतम Claim: <strong class="gold-text">10 USDT</strong> या <strong id="minSigmaText" class="gold-text">-- SIGMA</strong> के बराबर</div>
+        <span class="badge">LOCK CARD • MONTHLY (2.5X REWARD / 3.5X TOTAL)</span>
+        <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Monthly Lock SIGMA</h3>
+        <div class="sub">Deposit स्थायी रूप से Lock होगा • Max Reward <strong>2.5X</strong> (Total <strong>3.5X</strong>)</div>
+
+        <input id="monthlyDepositAmount" type="number" min="1" step="any" placeholder="Monthly Lock के लिए SIGMA मात्रा डालें" />
+
+        <div class="sub" style="margin-top: 8px;">
+          Reward Cap (2.5X): <strong id="monthlyCalc2_5x" class="gold-text">0.00</strong> SIGMA •
+          Total Cap (3.5X): <strong id="monthlyCalc3_5x" class="gold-text">0.00</strong> SIGMA
+        </div>
+
+        <label class="confirm-check">
+          <input id="monthlyLockAck" type="checkbox" />
+          <span>मैं सहमत हूँ कि यह SIGMA Deposit स्थायी रूप से Lock रहेगा (2.5X Reward Cap)।</span>
+        </label>
+
+        <div class="btn-row">
+          <button id="monthlyApproveBtn" class="dark-gold" disabled>1. Approve SIGMA</button>
+          <button id="monthlyConfirmLockBtn" class="gold-solid" disabled>2. Check & Confirm Lock</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RECEIVE REWARD CARDS ROW: Daily Reward Card + Monthly Reward Card -->
+    <div class="grid-2">
+
+      <!-- 2A. Daily Receive Reward Card -->
+      <div class="card">
+        <span class="badge">REWARD CARD • DAILY (1X CAP)</span>
+        <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Daily Receive Reward</h3>
+        <div class="sub">न्यूनतम Claim: <strong class="gold-text">10 USDT</strong> या <strong class="minSigmaLabel gold-text">-- SIGMA</strong> के बराबर</div>
 
         <div class="radio-group">
           <label class="radio-card">
-            <input type="radio" name="claimAsset" value="SIGMA" checked />
+            <input type="radio" name="dailyClaimAsset" value="SIGMA" checked />
             <span><strong>SIGMA</strong> में Receive करें (10 USDT मूल्य के बराबर या अधिक)</span>
           </label>
           <label class="radio-card">
-            <input type="radio" name="claimAsset" value="USDT" />
+            <input type="radio" name="dailyClaimAsset" value="USDT" />
             <span><strong>USDT</strong> में Receive करें (न्यूनतम 10 USDT)</span>
           </label>
         </div>
 
         <div class="btn-row">
-          <button id="checkRewardBtn" class="outline" disabled>1. Check Reward</button>
-          <button id="confirmClaimBtn" disabled>2. Confirm & Claim</button>
+          <button id="dailyCheckBtn" class="outline" disabled>1. Check Reward</button>
+          <button id="dailyClaimBtn" disabled>2. Confirm & Claim</button>
+        </div>
+      </div>
+
+      <!-- 2B. Monthly Receive Reward Card (2.5X Cap) -->
+      <div class="card">
+        <span class="badge">REWARD CARD • MONTHLY (2.5X CAP)</span>
+        <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Monthly Receive Reward</h3>
+        <div class="sub">अधिकतम Reward: <strong class="gold-text">2.5X</strong> • न्यूनतम Claim: <strong class="gold-text">10 USDT</strong> या <strong class="minSigmaLabel gold-text">-- SIGMA</strong></div>
+
+        <div class="radio-group">
+          <label class="radio-card">
+            <input type="radio" name="monthlyClaimAsset" value="SIGMA" checked />
+            <span><strong>SIGMA</strong> में Receive करें (10 USDT मूल्य के बराबर या अधिक)</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="monthlyClaimAsset" value="USDT" />
+            <span><strong>USDT</strong> में Receive करें (न्यूनतम 10 USDT)</span>
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button id="monthlyCheckBtn" class="outline" disabled>1. Check Reward</button>
+          <button id="monthlyClaimBtn" disabled>2. Confirm & Claim</button>
         </div>
       </div>
 
@@ -230,7 +272,7 @@
         <li>Client Dashboard से खरीदे गए <strong>SIGMA</strong> को यहाँ Deposit करेगा।</li>
         <li>Transaction Confirm होने पर Deposit स्थायी रूप से <strong>Lock</strong> माना जाएगा।</li>
         <li>सोमवार से शुक्रवार तक <strong>0.50% Daily Reward</strong> मिलेगा (शनिवार और रविवार को Reward नहीं मिलेगा)।</li>
-        <li>अधिकतम Reward जमा SIGMA के <strong>1X</strong> तक होगा (कुल <strong>2X Cap</strong> = Deposit + Reward); यदि <strong>Monthly</strong> चुनते हैं तो Reward <strong>2.5X</strong> तक मिलेगा।</li>
+        <li><strong>Daily Lock</strong> में अधिकतम Reward <strong>1X</strong> (कुल <strong>2X Cap</strong>) और <strong>Monthly Lock</strong> में अधिकतम Reward <strong>2.5X</strong> (कुल <strong>3.5X Cap</strong>) तक मिलेगा।</li>
         <li>Reward Claim में <strong>SIGMA या USDT</strong> दोनों में से कोई भी चुन सकेंगे (न्यूनतम सीमा: <strong>10 USDT</strong> या 10 USDT मूल्य के बराबर SIGMA)।</li>
       </ul>
     </div>
@@ -263,7 +305,9 @@
       "function depositSigma(uint256 _amount) external",
       "function depositSigma(uint256 _amount, bool _isMonthly) external",
       "function claimReward(bool _inUsdt) external",
+      "function claimReward(bool _inUsdt, bool _isMonthly) external",
       "function pendingRewardSigma(address _user) view returns (uint256)",
+      "function pendingRewardSigma(address _user, bool _isMonthly) view returns (uint256)",
       "function sigmaPriceInUsdt() view returns (uint256)",
       "function users(address) view returns (uint256 totalDeposited, uint256 maxRewardCap, uint256 accruedReward, uint256 totalClaimed, uint256 lastUpdateDay)"
     ];
@@ -272,10 +316,13 @@
     let sigmaDecimals = 18;
     let sigmaPriceUsdt = null;
     let rateSourceText = "Waiting...";
-    let currentPendingSigma = 0;
-    let lockedBalanceNum = 0;
-    let maxRewardCapNum = 0;
-    let rewardChecked = false;
+
+    let dailyLockedNum = 0;
+    let monthlyLockedNum = 0;
+    let dailyPendingSigma = 0;
+    let monthlyPendingSigma = 0;
+    let dailyChecked = false;
+    let monthlyChecked = false;
 
     const statusEl = document.getElementById("globalStatus");
     function showStatus(msg, isError = false) {
@@ -288,35 +335,18 @@
       return STAKING_CONTRACT_ADDRESS && STAKING_CONTRACT_ADDRESS !== "0x0000000000000000000000000000000000000000";
     }
 
-    function getSelectedPlan() {
-      const checked = document.querySelector('input[name="rewardPlan"]:checked');
-      const isMonthly = checked ? checked.value === "MONTHLY" : false;
-      return {
-        isMonthly,
-        rewardMult: isMonthly ? 2.5 : 1,
-        totalMult: isMonthly ? 3.5 : 2,
-        label: isMonthly ? "2.5X" : "1X",
-        totalLabel: isMonthly ? "3.5X" : "2X"
-      };
-    }
-
     async function fetchFromSigmaContract() {
       const runner = signer || provider;
       if (!runner) return null;
-
       const priceContract = new ethers.Contract(SIGMA_TOKEN_ADDRESS, SIGMA_PRICE_ABI, runner);
-      const methods = ["getBuyPrice", "buyPrice", "tokenPrice", "price"];
-
-      for (const fn of methods) {
+      for (const fn of ["getBuyPrice", "buyPrice", "tokenPrice", "price"]) {
         try {
           const raw = await priceContract[fn]();
           if (raw !== undefined && raw !== null) {
             const asUsdt6 = Number(ethers.formatUnits(raw, 6));
             const asTokenDec = Number(ethers.formatUnits(raw, sigmaDecimals));
             const val = asUsdt6 > 0 && asUsdt6 < 1000000 ? asUsdt6 : asTokenDec;
-            if (val > 0) {
-              return { price: val, source: `SIGMA Contract (${fn}())` };
-            }
+            if (val > 0) return { price: val, source: `SIGMA Contract (${fn}())` };
           }
         } catch (_) {}
       }
@@ -325,9 +355,7 @@
 
     async function fetchFromIndex() {
       const stored = parseFloat(localStorage.getItem("sigma_buy_price_usdt") || localStorage.getItem("sigmaPriceUsdt"));
-      if (stored > 0) {
-        return { price: stored, source: "Index / Local Storage" };
-      }
+      if (stored > 0) return { price: stored, source: "Index / Local Storage" };
 
       try {
         const res = await fetch("index.html", { cache: "no-store" });
@@ -344,8 +372,18 @@
           }
         }
       } catch (_) {}
-
       return null;
+    }
+
+    function formatRate(val) {
+      if (!val || val <= 0) return "--";
+      return val < 0.01 ? `$${val.toFixed(6)}` : `$${val.toFixed(4)}`;
+    }
+
+    function renderRateUI() {
+      document.getElementById("sigmaRateLabel").textContent =
+        sigmaPriceUsdt ? `1 SIGMA = ${formatRate(sigmaPriceUsdt)} USDT` : "Rate Unavailable";
+      document.getElementById("rateSourceLabel").textContent = rateSourceText;
     }
 
     async function refreshBuyPrice() {
@@ -369,24 +407,9 @@
           } catch (_) {}
         }
       }
-
-      if (!sigmaPriceUsdt) {
-        rateSourceText = "Source: Contract / Index Rate Not Found";
-      }
-
+      if (!sigmaPriceUsdt) rateSourceText = "Source: Contract / Index Rate Not Found";
       renderRateUI();
-      updateClaimUI();
-    }
-
-    function formatRate(val) {
-      if (!val || val <= 0) return "--";
-      return val < 0.01 ? `$${val.toFixed(6)}` : `$${val.toFixed(4)}`;
-    }
-
-    function renderRateUI() {
-      document.getElementById("sigmaRateLabel").textContent =
-        sigmaPriceUsdt ? `1 SIGMA = ${formatRate(sigmaPriceUsdt)} USDT` : "Rate Unavailable";
-      document.getElementById("rateSourceLabel").textContent = rateSourceText;
+      updateAllClaimCards();
     }
 
     async function ensurePolygon() {
@@ -416,73 +439,202 @@
       }
     }
 
-    function refreshCapStatBox() {
-      const plan = getSelectedPlan();
-      document.getElementById("capBoxLabel").textContent =
-        `Max Reward Cap (${plan.label}) / Total Cap (${plan.totalLabel})`;
-      const effectiveRewardCap = maxRewardCapNum > 0 ? maxRewardCapNum : lockedBalanceNum * plan.rewardMult;
-      document.getElementById("capInfo").textContent =
-        `${effectiveRewardCap.toFixed(2)} / ${(lockedBalanceNum + effectiveRewardCap).toFixed(2)} SIGMA`;
+    function updateLockCardsUI() {
+      const dAmt = parseFloat(document.getElementById("dailyDepositAmount").value) || 0;
+      const dAck = document.getElementById("dailyLockAck").checked;
+      document.getElementById("dailyCalc1x").textContent = (dAmt * 1).toFixed(2);
+      document.getElementById("dailyCalc2x").textContent = (dAmt * 2).toFixed(2);
+      const dReady = Boolean(account && dAmt > 0 && dAck);
+      document.getElementById("dailyApproveBtn").disabled = !dReady;
+      document.getElementById("dailyConfirmLockBtn").disabled = !dReady;
+
+      const mAmt = parseFloat(document.getElementById("monthlyDepositAmount").value) || 0;
+      const mAck = document.getElementById("monthlyLockAck").checked;
+      document.getElementById("monthlyCalc2_5x").textContent = (mAmt * 2.5).toFixed(2);
+      document.getElementById("monthlyCalc3_5x").textContent = (mAmt * 3.5).toFixed(2);
+      const mReady = Boolean(account && mAmt > 0 && mAck);
+      document.getElementById("monthlyApproveBtn").disabled = !mReady;
+      document.getElementById("monthlyConfirmLockBtn").disabled = !mReady;
     }
 
-    function updateLockButtons() {
-      const amt = parseFloat(document.getElementById("depositAmount").value) || 0;
-      const ack = document.getElementById("lockAckCheckbox").checked;
-      const plan = getSelectedPlan();
-
-      const rewardCap = amt * plan.rewardMult;
-      const totalCap = amt + rewardCap;
-
-      document.getElementById("planMultLabel").textContent = plan.label;
-      document.getElementById("planTotalMultLabel").textContent = plan.totalLabel;
-      document.getElementById("calcRewardCap").textContent = rewardCap.toFixed(2);
-      document.getElementById("calcTotalCap").textContent = totalCap.toFixed(2);
-      refreshCapStatBox();
-
-      const ready = Boolean(account && amt > 0 && ack);
-      document.getElementById("approveBtn").disabled = !ready;
-      document.getElementById("confirmLockBtn").disabled = !ready;
-    }
-
-    function updateClaimUI() {
-      const selectedAsset = document.querySelector('input[name="claimAsset"]:checked').value;
+    function updateSingleClaimCard({
+      mode,
+      pendingSigma,
+      checkedFlag,
+      radioName,
+      sigmaElId,
+      usdtElId,
+      checkBtnId,
+      claimBtnId
+    }) {
+      const selectedAsset = document.querySelector(`input[name="${radioName}"]:checked`).value;
       const hasRate = typeof sigmaPriceUsdt === "number" && sigmaPriceUsdt > 0;
-      const usdtValue = hasRate ? currentPendingSigma * sigmaPriceUsdt : 0;
-      const minSigmaReq = hasRate ? (MIN_CLAIM_USDT / sigmaPriceUsdt) : 0;
+      const usdtVal = hasRate ? pendingSigma * sigmaPriceUsdt : 0;
 
-      document.getElementById("minSigmaText").textContent =
-        hasRate ? `${minSigmaReq.toFixed(2)} SIGMA` : "-- SIGMA";
-      document.getElementById("pendingRewardSigma").textContent = `${currentPendingSigma.toFixed(2)} SIGMA`;
-      document.getElementById("pendingRewardUsdt").textContent =
-        hasRate ? `$${usdtValue.toFixed(2)} USDT` : "$-- USDT";
+      document.getElementById(sigmaElId).textContent = `${pendingSigma.toFixed(2)} SIGMA`;
+      document.getElementById(usdtElId).textContent = hasRate ? `$${usdtVal.toFixed(2)} USDT` : "$-- USDT";
 
-      const checkBtn = document.getElementById("checkRewardBtn");
-      const claimBtn = document.getElementById("confirmClaimBtn");
+      document.getElementById(checkBtnId).disabled = !account;
+      const claimBtn = document.getElementById(claimBtnId);
 
-      checkBtn.disabled = !account;
-
-      if (!account || !hasRate || usdtValue < MIN_CLAIM_USDT || !rewardChecked) {
+      if (!account || !hasRate || usdtVal < MIN_CLAIM_USDT || !checkedFlag) {
         claimBtn.disabled = true;
         claimBtn.textContent = !hasRate
           ? "2. Confirm & Claim (Rate Pending)"
-          : usdtValue < MIN_CLAIM_USDT
+          : usdtVal < MIN_CLAIM_USDT
             ? `2. Confirm & Claim (Min 10 USDT)`
             : `2. Confirm & Claim`;
       } else {
         claimBtn.disabled = false;
         const payout = selectedAsset === "USDT"
-          ? `${usdtValue.toFixed(2)} USDT`
-          : `${currentPendingSigma.toFixed(2)} SIGMA`;
+          ? `${usdtVal.toFixed(2)} USDT`
+          : `${pendingSigma.toFixed(2)} SIGMA`;
         claimBtn.textContent = `2. Confirm & Claim (${payout})`;
       }
     }
 
-    async function executeDepositLock(amountWei, isMonthly) {
+    function updateAllClaimCards() {
+      const hasRate = typeof sigmaPriceUsdt === "number" && sigmaPriceUsdt > 0;
+      const minSigmaReq = hasRate ? (MIN_CLAIM_USDT / sigmaPriceUsdt) : 0;
+      document.querySelectorAll(".minSigmaLabel").forEach((el) => {
+        el.textContent = hasRate ? `${minSigmaReq.toFixed(2)} SIGMA` : "-- SIGMA";
+      });
+
+      updateSingleClaimCard({
+        mode: "DAILY",
+        pendingSigma: dailyPendingSigma,
+        checkedFlag: dailyChecked,
+        radioName: "dailyClaimAsset",
+        sigmaElId: "dailyRewardSigma",
+        usdtElId: "dailyRewardUsdt",
+        checkBtnId: "dailyCheckBtn",
+        claimBtnId: "dailyClaimBtn"
+      });
+
+      updateSingleClaimCard({
+        mode: "MONTHLY",
+        pendingSigma: monthlyPendingSigma,
+        checkedFlag: monthlyChecked,
+        radioName: "monthlyClaimAsset",
+        sigmaElId: "monthlyRewardSigma",
+        usdtElId: "monthlyRewardUsdt",
+        checkBtnId: "monthlyCheckBtn",
+        claimBtnId: "monthlyClaimBtn"
+      });
+    }
+
+    async function readPendingForMode(isMonthly) {
       try {
-        return await stakingContract["depositSigma(uint256,bool)"](amountWei, isMonthly);
+        const raw = await stakingContract["pendingRewardSigma(address,bool)"](account, isMonthly);
+        return Number(ethers.formatUnits(raw, sigmaDecimals));
       } catch (_) {
-        return await stakingContract["depositSigma(uint256)"](amountWei);
+        const raw = await stakingContract["pendingRewardSigma(address)"](account);
+        return Number(ethers.formatUnits(raw, sigmaDecimals));
       }
+    }
+
+    async function runLockFlow(inputId, isMonthly) {
+      if (!isStakingDeployed()) {
+        showStatus("पहले Staking Contract Deploy करके उसका Address कोड में डालें।", true);
+        return;
+      }
+      const amtNum = parseFloat(document.getElementById(inputId).value);
+      const amountWei = ethers.parseUnits(String(amtNum), sigmaDecimals);
+      const modeLabel = isMonthly ? "Monthly (2.5X Reward Cap)" : "Daily (1X Reward Cap)";
+
+      const allowance = await sigmaContract.allowance(account, STAKING_CONTRACT_ADDRESS);
+      if (allowance < amountWei) {
+        showStatus("पहले '1. Approve SIGMA' पूरा करें।", true);
+        return;
+      }
+
+      const ok = window.confirm(`क्या आप वाकई ${amtNum} SIGMA को ${modeLabel} के तहत स्थायी रूप से Lock करना चाहते हैं?`);
+      if (!ok) return;
+
+      showStatus(`${modeLabel} Permanent Lock कन्फर्म किया जा रहा है...`);
+      let tx;
+      try {
+        tx = await stakingContract["depositSigma(uint256,bool)"](amountWei, isMonthly);
+      } catch (_) {
+        tx = await stakingContract["depositSigma(uint256)"](amountWei);
+      }
+      await tx.wait();
+
+      showStatus(`सफल! ${amtNum} SIGMA (${modeLabel}) स्थायी रूप से Lock हो गया है।`);
+      document.getElementById(inputId).value = "";
+      if (isMonthly) {
+        document.getElementById("monthlyLockAck").checked = false;
+      } else {
+        document.getElementById("dailyLockAck").checked = false;
+      }
+      await loadDashboard();
+    }
+
+    async function runApproveFlow(inputId) {
+      if (!isStakingDeployed()) {
+        showStatus("पहले Staking Contract Deploy करके उसका Address कोड में डालें।", true);
+        return;
+      }
+      const amtNum = parseFloat(document.getElementById(inputId).value);
+      const amountWei = ethers.parseUnits(String(amtNum), sigmaDecimals);
+      showStatus("Approve ट्रांजैक्शन भेजा जा रहा है...");
+      const tx = await sigmaContract.approve(STAKING_CONTRACT_ADDRESS, amountWei);
+      await tx.wait();
+      showStatus("Approve सफल! अब '2. Check & Confirm Lock' दबाएँ।");
+    }
+
+    async function runCheckReward(isMonthly) {
+      showStatus(`${isMonthly ? "Monthly (2.5X)" : "Daily (1X)"} Reward पात्रता जाँची जा रही है...`);
+      await loadDashboard();
+      if (!sigmaPriceUsdt || sigmaPriceUsdt <= 0) {
+        showStatus("Contract या Index से SIGMA Buy Price नहीं मिल पाया।", true);
+        return;
+      }
+      const pending = isMonthly ? monthlyPendingSigma : dailyPendingSigma;
+      const usdtVal = pending * sigmaPriceUsdt;
+      const label = isMonthly ? "Monthly" : "Daily";
+
+      if (usdtVal >= MIN_CLAIM_USDT) {
+        if (isMonthly) monthlyChecked = true;
+        else dailyChecked = true;
+        showStatus(`पात्र (${label})! आपका ${pending.toFixed(2)} SIGMA ($${usdtVal.toFixed(2)} USDT) Claim के लिए तैयार है।`);
+      } else {
+        if (isMonthly) monthlyChecked = false;
+        else dailyChecked = false;
+        showStatus(`${label} Reward अभी $${usdtVal.toFixed(2)} USDT है। Claim के लिए न्यूनतम 10 USDT आवश्यक है।`, true);
+      }
+      updateAllClaimCards();
+    }
+
+    async function runClaimReward(isMonthly, radioName) {
+      if (!isStakingDeployed()) {
+        showStatus("पहले Staking Contract Deploy करके उसका Address कोड में डालें।", true);
+        return;
+      }
+      const selectedAsset = document.querySelector(`input[name="${radioName}"]:checked`).value;
+      const inUsdt = selectedAsset === "USDT";
+      const pending = isMonthly ? monthlyPendingSigma : dailyPendingSigma;
+      const usdtVal = pending * sigmaPriceUsdt;
+      const summary = inUsdt ? `${usdtVal.toFixed(2)} USDT` : `${pending.toFixed(2)} SIGMA`;
+      const label = isMonthly ? "Monthly Reward" : "Daily Reward";
+
+      const ok = window.confirm(`क्या आप अपना ${label} (${summary}) अपने वॉलेट में Claim करना चाहते हैं?`);
+      if (!ok) return;
+
+      showStatus(`${label} (${selectedAsset}) ट्रांजैक्शन भेजा जा रहा है...`);
+      let tx;
+      try {
+        tx = await stakingContract["claimReward(bool,bool)"](inUsdt, isMonthly);
+      } catch (_) {
+        tx = await stakingContract["claimReward(bool)"](inUsdt);
+      }
+      await tx.wait();
+
+      if (isMonthly) monthlyChecked = false;
+      else dailyChecked = false;
+
+      showStatus(`सफल! आपका ${label} (${summary}) वॉलेट में भेज दिया गया है।`);
+      await loadDashboard();
     }
 
     async function loadDashboard() {
@@ -507,23 +659,26 @@
 
       if (isStakingDeployed()) {
         try {
-          const [pendingRaw, userInfo] = await Promise.all([
-            stakingContract.pendingRewardSigma(account),
-            stakingContract.users(account)
+          const [userInfo, dPend, mPend] = await Promise.all([
+            stakingContract.users(account),
+            readPendingForMode(false),
+            readPendingForMode(true)
           ]);
-          lockedBalanceNum = Number(ethers.formatUnits(userInfo.totalDeposited, sigmaDecimals));
-          maxRewardCapNum = Number(ethers.formatUnits(userInfo.maxRewardCap, sigmaDecimals));
-          currentPendingSigma = Number(ethers.formatUnits(pendingRaw, sigmaDecimals));
+          const totalLocked = Number(ethers.formatUnits(userInfo.totalDeposited, sigmaDecimals));
+          dailyLockedNum = totalLocked;
+          monthlyLockedNum = totalLocked;
+          dailyPendingSigma = dPend;
+          monthlyPendingSigma = mPend;
 
-          document.getElementById("lockedSigmaBal").textContent = `${lockedBalanceNum.toFixed(2)} SIGMA`;
-          refreshCapStatBox();
+          document.getElementById("lockedSigmaBal").textContent =
+            `${dailyLockedNum.toFixed(2)} / ${monthlyLockedNum.toFixed(2)} SIGMA`;
         } catch (e) {
           console.warn("Staking warning:", e);
         }
       }
 
-      updateLockButtons();
-      updateClaimUI();
+      updateLockCardsUI();
+      updateAllClaimCards();
     }
 
     async function connectWallet(silent = false) {
@@ -566,7 +721,8 @@
     window.addEventListener("load", async () => {
       await fetchFromIndex();
       renderRateUI();
-      updateLockButtons();
+      updateLockCardsUI();
+      updateAllClaimCards();
       await connectWallet(true);
       if (!account && window.ethereum) await connectWallet(false);
       await refreshBuyPrice();
@@ -578,121 +734,38 @@
     }
 
     document.getElementById("connectBtn").addEventListener("click", () => connectWallet(false));
-
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       showStatus("Buy Price और बैलेंस अपडेट किया जा रहा है...");
       await loadDashboard();
       showStatus("Buy Price और बैलेंस अपडेट हो गया।");
     });
 
-    document.getElementById("depositAmount").addEventListener("input", updateLockButtons);
-    document.getElementById("lockAckCheckbox").addEventListener("change", updateLockButtons);
-    document.querySelectorAll('input[name="rewardPlan"]').forEach((r) => {
-      r.addEventListener("change", updateLockButtons);
+    // Lock inputs & checkboxes
+    ["dailyDepositAmount", "dailyLockAck", "monthlyDepositAmount", "monthlyLockAck"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLockCardsUI);
+      document.getElementById(id).addEventListener("change", updateLockCardsUI);
     });
 
-    document.getElementById("approveBtn").addEventListener("click", async () => {
-      if (!isStakingDeployed()) {
-        showStatus("पहले Staking Contract Deploy करके उसका Address कोड में डालें।", true);
-        return;
-      }
-      try {
-        const amtNum = parseFloat(document.getElementById("depositAmount").value);
-        const amountWei = ethers.parseUnits(String(amtNum), sigmaDecimals);
-        showStatus("Approve ट्रांजैक्शन भेजा जा रहा है...");
-        const tx = await sigmaContract.approve(STAKING_CONTRACT_ADDRESS, amountWei);
-        await tx.wait();
-        showStatus("Approve सफल! अब '2. Check & Confirm Lock' दबाएँ।");
-      } catch (err) {
-        showStatus(err.message || "Approve विफल रहा।", true);
-      }
+    // Daily Lock buttons
+    document.getElementById("dailyApproveBtn").addEventListener("click", () => runApproveFlow("dailyDepositAmount"));
+    document.getElementById("dailyConfirmLockBtn").addEventListener("click", () => runLockFlow("dailyDepositAmount", false));
+
+    // Monthly Lock buttons
+    document.getElementById("monthlyApproveBtn").addEventListener("click", () => runApproveFlow("monthlyDepositAmount"));
+    document.getElementById("monthlyConfirmLockBtn").addEventListener("click", () => runLockFlow("monthlyDepositAmount", true));
+
+    // Claim asset radios
+    document.querySelectorAll('input[name="dailyClaimAsset"], input[name="monthlyClaimAsset"]').forEach((r) => {
+      r.addEventListener("change", updateAllClaimCards);
     });
 
-    document.getElementById("confirmLockBtn").addEventListener("click", async () => {
-      if (!isStakingDeployed()) {
-        showStatus("पहले Staking Contract Deploy करके उसका Address कोड में डालें।", true);
-        return;
-      }
-      try {
-        const amtNum = parseFloat(document.getElementById("depositAmount").value);
-        const amountWei = ethers.parseUnits(String(amtNum), sigmaDecimals);
-        const plan = getSelectedPlan();
+    // Daily Claim buttons
+    document.getElementById("dailyCheckBtn").addEventListener("click", () => runCheckReward(false));
+    document.getElementById("dailyClaimBtn").addEventListener("click", () => runClaimReward(false, "dailyClaimAsset"));
 
-        const allowance = await sigmaContract.allowance(account, STAKING_CONTRACT_ADDRESS);
-        if (allowance < amountWei) {
-          showStatus("पहले '1. Approve SIGMA' पूरा करें।", true);
-          return;
-        }
-
-        const ok = window.confirm(
-          `क्या आप वाकई ${amtNum} SIGMA (${plan.label} Reward Cap) को स्थायी रूप से Lock करना चाहते हैं?`
-        );
-        if (!ok) return;
-
-        showStatus("Permanent Lock कन्फर्म किया जा रहा है...");
-        const tx = await executeDepositLock(amountWei, plan.isMonthly);
-        await tx.wait();
-
-        showStatus(`सफल! ${amtNum} SIGMA (${plan.label} Reward Cap) स्थायी रूप से Lock हो गया है।`);
-        document.getElementById("depositAmount").value = "";
-        document.getElementById("lockAckCheckbox").checked = false;
-        await loadDashboard();
-      } catch (err) {
-        showStatus(err.message || "Lock विफल रहा।", true);
-      }
-    });
-
-    document.getElementById("checkRewardBtn").addEventListener("click", async () => {
-      try {
-        showStatus("Buy Price और Reward पात्रता जाँची जा रही है...");
-        await loadDashboard();
-        if (!sigmaPriceUsdt || sigmaPriceUsdt <= 0) {
-          showStatus("Contract या Index से SIGMA Buy Price नहीं मिल पाया।", true);
-          return;
-        }
-        const usdtVal = currentPendingSigma * sigmaPriceUsdt;
-        if (usdtVal >= MIN_CLAIM_USDT) {
-          rewardChecked = true;
-          showStatus(`पात्र (Eligible)! आपका ${currentPendingSigma.toFixed(2)} SIGMA ($${usdtVal.toFixed(2)} USDT) Claim के लिए तैयार है। अब '2. Confirm & Claim' दबाएँ।`);
-        } else {
-          rewardChecked = false;
-          showStatus(`अभी आपका Reward $${usdtVal.toFixed(2)} USDT है। Claim के लिए न्यूनतम 10 USDT आवश्यक है।`, true);
-        }
-        updateClaimUI();
-      } catch (err) {
-        showStatus(err.message || "Reward जाँचने में त्रुटि हुई।", true);
-      }
-    });
-
-    document.querySelectorAll('input[name="claimAsset"]').forEach((r) => {
-      r.addEventListener("change", updateClaimUI);
-    });
-
-    document.getElementById("confirmClaimBtn").addEventListener("click", async () => {
-      if (!isStakingDeployed()) {
-        showStatus("पहले Staking Contract Deploy करके उसका Address कोड में डालें।", true);
-        return;
-      }
-      try {
-        const selectedAsset = document.querySelector('input[name="claimAsset"]:checked').value;
-        const inUsdt = selectedAsset === "USDT";
-        const usdtVal = currentPendingSigma * sigmaPriceUsdt;
-        const summary = inUsdt ? `${usdtVal.toFixed(2)} USDT` : `${currentPendingSigma.toFixed(2)} SIGMA`;
-
-        const ok = window.confirm(`क्या आप अपना Reward (${summary}) अपने वॉलेट में Claim करना चाहते हैं?`);
-        if (!ok) return;
-
-        showStatus(`${selectedAsset} Reward ट्रांजैक्शन भेजा जा रहा है...`);
-        const tx = await stakingContract.claimReward(inUsdt);
-        await tx.wait();
-
-        rewardChecked = false;
-        showStatus(`सफल! ${summary} आपके वॉलेट में भेज दिया गया है।`);
-        await loadDashboard();
-      } catch (err) {
-        showStatus(err.message || "Claim विफल रहा।", true);
-      }
-    });
+    // Monthly Claim buttons
+    document.getElementById("monthlyCheckBtn").addEventListener("click", () => runCheckReward(true));
+    document.getElementById("monthlyClaimBtn").addEventListener("click", () => runClaimReward(true, "monthlyClaimAsset"));
   </script>
 </body>
 </html>
