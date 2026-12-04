@@ -155,7 +155,7 @@
         <div id="pendingRewardUsdt" class="sub">$0.00 USDT</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">1X Max Reward / 2X Total Cap</div>
+        <div class="stat-label" id="capBoxLabel">Max Reward Cap (1X) / Total Cap (2X)</div>
         <div id="capInfo" class="stat-val gold-text">0.00 / 0.00 SIGMA</div>
       </div>
     </div>
@@ -171,8 +171,20 @@
 
         <input id="depositAmount" type="number" min="1" step="any" placeholder="SIGMA मात्रा डालें" />
 
-        <div class="sub" style="margin-top: 8px;">
-          1X Reward Cap: <strong id="calc1x" class="gold-text">0.00</strong> SIGMA • 2X Total Cap: <strong id="calc2x" class="gold-text">0.00</strong> SIGMA
+        <div class="radio-group" style="margin-top: 10px; margin-bottom: 6px;">
+          <label class="radio-card">
+            <input type="radio" name="rewardPlan" value="DAILY" checked />
+            <span><strong>Daily Mode</strong> — Max Reward <strong>1X</strong> (Total Cap <strong>2X</strong>)</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="rewardPlan" value="MONTHLY" />
+            <span><strong>Monthly Mode</strong> — Max Reward <strong>2.5X</strong> (Total Cap <strong>3.5X</strong>)</span>
+          </label>
+        </div>
+
+        <div class="sub" style="margin-top: 6px;">
+          Max Reward Cap (<strong id="planMultLabel" class="gold-text">1X</strong>): <strong id="calcRewardCap" class="gold-text">0.00</strong> SIGMA •
+          Total Cap (<strong id="planTotalMultLabel" class="gold-text">2X</strong>): <strong id="calcTotalCap" class="gold-text">0.00</strong> SIGMA
         </div>
 
         <label class="confirm-check">
@@ -218,7 +230,7 @@
         <li>Client Dashboard से खरीदे गए <strong>SIGMA</strong> को यहाँ Deposit करेगा।</li>
         <li>Transaction Confirm होने पर Deposit स्थायी रूप से <strong>Lock</strong> माना जाएगा।</li>
         <li>सोमवार से शुक्रवार तक <strong>0.50% Daily Reward</strong> मिलेगा (शनिवार और रविवार को Reward नहीं मिलेगा)।</li>
-        <li>अधिकतम Reward जमा SIGMA के <strong>1X</strong> तक होगा (कुल <strong>2X Cap</strong> = Deposit + Reward)।</li>
+        <li>अधिकतम Reward जमा SIGMA के <strong>1X</strong> तक होगा (कुल <strong>2X Cap</strong> = Deposit + Reward); यदि <strong>Monthly</strong> चुनते हैं तो Reward <strong>2.5X</strong> तक मिलेगा।</li>
         <li>Reward Claim में <strong>SIGMA या USDT</strong> दोनों में से कोई भी चुन सकेंगे (न्यूनतम सीमा: <strong>10 USDT</strong> या 10 USDT मूल्य के बराबर SIGMA)।</li>
       </ul>
     </div>
@@ -249,6 +261,7 @@
 
     const STAKING_ABI = [
       "function depositSigma(uint256 _amount) external",
+      "function depositSigma(uint256 _amount, bool _isMonthly) external",
       "function claimReward(bool _inUsdt) external",
       "function pendingRewardSigma(address _user) view returns (uint256)",
       "function sigmaPriceInUsdt() view returns (uint256)",
@@ -260,6 +273,8 @@
     let sigmaPriceUsdt = null;
     let rateSourceText = "Waiting...";
     let currentPendingSigma = 0;
+    let lockedBalanceNum = 0;
+    let maxRewardCapNum = 0;
     let rewardChecked = false;
 
     const statusEl = document.getElementById("globalStatus");
@@ -273,7 +288,18 @@
       return STAKING_CONTRACT_ADDRESS && STAKING_CONTRACT_ADDRESS !== "0x0000000000000000000000000000000000000000";
     }
 
-    // 1. SIGMA Token Contract से Buy Price पढ़ने का प्रयास
+    function getSelectedPlan() {
+      const checked = document.querySelector('input[name="rewardPlan"]:checked');
+      const isMonthly = checked ? checked.value === "MONTHLY" : false;
+      return {
+        isMonthly,
+        rewardMult: isMonthly ? 2.5 : 1,
+        totalMult: isMonthly ? 3.5 : 2,
+        label: isMonthly ? "2.5X" : "1X",
+        totalLabel: isMonthly ? "3.5X" : "2X"
+      };
+    }
+
     async function fetchFromSigmaContract() {
       const runner = signer || provider;
       if (!runner) return null;
@@ -297,7 +323,6 @@
       return null;
     }
 
-    // 2. Index / LocalStorage से Buy Price पढ़ने का Fallback
     async function fetchFromIndex() {
       const stored = parseFloat(localStorage.getItem("sigma_buy_price_usdt") || localStorage.getItem("sigmaPriceUsdt"));
       if (stored > 0) {
@@ -391,11 +416,28 @@
       }
     }
 
+    function refreshCapStatBox() {
+      const plan = getSelectedPlan();
+      document.getElementById("capBoxLabel").textContent =
+        `Max Reward Cap (${plan.label}) / Total Cap (${plan.totalLabel})`;
+      const effectiveRewardCap = maxRewardCapNum > 0 ? maxRewardCapNum : lockedBalanceNum * plan.rewardMult;
+      document.getElementById("capInfo").textContent =
+        `${effectiveRewardCap.toFixed(2)} / ${(lockedBalanceNum + effectiveRewardCap).toFixed(2)} SIGMA`;
+    }
+
     function updateLockButtons() {
       const amt = parseFloat(document.getElementById("depositAmount").value) || 0;
       const ack = document.getElementById("lockAckCheckbox").checked;
-      document.getElementById("calc1x").textContent = amt.toFixed(2);
-      document.getElementById("calc2x").textContent = (amt * 2).toFixed(2);
+      const plan = getSelectedPlan();
+
+      const rewardCap = amt * plan.rewardMult;
+      const totalCap = amt + rewardCap;
+
+      document.getElementById("planMultLabel").textContent = plan.label;
+      document.getElementById("planTotalMultLabel").textContent = plan.totalLabel;
+      document.getElementById("calcRewardCap").textContent = rewardCap.toFixed(2);
+      document.getElementById("calcTotalCap").textContent = totalCap.toFixed(2);
+      refreshCapStatBox();
 
       const ready = Boolean(account && amt > 0 && ack);
       document.getElementById("approveBtn").disabled = !ready;
@@ -435,6 +477,14 @@
       }
     }
 
+    async function executeDepositLock(amountWei, isMonthly) {
+      try {
+        return await stakingContract["depositSigma(uint256,bool)"](amountWei, isMonthly);
+      } catch (_) {
+        return await stakingContract["depositSigma(uint256)"](amountWei);
+      }
+    }
+
     async function loadDashboard() {
       if (!account) {
         await refreshBuyPrice();
@@ -461,12 +511,12 @@
             stakingContract.pendingRewardSigma(account),
             stakingContract.users(account)
           ]);
-          const lockedNum = Number(ethers.formatUnits(userInfo.totalDeposited, sigmaDecimals));
-          const maxCapNum = Number(ethers.formatUnits(userInfo.maxRewardCap, sigmaDecimals));
+          lockedBalanceNum = Number(ethers.formatUnits(userInfo.totalDeposited, sigmaDecimals));
+          maxRewardCapNum = Number(ethers.formatUnits(userInfo.maxRewardCap, sigmaDecimals));
           currentPendingSigma = Number(ethers.formatUnits(pendingRaw, sigmaDecimals));
 
-          document.getElementById("lockedSigmaBal").textContent = `${lockedNum.toFixed(2)} SIGMA`;
-          document.getElementById("capInfo").textContent = `${maxCapNum.toFixed(2)} / ${(lockedNum + maxCapNum).toFixed(2)} SIGMA`;
+          document.getElementById("lockedSigmaBal").textContent = `${lockedBalanceNum.toFixed(2)} SIGMA`;
+          refreshCapStatBox();
         } catch (e) {
           console.warn("Staking warning:", e);
         }
@@ -516,6 +566,7 @@
     window.addEventListener("load", async () => {
       await fetchFromIndex();
       renderRateUI();
+      updateLockButtons();
       await connectWallet(true);
       if (!account && window.ethereum) await connectWallet(false);
       await refreshBuyPrice();
@@ -536,6 +587,9 @@
 
     document.getElementById("depositAmount").addEventListener("input", updateLockButtons);
     document.getElementById("lockAckCheckbox").addEventListener("change", updateLockButtons);
+    document.querySelectorAll('input[name="rewardPlan"]').forEach((r) => {
+      r.addEventListener("change", updateLockButtons);
+    });
 
     document.getElementById("approveBtn").addEventListener("click", async () => {
       if (!isStakingDeployed()) {
@@ -562,6 +616,7 @@
       try {
         const amtNum = parseFloat(document.getElementById("depositAmount").value);
         const amountWei = ethers.parseUnits(String(amtNum), sigmaDecimals);
+        const plan = getSelectedPlan();
 
         const allowance = await sigmaContract.allowance(account, STAKING_CONTRACT_ADDRESS);
         if (allowance < amountWei) {
@@ -569,14 +624,16 @@
           return;
         }
 
-        const ok = window.confirm(`क्या आप वाकई ${amtNum} SIGMA को स्थायी रूप से (Permanently) Lock करना चाहते हैं?`);
+        const ok = window.confirm(
+          `क्या आप वाकई ${amtNum} SIGMA (${plan.label} Reward Cap) को स्थायी रूप से Lock करना चाहते हैं?`
+        );
         if (!ok) return;
 
         showStatus("Permanent Lock कन्फर्म किया जा रहा है...");
-        const tx = await stakingContract.depositSigma(amountWei);
+        const tx = await executeDepositLock(amountWei, plan.isMonthly);
         await tx.wait();
 
-        showStatus(`सफल! ${amtNum} SIGMA स्थायी रूप से Lock हो गया है।`);
+        showStatus(`सफल! ${amtNum} SIGMA (${plan.label} Reward Cap) स्थायी रूप से Lock हो गया है।`);
         document.getElementById("depositAmount").value = "";
         document.getElementById("lockAckCheckbox").checked = false;
         await loadDashboard();
