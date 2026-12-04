@@ -53,7 +53,7 @@
     button.ghost:hover, a.btn-link.ghost:hover { background: var(--gold-soft); }
 
     .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 12px; margin-bottom: 16px;
     }
     .stat {
@@ -61,12 +61,10 @@
       border-radius: 12px; padding: 13px;
     }
     .stat .k { font-size: 0.75rem; color: var(--muted); }
-    .stat .v { font-size: 1rem; font-weight: 700; margin-top: 4px; color: var(--gold); word-break: break-all; }
-    .stat .v.addr { font-size: 0.88rem; }
+    .stat .v { font-size: 1.02rem; font-weight: 700; margin-top: 4px; color: var(--gold); }
 
     .section-title {
       margin: 18px 0 10px; font-size: 1.05rem; color: var(--gold); font-weight: 700;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
 
     .grid-2 {
@@ -118,6 +116,21 @@
     .ok { color: var(--ok); }
     .err { color: var(--err); }
 
+    /* Popup Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; z-index: 999;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 380px; background: var(--card);
+      border: 1px solid var(--gold); border-radius: 14px;
+      padding: 20px; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    }
+    .modal-box h3 { margin: 0 0 8px; color: var(--gold); font-size: 1.1rem; }
+    .modal-box p { margin: 0 0 16px; font-size: 0.95rem; color: var(--text); font-weight: 600; }
+
     footer {
       margin-top: 22px; background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 18px 20px; font-size: 0.83rem; color: var(--muted);
@@ -154,19 +167,15 @@
       </div>
     </div>
 
-    <!-- Market & Wallet Overview -->
+    <!-- Market & Balance Overview (Wallet Address removed) -->
     <div class="stats">
-      <div class="stat">
-        <div class="k">Wallet Address</div>
-        <div class="v addr" id="walletAddr" title="Not Connected">Not Connected</div>
-      </div>
       <div class="stat">
         <div class="k">SIGMA Price</div>
         <div class="v" id="sigmaPriceVal">-</div>
       </div>
       <div class="stat">
-        <div class="k">USDT Price</div>
-        <div class="v" id="usdtPriceVal">$1.0000</div>
+        <div class="k">USDT Price (INR)</div>
+        <div class="v" id="usdtInrVal">₹92.85</div>
       </div>
       <div class="stat">
         <div class="k">SIGMA Balance</div>
@@ -182,10 +191,8 @@
       </div>
     </div>
 
-    <!-- Separate Buy & Burn Cards (Daily & Monthly) -->
-    <div class="section-title">
-      <span>Buy / Stake &amp; Burn Cards (Daily vs Monthly)</span>
-    </div>
+    <!-- Separate Buy / Stake & Burn Cards (No 1-Time Max Approve here) -->
+    <div class="section-title">Buy / Stake &amp; Burn Cards (Daily vs Monthly)</div>
     <div class="grid-2">
       <!-- Daily Buy & Burn Card -->
       <div class="card">
@@ -202,10 +209,7 @@
         <input id="dailyAmount" type="text" placeholder="Daily plan के लिए SIGMA राशि दर्ज करें" />
 
         <div class="row">
-          <button class="ghost" onclick="approveSigma(false, 'dailyAmount')">Approve Exact</button>
-          <button class="ghost" onclick="approveSigma(true, 'dailyAmount')">1-Time Max Approve</button>
-        </div>
-        <div class="row">
+          <button class="ghost" onclick="approveExact('dailyAmount')">Approve Exact</button>
           <button onclick="depositSigma(false, 'dailyAmount')">Daily Burn &amp; Stake</button>
         </div>
       </div>
@@ -225,19 +229,14 @@
         <input id="monthlyAmount" type="text" placeholder="Monthly plan के लिए SIGMA राशि दर्ज करें" />
 
         <div class="row">
-          <button class="ghost" onclick="approveSigma(false, 'monthlyAmount')">Approve Exact</button>
-          <button class="ghost" onclick="approveSigma(true, 'monthlyAmount')">1-Time Max Approve</button>
-        </div>
-        <div class="row">
+          <button class="ghost" onclick="approveExact('monthlyAmount')">Approve Exact</button>
           <button onclick="depositSigma(true, 'monthlyAmount')">Monthly Burn &amp; Stake</button>
         </div>
       </div>
     </div>
 
-    <!-- Separate Claim Cards (Daily & Monthly) -->
-    <div class="section-title">
-      <span>Claim Reward Cards (Daily vs Monthly)</span>
-    </div>
+    <!-- Separate Claim Cards (1-Time Max Approve is placed here) -->
+    <div class="section-title">Claim Reward Cards (Daily vs Monthly)</div>
     <div class="grid-2">
       <!-- Daily Claim Card -->
       <div class="card">
@@ -257,6 +256,7 @@
         <div class="timer" id="dClaimBox">वॉलेट कनेक्ट करके Daily क्लेम स्थिति देखें।</div>
 
         <div class="row">
+          <button class="ghost" onclick="approveMaxClaim()">1-Time Max Approve</button>
           <button id="dClaimBtn" onclick="claimReward(false)" disabled>Claim Daily Reward</button>
         </div>
       </div>
@@ -279,6 +279,7 @@
         <div class="timer" id="mClaimBox">वॉलेट कनेक्ट करके Monthly क्लेम स्थिति देखें।</div>
 
         <div class="row">
+          <button class="ghost" onclick="approveMaxClaim()">1-Time Max Approve</button>
           <button id="mClaimBtn" onclick="claimReward(true)" disabled>Claim Monthly Reward</button>
         </div>
       </div>
@@ -312,7 +313,7 @@
           <ul>
             <li>Minimum Claim: कम से कम <strong>10 USDT</strong> समतुल्य रिवॉर्ड आवश्यक</li>
             <li>Direct Auto-Burn: Stake की गई SIGMA सीधे <code>0x...dEaD</code> पर बर्न होती है</li>
-            <li>Pool Liquidity: पूल में फ़ंड न होने पर <strong>Try after some time</strong> दिखेगा</li>
+            <li>Pool Liquidity: पूल में फ़ंड न होने पर क्लेम के समय <strong>Try after some time</strong> दिखेगा</li>
           </ul>
         </div>
       </div>
@@ -322,11 +323,21 @@
     </footer>
   </div>
 
+  <!-- Popup Modal for Insufficient Pool -->
+  <div class="modal-backdrop" id="poolPopup" onclick="closePoolPopup(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3>Claim Notice</h3>
+      <p id="poolPopupMsg">Try after some time</p>
+      <button onclick="closePoolPopup()">OK</button>
+    </div>
+  </div>
+
   <script>
     const POLYGON_CHAIN_ID = 137n;
     const STAKING_ADDRESS = "0x2a79B20ec204335D05d6D8549B8b1D91998f78dC";
     const SIGMA_ADDRESS = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
     const USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
+    const USDT_INR_RATE = 92.85; //
 
     const ERC20_ABI = [
       "function balanceOf(address) view returns (uint256)",
@@ -362,6 +373,15 @@
       sigmaContractBal: 0n, usdtContractBal: 0n
     };
 
+    function showPoolPopup(msg = "Try after some time") {
+      document.getElementById("poolPopupMsg").textContent = msg;
+      document.getElementById("poolPopup").classList.add("show");
+    }
+
+    function closePoolPopup() {
+      document.getElementById("poolPopup").classList.remove("show");
+    }
+
     function setLog(msg, type = "") {
       const el = document.getElementById("statusLog");
       el.className = "log " + type;
@@ -392,7 +412,8 @@
       return `${days}d ${hrs}h ${mins}m बाकी`;
     }
 
-    function checkPoolForPlan(inUsdt, pendSigmaRaw) {
+    // Background pool availability check
+    function hasEnoughPoolForPlan(inUsdt, pendSigmaRaw) {
       if (inUsdt) {
         const rewardUsdt6 = (pendSigmaRaw * stateCache.price6) / (10n ** BigInt(sigmaDecimals));
         const neededUsdt = (rewardUsdt6 * (10n ** BigInt(usdtDecimals))) / (10n ** 6n);
@@ -453,15 +474,11 @@
         return;
       }
 
-      if (!checkPoolForPlan(inUsdt, pendSigmaRaw)) {
-        box.className = "timer";
-        box.textContent = "Try after some time";
-        btn.disabled = true;
-        return;
-      }
-
+      const poolOk = hasEnoughPoolForPlan(inUsdt, pendSigmaRaw);
       box.className = "timer ready";
-      box.textContent = `${planLabel} क्लेम के लिए तैयार! उपलब्ध मूल्य: $${usdtVal.toFixed(2)} USDT`;
+      box.textContent = poolOk
+        ? `${planLabel} क्लेम के लिए तैयार! उपलब्ध मूल्य: $${usdtVal.toFixed(2)} USDT`
+        : `${planLabel} रिवॉर्ड $${usdtVal.toFixed(2)} USDT तैयार है (क्लेम करने पर पूल स्थिति जाँची जाएगी)।`;
       btn.disabled = false;
     }
 
@@ -489,9 +506,6 @@
       window.ethereum.on("accountsChanged", async (accounts) => {
         if (!accounts || accounts.length === 0) {
           userAddress = null;
-          const addrEl = document.getElementById("walletAddr");
-          addrEl.textContent = "Not Connected";
-          addrEl.title = "Not Connected";
           document.getElementById("connectBtn").textContent = "Connect Wallet";
           updateClaimCards();
           setLog("वॉलेट डिस्कनेक्ट हो गया।", "");
@@ -542,12 +556,8 @@
           usdtContract.decimals().then(Number)
         ]);
 
-        const addrEl = document.getElementById("walletAddr");
-        addrEl.textContent = userAddress;
-        addrEl.title = userAddress;
         document.getElementById("connectBtn").textContent = "Wallet Connected";
-
-        setLog(`वॉलेट ऑटो/मैनुअल कनेक्ट हो गया: ${userAddress}`, "ok");
+        setLog("वॉलेट Polygon Mainnet पर कनेक्ट हो गया।", "ok");
         await refreshData();
       } catch (err) {
         if (!isSilent) {
@@ -559,6 +569,7 @@
     }
 
     async function refreshData() {
+      document.getElementById("usdtInrVal").textContent = "₹" + USDT_INR_RATE.toFixed(2);
       if (!stakingContract || !userAddress) {
         updateClaimCards();
         return;
@@ -599,7 +610,6 @@
         const mUsdtVal = mPendNum * priceNum;
 
         document.getElementById("sigmaPriceVal").textContent = "$" + priceNum.toFixed(6);
-        document.getElementById("usdtPriceVal").textContent = "$1.0000";
         document.getElementById("sigmaBal").textContent = fmtNum(bal, sigmaDecimals);
         document.getElementById("allowanceVal").textContent =
           allow > ethers.parseUnits("1000000000000", sigmaDecimals) ? "Unlimited" : fmtNum(allow, sigmaDecimals);
@@ -640,22 +650,31 @@
       }
     }
 
-    async function approveSigma(isUnlimited, inputId) {
+    async function approveExact(inputId) {
       try {
         if (!sigmaContract) return setLog("पहले वॉलेट कनेक्ट करें।", "err");
         await ensurePolygon();
-        let amountToApprove;
-        if (isUnlimited) {
-          amountToApprove = ethers.MaxUint256;
-        } else {
-          const rawAmt = document.getElementById(inputId).value.trim();
-          if (!rawAmt || Number(rawAmt) <= 0) return setLog("सही SIGMA राशि दर्ज करें।", "err");
-          amountToApprove = ethers.parseUnits(rawAmt, sigmaDecimals);
-        }
-        setLog("Approve ट्रांजैक्शन भेजा जा रहा है...");
+        const rawAmt = document.getElementById(inputId).value.trim();
+        if (!rawAmt || Number(rawAmt) <= 0) return setLog("सही SIGMA राशि दर्ज करें।", "err");
+        const amountToApprove = ethers.parseUnits(rawAmt, sigmaDecimals);
+        setLog("Approve Exact ट्रांजैक्शन भेजा जा रहा है...");
         const tx = await sigmaContract.approve(STAKING_ADDRESS, amountToApprove);
         await tx.wait();
-        setLog("Approve सफल हुआ: " + tx.hash, "ok");
+        setLog("Approve Exact सफल हुआ: " + tx.hash, "ok");
+        await refreshData();
+      } catch (err) {
+        setLog("Approve त्रुटि: " + (err.shortMessage || err.message), "err");
+      }
+    }
+
+    async function approveMaxClaim() {
+      try {
+        if (!sigmaContract) return setLog("पहले वॉलेट कनेक्ट करें।", "err");
+        await ensurePolygon();
+        setLog("1-Time Max Approve ट्रांजैक्शन भेजा जा रहा है...");
+        const tx = await sigmaContract.approve(STAKING_ADDRESS, ethers.MaxUint256);
+        await tx.wait();
+        setLog("1-Time Max Approve सफल हुआ: " + tx.hash, "ok");
         await refreshData();
       } catch (err) {
         setLog("Approve त्रुटि: " + (err.shortMessage || err.message), "err");
@@ -670,10 +689,10 @@
         if (!rawAmt || Number(rawAmt) <= 0) return setLog("सही SIGMA राशि दर्ज करें।", "err");
         const parsed = ethers.parseUnits(rawAmt, sigmaDecimals);
         const planName = isMonthly ? "Monthly" : "Daily";
-        setLog(`${planName} Direct Auto-Burn & Deposit भेजा जा रहा है...`);
+        setLog(`${planName} Burn & Stake भेजा जा रहा है...`);
         const tx = await stakingContract["depositSigma(uint256,bool)"](parsed, isMonthly);
         await tx.wait();
-        setLog(`${planName} Deposit & Burn सफल हुआ: ` + tx.hash, "ok");
+        setLog(`${planName} Burn & Stake सफल हुआ: ` + tx.hash, "ok");
         await refreshData();
       } catch (err) {
         setLog("Deposit त्रुटि: " + (err.shortMessage || err.message), "err");
@@ -684,8 +703,18 @@
       try {
         if (!stakingContract) return setLog("पहले वॉलेट कनेक्ट करें।", "err");
         await ensurePolygon();
+
         const selectId = isMonthly ? "monthlyClaimToken" : "dailyClaimToken";
         const inUsdt = document.getElementById(selectId).value === "true";
+        const pendSigmaRaw = isMonthly ? stateCache.mPendRaw : stateCache.dPendRaw;
+
+        // Background pool check -> popup if fund unavailable
+        await refreshData();
+        if (!hasEnoughPoolForPlan(inUsdt, pendSigmaRaw)) {
+          showPoolPopup("Try after some time");
+          return;
+        }
+
         const planName = isMonthly ? "Monthly" : "Daily";
         setLog(`${planName} Claim Reward ट्रांजैक्शन भेजा जा रहा है...`);
         const tx = await stakingContract["claimReward(bool,bool)"](inUsdt, isMonthly);
@@ -693,11 +722,16 @@
         setLog(`${planName} Reward Claim सफल हुआ: ` + tx.hash, "ok");
         await refreshData();
       } catch (err) {
-        setLog("Claim त्रुटि: " + (err.shortMessage || err.message), "err");
+        const msg = err.shortMessage || err.message || "";
+        if (msg.toLowerCase().includes("insufficient") && msg.toLowerCase().includes("pool")) {
+          showPoolPopup("Try after some time");
+        }
+        setLog("Claim त्रुटि: " + msg, "err");
       }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("usdtInrVal").textContent = "₹" + USDT_INR_RATE.toFixed(2);
       connectWallet(true);
     });
 
