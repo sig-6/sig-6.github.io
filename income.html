@@ -8,214 +8,131 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-:root{
- --primary:#00ffcc;
- --secondary:#9d4edd;
- --bg:#080b12;
- --card:#121722;
- --text:#fff;
- --border:#293342;
- --success:#00ff88;
- --danger:#ff4d4d;
- --gold:#ffd43b;
- --muted:#a7a9b8;
- --gradient:linear-gradient(90deg,#00ffcc,#9d4edd,#ff2a6d,#00ffcc);
-}
+:root{--primary:#00ffcc;--secondary:#9d4edd;--bg:#080b12;--text:#fff;--border:#293342;--success:#00ff88;--danger:#ff4d4d;--gold:#ffd43b;--muted:#a7a9b8;--gradient:linear-gradient(90deg,#00ffcc,#9d4edd,#ff2a6d,#00ffcc)}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;min-height:100vh;overflow-x:hidden}
 .rainbow-border{position:fixed;top:0;left:0;width:100%;height:3px;background:var(--gradient);background-size:400% 400%;animation:rainbow 8s ease infinite;z-index:1000;pointer-events:none}
 @keyframes rainbow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-.container{max-width:1400px;margin:auto;padding:16px;position:relative;z-index:1}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.back-btn,.nav-btn{
- display:inline-flex;align-items:center;justify-content:center;gap:8px;
- padding:10px 14px;border-radius:10px;font-weight:600;font-size:12px;
- cursor:pointer;text-decoration:none;border:1px solid var(--border);
- background:rgba(255,255,255,.03);color:#aaa
-}
+.container{max-width:1400px;margin:auto;padding:14px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.back-btn,.nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border-radius:10px;font-weight:600;font-size:12px;cursor:pointer;text-decoration:none;border:1px solid var(--border);background:rgba(255,255,255,.03);color:#aaa}
 .back-btn{color:var(--primary);background:rgba(0,255,204,.1);border-color:rgba(0,255,204,.3)}
-.connect-btn{
- background:linear-gradient(90deg,var(--primary),var(--secondary));
- color:#000;border:0;border-radius:12px;padding:10px 16px;
- font-weight:800;font-size:13px;cursor:pointer
-}
+.connect-btn{background:linear-gradient(90deg,var(--primary),var(--secondary));color:#000;border:0;border-radius:12px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer}
 .connect-btn.connected{background:rgba(0,255,204,.12);color:var(--primary);border:1px solid var(--primary)}
-.header{text-align:center;margin:24px 0 18px}
-.header h1{background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(26px,5vw,40px);font-weight:800;margin-bottom:6px}
-.header p{color:var(--muted);font-size:13px}
-.warning{display:none;background:rgba(255,170,0,.08);border:1px solid rgba(255,170,0,.35);border-radius:10px;padding:12px;margin-bottom:14px;color:#ffd36a;font-size:13px}
+.header{text-align:center;margin:18px 0 14px}
+.header h1{background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(24px,5vw,36px);font-weight:800;margin-bottom:4px}
+.header p{color:var(--muted);font-size:12px}
+.warning{display:none;background:rgba(255,170,0,.08);border:1px solid rgba(255,170,0,.35);border-radius:10px;padding:10px;margin-bottom:12px;color:#ffd36a;font-size:12px}
 .warning.show{display:block}
-.main-card{
- background:rgba(22,24,33,.96);border-radius:18px;padding:18px;
- border:1px solid rgba(0,255,204,.18);margin-bottom:18px;position:relative;overflow:hidden
-}
+.main-card{background:rgba(22,24,33,.96);border-radius:16px;padding:14px;border:1px solid rgba(0,255,204,.18);margin-bottom:14px;position:relative;overflow:hidden}
 .main-card:before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:var(--gradient)}
-.card-title{color:var(--primary);font-size:17px;font-weight:700;margin-bottom:14px}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
-.field input,.field select{
- width:100%;background:rgba(255,255,255,.04);color:#fff;border:1px solid var(--border);
- border-radius:10px;padding:11px;font-size:13px;outline:none
-}
-.field input:focus,.field select:focus{border-color:var(--primary)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.actions .nav-btn{flex:1;min-width:120px}
-.status{margin-top:12px;color:var(--primary);font-size:12px;line-height:1.6;background:rgba(0,255,204,.06);border:1px solid rgba(0,255,204,.2);border-radius:10px;padding:10px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
-.stat-card{
- background:rgba(22,24,33,.96);border-radius:14px;padding:14px;text-align:center;
- border:1px solid rgba(0,255,204,.12);position:relative;overflow:hidden
-}
+.card-title{color:var(--primary);font-size:15px;font-weight:700;margin-bottom:12px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+.field input,.field select{width:100%;background:rgba(255,255,255,.04);color:#fff;border:1px solid var(--border);border-radius:9px;padding:10px;font-size:13px;outline:none}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.actions .nav-btn{flex:1;min-width:100px;font-size:11px;padding:8px 10px}
+.status{margin-top:10px;color:var(--primary);font-size:11px;line-height:1.5;background:rgba(0,255,204,.06);border:1px solid rgba(0,255,204,.2);border-radius:9px;padding:9px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:rgba(22,24,33,.96);border-radius:12px;padding:12px;text-align:center;border:1px solid rgba(0,255,204,.12);position:relative;overflow:hidden}
 .stat-card:before{content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:var(--gradient)}
-.stat-label{color:var(--muted);font-size:11px;margin-bottom:8px}
-.stat-value{font-size:clamp(15px,3vw,22px);font-weight:800;overflow-wrap:anywhere}
+.stat-label{color:var(--muted);font-size:10px;margin-bottom:6px}
+.stat-value{font-size:clamp(14px,3vw,18px);font-weight:800;overflow-wrap:anywhere}
 .gold{color:var(--gold)}.green{color:var(--success)}.red{color:var(--danger)}.cyan{color:var(--primary)}
-.table-wrap{overflow:auto;border-radius:12px;border:1px solid rgba(45,47,62,.6);max-height:380px;-webkit-overflow-scrolling:touch;background:rgba(12,16,26,.95)}
-table{width:100%;border-collapse:collapse;min-width:560px}
+.table-wrap{overflow:auto;border-radius:10px;border:1px solid rgba(45,47,62,.6);max-height:320px;-webkit-overflow-scrolling:touch;background:rgba(12,16,26,.95)}
+table{width:100%;border-collapse:collapse;min-width:500px}
 thead{background:linear-gradient(90deg,rgba(0,255,204,.12),rgba(157,78,221,.12));position:sticky;top:0;z-index:5}
-th{padding:11px 10px;text-align:left;font-weight:700;font-size:11px;color:var(--primary);text-transform:uppercase;border-bottom:2px solid rgba(0,255,204,.2);white-space:nowrap}
-td{padding:10px;border-bottom:1px solid rgba(45,47,62,.35);font-size:12px}
+th{padding:9px 8px;text-align:left;font-weight:700;font-size:10px;color:var(--primary);text-transform:uppercase;border-bottom:2px solid rgba(0,255,204,.2);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid rgba(45,47,62,.35);font-size:11px}
 a{color:var(--primary);text-decoration:none}
 .positive{color:var(--success);font-weight:700}
 .negative{color:var(--danger);font-weight:700}
 .goldtext{color:var(--gold);font-weight:700}
-.wallet{background:rgba(0,255,204,.1);color:var(--primary);border:1px solid rgba(0,255,204,.3);border-radius:6px;padding:5px 8px;font-family:monospace;font-size:11px;cursor:pointer}
-.pill{background:rgba(157,78,221,.2);color:#c58cf0;border-radius:14px;padding:3px 8px;font-size:10px}
-.empty,.loading{text-align:center;padding:28px 12px;color:var(--muted);font-size:13px}
+.wallet{background:rgba(0,255,204,.1);color:var(--primary);border:1px solid rgba(0,255,204,.3);border-radius:5px;padding:4px 6px;font-family:monospace;font-size:10px;cursor:pointer}
+.pill{background:rgba(157,78,221,.2);color:#c58cf0;border-radius:12px;padding:2px 6px;font-size:9px}
+.empty,.loading{text-align:center;padding:22px 10px;color:var(--muted);font-size:12px}
 .mobile{display:none}
-.mcard{background:rgba(27,30,41,.95);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;margin:8px 0}
-.mrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);font-size:12px}
+.mcard{background:rgba(27,30,41,.95);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px;margin:6px 0}
+.mrow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.08);font-size:11px}
 .mrow span:first-child{color:var(--muted)}
 .mrow span:last-child{text-align:right;overflow-wrap:anywhere}
-.footer{margin-top:20px;padding-top:12px;text-align:center;border-top:1px solid var(--border);font-size:10px;color:#888}
-@media(min-width:900px){
- .filters{grid-template-columns:repeat(4,1fr)}
- .stats{grid-template-columns:repeat(4,1fr)}
-}
-@media(max-width:650px){
- .topbar{flex-direction:column;align-items:stretch}
- .topbar button,.topbar a{width:100%;justify-content:center}
- .filters{grid-template-columns:1fr}
- .desktop{display:none}
- .mobile{display:block}
- .table-wrap{display:none}
-}
+.footer{margin-top:16px;padding-top:10px;text-align:center;border-top:1px solid var(--border);font-size:10px;color:#888}
+@media(min-width:900px){.filters{grid-template-columns:repeat(4,1fr)}.stats{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:650px){.topbar{flex-direction:column;align-items:stretch}.topbar button,.topbar a{width:100%;justify-content:center}.filters{grid-template-columns:1fr}.desktop{display:none}.mobile{display:block}.table-wrap{display:none}}
 </style>
 </head>
 <body>
 <div class="rainbow-border"></div>
 <div class="container">
-
  <div class="topbar">
   <a class="back-btn" href="index.html"><i class="fas fa-arrow-left"></i> Back</a>
-  <button id="connectBtn" class="connect-btn" onclick="connectWallet()"><i class="fas fa-wallet"></i> <span id="btn-text">Connect Wallet</span></button>
+  <button id="connectBtn" class="connect-btn" onclick="connectWallet()"><i class="fas fa-wallet"></i> <span id="btn-text">Connect</span></button>
  </div>
-
- <div id="warning" class="warning">
-  Please switch to Polygon Mainnet (Chain ID 137).
-  <button class="nav-btn" style="margin-left:8px" onclick="switchPolygon()">Switch Network</button>
- </div>
-
- <div class="header">
-  <h1>INCOME REPORT</h1>
-  <p>ICO Bonus (10%) · Team Referral · Lapsed Income</p>
- </div>
+ <div id="warning" class="warning">Switch to Polygon Mainnet. <button class="nav-btn" onclick="switchPolygon()">Switch</button></div>
+ <div class="header"><h1>INCOME REPORT</h1><p>ICO · Referral · Lapsed</p></div>
 
  <div class="main-card">
-  <div class="card-title"><i class="fas fa-filter"></i> Filter Income Data</div>
+  <div class="card-title"><i class="fas fa-filter"></i> Filters</div>
   <div class="filters">
-   <div class="field"><label>Start Date</label><input type="date" id="startDate" onchange="render()"></div>
-   <div class="field"><label>End Date</label><input type="date" id="endDate" onchange="render()"></div>
-   <div class="field">
-    <label>Income Type</label>
+   <div class="field"><label>Start</label><input type="date" id="startDate" onchange="render()"></div>
+   <div class="field"><label>End</label><input type="date" id="endDate" onchange="render()"></div>
+   <div class="field"><label>Type</label>
     <select id="incomeType" onchange="render()">
-     <option value="all">All Types</option>
-     <option value="ico">ICO Bonus (10%)</option>
-     <option value="referral">Team Referral</option>
-     <option value="lapsed">Lapsed Income</option>
+     <option value="all">All</option>
+     <option value="ico">ICO Bonus</option>
+     <option value="referral">Referral</option>
+     <option value="lapsed">Lapsed</option>
     </select>
    </div>
-   <div class="field"><label>Search Wallet</label><input id="searchWallet" oninput="render()" placeholder="0x..."></div>
+   <div class="field"><label>Search</label><input id="searchWallet" oninput="render()" placeholder="0x..."></div>
   </div>
   <div class="actions">
-   <button class="nav-btn" onclick="loadIncomeData(false)"><i class="fas fa-sync-alt"></i> Sync</button>
-   <button class="nav-btn" onclick="setAllTimeAndLoad()"><i class="fas fa-calendar"></i> All Time</button>
+   <button class="nav-btn" onclick="loadIncomeData(false)"><i class="fas fa-sync-alt"></i> Quick Sync</button>
    <button class="nav-btn" onclick="loadIncomeData(true)"><i class="fas fa-bolt"></i> Full Rescan</button>
    <button class="nav-btn" onclick="downloadCSV()"><i class="fas fa-download"></i> CSV</button>
    <button class="nav-btn" onclick="resetFilters()"><i class="fas fa-times"></i> Reset</button>
   </div>
-  <div id="status" class="status">Connect wallet to view income history.</div>
+  <div id="status" class="status">Connect wallet</div>
  </div>
 
  <div class="stats">
-  <div class="stat-card">
-   <div class="stat-label">ICO Bonus (10%)</div>
-   <div id="totalIco" class="stat-value gold">0.000000 SIG6</div>
-  </div>
-  <div class="stat-card">
-   <div class="stat-label">Referral Income</div>
-   <div id="totalReferral" class="stat-value green">0.000000 SIG6</div>
-  </div>
-  <div class="stat-card">
-   <div class="stat-label">Lapsed Income</div>
-   <div id="totalLapsed" class="stat-value red">0.000000 SIG6</div>
-  </div>
-  <div class="stat-card">
-   <div class="stat-label">Total Transactions</div>
-   <div id="totalTx" class="stat-value cyan">0</div>
-  </div>
+  <div class="stat-card"><div class="stat-label">ICO Bonus</div><div id="totalIco" class="stat-value gold">0 SIG6</div></div>
+  <div class="stat-card"><div class="stat-label">Referral</div><div id="totalReferral" class="stat-value green">0 SIG6</div></div>
+  <div class="stat-card"><div class="stat-label">Lapsed</div><div id="totalLapsed" class="stat-value red">0 SIG6</div></div>
+  <div class="stat-card"><div class="stat-label">Txns</div><div id="totalTx" class="stat-value cyan">0</div></div>
  </div>
 
  <div class="main-card">
-  <div class="card-title"><i class="fas fa-crown"></i> ICO Bonus (10%)</div>
-  <div class="table-wrap desktop">
-   <table>
-    <thead><tr><th>#</th><th>Date</th><th>Wallet</th><th>Bonus</th><th>Block</th><th>Tx</th></tr></thead>
-    <tbody id="icoTable"><tr><td colspan="6" class="empty">Connect wallet</td></tr></tbody>
-   </table>
-  </div>
+  <div class="card-title"><i class="fas fa-crown"></i> ICO Bonus</div>
+  <div class="table-wrap desktop"><table><thead><tr><th>#</th><th>Date</th><th>Wallet</th><th>Bonus</th><th>Tx</th></tr></thead><tbody id="icoTable"><tr><td colspan="5" class="empty">Connect</td></tr></tbody></table></div>
   <div id="icoMobile" class="mobile"></div>
  </div>
-
  <div class="main-card">
-  <div class="card-title"><i class="fas fa-users"></i> Team Referral Income</div>
-  <div class="table-wrap desktop">
-   <table>
-    <thead><tr><th>#</th><th>Date</th><th>From</th><th>Level</th><th>Amount</th><th>Block</th><th>Tx</th></tr></thead>
-    <tbody id="refTable"><tr><td colspan="7" class="empty">Connect wallet</td></tr></tbody>
-   </table>
-  </div>
+  <div class="card-title"><i class="fas fa-users"></i> Referral</div>
+  <div class="table-wrap desktop"><table><thead><tr><th>#</th><th>Date</th><th>From</th><th>Lvl</th><th>Amount</th><th>Tx</th></tr></thead><tbody id="refTable"><tr><td colspan="6" class="empty">Connect</td></tr></tbody></table></div>
   <div id="refMobile" class="mobile"></div>
  </div>
-
  <div class="main-card">
-  <div class="card-title"><i class="fas fa-exclamation-triangle"></i> Lapsed Income</div>
-  <div class="table-wrap desktop">
-   <table>
-    <thead><tr><th>#</th><th>Date</th><th>Wallet</th><th>Reason</th><th>Lost</th><th>Block</th><th>Tx</th></tr></thead>
-    <tbody id="lapTable"><tr><td colspan="7" class="empty">Connect wallet</td></tr></tbody>
-   </table>
-  </div>
+  <div class="card-title"><i class="fas fa-exclamation-triangle"></i> Lapsed</div>
+  <div class="table-wrap desktop"><table><thead><tr><th>#</th><th>Date</th><th>Wallet</th><th>Reason</th><th>Lost</th><th>Tx</th></tr></thead><tbody id="lapTable"><tr><td colspan="6" class="empty">Connect</td></tr></tbody></table></div>
   <div id="lapMobile" class="mobile"></div>
  </div>
-
- <div class="footer">Instant cache + light Polygon sync · SIGMA SIX</div>
+ <div class="footer">Ultra-fast cache + light sync · SIGMA SIX</div>
 </div>
 
 <script>
 "use strict";
+const CONTRACT = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
+const DEPLOY = 85000998;
+const CHAIN = 137;
+const IS_MOBILE = /Android|iPhone|iPad|Mobile|Trust|MetaMask/i.test(navigator.userAgent) || innerWidth < 768;
+const CHUNK = IS_MOBILE ? 5000 : 12000;
+const WORKERS = 1;
+const TIMEOUT = IS_MOBILE ? 3500 : 5000;
+const LIMIT = IS_MOBILE ? 60 : 100;
+const QUICK_BLOCKS = 120000;
 
-const CONTRACT_ADDRESS = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
-const DEPLOYMENT_BLOCK = 85000998;
-const POLYGON_CHAIN_ID = 137;
-const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile|Trust|MetaMask/i.test(navigator.userAgent) || window.innerWidth < 768;
-const CHUNK_START = IS_MOBILE ? 8000 : 20000;
-const CHUNK_MIN = 800;
-const SCAN_WORKERS = IS_MOBILE ? 2 : 4;
-const RPC_TIMEOUT = IS_MOBILE ? 4500 : 6000;
-const TABLE_LIMIT = IS_MOBILE ? 80 : 150;
-
-const FAST_RPCS = [
+const RPCS = [
  "https://polygon.drpc.org",
  "https://1rpc.io/matic",
  "https://polygon-rpc.com",
@@ -230,502 +147,291 @@ const ABI = [
  "function SIGMA_DECIMALS() view returns (uint256)"
 ];
 
-let provider = null, contract = null, wallet = null, decimals = 18, busy = false;
-let data = { ico: [], referral: [], lapsed: [] };
-let lastScannedBlock = DEPLOYMENT_BLOCK - 1;
-let lastFilteredRows = { ico: [], referral: [], lapsed: [] };
-const blockCache = new Map();
-let rpcCursor = 0;
+let provider=null, contract=null, wallet=null, decimals=18, busy=false;
+let data={ico:[],referral:[],lapsed:[]};
+let lastBlock=DEPLOY-1;
+let filtered={ico:[],referral:[],lapsed:[]};
+const blockCache=new Map();
+let rpcIdx=0;
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+function to(p,ms=TIMEOUT,l="t"){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(l)),ms))]);}
+function status(s){$("status").textContent=s;}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function short(a){return a&&a.length>12?a.slice(0,6)+"..."+a.slice(-4):a;}
+function amt(v){return Number(ethers.formatUnits(v,decimals)).toFixed(6);}
+function dateL(ts){return new Date(ts*1000).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+function fmt(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function defDates(){const e=new Date(),s=new Date("2026-01-01");$("startDate").value=fmt(s);$("endDate").value=fmt(e);}
+function iStart(s){return Math.floor(new Date(s+"T00:00:00").getTime()/1000);}
+function iEnd(s){let d=new Date(s+"T00:00:00");d.setDate(d.getDate()+1);return Math.floor(d.getTime()/1000);}
+function key(a){return "sig6_inc_v3_"+String(a||"").toLowerCase();}
 
-function withTimeout(p, ms = RPC_TIMEOUT, label = "timeout") {
- return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(label)), ms))]);
+function save(addr,bn,d){
+ if(!addr)return;
+ const ser=a=>a.map(e=>({blockNumber:+e.blockNumber,transactionHash:e.transactionHash,index:+(e.index??0),timestamp:+(e.timestamp||0),args:e.args}));
+ const p=JSON.stringify({lastBlock:+bn,ico:ser(d.ico),referral:ser(d.referral),lapsed:ser(d.lapsed)});
+ try{localStorage.setItem(key(addr),p);}catch(e){}
+ try{sessionStorage.setItem(key(addr),p);}catch(e){}
 }
-
-function setStatus(s) { $("status").textContent = s; }
-function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function short(a) { return a && a.length > 12 ? a.slice(0, 6) + "..." + a.slice(-4) : a; }
-function amount(v) { return Number(ethers.formatUnits(v, decimals)).toFixed(6); }
-function dateLabel(ts) {
- return new Date(ts * 1000).toLocaleString("en-IN", {
-  day: "2-digit", month: "short", year: "numeric",
-  hour: "2-digit", minute: "2-digit"
- });
-}
-function fmtDateInput(d) {
- return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-function defaultDates() {
- const e = new Date(), s = new Date("2026-01-01T00:00:00");
- $("startDate").value = fmtDateInput(s);
- $("endDate").value = fmtDateInput(e);
-}
-function setAllTimeAndLoad() {
- $("startDate").value = "2026-01-01";
- $("endDate").value = fmtDateInput(new Date());
- if (wallet) loadIncomeData(false);
- else setStatus("Start date set. Connect wallet to scan.");
-}
-function inputStart(s) { return Math.floor(new Date(s + "T00:00:00").getTime() / 1000); }
-function inputEnd(s) {
- let d = new Date(s + "T00:00:00");
- d.setDate(d.getDate() + 1);
- return Math.floor(d.getTime() / 1000);
-}
-function cacheKey(addr) { return "sig6_income_v2_" + String(addr || "").toLowerCase(); }
-
-function saveCache(addr, blockNum, evData) {
- if (!addr) return;
- const ser = arr => arr.map(e => ({
-  blockNumber: Number(e.blockNumber),
-  transactionHash: e.transactionHash,
-  index: Number(e.index ?? e.logIndex ?? 0),
-  timestamp: Number(e.timestamp || 0),
-  args: e.args
- }));
- const payload = JSON.stringify({
-  lastBlock: Number(blockNum),
-  ico: ser(evData.ico),
-  referral: ser(evData.referral),
-  lapsed: ser(evData.lapsed)
- });
- try { localStorage.setItem(cacheKey(addr), payload); } catch (e) {}
- try { sessionStorage.setItem(cacheKey(addr), payload); } catch (e) {}
-}
-
-function loadCache(addr) {
- if (!addr) return null;
- const raws = [
-  (() => { try { return sessionStorage.getItem(cacheKey(addr)); } catch (e) { return null; } })(),
-  (() => { try { return localStorage.getItem(cacheKey(addr)); } catch (e) { return null; } })()
- ];
- for (const raw of raws) {
-  if (!raw) continue;
-  try {
-   const p = JSON.parse(raw);
-   if (p && Array.isArray(p.ico) && Array.isArray(p.referral) && Array.isArray(p.lapsed)) {
-    return {
-     lastBlock: Number(p.lastBlock) || (DEPLOYMENT_BLOCK - 1),
-     ico: p.ico, referral: p.referral, lapsed: p.lapsed
-    };
-   }
-  } catch (e) {}
+function load(addr){
+ if(!addr)return null;
+ for(const raw of [(()=>{try{return sessionStorage.getItem(key(addr));}catch(e){return null;}})(),(()=>{try{return localStorage.getItem(key(addr));}catch(e){return null;}})()]){
+  if(!raw)continue;
+  try{const p=JSON.parse(raw);if(p&&Array.isArray(p.ico))return{lastBlock:+p.lastBlock||DEPLOY-1,ico:p.ico,referral:p.referral,lapsed:p.lapsed};}catch(e){}
  }
  return null;
 }
 
-function getReadProviders() {
- const list = FAST_RPCS.map(url => new ethers.JsonRpcProvider(url, POLYGON_CHAIN_ID, { staticNetwork: true }));
- if (provider) list.unshift(provider);
+function providers(){
+ const list=RPCS.map(u=>new ethers.JsonRpcProvider(u,CHAIN,{staticNetwork:true}));
+ if(provider)list.unshift(provider);
  return list;
 }
-
-async function getFastBlockNumber() {
- const providers = getReadProviders();
- return await Promise.any(providers.map(p => withTimeout(p.getBlockNumber(), 2500, "block")));
+async function latestBlock(){
+ return Promise.any(providers().map(p=>to(p.getBlockNumber(),2200,"b")));
 }
-
-async function getBlock(n) {
- n = Number(n);
- if (!blockCache.has(n)) {
-  const providers = getReadProviders();
-  blockCache.set(n, Promise.any(providers.map(p =>
-   withTimeout(p.getBlock(n), 3000, "getBlock").then(b => {
-    if (!b || !b.timestamp) throw Error("Block " + n);
-    return { number: n, timestamp: Number(b.timestamp) };
-   })
-  )));
+async function getBlk(n){
+ n=+n;
+ if(!blockCache.has(n)){
+  blockCache.set(n,Promise.any(providers().map(p=>to(p.getBlock(n),2500,"gb").then(b=>{
+   if(!b||!b.timestamp)throw Error("x");
+   return{number:n,timestamp:+b.timestamp};
+  }))));
  }
  return blockCache.get(n);
 }
 
-async function checkNetwork() {
- const n = await provider.getNetwork();
- if (Number(n.chainId) !== POLYGON_CHAIN_ID) {
-  $("warning").classList.add("show");
-  throw Error("Wrong network. Switch to Polygon Mainnet.");
- }
+async function checkNet(){
+ const n=await provider.getNetwork();
+ if(+n.chainId!==CHAIN){$("warning").classList.add("show");throw Error("Wrong network");}
  $("warning").classList.remove("show");
 }
+async function switchPolygon(){
+ try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x89"}]});}
+ catch(e){if(e.code===4902)await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x89",chainName:"Polygon",nativeCurrency:{name:"POL",symbol:"POL",decimals:18},rpcUrls:RPCS,blockExplorerUrls:["https://polygonscan.com"]}]});else status(e.message);}
+}
 
-async function switchPolygon() {
- try {
-  await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
- } catch (e) {
-  if (e.code === 4902) {
-   await window.ethereum.request({
-    method: "wallet_addEthereumChain",
-    params: [{
-     chainId: "0x89", chainName: "Polygon Mainnet",
-     nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
-     rpcUrls: FAST_RPCS, blockExplorerUrls: ["https://polygonscan.com"]
-    }]
-   });
-  } else setStatus(e.message);
+async function readDec(){
+ for(const p of providers()){
+  const c=new ethers.Contract(CONTRACT,ABI,p);
+  try{let d=+await to(c.decimals(),1800);if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return;}}catch(e){}
+  try{let d=+await to(c.SIGMA_DECIMALS(),1800);if(Number.isInteger(d)&&d>=0&&d<=36){decimals=d;return;}}catch(e){}
  }
 }
 
-async function readDecimals() {
- const providers = getReadProviders();
- for (const p of providers) {
-  const c = new ethers.Contract(CONTRACT_ADDRESS, ABI, p);
-  try {
-   let d = Number(await withTimeout(c.decimals(), 2000));
-   if (Number.isInteger(d) && d >= 0 && d <= 36) { decimals = d; return; }
-  } catch (e) {}
-  try {
-   let d = Number(await withTimeout(c.SIGMA_DECIMALS(), 2000));
-   if (Number.isInteger(d) && d >= 0 && d <= 36) { decimals = d; return; }
-  } catch (e) {}
- }
-}
-
-async function connectWallet() {
- try {
-  if (!window.ethereum) throw Error("Open in Trust Wallet or MetaMask");
-  provider = new ethers.BrowserProvider(window.ethereum);
-  const ac = await withTimeout(provider.send("eth_requestAccounts", []), 8000);
-  if (!ac.length) throw Error("No account");
-  wallet = ethers.getAddress(ac[0]);
-  await checkNetwork();
-  contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
-  $("btn-text").textContent = short(wallet);
+async function connectWallet(){
+ try{
+  if(!window.ethereum)throw Error("Open in Trust Wallet");
+  provider=new ethers.BrowserProvider(window.ethereum);
+  const ac=await to(provider.send("eth_requestAccounts",[]),7000);
+  if(!ac.length)throw Error("No account");
+  wallet=ethers.getAddress(ac[0]);
+  await checkNet();
+  contract=new ethers.Contract(CONTRACT,ABI,provider);
+  $("btn-text").textContent=short(wallet);
   $("connectBtn").classList.add("connected");
+  const c=load(wallet);
+  if(c){lastBlock=c.lastBlock;data={ico:c.ico,referral:c.referral,lapsed:c.lapsed};render();status("Cache ready. Quick Sync for new blocks...");}
+  await Promise.all([readDec(),loadIncomeData(false)]);
+ }catch(e){status("Error: "+(e.shortMessage||e.message));}
+}
 
-  const cached = loadCache(wallet);
-  if (cached) {
-   lastScannedBlock = cached.lastBlock;
-   data = { ico: cached.ico, referral: cached.referral, lapsed: cached.lapsed };
-   render();
-   setStatus("Cache loaded. Syncing new blocks...");
-  }
-  await Promise.all([readDecimals(), loadIncomeData(false)]);
- } catch (e) {
-  console.error(e);
-  setStatus("Wallet error: " + (e.shortMessage || e.message));
+function norm(ev){
+ const a=ev.args||{};
+ return{blockNumber:+ev.blockNumber,transactionHash:ev.transactionHash,index:+(ev.index??ev.logIndex??0),timestamp:+(ev.timestamp||0),
+  args:{user:a.user?String(a.user):undefined,from:a.from?String(a.from):undefined,to:a.to?String(a.to):undefined,
+   level:a.level!==undefined?String(a.level):undefined,reason:a.reason!==undefined?String(a.reason):undefined,amount:a.amount!==undefined?String(a.amount):"0"}};
+}
+
+async function qFilter(filter,from,to){
+ const ps=providers();
+ let last=null;
+ for(let i=0;i<ps.length;i++){
+  const p=ps[(rpcIdx+i)%ps.length];
+  try{const ct=new ethers.Contract(CONTRACT,ABI,p);return await to(ct.queryFilter(filter,from,to),TIMEOUT,"qf");}
+  catch(e){last=e;}
  }
+ throw last||Error("RPC fail");
 }
 
-function normalizeEvent(ev) {
- const raw = ev.args || {};
- return {
-  blockNumber: Number(ev.blockNumber),
-  transactionHash: ev.transactionHash,
-  index: Number(ev.index ?? ev.logIndex ?? 0),
-  timestamp: Number(ev.timestamp || 0),
-  args: {
-   user: raw.user ? String(raw.user) : undefined,
-   from: raw.from ? String(raw.from) : undefined,
-   to: raw.to ? String(raw.to) : undefined,
-   level: raw.level !== undefined ? String(raw.level) : undefined,
-   reason: raw.reason !== undefined ? String(raw.reason) : undefined,
-   amount: raw.amount !== undefined ? String(raw.amount) : "0"
-  }
- };
-}
+async function scanRange(filter,from,to,label){
+ if(from>to)return[];
+ const ranges=[];
+ for(let c=from;c<=to;c+=CHUNK)ranges.push({s:c,e:Math.min(to,c+CHUNK-1)});
+ let next=0,done=0,err=null,res=[];
+ const total=to-from+1;
 
-async function queryLogsWithFallback(filter, from, to) {
- const providers = getReadProviders();
- let lastErr = null;
- for (let i = 0; i < providers.length; i++) {
-  const p = providers[(rpcCursor + i) % providers.length];
-  try {
-   const ct = new ethers.Contract(CONTRACT_ADDRESS, ABI, p);
-   return await withTimeout(ct.queryFilter(filter, from, to), RPC_TIMEOUT, "queryFilter");
-  } catch (err) { lastErr = err; }
- }
- throw lastErr || Error("RPC failed");
-}
-
-async function queryRangeParallel(filter, from, to, label) {
- if (from > to) return [];
- const ranges = [];
- for (let cur = from; cur <= to; cur += CHUNK_START) {
-  ranges.push({ start: cur, end: Math.min(to, cur + CHUNK_START - 1) });
- }
- let nextIdx = 0, doneBlocks = 0, errFatal = null;
- const total = to - from + 1;
- const results = [];
-
- async function fetchAdaptive(rStart, rEnd) {
-  const q = [];
-  let c = rStart, step = rEnd - rStart + 1;
-  while (c <= rEnd) {
-   const e = Math.min(rEnd, c + step - 1);
-   try {
-    const logs = await queryLogsWithFallback(filter, c, e);
-    q.push(...logs.map(normalizeEvent));
-    c = e + 1;
-   } catch (err) {
-    if (step <= CHUNK_MIN) throw Error(`${label} at ${c}-${e}: ${err.shortMessage || err.message}`);
-    step = Math.max(CHUNK_MIN, Math.floor(step / 2));
-   }
-  }
-  return q;
- }
-
- async function worker() {
-  while (!errFatal) {
-   const idx = nextIdx++;
-   if (idx >= ranges.length) return;
-   const r = ranges[idx];
-   try {
-    const evs = await fetchAdaptive(r.start, r.end);
-    results.push(...evs);
-    doneBlocks += (r.end - r.start + 1);
-    const pct = Math.min(100, Math.round((doneBlocks / total) * 100));
-    setStatus(`${label}: ${pct}% · ${results.length} found`);
-   } catch (e) { errFatal = e; return; }
-  }
- }
-
- await Promise.all(Array.from({ length: Math.min(SCAN_WORKERS, ranges.length) }, () => worker()));
- if (errFatal) throw errFatal;
- return results;
-}
-
-async function addDates(events) {
- const nums = [...new Set(events.filter(e => !e.timestamp).map(e => Number(e.blockNumber)))];
- let i = 0;
- const CONC = IS_MOBILE ? 3 : 6;
- await Promise.all(Array.from({ length: Math.min(CONC, nums.length) }, async () => {
-  while (i < nums.length) {
-   const n = nums[i++];
-   await getBlock(n);
-  }
- }));
- for (const ev of events) {
-  if (!ev.timestamp) ev.timestamp = (await getBlock(ev.blockNumber)).timestamp;
- }
-}
-
-function mergeUnique(oldArr, newArr) {
- const map = new Map();
- for (const item of [...oldArr, ...newArr]) {
-  const key = `${item.transactionHash}:${item.index}:${item.args.amount}:${item.args.level || ""}`;
-  map.set(key, item);
- }
- return [...map.values()];
-}
-
-async function loadIncomeData(forceFull = false) {
- if (busy) return;
- if (!wallet || !contract) { setStatus("Connect wallet first."); return; }
- busy = true;
-
- if (!loadCache(wallet) || forceFull) {
-  ["icoTable", "refTable", "lapTable"].forEach((id, i) => {
-   $(id).innerHTML = `<tr><td colspan="${[6, 7, 7][i]}" class="loading"><i class="fas fa-spinner fa-spin"></i> Scanning...</td></tr>`;
-  });
- }
-
- try {
-  await checkNetwork();
-  const latest = await getFastBlockNumber();
-  if (latest < DEPLOYMENT_BLOCK) {
-   data = { ico: [], referral: [], lapsed: [] };
-   render();
-   setStatus("Block earlier than deployment.");
-   return;
-  }
-
-  const cached = !forceFull ? loadCache(wallet) : null;
-  const base = cached
-   ? { ico: cached.ico, referral: cached.referral, lapsed: cached.lapsed }
-   : { ico: [], referral: [], lapsed: [] };
-
-  const scanFrom = (!forceFull && cached && cached.lastBlock >= DEPLOYMENT_BLOCK)
-   ? Math.min(cached.lastBlock + 1, latest)
-   : DEPLOYMENT_BLOCK;
-
-  if (scanFrom <= latest) {
-   setStatus(`Scanning ${scanFrom.toLocaleString()} → ${latest.toLocaleString()}...`);
-   const [newIco, newRef, newLap] = await Promise.all([
-    queryRangeParallel(contract.filters.ICO(wallet), scanFrom, latest, "ICO"),
-    queryRangeParallel(contract.filters.TeamReferral(null, wallet), scanFrom, latest, "Referral"),
-    queryRangeParallel(contract.filters.IncomeLapsed(wallet), scanFrom, latest, "Lapsed")
-   ]);
-   data = {
-    ico: mergeUnique(base.ico, newIco),
-    referral: mergeUnique(base.referral, newRef),
-    lapsed: mergeUnique(base.lapsed, newLap)
-   };
-  } else {
-   data = base;
-  }
-
-  const all = [...data.ico, ...data.referral, ...data.lapsed];
-  const missing = all.filter(e => !e.timestamp);
-  if (missing.length) {
-   setStatus(`Timestamps ${missing.length} events...`);
-   await addDates(missing);
-  }
-
-  lastScannedBlock = latest;
-  saveCache(wallet, latest, data);
-  render();
-  setStatus(`Ready · Block #${latest.toLocaleString()} · ICO ${data.ico.length} · Ref ${data.referral.length} · Lapsed ${data.lapsed.length}`);
- } catch (e) {
-  console.error(e);
-  setStatus("Error: " + (e.shortMessage || e.message));
-  $("icoTable").innerHTML = `<tr><td colspan="6" class="empty">${esc(e.message)}</td></tr>`;
-  $("refTable").innerHTML = `<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`;
-  $("lapTable").innerHTML = `<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`;
- } finally {
-  busy = false;
- }
-}
-
-function tx(hash) {
- return `<a href="https://polygonscan.com/tx/${hash}" target="_blank" rel="noopener">Tx ↗</a>`;
-}
-function block(n) {
- return `<a href="https://polygonscan.com/block/${n}" target="_blank" rel="noopener">${Number(n).toLocaleString("en-IN")}</a>`;
-}
-function walletBtn(a) {
- return `<button class="wallet" onclick="copyWallet('${a}')">${short(a)}</button>`;
-}
-function mobileCard(title, rows) {
- return `<div class="mcard"><b>${title}</b>${rows.map(([k, v]) => `<div class="mrow"><span>${k}</span><span>${v}</span></div>`).join("")}</div>`;
-}
-
-function renderTable(kind, events) {
- const sorted = [...events].sort((a, b) => b.timestamp - a.timestamp);
- const table = $(kind + "Table");
- const mob = $(kind + "Mobile");
- const limit = TABLE_LIMIT;
- const slice = sorted.slice(0, limit);
-
- if (!slice.length) {
-  table.innerHTML = `<tr><td colspan="${kind === "ico" ? 6 : 7}" class="empty">No matching events</td></tr>`;
-  mob.innerHTML = '<div class="empty">No matching events</div>';
-  return;
- }
-
- let rows = [], cards = [];
- slice.forEach((e, i) => {
-  const dt = dateLabel(e.timestamp);
-  const a = e.args;
-  if (kind === "ico") {
-   rows.push(`<tr><td>${i + 1}</td><td>${dt}</td><td>${walletBtn(a.user)}</td><td class="goldtext">+${amount(a.amount)}</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);
-   cards.push(mobileCard("ICO #" + (i + 1), [["Date", dt], ["Wallet", short(a.user)], ["Bonus", "+" + amount(a.amount)], ["Block", block(e.blockNumber)], ["Tx", tx(e.transactionHash)]]));
-  } else if (kind === "ref") {
-   rows.push(`<tr><td>${i + 1}</td><td>${dt}</td><td>${walletBtn(a.from)}</td><td><span class="pill">L${a.level}</span></td><td class="positive">${amount(a.amount)}</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);
-   cards.push(mobileCard("Referral #" + (i + 1), [["Date", dt], ["From", short(a.from)], ["Level", String(a.level)], ["Amount", amount(a.amount)], ["Block", block(e.blockNumber)], ["Tx", tx(e.transactionHash)]]));
-  } else {
-   rows.push(`<tr><td>${i + 1}</td><td>${dt}</td><td>${walletBtn(a.user)}</td><td>${esc(a.reason)}</td><td class="negative">${amount(a.amount)}</td><td>${block(e.blockNumber)}</td><td>${tx(e.transactionHash)}</td></tr>`);
-   cards.push(mobileCard("Lapsed #" + (i + 1), [["Date", dt], ["Wallet", short(a.user)], ["Reason", esc(a.reason)], ["Lost", amount(a.amount)], ["Block", block(e.blockNumber)], ["Tx", tx(e.transactionHash)]]));
-  }
- });
-
- if (sorted.length > limit) {
-  rows.push(`<tr><td colspan="${kind === "ico" ? 6 : 7}" style="text-align:center;color:#888;padding:10px">Showing latest ${limit} of ${sorted.length}</td></tr>`);
- }
-
- table.innerHTML = rows.join("");
- mob.innerHTML = cards.join("");
-}
-
-function inSelectedDates(ev) {
- const sVal = $("startDate").value, eVal = $("endDate").value;
- const st = sVal ? inputStart(sVal) : -Infinity;
- const et = eVal ? inputEnd(eVal) : Infinity;
- const ts = Number(ev.timestamp || 0);
- return ts >= st && ts < et;
-}
-
-function render() {
- const type = $("incomeType").value;
- const search = $("searchWallet").value.trim().toLowerCase();
- const filter = (arr, fields) => arr.filter(e => {
-  if (!inSelectedDates(e)) return false;
-  if (!search) return true;
-  return fields.some(f => String(e.args[f] || "").toLowerCase().includes(search));
- });
-
- let ico = filter(data.ico, ["user"]);
- let ref = filter(data.referral, ["from", "to"]);
- let lap = filter(data.lapsed, ["user"]);
-
- if (type === "ico") { ref = []; lap = []; }
- if (type === "referral") { ico = []; lap = []; }
- if (type === "lapsed") { ico = []; ref = []; }
-
- lastFilteredRows = { ico, referral: ref, lapsed: lap };
- renderTable("ico", ico);
- renderTable("ref", ref);
- renderTable("lap", lap);
-
- const sum = arr => arr.reduce((n, e) => n + Number(ethers.formatUnits(e.args.amount, decimals)), 0);
- $("totalIco").textContent = sum(ico).toFixed(6) + " SIG6";
- $("totalReferral").textContent = sum(ref).toFixed(6) + " SIG6";
- $("totalLapsed").textContent = sum(lap).toFixed(6) + " SIG6";
- $("totalTx").textContent = ico.length + ref.length + lap.length;
-}
-
-function downloadCSV() {
- const rows = [["Type", "Date", "Wallet/From", "Level/Reason", "Amount", "Block", "Tx Hash"]];
- [...lastFilteredRows.ico].sort((a, b) => b.timestamp - a.timestamp).forEach(e => {
-  rows.push(["ICO Bonus", dateLabel(e.timestamp), e.args.user || "", "—", "+" + amount(e.args.amount), e.blockNumber, e.transactionHash]);
- });
- [...lastFilteredRows.referral].sort((a, b) => b.timestamp - a.timestamp).forEach(e => {
-  rows.push(["Team Referral", dateLabel(e.timestamp), e.args.from || "", "Level " + (e.args.level || ""), amount(e.args.amount), e.blockNumber, e.transactionHash]);
- });
- [...lastFilteredRows.lapsed].sort((a, b) => b.timestamp - a.timestamp).forEach(e => {
-  rows.push(["Lapsed", dateLabel(e.timestamp), e.args.user || "", e.args.reason || "", "-" + amount(e.args.amount), e.blockNumber, e.transactionHash]);
- });
- if (rows.length === 1) { setStatus("No rows to export"); return; }
- const csv = rows.map(r => r.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\n");
- const a = document.createElement("a");
- a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
- a.download = "Sigma_Six_Income_Report.csv";
- document.body.appendChild(a); a.click(); a.remove();
-}
-
-function resetFilters() {
- defaultDates();
- $("incomeType").value = "all";
- $("searchWallet").value = "";
- render();
-}
-
-async function copyWallet(a) {
- try {
-  await navigator.clipboard.writeText(a);
-  setStatus("Address copied");
- } catch (e) {
-  prompt("Copy address", a);
- }
-}
-
-window.addEventListener("load", async () => {
- defaultDates();
- if (window.ethereum) {
-  try {
-   provider = new ethers.BrowserProvider(window.ethereum);
-   const ac = await withTimeout(provider.send("eth_accounts", []), 2000);
-   if (ac.length) {
-    wallet = ethers.getAddress(ac[0]);
-    await checkNetwork();
-    contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
-    $("btn-text").textContent = short(wallet);
-    $("connectBtn").classList.add("connected");
-    const cached = loadCache(wallet);
-    if (cached) {
-     lastScannedBlock = cached.lastBlock;
-     data = { ico: cached.ico, referral: cached.referral, lapsed: cached.lapsed };
-     render();
-     setStatus("Cache loaded. Checking new blocks...");
+ async function work(){
+  while(!err){
+   const i=next++;if(i>=ranges.length)return;
+   const r=ranges[i];
+   let c=r.s,step=r.e-r.s+1;
+   while(c<=r.e){
+    const e=Math.min(r.e,c+step-1);
+    try{
+     const logs=await qFilter(filter,c,e);
+     res.push(...logs.map(norm));
+     c=e+1;done+=(e-c+step);
+    }catch(ex){
+     if(step<=1000){done+=(e-c+1);c=e+1;}
+     else step=Math.max(1000,Math.floor(step/2));
     }
-    setTimeout(() => Promise.all([readDecimals(), loadIncomeData(false)]), 250);
    }
-   window.ethereum.on("accountsChanged", () => location.reload());
-   window.ethereum.on("chainChanged", () => location.reload());
-  } catch (e) {
-   console.warn(e);
-   setStatus("Click Connect Wallet");
+   status(`${label} ${Math.min(100,Math.round(done/total*100))}% · ${res.length}`);
   }
+ }
+ await Promise.all(Array.from({length:Math.min(WORKERS,ranges.length)},()=>work()));
+ if(err)throw err;
+ return res;
+}
+
+async function addTs(evs){
+ const nums=[...new Set(evs.filter(e=>!e.timestamp).map(e=>+e.blockNumber))];
+ let i=0;
+ await Promise.all(Array.from({length:Math.min(IS_MOBILE?2:4,nums.length)},async()=>{
+  while(i<nums.length){const n=nums[i++];await getBlk(n);}
+ }));
+ for(const e of evs)if(!e.timestamp)e.timestamp=(await getBlk(e.blockNumber)).timestamp;
+}
+
+function merge(a,b){
+ const m=new Map();
+ for(const x of[...a,...b])m.set(`${x.transactionHash}:${x.index}:${x.args.amount}:${x.args.level||""}`,x);
+ return[...m.values()];
+}
+
+async function loadIncomeData(full=false){
+ if(busy)return;
+ if(!wallet||!contract){status("Connect first");return;}
+ busy=true;
+ try{
+  await checkNet();
+  const latest=await latestBlock();
+  if(latest<DEPLOY){data={ico:[],referral:[],lapsed:[]};render();status("Too early");return;}
+
+  const cached=!full?load(wallet):null;
+  const base=cached?{ico:cached.ico,referral:cached.referral,lapsed:cached.lapsed}:{ico:[],referral:[],lapsed:[]};
+
+  let from;
+  if(full){
+   from=DEPLOY;
+   status("Full rescan (slow on mobile)...");
+  }else if(cached&&cached.lastBlock>=DEPLOY){
+   from=Math.min(cached.lastBlock+1,latest);
+  }else{
+   from=Math.max(DEPLOY, latest-QUICK_BLOCKS);
+   status("Quick scan (recent blocks). Use Full Rescan for complete history.");
+  }
+
+  if(from<=latest){
+   status(`Scanning ${from.toLocaleString()} → ${latest.toLocaleString()}...`);
+   const [ni,nr,nl]=await Promise.all([
+    scanRange(contract.filters.ICO(wallet),from,latest,"ICO"),
+    scanRange(contract.filters.TeamReferral(null,wallet),from,latest,"Ref"),
+    scanRange(contract.filters.IncomeLapsed(wallet),from,latest,"Lap")
+   ]);
+   data={ico:merge(base.ico,ni),referral:merge(base.referral,nr),lapsed:merge(base.lapsed,nl)};
+  }else data=base;
+
+  const miss=[...data.ico,...data.referral,...data.lapsed].filter(e=>!e.timestamp);
+  if(miss.length){status(`Timestamps ${miss.length}...`);await addTs(miss);}
+
+  lastBlock=latest;
+  save(wallet,latest,data);
+  render();
+  status(`Ready · #${latest.toLocaleString()} · ICO ${data.ico.length} · Ref ${data.referral.length} · Lap ${data.lapsed.length}`);
+ }catch(e){
+  console.error(e);
+  status("Error: "+(e.shortMessage||e.message));
+ }finally{busy=false;}
+}
+
+function tx(h){return`<a href="https://polygonscan.com/tx/${h}" target="_blank">Tx</a>`;}
+function wbtn(a){return`<button class="wallet" onclick="copy('${a}')">${short(a)}</button>`;}
+function card(t,rows){return`<div class="mcard"><b>${t}</b>${rows.map(([k,v])=>`<div class="mrow"><span>${k}</span><span>${v}</span></div>`).join("")}</div>`;}
+
+function renderTable(kind,evs){
+ const sorted=[...evs].sort((a,b)=>b.timestamp-a.timestamp);
+ const table=$(kind+"Table"),mob=$(kind+"Mobile");
+ const slice=sorted.slice(0,LIMIT);
+ if(!slice.length){table.innerHTML=`<tr><td colspan="6" class="empty">No data</td></tr>`;mob.innerHTML='<div class="empty">No data</div>';return;}
+ let rows=[],cards=[];
+ slice.forEach((e,i)=>{
+  const d=dateL(e.timestamp),a=e.args;
+  if(kind==="ico"){
+   rows.push(`<tr><td>${i+1}</td><td>${d}</td><td>${wbtn(a.user)}</td><td class="goldtext">+${amt(a.amount)}</td><td>${tx(e.transactionHash)}</td></tr>`);
+   cards.push(card("ICO #"+(i+1),[["Date",d],["Wallet",short(a.user)],["Bonus","+"+amt(a.amount)],["Tx",tx(e.transactionHash)]]));
+  }else if(kind==="ref"){
+   rows.push(`<tr><td>${i+1}</td><td>${d}</td><td>${wbtn(a.from)}</td><td><span class="pill">L${a.level}</span></td><td class="positive">${amt(a.amount)}</td><td>${tx(e.transactionHash)}</td></tr>`);
+   cards.push(card("Ref #"+(i+1),[["Date",d],["From",short(a.from)],["Lvl",a.level],["Amt",amt(a.amount)],["Tx",tx(e.transactionHash)]]));
+  }else{
+   rows.push(`<tr><td>${i+1}</td><td>${d}</td><td>${wbtn(a.user)}</td><td>${esc(a.reason)}</td><td class="negative">${amt(a.amount)}</td><td>${tx(e.transactionHash)}</td></tr>`);
+   cards.push(card("Lap #"+(i+1),[["Date",d],["Wallet",short(a.user)],["Reason",esc(a.reason)],["Lost",amt(a.amount)],["Tx",tx(e.transactionHash)]]));
+  }
+ });
+ if(sorted.length>LIMIT)rows.push(`<tr><td colspan="6" style="text-align:center;color:#888;padding:8px">Latest ${LIMIT} of ${sorted.length}</td></tr>`);
+ table.innerHTML=rows.join("");mob.innerHTML=cards.join("");
+}
+
+function inDate(e){
+ const s=$("startDate").value,en=$("endDate").value;
+ const st=s?iStart(s):-Infinity,et=en?iEnd(en):Infinity;
+ return +(e.timestamp||0)>=st&&+(e.timestamp||0)<et;
+}
+
+function render(){
+ const type=$("incomeType").value,q=$("searchWallet").value.trim().toLowerCase();
+ const f=(arr,fs)=>arr.filter(e=>{
+  if(!inDate(e))return false;
+  if(!q)return true;
+  return fs.some(k=>String(e.args[k]||"").toLowerCase().includes(q));
+ });
+ let ico=f(data.ico,["user"]),ref=f(data.referral,["from","to"]),lap=f(data.lapsed,["user"]);
+ if(type==="ico"){ref=[];lap=[];}
+ if(type==="referral"){ico=[];lap=[];}
+ if(type==="lapsed"){ico=[];ref=[];}
+ filtered={ico,referral:ref,lapsed:lap};
+ renderTable("ico",ico);renderTable("ref",ref);renderTable("lap",lap);
+ const sum=a=>a.reduce((n,e)=>n+Number(ethers.formatUnits(e.args.amount,decimals)),0);
+ $("totalIco").textContent=sum(ico).toFixed(4)+" SIG6";
+ $("totalReferral").textContent=sum(ref).toFixed(4)+" SIG6";
+ $("totalLapsed").textContent=sum(lap).toFixed(4)+" SIG6";
+ $("totalTx").textContent=ico.length+ref.length+lap.length;
+}
+
+function downloadCSV(){
+ const rows=[["Type","Date","Wallet","Level/Reason","Amount","Tx"]];
+ filtered.ico.forEach(e=>rows.push(["ICO",dateL(e.timestamp),e.args.user||"","",amt(e.args.amount),e.transactionHash]));
+ filtered.referral.forEach(e=>rows.push(["Ref",dateL(e.timestamp),e.args.from||"","L"+e.args.level,amt(e.args.amount),e.transactionHash]));
+ filtered.lapsed.forEach(e=>rows.push(["Lapsed",dateL(e.timestamp),e.args.user||"",e.args.reason||"",amt(e.args.amount),e.transactionHash]));
+ if(rows.length===1){status("No data");return;}
+ const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="income.csv";
+ document.body.appendChild(a);a.click();a.remove();
+}
+function resetFilters(){defDates();$("incomeType").value="all";$("searchWallet").value="";render();}
+async function copy(a){try{await navigator.clipboard.writeText(a);status("Copied");}catch(e){prompt("Copy",a);}}
+
+window.addEventListener("load",async()=>{
+ defDates();
+ if(window.ethereum){
+  try{
+   provider=new ethers.BrowserProvider(window.ethereum);
+   const ac=await to(provider.send("eth_accounts",[]),1500);
+   if(ac.length){
+    wallet=ethers.getAddress(ac[0]);
+    await checkNet();
+    contract=new ethers.Contract(CONTRACT,ABI,provider);
+    $("btn-text").textContent=short(wallet);
+    $("connectBtn").classList.add("connected");
+    const c=load(wallet);
+    if(c){lastBlock=c.lastBlock;data={ico:c.ico,referral:c.referral,lapsed:c.lapsed};render();status("Cache loaded");}
+    setTimeout(()=>Promise.all([readDec(),loadIncomeData(false)]),200);
+   }
+   window.ethereum.on("accountsChanged",()=>location.reload());
+   window.ethereum.on("chainChanged",()=>location.reload());
+  }catch(e){status("Connect wallet");}
  }
 });
 </script>
