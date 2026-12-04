@@ -106,6 +106,7 @@
       font-size: 13px; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
       background: var(--surface-2); border: 1px solid var(--border); display: none;
     }
+    .status a { color: var(--gold-bright); font-weight: 700; text-decoration: underline; }
     ul { padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: #e8e2d2; }
     li strong { color: var(--gold-bright); }
   </style>
@@ -164,7 +165,7 @@
     <!-- LOCK CARDS ROW: Daily Lock Card + Monthly Lock Card -->
     <div class="grid-2">
 
-      <!-- 1A. Daily Lock Card (1X Reward / 2X Total Cap) -->
+      <!-- 1A. Daily Lock Card -->
       <div class="card">
         <span class="badge">LOCK CARD • DAILY (1X REWARD / 2X TOTAL)</span>
         <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Daily Lock SIGMA</h3>
@@ -188,7 +189,7 @@
         </div>
       </div>
 
-      <!-- 1B. Monthly Lock Card (2.5X Reward / 3.5X Total Cap) -->
+      <!-- 1B. Monthly Lock Card -->
       <div class="card">
         <span class="badge">LOCK CARD • MONTHLY (2.5X REWARD / 3.5X TOTAL)</span>
         <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Monthly Lock SIGMA</h3>
@@ -240,7 +241,7 @@
         </div>
       </div>
 
-      <!-- 2B. Monthly Receive Reward Card (2.5X Cap) -->
+      <!-- 2B. Monthly Receive Reward Card -->
       <div class="card">
         <span class="badge">REWARD CARD • MONTHLY (2.5X CAP)</span>
         <h3 style="margin-bottom: 4px; color: var(--gold-bright);">Monthly Receive Reward</h3>
@@ -286,6 +287,7 @@
     const SIGMA_TOKEN_ADDRESS = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
     const POLYGON_CHAIN_ID = "0x89"; // 137
     const MIN_CLAIM_USDT = 10;
+    const NO_BALANCE_MSG = "Try after some time";
 
     const ERC20_ABI = [
       "function balanceOf(address account) view returns (uint256)",
@@ -317,6 +319,7 @@
     let sigmaPriceUsdt = null;
     let rateSourceText = "Waiting...";
 
+    let walletSigmaNum = 0;
     let dailyLockedNum = 0;
     let monthlyLockedNum = 0;
     let dailyPendingSigma = 0;
@@ -329,6 +332,12 @@
       statusEl.style.display = "block";
       statusEl.style.color = isError ? "#fca5a5" : "#86efac";
       statusEl.textContent = msg;
+    }
+
+    function showTxStatus(prefixMsg, txHash) {
+      statusEl.style.display = "block";
+      statusEl.style.color = "#86efac";
+      statusEl.innerHTML = `${prefixMsg} — <a href="https://polygonscan.com/tx/${txHash}" target="_blank" rel="noopener noreferrer">Polygonscan पर देखें ↗</a>`;
     }
 
     function isStakingDeployed() {
@@ -458,7 +467,6 @@
     }
 
     function updateSingleClaimCard({
-      mode,
       pendingSigma,
       checkedFlag,
       radioName,
@@ -501,7 +509,6 @@
       });
 
       updateSingleClaimCard({
-        mode: "DAILY",
         pendingSigma: dailyPendingSigma,
         checkedFlag: dailyChecked,
         radioName: "dailyClaimAsset",
@@ -512,7 +519,6 @@
       });
 
       updateSingleClaimCard({
-        mode: "MONTHLY",
         pendingSigma: monthlyPendingSigma,
         checkedFlag: monthlyChecked,
         radioName: "monthlyClaimAsset",
@@ -533,12 +539,34 @@
       }
     }
 
-    async function runLockFlow(inputId, isMonthly) {
+    async function runApproveFlow(inputId) {
+      const amtNum = parseFloat(document.getElementById(inputId).value) || 0;
+      if (walletSigmaNum <= 0 || amtNum > walletSigmaNum) {
+        showStatus(NO_BALANCE_MSG, true);
+        return;
+      }
       if (!isStakingDeployed()) {
         showStatus("पहले Staking Contract Deploy करके उसका Address कोड में डालें।", true);
         return;
       }
-      const amtNum = parseFloat(document.getElementById(inputId).value);
+      const amountWei = ethers.parseUnits(String(amtNum), sigmaDecimals);
+      showStatus("Approve ट्रांजैक्शन भेजा जा रहा है...");
+      const tx = await sigmaContract.approve(STAKING_CONTRACT_ADDRESS, amountWei);
+      showTxStatus("Approve ट्रांजैक्शन भेजा गया", tx.hash);
+      await tx.wait();
+      showTxStatus("Approve सफल! अब '2. Check & Confirm Lock' दबाएँ", tx.hash);
+    }
+
+    async function runLockFlow(inputId, isMonthly) {
+      const amtNum = parseFloat(document.getElementById(inputId).value) || 0;
+      if (walletSigmaNum <= 0 || amtNum > walletSigmaNum) {
+        showStatus(NO_BALANCE_MSG, true);
+        return;
+      }
+      if (!isStakingDeployed()) {
+        showStatus("पहले Staking Contract Deploy करके उसका Address कोड में डालें।", true);
+        return;
+      }
       const amountWei = ethers.parseUnits(String(amtNum), sigmaDecimals);
       const modeLabel = isMonthly ? "Monthly (2.5X Reward Cap)" : "Daily (1X Reward Cap)";
 
@@ -558,29 +586,14 @@
       } catch (_) {
         tx = await stakingContract["depositSigma(uint256)"](amountWei);
       }
+      showTxStatus(`${modeLabel} Lock ट्रांजैक्शन भेजा गया`, tx.hash);
       await tx.wait();
 
-      showStatus(`सफल! ${amtNum} SIGMA (${modeLabel}) स्थायी रूप से Lock हो गया है।`);
+      showTxStatus(`सफल! ${amtNum} SIGMA (${modeLabel}) स्थायी रूप से Lock हो गया है`, tx.hash);
       document.getElementById(inputId).value = "";
-      if (isMonthly) {
-        document.getElementById("monthlyLockAck").checked = false;
-      } else {
-        document.getElementById("dailyLockAck").checked = false;
-      }
+      if (isMonthly) document.getElementById("monthlyLockAck").checked = false;
+      else document.getElementById("dailyLockAck").checked = false;
       await loadDashboard();
-    }
-
-    async function runApproveFlow(inputId) {
-      if (!isStakingDeployed()) {
-        showStatus("पहले Staking Contract Deploy करके उसका Address कोड में डालें।", true);
-        return;
-      }
-      const amtNum = parseFloat(document.getElementById(inputId).value);
-      const amountWei = ethers.parseUnits(String(amtNum), sigmaDecimals);
-      showStatus("Approve ट्रांजैक्शन भेजा जा रहा है...");
-      const tx = await sigmaContract.approve(STAKING_CONTRACT_ADDRESS, amountWei);
-      await tx.wait();
-      showStatus("Approve सफल! अब '2. Check & Confirm Lock' दबाएँ।");
     }
 
     async function runCheckReward(isMonthly) {
@@ -607,13 +620,14 @@
     }
 
     async function runClaimReward(isMonthly, radioName) {
-      if (!isStakingDeployed()) {
-        showStatus("पहले Staking Contract Deploy करके उसका Address कोड में डालें।", true);
+      const pending = isMonthly ? monthlyPendingSigma : dailyPendingSigma;
+      if (!isStakingDeployed() || pending <= 0) {
+        showStatus(NO_BALANCE_MSG, true);
         return;
       }
+
       const selectedAsset = document.querySelector(`input[name="${radioName}"]:checked`).value;
       const inUsdt = selectedAsset === "USDT";
-      const pending = isMonthly ? monthlyPendingSigma : dailyPendingSigma;
       const usdtVal = pending * sigmaPriceUsdt;
       const summary = inUsdt ? `${usdtVal.toFixed(2)} USDT` : `${pending.toFixed(2)} SIGMA`;
       const label = isMonthly ? "Monthly Reward" : "Daily Reward";
@@ -628,12 +642,13 @@
       } catch (_) {
         tx = await stakingContract["claimReward(bool)"](inUsdt);
       }
+      showTxStatus(`${label} (${selectedAsset}) Claim भेजा गया`, tx.hash);
       await tx.wait();
 
       if (isMonthly) monthlyChecked = false;
       else dailyChecked = false;
 
-      showStatus(`सफल! आपका ${label} (${summary}) वॉलेट में भेज दिया गया है।`);
+      showTxStatus(`सफल! आपका ${label} (${summary}) वॉलेट में भेज दिया गया है`, tx.hash);
       await loadDashboard();
     }
 
@@ -649,10 +664,14 @@
           sigmaContract.decimals()
         ]);
         sigmaDecimals = Number(dec);
-        const walletBalNum = Number(ethers.formatUnits(rawBal, sigmaDecimals));
-        document.getElementById("walletSigmaBal").textContent = `${walletBalNum.toFixed(2)} SIGMA`;
+        walletSigmaNum = Number(ethers.formatUnits(rawBal, sigmaDecimals));
+        document.getElementById("walletSigmaBal").textContent = `${walletSigmaNum.toFixed(2)} SIGMA`;
+        if (walletSigmaNum <= 0) {
+          showStatus(NO_BALANCE_MSG, true);
+        }
       } catch (e) {
         console.warn("SIGMA balance warning:", e);
+        showStatus(NO_BALANCE_MSG, true);
       }
 
       await refreshBuyPrice();
@@ -737,33 +756,29 @@
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       showStatus("Buy Price और बैलेंस अपडेट किया जा रहा है...");
       await loadDashboard();
-      showStatus("Buy Price और बैलेंस अपडेट हो गया।");
+      if (walletSigmaNum > 0) {
+        showStatus("Buy Price और बैलेंस अपडेट हो गया।");
+      }
     });
 
-    // Lock inputs & checkboxes
     ["dailyDepositAmount", "dailyLockAck", "monthlyDepositAmount", "monthlyLockAck"].forEach((id) => {
       document.getElementById(id).addEventListener("input", updateLockCardsUI);
       document.getElementById(id).addEventListener("change", updateLockCardsUI);
     });
 
-    // Daily Lock buttons
     document.getElementById("dailyApproveBtn").addEventListener("click", () => runApproveFlow("dailyDepositAmount"));
     document.getElementById("dailyConfirmLockBtn").addEventListener("click", () => runLockFlow("dailyDepositAmount", false));
 
-    // Monthly Lock buttons
     document.getElementById("monthlyApproveBtn").addEventListener("click", () => runApproveFlow("monthlyDepositAmount"));
     document.getElementById("monthlyConfirmLockBtn").addEventListener("click", () => runLockFlow("monthlyDepositAmount", true));
 
-    // Claim asset radios
     document.querySelectorAll('input[name="dailyClaimAsset"], input[name="monthlyClaimAsset"]').forEach((r) => {
       r.addEventListener("change", updateAllClaimCards);
     });
 
-    // Daily Claim buttons
     document.getElementById("dailyCheckBtn").addEventListener("click", () => runCheckReward(false));
     document.getElementById("dailyClaimBtn").addEventListener("click", () => runClaimReward(false, "dailyClaimAsset"));
 
-    // Monthly Claim buttons
     document.getElementById("monthlyCheckBtn").addEventListener("click", () => runCheckReward(true));
     document.getElementById("monthlyClaimBtn").addEventListener("click", () => runClaimReward(true, "monthlyClaimAsset"));
   </script>
