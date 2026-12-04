@@ -167,7 +167,7 @@
       </div>
     </div>
 
-    <!-- Market & Balance Overview (Wallet Address removed) -->
+    <!-- Market & Balance Overview -->
     <div class="stats">
       <div class="stat">
         <div class="k">SIGMA Price</div>
@@ -191,7 +191,7 @@
       </div>
     </div>
 
-    <!-- Separate Buy / Stake & Burn Cards (No 1-Time Max Approve here) -->
+    <!-- Separate Buy / Stake & Burn Cards -->
     <div class="section-title">Buy / Stake &amp; Burn Cards (Daily vs Monthly)</div>
     <div class="grid-2">
       <!-- Daily Buy & Burn Card -->
@@ -235,7 +235,7 @@
       </div>
     </div>
 
-    <!-- Separate Claim Cards (1-Time Max Approve is placed here) -->
+    <!-- Separate Claim Cards -->
     <div class="section-title">Claim Reward Cards (Daily vs Monthly)</div>
     <div class="grid-2">
       <!-- Daily Claim Card -->
@@ -313,7 +313,6 @@
           <ul>
             <li>Minimum Claim: कम से कम <strong>10 USDT</strong> समतुल्य रिवॉर्ड आवश्यक</li>
             <li>Direct Auto-Burn: Stake की गई SIGMA सीधे <code>0x...dEaD</code> पर बर्न होती है</li>
-            <li>Pool Liquidity: पूल में फ़ंड न होने पर क्लेम के समय <strong>Try after some time</strong> दिखेगा</li>
           </ul>
         </div>
       </div>
@@ -337,7 +336,7 @@
     const STAKING_ADDRESS = "0x2a79B20ec204335D05d6D8549B8b1D91998f78dC";
     const SIGMA_ADDRESS = "0xaF215838d156F7d348A6d56cA962cbC680A2153F";
     const USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
-    const USDT_INR_RATE = 92.85; //
+    const USDT_INR_RATE = 92.85;
 
     const ERC20_ABI = [
       "function balanceOf(address) view returns (uint256)",
@@ -412,7 +411,6 @@
       return `${days}d ${hrs}h ${mins}m बाकी`;
     }
 
-    // Background pool availability check
     function hasEnoughPoolForPlan(inUsdt, pendSigmaRaw) {
       if (inUsdt) {
         const rewardUsdt6 = (pendSigmaRaw * stateCache.price6) / (10n ** BigInt(sigmaDecimals));
@@ -708,7 +706,6 @@
         const inUsdt = document.getElementById(selectId).value === "true";
         const pendSigmaRaw = isMonthly ? stateCache.mPendRaw : stateCache.dPendRaw;
 
-        // Background pool check -> popup if fund unavailable
         await refreshData();
         if (!hasEnoughPoolForPlan(inUsdt, pendSigmaRaw)) {
           showPoolPopup("Try after some time");
