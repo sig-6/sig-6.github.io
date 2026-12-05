@@ -491,12 +491,12 @@
         <div class="stat-value" id="sigmaBal">—</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Approved Allowance</div>
-        <div class="stat-value" id="allowanceVal">—</div>
+        <div class="stat-label">Your USDT Balance</div>
+        <div class="stat-value" id="usdtBal">—</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Total Burned (Global)</div>
-        <div class="stat-value" id="burnedGlobal">—</div>
+        <div class="stat-label">Your POL Balance</div>
+        <div class="stat-value" id="polBal">—</div>
       </div>
     </div>
 
@@ -1006,14 +1006,14 @@
       }
       try {
         const [
-          bal, allow, fallbackPrice6, burnedAll,
+          bal, usdtUserBal, polBal, fallbackPrice6,
           sigmaPool, usdtPool, sigmaCBal, usdtCBal,
           dPos, mPos, pDaily, pMonthly
         ] = await Promise.all([
           sigmaContract.balanceOf(userAddress),
-          sigmaContract.allowance(userAddress, STAKING_ADDRESS),
+          usdtContract.balanceOf(userAddress),
+          provider.getBalance(userAddress),
           stakingContract.sigmaPriceInUsdt(),
-          stakingContract.totalAutoBurnedSigma(),
           stakingContract.sigmaRewardPool(),
           stakingContract.usdtRewardPool(),
           sigmaContract.balanceOf(STAKING_ADDRESS),
@@ -1039,9 +1039,8 @@
 
         document.getElementById("sigmaPriceVal").textContent = "$" + priceNum.toFixed(6);
         document.getElementById("sigmaBal").textContent = fmtNum(bal, sigmaDecimals);
-        document.getElementById("allowanceVal").textContent =
-          allow > ethers.parseUnits("1000000000000", sigmaDecimals) ? "Unlimited" : fmtNum(allow, sigmaDecimals);
-        document.getElementById("burnedGlobal").textContent = fmtNum(burnedAll, sigmaDecimals);
+        document.getElementById("usdtBal").textContent = fmtNum(usdtUserBal, usdtDecimals);
+        document.getElementById("polBal").textContent = fmtNum(polBal, 18);
 
         document.getElementById("dDep").textContent = fmtNum(dPos.deposited, sigmaDecimals);
         document.getElementById("dCap").textContent = fmtNum(dPos.maxRewardCap, sigmaDecimals);
