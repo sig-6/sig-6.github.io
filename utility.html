@@ -10,19 +10,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0a0812;
-      --bg-elevated: #12101a;
-      --card: #16121f;
-      --card-hover: #1c1828;
-      --border: rgba(212, 175, 55, 0.18);
-      --border-strong: rgba(212, 175, 55, 0.36);
-      --gold: #e8c547;
-      --gold-bright: #f5e6a3;
-      --gold-dim: rgba(232, 197, 71, 0.12);
-      --gold-glow: rgba(232, 197, 71, 0.25);
-      --text: #f5f3eb;
-      --text-secondary: #b5aec4;
-      --text-muted: #7a7389;
+      --bg: #0b0a12;
+      --bg-elevated: #12101c;
+      --card: #16122a;
+      --card-hover: #1c1832;
+      --border: rgba(130, 71, 229, 0.25);
+      --border-strong: rgba(130, 71, 229, 0.45);
+      --gold: #00d395;
+      --gold-bright: #5effc5;
+      --gold-dim: rgba(0, 211, 149, 0.12);
+      --gold-glow: rgba(0, 211, 149, 0.28);
+      --text: #f0eef8;
+      --text-secondary: #a39fbd;
+      --text-muted: #6f6a85;
       --success: #4ade80;
       --success-bg: rgba(74, 222, 128, 0.12);
       --error: #f87171;
@@ -43,8 +43,8 @@
       min-height: 100vh;
       line-height: 1.5;
       background-image:
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(120,80,180,0.08), transparent),
-        radial-gradient(ellipse 50% 40% at 100% 100%, rgba(120,80,180,0.04), transparent);
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(130,71,229,0.12), transparent),
+        radial-gradient(ellipse 50% 40% at 100% 100%, rgba(130,71,229,0.06), transparent);
     }
 
     .container {
@@ -122,7 +122,7 @@
       white-space: nowrap;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--gold), #c9a227);
+      background: linear-gradient(135deg, var(--gold), #00b377);
       color: #0a0a0a;
     }
     .btn-primary:hover:not(:disabled) {
@@ -276,7 +276,7 @@
     .form-select {
       cursor: pointer;
       appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23e8c547' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2300d395' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 12px center;
       padding-right: 34px;
@@ -377,7 +377,7 @@
     }
     .footer-box {
       background: var(--bg-elevated);
-      border: 1px solid rgba(120,80,180,0.08);
+      border: 1px solid rgba(130,71,229,0.12);
       border-radius: var(--radius-sm);
       padding: 14px;
     }
@@ -1176,3 +1176,4 @@
   </script>
 </body>
 </html>
+
