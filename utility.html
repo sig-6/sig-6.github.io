@@ -111,10 +111,10 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 16px;
-      font-size: 0.85rem;
+      padding: 11px 20px;
+      font-size: 0.88rem;
       font-weight: 600;
-      border-radius: var(--radius-sm);
+      border-radius: 999px;
       border: none;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -122,30 +122,29 @@
       white-space: nowrap;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--gold), #00b377);
-      color: #0a0a0a;
+      background: #8247e5;
+      color: #ffffff;
     }
     .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      background: #9b6ef0;
       transform: translateY(-1px);
-      box-shadow: 0 4px 14px var(--gold-glow);
+      box-shadow: 0 4px 16px rgba(130, 71, 229, 0.4);
     }
     .btn-secondary {
-      background: transparent;
-      color: var(--gold);
-      border: 1px solid var(--border-strong);
+      background: #6d28d9;
+      color: #ffffff;
     }
     .btn-secondary:hover:not(:disabled) {
-      background: var(--gold-dim);
-      border-color: var(--gold);
+      background: #7c3aed;
+      box-shadow: 0 4px 16px rgba(109, 40, 217, 0.35);
     }
     .btn:disabled {
-      opacity: 0.38;
+      opacity: 0.4;
       cursor: not-allowed;
       transform: none !important;
       box-shadow: none !important;
     }
-    .btn-sm { padding: 8px 13px; font-size: 0.8rem; }
+    .btn-sm { padding: 9px 16px; font-size: 0.82rem; }
 
     .stats-grid {
       display: grid;
@@ -1176,4 +1175,3 @@
   </script>
 </body>
 </html>
-
