@@ -3,331 +3,751 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sigma Utility Staking — Utility Portal</title>
+  <title>Sigma Utility Staking — Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #09090c;
-      --card: #131319;
-      --card2: #0e0e13;
+      --bg: #07070a;
+      --bg-elevated: #0c0c11;
+      --card: #111118;
+      --card-hover: #15151e;
+      --border: rgba(212, 175, 55, 0.16);
+      --border-strong: rgba(212, 175, 55, 0.32);
       --gold: #d4af37;
       --gold-bright: #f0cf65;
-      --gold-soft: rgba(212, 175, 55, 0.14);
-      --text: #f5f5f7;
-      --muted: #a1a1aa;
-      --border: rgba(212, 175, 55, 0.28);
-      --ok: #22c55e;
-      --err: #ef4444;
-      --warn: #f59e0b;
+      --gold-dim: rgba(212, 175, 55, 0.11);
+      --gold-glow: rgba(212, 175, 55, 0.22);
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.11);
+      --error: #ef4444;
+      --error-bg: rgba(239, 68, 68, 0.11);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.11);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 30px rgba(0,0,0,0.35);
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.08), transparent 45%), var(--bg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      padding: 18px;
+      min-height: 100vh;
+      line-height: 1.5;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(212,175,55,0.08), transparent),
+        radial-gradient(ellipse 50% 40% at 100% 100%, rgba(212,175,55,0.035), transparent);
     }
-    .wrap { max-width: 1020px; margin: 0 auto; }
 
-    .top {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; padding: 18px 20px; border: 1px solid var(--border);
-      border-radius: 14px; background: var(--card); margin-bottom: 16px;
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 16px 50px;
     }
-    h1 { margin: 0; font-size: 1.35rem; color: var(--gold); }
-    .sub { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    button, a.btn-link {
-      display: inline-flex; align-items: center; justify-content: center;
-      background: var(--gold); color: #111; border: none; border-radius: 10px;
-      padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
-      text-decoration: none; transition: 0.15s ease;
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
     }
-    button:hover, a.btn-link:hover { background: var(--gold-bright); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.ghost, a.btn-link.ghost {
-      background: transparent; color: var(--gold); border: 1px solid var(--border);
-    }
-    button.ghost:hover, a.btn-link.ghost:hover { background: var(--gold-soft); }
 
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 12px; margin-bottom: 16px;
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: -0.02em;
     }
-    .stat {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 13px;
+    .brand .subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
-    .stat .k { font-size: 0.75rem; color: var(--muted); }
-    .stat .v { font-size: 1.02rem; font-weight: 700; margin-top: 4px; color: var(--gold); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .wallet-chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .wallet-chip.show { display: inline-flex; }
+    .wallet-chip .dot {
+      width: 7px; height: 7px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--success);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #c9a227);
+      color: #0a0a0a;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px var(--gold-glow);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+    }
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+    .btn-sm { padding: 8px 13px; font-size: 0.8rem; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--border-strong); }
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 5px;
+    }
 
     .section-title {
-      margin: 18px 0 10px; font-size: 1.05rem; color: var(--gold); font-weight: 700;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border-strong), transparent);
     }
 
-    .grid-2 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 16px; margin-bottom: 16px;
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
     }
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: border-color 0.2s, background 0.2s;
     }
-    .card-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; gap: 8px;
+    .card:hover {
+      border-color: var(--border-strong);
+      background: var(--card-hover);
     }
-    .card-head h2 { margin: 0; font-size: 1.05rem; color: var(--gold); }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+    .card-header h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
     .badge {
-      background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      display: inline-flex;
+      padding: 4px 11px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      border-radius: 999px;
       white-space: nowrap;
     }
 
-    .kv {
-      display: flex; justify-content: space-between; font-size: 0.85rem;
-      padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    .kv-list { margin-bottom: 14px; }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.035);
+      font-size: 0.83rem;
     }
-    .kv span:first-child { color: var(--muted); }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-label { color: var(--text-secondary); }
+    .kv-value { font-weight: 600; color: var(--text); text-align: right; }
+    .kv-value.gold { color: var(--gold); }
+    .kv-value.success { color: var(--success); }
+    .kv-value.warning { color: var(--warning); }
 
-    label { display: block; font-size: 0.83rem; color: var(--muted); margin: 10px 0 6px; }
-    input, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card2); color: var(--text);
-      font-size: 0.9rem;
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
     }
-    .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    .row button { flex: 1; min-width: 115px; }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 11px 13px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-dim);
+    }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23d4af37' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 34px;
+    }
 
-    .timer {
-      margin-top: 10px; padding: 10px 12px; border-radius: 9px;
-      background: var(--card2); border: 1px solid var(--border);
-      font-size: 0.84rem; color: var(--warn);
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
     }
-    .timer.ready { color: var(--ok); }
+    .btn-row .btn { flex: 1; min-width: 110px; }
 
-    .log {
-      margin-top: 16px; padding: 12px 14px; border-radius: 10px;
-      background: var(--card2); border: 1px solid var(--border);
-      font-size: 0.85rem; white-space: pre-wrap; word-break: break-word;
+    .status-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      line-height: 1.45;
     }
-    .ok { color: var(--ok); }
-    .err { color: var(--err); }
+    .status-box.ready {
+      color: var(--success);
+      background: var(--success-bg);
+      border-color: rgba(34,197,94,0.22);
+    }
+    .status-box.locked {
+      color: var(--warning);
+      background: var(--warning-bg);
+      border-color: rgba(245,158,11,0.22);
+    }
 
-    /* Popup Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      display: none; align-items: center; justify-content: center;
-      padding: 18px; z-index: 999;
+    .statement-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
     }
-    .modal-backdrop.show { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 380px; background: var(--card);
-      border: 1px solid var(--gold); border-radius: 14px;
-      padding: 20px; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    .progress-bar-wrap {
+      margin: 10px 0 4px;
+      height: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 99px;
+      overflow: hidden;
     }
-    .modal-box h3 { margin: 0 0 8px; color: var(--gold); font-size: 1.1rem; }
-    .modal-box p { margin: 0 0 16px; font-size: 0.95rem; color: var(--text); font-weight: 600; }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+      border-radius: 99px;
+      transition: width 0.4s ease;
+      min-width: 0;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
 
-    footer {
-      margin-top: 22px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px 20px; font-size: 0.83rem; color: var(--muted);
+    .log-box {
+      margin-bottom: 24px;
+      padding: 13px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      word-break: break-word;
     }
-    footer h3 { margin: 0 0 10px; font-size: 1rem; color: var(--gold); }
+    .log-box.ok { color: var(--success); border-color: rgba(34,197,94,0.28); background: var(--success-bg); }
+    .log-box.err { color: var(--error); border-color: rgba(239,68,68,0.28); background: var(--error-bg); }
+
+    .footer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .footer h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
     .footer-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px; margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
     }
     .footer-box {
-      background: var(--card2); border: 1px solid rgba(212, 175, 55, 0.16);
-      border-radius: 10px; padding: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(212,175,55,0.08);
+      border-radius: var(--radius-sm);
+      padding: 14px;
     }
-    .footer-box strong { color: var(--text); display: block; margin-bottom: 6px; }
-    footer ul { margin: 0; padding-left: 18px; line-height: 1.55; }
-    .foot-note {
-      border-top: 1px solid rgba(255,255,255,0.07); padding-top: 10px;
-      font-size: 0.78rem; color: var(--muted);
+    .footer-box strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+    .footer-box ul {
+      list-style: none;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .footer-box ul li::before {
+      content: '•';
+      color: var(--gold);
+      margin-right: 7px;
+    }
+    .footer-box ul strong {
+      display: inline;
+      color: var(--gold);
+      font-size: inherit;
+    }
+    .footer-note {
+      border-top: 1px solid rgba(255,255,255,0.045);
+      padding-top: 12px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    .footer-note code {
+      background: var(--bg-elevated);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      color: var(--gold);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 370px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      animation: modalIn 0.22s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal h3 { font-size: 1.1rem; color: var(--gold); margin-bottom: 8px; }
+    .modal p { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
+    .modal .btn { min-width: 110px; }
+
+    @media (max-width: 600px) {
+      .container { padding: 14px 10px 40px; }
+      .header { padding: 14px; }
+      .brand h1 { font-size: 1.15rem; }
+      .card { padding: 16px; }
+      .btn-row .btn { min-width: 100%; }
+      .wallet-chip { font-size: 0.72rem; padding: 6px 10px; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- Top Bar -->
-    <div class="top">
-      <div>
+  <div class="container">
+
+    <header class="header">
+      <div class="brand">
         <h1>Sigma Utility Staking</h1>
-        <div class="sub">Polygon Mainnet • 0.50% Mon–Fri • Daily &amp; Monthly Staking, Auto-Burn &amp; Claim Portal</div>
+        <div class="subtitle">Polygon Mainnet • 0.50% Mon–Fri • Auto-Burn & Claim Portal</div>
       </div>
-      <div class="top-actions">
-        <a class="btn-link ghost" href="./index.html">Back to Dashboard</a>
-        <button id="connectBtn" onclick="connectWallet(false)">Connect Wallet</button>
-        <button class="ghost" onclick="refreshData()">Refresh</button>
+      <div class="header-actions">
+        <div class="wallet-chip" id="walletChip">
+          <span class="dot"></span>
+          <span id="walletAddress">—</span>
+        </div>
+        <button id="connectBtn" class="btn btn-primary btn-sm" onclick="connectWallet(false)">Connect Wallet</button>
+        <button class="btn btn-secondary btn-sm" onclick="refreshData()">Refresh</button>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">SIGMA Price</div>
+        <div class="stat-value" id="sigmaPriceVal">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">USDT (INR)</div>
+        <div class="stat-value" id="usdtInrVal">₹92.85</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Your SIGMA Balance</div>
+        <div class="stat-value" id="sigmaBal">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Approved Allowance</div>
+        <div class="stat-value" id="allowanceVal">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Burned (Global)</div>
+        <div class="stat-value" id="burnedGlobal">—</div>
       </div>
     </div>
 
-    <!-- Market & Balance Overview -->
-    <div class="stats">
-      <div class="stat">
-        <div class="k">SIGMA Price</div>
-        <div class="v" id="sigmaPriceVal">-</div>
+    <div class="section-title">Your Position Statement</div>
+    <div class="statement-grid">
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Daily Plan Statement</h2>
+          <span class="badge">2X Cap • Claim Every 1 Day</span>
+        </div>
+        <div class="kv-list">
+          <div class="kv-row">
+            <span class="kv-label">Total Burned</span>
+            <span class="kv-value gold" id="stDBurned">0 SIGMA</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Max Reward Cap (2X)</span>
+            <span class="kv-value" id="stDCap">0 SIGMA</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Total Claimed</span>
+            <span class="kv-value success" id="stDClaimed">0 SIGMA</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Unclaimed Reward</span>
+            <span class="kv-value warning" id="stDUnclaimed">0 SIGMA</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Unclaimed Value</span>
+            <span class="kv-value" id="stDUnclaimedUsd">$0.00</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Remaining Cap</span>
+            <span class="kv-value" id="stDRemaining">0 SIGMA</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Progress (Claimed / Cap)</span>
+            <span class="kv-value" id="stDProgress">0%</span>
+          </div>
+        </div>
+        <div class="progress-label">
+          <span>Claimed</span>
+          <span id="stDProgressText">0 / 0</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="stDProgressBar" style="width:0%"></div>
+        </div>
+        <div class="kv-list" style="margin-top:12px; margin-bottom:0;">
+          <div class="kv-row">
+            <span class="kv-label">Next Claim Available</span>
+            <span class="kv-value" id="stDNext">—</span>
+          </div>
+        </div>
       </div>
-      <div class="stat">
-        <div class="k">USDT Price (INR)</div>
-        <div class="v" id="usdtInrVal">₹92.85</div>
-      </div>
-      <div class="stat">
-        <div class="k">SIGMA Balance</div>
-        <div class="v" id="sigmaBal">-</div>
-      </div>
-      <div class="stat">
-        <div class="k">Approved Allowance</div>
-        <div class="v" id="allowanceVal">-</div>
-      </div>
-      <div class="stat">
-        <div class="k">Total Burned (Global)</div>
-        <div class="v" id="burnedGlobal">-</div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Monthly Plan Statement</h2>
+          <span class="badge">2.5X Cap • Claim Every 30 Days</span>
+        </div>
+        <div class="kv-list">
+          <div class="kv-row">
+            <span class="kv-label">Total Burned</span>
+            <span class="kv-value gold" id="stMBurned">0 SIGMA</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Max Reward Cap (2.5X)</span>
+            <span class="kv-value" id="stMCap">0 SIGMA</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Total Claimed</span>
+            <span class="kv-value success" id="stMClaimed">0 SIGMA</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Unclaimed Reward</span>
+            <span class="kv-value warning" id="stMUnclaimed">0 SIGMA</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Unclaimed Value</span>
+            <span class="kv-value" id="stMUnclaimedUsd">$0.00</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Remaining Cap</span>
+            <span class="kv-value" id="stMRemaining">0 SIGMA</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Progress (Claimed / Cap)</span>
+            <span class="kv-value" id="stMProgress">0%</span>
+          </div>
+        </div>
+        <div class="progress-label">
+          <span>Claimed</span>
+          <span id="stMProgressText">0 / 0</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="stMProgressBar" style="width:0%"></div>
+        </div>
+        <div class="kv-list" style="margin-top:12px; margin-bottom:0;">
+          <div class="kv-row">
+            <span class="kv-label">Next Claim Available</span>
+            <span class="kv-value" id="stMNext">—</span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Separate Buy / Stake & Burn Cards -->
-    <div class="section-title">Buy / Stake &amp; Burn Cards (Daily vs Monthly)</div>
-    <div class="grid-2">
-      <!-- Daily Buy & Burn Card -->
+    <div class="section-title">Buy / Stake & Burn</div>
+    <div class="cards-grid">
+
       <div class="card">
-        <div class="card-head">
-          <h2>Daily Plan — Buy / Stake &amp; Burn</h2>
-          <span class="badge">2X Cap • 1-Day Claim</span>
+        <div class="card-header">
+          <h2>Daily Plan — Burn & Stake</h2>
+          <span class="badge">2X Cap • Claim Every 1 Day</span>
         </div>
-        <div class="kv"><span>Daily Burned / Deposited</span><strong id="dDep">0</strong></div>
-        <div class="kv"><span>Daily Max Cap (2X)</span><strong id="dCap">0</strong></div>
-        <div class="kv"><span>Daily Pending Reward</span><strong id="dPend">0 SIGMA</strong></div>
-        <div class="kv"><span>Daily Pending Value</span><strong id="dUsdt">$0.00</strong></div>
-
-        <label for="dailyAmount">Daily SIGMA राशि</label>
-        <input id="dailyAmount" type="text" placeholder="Daily plan के लिए SIGMA राशि दर्ज करें" />
-
-        <div class="row">
-          <button class="ghost" onclick="approveExact('dailyAmount')">Approve Exact</button>
-          <button onclick="depositSigma(false, 'dailyAmount')">Daily Burn &amp; Stake</button>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-label">Currently Burned</span><span class="kv-value" id="dDep">0</span></div>
+          <div class="kv-row"><span class="kv-label">Max Cap (2X)</span><span class="kv-value" id="dCap">0</span></div>
+          <div class="kv-row"><span class="kv-label">Pending Reward</span><span class="kv-value" id="dPend">0 SIGMA</span></div>
+          <div class="kv-row"><span class="kv-label">Pending Value</span><span class="kv-value" id="dUsdt">$0.00</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dailyAmount">SIGMA Amount to Burn</label>
+          <input class="form-input" id="dailyAmount" type="text" placeholder="Enter SIGMA amount" inputmode="decimal" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="approveExact('dailyAmount')">Approve Exact</button>
+          <button class="btn btn-primary" onclick="depositSigma(false, 'dailyAmount')">Burn & Stake</button>
         </div>
       </div>
 
-      <!-- Monthly Buy & Burn Card -->
       <div class="card">
-        <div class="card-head">
-          <h2>Monthly Plan — Buy / Stake &amp; Burn</h2>
-          <span class="badge">2.5X Cap • 30-Day Claim</span>
+        <div class="card-header">
+          <h2>Monthly Plan — Burn & Stake</h2>
+          <span class="badge">2.5X Cap • Claim Every 30 Days</span>
         </div>
-        <div class="kv"><span>Monthly Burned / Deposited</span><strong id="mDep">0</strong></div>
-        <div class="kv"><span>Monthly Max Cap (2.5X)</span><strong id="mCap">0</strong></div>
-        <div class="kv"><span>Monthly Pending Reward</span><strong id="mPend">0 SIGMA</strong></div>
-        <div class="kv"><span>Monthly Pending Value</span><strong id="mUsdt">$0.00</strong></div>
-
-        <label for="monthlyAmount">Monthly SIGMA राशि</label>
-        <input id="monthlyAmount" type="text" placeholder="Monthly plan के लिए SIGMA राशि दर्ज करें" />
-
-        <div class="row">
-          <button class="ghost" onclick="approveExact('monthlyAmount')">Approve Exact</button>
-          <button onclick="depositSigma(true, 'monthlyAmount')">Monthly Burn &amp; Stake</button>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-label">Currently Burned</span><span class="kv-value" id="mDep">0</span></div>
+          <div class="kv-row"><span class="kv-label">Max Cap (2.5X)</span><span class="kv-value" id="mCap">0</span></div>
+          <div class="kv-row"><span class="kv-label">Pending Reward</span><span class="kv-value" id="mPend">0 SIGMA</span></div>
+          <div class="kv-row"><span class="kv-label">Pending Value</span><span class="kv-value" id="mUsdt">$0.00</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="monthlyAmount">SIGMA Amount to Burn</label>
+          <input class="form-input" id="monthlyAmount" type="text" placeholder="Enter SIGMA amount" inputmode="decimal" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="approveExact('monthlyAmount')">Approve Exact</button>
+          <button class="btn btn-primary" onclick="depositSigma(true, 'monthlyAmount')">Burn & Stake</button>
         </div>
       </div>
     </div>
 
-    <!-- Separate Claim Cards -->
-    <div class="section-title">Claim Reward Cards (Daily vs Monthly)</div>
-    <div class="grid-2">
-      <!-- Daily Claim Card -->
+    <div class="section-title">Claim Rewards</div>
+    <div class="cards-grid">
+
       <div class="card">
-        <div class="card-head">
-          <h2>Daily Plan — Claim Reward</h2>
+        <div class="card-header">
+          <h2>Daily Plan — Claim</h2>
           <span class="badge">Cooldown: 1 Day</span>
         </div>
-        <div class="kv"><span>Daily Claimed Total</span><strong id="dClaimed">0</strong></div>
-        <div class="kv"><span>Daily Next Claim</span><strong id="dTimer">-</strong></div>
-
-        <label for="dailyClaimToken">Daily Payout Token</label>
-        <select id="dailyClaimToken" onchange="updateClaimCards()">
-          <option value="false">SIGMA में</option>
-          <option value="true">USDT में</option>
-        </select>
-
-        <div class="timer" id="dClaimBox">वॉलेट कनेक्ट करके Daily क्लेम स्थिति देखें।</div>
-
-        <div class="row">
-          <button class="ghost" onclick="approveMaxClaim()">1-Time Max Approve</button>
-          <button id="dClaimBtn" onclick="claimReward(false)" disabled>Claim Daily Reward</button>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-label">Total Claimed</span><span class="kv-value" id="dClaimed">0</span></div>
+          <div class="kv-row"><span class="kv-label">Unclaimed Now</span><span class="kv-value warning" id="dUnclaimedClaim">0 SIGMA</span></div>
+          <div class="kv-row"><span class="kv-label">Next Claim</span><span class="kv-value" id="dTimer">—</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dailyClaimToken">Payout Token</label>
+          <select class="form-select" id="dailyClaimToken" onchange="updateClaimCards()">
+            <option value="false">Receive in SIGMA</option>
+            <option value="true">Receive in USDT</option>
+          </select>
+        </div>
+        <div class="status-box" id="dClaimBox">Connect wallet to view claim status.</div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="approveMaxClaim()">Max Approve</button>
+          <button class="btn btn-primary" id="dClaimBtn" onclick="claimReward(false)" disabled>Claim Daily Reward</button>
         </div>
       </div>
 
-      <!-- Monthly Claim Card -->
       <div class="card">
-        <div class="card-head">
-          <h2>Monthly Plan — Claim Reward</h2>
+        <div class="card-header">
+          <h2>Monthly Plan — Claim</h2>
           <span class="badge">Cooldown: 30 Days</span>
         </div>
-        <div class="kv"><span>Monthly Claimed Total</span><strong id="mClaimed">0</strong></div>
-        <div class="kv"><span>Monthly Next Claim</span><strong id="mTimer">-</strong></div>
-
-        <label for="monthlyClaimToken">Monthly Payout Token</label>
-        <select id="monthlyClaimToken" onchange="updateClaimCards()">
-          <option value="false">SIGMA में</option>
-          <option value="true">USDT में</option>
-        </select>
-
-        <div class="timer" id="mClaimBox">वॉलेट कनेक्ट करके Monthly क्लेम स्थिति देखें।</div>
-
-        <div class="row">
-          <button class="ghost" onclick="approveMaxClaim()">1-Time Max Approve</button>
-          <button id="mClaimBtn" onclick="claimReward(true)" disabled>Claim Monthly Reward</button>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-label">Total Claimed</span><span class="kv-value" id="mClaimed">0</span></div>
+          <div class="kv-row"><span class="kv-label">Unclaimed Now</span><span class="kv-value warning" id="mUnclaimedClaim">0 SIGMA</span></div>
+          <div class="kv-row"><span class="kv-label">Next Claim</span><span class="kv-value" id="mTimer">—</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="monthlyClaimToken">Payout Token</label>
+          <select class="form-select" id="monthlyClaimToken" onchange="updateClaimCards()">
+            <option value="false">Receive in SIGMA</option>
+            <option value="true">Receive in USDT</option>
+          </select>
+        </div>
+        <div class="status-box" id="mClaimBox">Connect wallet to view claim status.</div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="approveMaxClaim()">Max Approve</button>
+          <button class="btn btn-primary" id="mClaimBtn" onclick="claimReward(true)" disabled>Claim Monthly Reward</button>
         </div>
       </div>
     </div>
 
-    <!-- Status Log -->
-    <div class="log" id="statusLog">Auto-connect जाँच की जा रही है...</div>
+    <div class="log-box" id="statusLog">Checking wallet connection...</div>
 
-    <!-- Footer with Plans & Conditions -->
-    <footer>
-      <h3>Plans &amp; Conditions</h3>
+    <footer class="footer">
+      <h3>Plans & Conditions</h3>
       <div class="footer-grid">
         <div class="footer-box">
           <strong>Daily Plan</strong>
           <ul>
-            <li>Reward Rate: <strong>0.50%</strong> प्रति कार्यदिवस (Mon–Fri)</li>
-            <li>Maximum Cap: <strong>2X</strong> (Burned / Deposited राशि का 2 गुना)</li>
-            <li>Claim Interval: हर <strong>1 दिन (24 घंटे)</strong> बाद</li>
+            <li>Reward Rate: <strong>0.50%</strong> per weekday (Mon–Fri only)</li>
+            <li>Maximum Cap: <strong>2X</strong> of burned amount</li>
+            <li>Claim Interval: Every <strong>1 day (24 hours)</strong></li>
+            <li>Best for frequent smaller claims</li>
           </ul>
         </div>
         <div class="footer-box">
           <strong>Monthly Plan</strong>
           <ul>
-            <li>Reward Rate: <strong>0.50%</strong> प्रति कार्यदिवस (Mon–Fri)</li>
-            <li>Maximum Cap: <strong>2.5X</strong> (Burned / Deposited राशि का 2.5 गुना)</li>
-            <li>Claim Interval: हर <strong>30 दिन</strong> बाद</li>
+            <li>Reward Rate: <strong>0.50%</strong> per weekday (Mon–Fri only)</li>
+            <li>Maximum Cap: <strong>2.5X</strong> of burned amount</li>
+            <li>Claim Interval: Every <strong>30 days</strong></li>
+            <li>Higher total reward potential</li>
           </ul>
         </div>
         <div class="footer-box">
           <strong>General Conditions</strong>
           <ul>
-            <li>Minimum Claim: कम से कम <strong>10 USDT</strong> समतुल्य रिवॉर्ड आवश्यक</li>
-            <li>Direct Auto-Burn: Stake की गई SIGMA सीधे <code>0x...dEaD</code> पर बर्न होती है</li>
+            <li>Minimum Claim: At least <strong>10 USDT</strong> equivalent reward required</li>
+            <li>Direct Auto-Burn: SIGMA goes straight to <strong>0x...dEaD</strong></li>
+            <li>Rewards accrue only on weekdays (Sat–Sun = 0%)</li>
+            <li>Once cap is reached, no further rewards accrue</li>
           </ul>
         </div>
       </div>
-      <div class="foot-note">
-        Network: Polygon Mainnet (Chain ID 137) • Staking Contract: <code>0x2a79B20ec204335D05d6D8549B8b1D91998f78dC</code> • SIGMA Token: <code>0xaF215838d156F7d348A6d56cA962cbC680A2153F</code>
+      <div class="footer-note">
+        Network: <strong>Polygon Mainnet (Chain ID 137)</strong><br>
+        Staking Contract: <code>0x2a79B20ec204335D05d6D8549B8b1D91998f78dC</code><br>
+        SIGMA Token: <code>0xaF215838d156F7d348A6d56cA962cbC680A2153F</code>
       </div>
     </footer>
   </div>
 
-  <!-- Popup Modal for Insufficient Pool -->
-  <div class="modal-backdrop" id="poolPopup" onclick="closePoolPopup(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
+  <div class="modal-overlay" id="poolPopup" onclick="closePoolPopup(event)">
+    <div class="modal" onclick="event.stopPropagation()">
       <h3>Claim Notice</h3>
-      <p id="poolPopupMsg">Try after some time</p>
-      <button onclick="closePoolPopup()">OK</button>
+      <p id="poolPopupMsg">Reward pool is currently insufficient. Please try again later.</p>
+      <button class="btn btn-primary" onclick="closePoolPopup()">OK</button>
     </div>
   </div>
 
@@ -372,23 +792,33 @@
       sigmaContractBal: 0n, usdtContractBal: 0n
     };
 
-    function showPoolPopup(msg = "Try after some time") {
+    function showPoolPopup(msg = "Reward pool is currently insufficient. Please try again later.") {
       document.getElementById("poolPopupMsg").textContent = msg;
       document.getElementById("poolPopup").classList.add("show");
     }
 
-    function closePoolPopup() {
+    function closePoolPopup(e) {
+      if (e && e.target !== e.currentTarget && e.type === "click") return;
       document.getElementById("poolPopup").classList.remove("show");
     }
 
     function setLog(msg, type = "") {
       const el = document.getElementById("statusLog");
-      el.className = "log " + type;
+      el.className = "log-box " + type;
       el.textContent = msg;
+    }
+
+    function shortAddress(addr) {
+      if (!addr) return "—";
+      return addr.slice(0, 6) + "..." + addr.slice(-4);
     }
 
     function fmtNum(val, dec = 18, maxFrac = 4) {
       return Number(ethers.formatUnits(val, dec)).toLocaleString(undefined, { maximumFractionDigits: maxFrac });
+    }
+
+    function fmtNumRaw(val, dec = 18) {
+      return Number(ethers.formatUnits(val, dec));
     }
 
     function normalizeRateToUsdt6(rawRate) {
@@ -399,7 +829,7 @@
     }
 
     function formatCountdown(nextTs) {
-      if (!nextTs || nextTs === 0) return "कोई डिपॉज़िट नहीं";
+      if (!nextTs || nextTs === 0) return "No deposit";
       const now = Math.floor(Date.now() / 1000);
       if (now >= nextTs) return "Ready to Claim";
       let diff = nextTs - now;
@@ -408,24 +838,41 @@
       const hrs = Math.floor(diff / 3600);
       diff %= 3600;
       const mins = Math.floor(diff / 60);
-      return `${days}d ${hrs}h ${mins}m बाकी`;
+      return `${days}d ${hrs}h ${mins}m left`;
     }
 
     function hasEnoughPoolForPlan(inUsdt, pendSigmaRaw) {
       if (inUsdt) {
         const rewardUsdt6 = (pendSigmaRaw * stateCache.price6) / (10n ** BigInt(sigmaDecimals));
         const neededUsdt = (rewardUsdt6 * (10n ** BigInt(usdtDecimals))) / (10n ** 6n);
-        return (
-          neededUsdt > 0n &&
-          stateCache.usdtPool >= neededUsdt &&
-          stateCache.usdtContractBal >= neededUsdt
-        );
+        return neededUsdt > 0n && stateCache.usdtPool >= neededUsdt && stateCache.usdtContractBal >= neededUsdt;
       }
-      return (
-        pendSigmaRaw > 0n &&
-        stateCache.sigmaPool >= pendSigmaRaw &&
-        stateCache.sigmaContractBal >= pendSigmaRaw
-      );
+      return pendSigmaRaw > 0n && stateCache.sigmaPool >= pendSigmaRaw && stateCache.sigmaContractBal >= pendSigmaRaw;
+    }
+
+    function updateStatement(prefix, deposited, maxCap, totalClaimed, pendingRaw, nextTs, priceNum) {
+      const burned = fmtNum(deposited, sigmaDecimals);
+      const cap = fmtNum(maxCap, sigmaDecimals);
+      const claimed = fmtNum(totalClaimed, sigmaDecimals);
+      const unclaimed = fmtNum(pendingRaw, sigmaDecimals);
+      const unclaimedNum = fmtNumRaw(pendingRaw, sigmaDecimals);
+      const unclaimedUsd = unclaimedNum * priceNum;
+      const remainingRaw = maxCap > totalClaimed + pendingRaw ? maxCap - totalClaimed - pendingRaw : 0n;
+      const remaining = fmtNum(remainingRaw, sigmaDecimals);
+      const claimedNum = fmtNumRaw(totalClaimed, sigmaDecimals);
+      const capNum = fmtNumRaw(maxCap, sigmaDecimals);
+      const progressPct = capNum > 0 ? Math.min((claimedNum / capNum) * 100, 100) : 0;
+
+      document.getElementById(`st${prefix}Burned`).textContent = burned + " SIGMA";
+      document.getElementById(`st${prefix}Cap`).textContent = cap + " SIGMA";
+      document.getElementById(`st${prefix}Claimed`).textContent = claimed + " SIGMA";
+      document.getElementById(`st${prefix}Unclaimed`).textContent = unclaimed + " SIGMA";
+      document.getElementById(`st${prefix}UnclaimedUsd`).textContent = "$" + unclaimedUsd.toFixed(2);
+      document.getElementById(`st${prefix}Remaining`).textContent = remaining + " SIGMA";
+      document.getElementById(`st${prefix}Progress`).textContent = progressPct.toFixed(1) + "%";
+      document.getElementById(`st${prefix}ProgressText`).textContent = claimed + " / " + cap;
+      document.getElementById(`st${prefix}ProgressBar`).style.width = progressPct.toFixed(1) + "%";
+      document.getElementById(`st${prefix}Next`).textContent = formatCountdown(nextTs);
     }
 
     function evaluateSingleClaimCard(isMonthly) {
@@ -433,50 +880,44 @@
       const selectId = isMonthly ? "monthlyClaimToken" : "dailyClaimToken";
       const boxId = isMonthly ? "mClaimBox" : "dClaimBox";
       const btnId = isMonthly ? "mClaimBtn" : "dClaimBtn";
-
       const inUsdt = document.getElementById(selectId).value === "true";
       const nextTs = isMonthly ? stateCache.mNext : stateCache.dNext;
       const dep = isMonthly ? stateCache.mDep : stateCache.dDep;
       const usdtVal = isMonthly ? stateCache.mUsdt : stateCache.dUsdt;
       const pendSigmaRaw = isMonthly ? stateCache.mPendRaw : stateCache.dPendRaw;
-
       const box = document.getElementById(boxId);
       const btn = document.getElementById(btnId);
 
       if (!userAddress) {
-        box.className = "timer";
-        box.textContent = `वॉलेट कनेक्ट करके ${planLabel} क्लेम स्थिति देखें।`;
+        box.className = "status-box";
+        box.textContent = `Connect wallet to view ${planLabel} claim status.`;
         btn.disabled = true;
         return;
       }
-
       if (dep === 0n) {
-        box.className = "timer";
-        box.textContent = `${planLabel} प्लान में अभी कोई डिपॉज़िट नहीं है।`;
+        box.className = "status-box";
+        box.textContent = `No deposit in ${planLabel} plan yet. Burn SIGMA to start earning.`;
         btn.disabled = true;
         return;
       }
-
       const now = Math.floor(Date.now() / 1000);
       if (now < nextTs) {
-        box.className = "timer";
-        box.textContent = `${planLabel} क्लेम लॉक है: ${formatCountdown(nextTs)} (${new Date(nextTs * 1000).toLocaleString()})`;
+        box.className = "status-box locked";
+        box.textContent = `${planLabel} claim locked: ${formatCountdown(nextTs)} (${new Date(nextTs * 1000).toLocaleString()})`;
         btn.disabled = true;
         return;
       }
-
       if (usdtVal < 10) {
-        box.className = "timer";
-        box.textContent = `समय पूरा हो गया है, लेकिन रिवॉर्ड $${usdtVal.toFixed(2)} है (न्यूनतम $10.00 आवश्यक)।`;
+        box.className = "status-box locked";
+        box.textContent = `Time unlocked, but reward is only $${usdtVal.toFixed(2)} (minimum $10.00 required).`;
         btn.disabled = true;
         return;
       }
-
       const poolOk = hasEnoughPoolForPlan(inUsdt, pendSigmaRaw);
-      box.className = "timer ready";
+      box.className = "status-box ready";
       box.textContent = poolOk
-        ? `${planLabel} क्लेम के लिए तैयार! उपलब्ध मूल्य: $${usdtVal.toFixed(2)} USDT`
-        : `${planLabel} रिवॉर्ड $${usdtVal.toFixed(2)} USDT तैयार है (क्लेम करने पर पूल स्थिति जाँची जाएगी)।`;
+        ? `${planLabel} ready to claim! Available: $${usdtVal.toFixed(2)} USDT equivalent`
+        : `${planLabel} reward $${usdtVal.toFixed(2)} ready (pool will be checked on claim).`;
       btn.disabled = false;
     }
 
@@ -486,7 +927,7 @@
     }
 
     async function ensurePolygon() {
-      if (!window.ethereum) throw new Error("Web3 वॉलेट नहीं मिला।");
+      if (!window.ethereum) throw new Error("Web3 wallet not found.");
       const currentProvider = new ethers.BrowserProvider(window.ethereum);
       const net = await currentProvider.getNetwork();
       if (net.chainId !== POLYGON_CHAIN_ID) {
@@ -500,69 +941,60 @@
     function bindWalletListeners() {
       if (listenersAttached || !window.ethereum || !window.ethereum.on) return;
       listenersAttached = true;
-
       window.ethereum.on("accountsChanged", async (accounts) => {
         if (!accounts || accounts.length === 0) {
           userAddress = null;
           document.getElementById("connectBtn").textContent = "Connect Wallet";
+          document.getElementById("walletChip").classList.remove("show");
           updateClaimCards();
-          setLog("वॉलेट डिस्कनेक्ट हो गया।", "");
+          setLog("Wallet disconnected.");
           return;
         }
         await connectWallet(true);
       });
-
       window.ethereum.on("chainChanged", async () => {
-        if (userAddress) {
-          await connectWallet(true);
-        }
+        if (userAddress) await connectWallet(true);
       });
     }
 
     async function connectWallet(isSilent = false) {
       try {
         if (!window.ethereum) {
-          if (!isSilent) setLog("कृपया MetaMask या कोई Web3 वॉलेट खोलें।", "err");
-          else setLog("Web3 वॉलेट नहीं मिला। Connect Wallet दबाएं।", "");
+          if (!isSilent) setLog("Please open MetaMask or any Web3 wallet.", "err");
+          else setLog("Web3 wallet not found. Click Connect Wallet.");
           return;
         }
         bindWalletListeners();
-
         const tempProvider = new ethers.BrowserProvider(window.ethereum);
         if (isSilent) {
           const accounts = await window.ethereum.request({ method: "eth_accounts" });
           if (!accounts || accounts.length === 0) {
             updateClaimCards();
-            setLog("वॉलेट कनेक्ट करने के लिए Connect Wallet दबाएं।", "");
+            setLog("Click Connect Wallet to connect on Polygon Mainnet.");
             return;
           }
         } else {
           await tempProvider.send("eth_requestAccounts", []);
         }
-
         await ensurePolygon();
         provider = new ethers.BrowserProvider(window.ethereum);
         signer = await provider.getSigner();
         userAddress = await signer.getAddress();
-
         sigmaContract = new ethers.Contract(SIGMA_ADDRESS, ERC20_ABI, signer);
         usdtContract = new ethers.Contract(USDT_ADDRESS, ERC20_ABI, signer);
         stakingContract = new ethers.Contract(STAKING_ADDRESS, STAKING_ABI, signer);
-
         [sigmaDecimals, usdtDecimals] = await Promise.all([
           sigmaContract.decimals().then(Number),
           usdtContract.decimals().then(Number)
         ]);
-
-        document.getElementById("connectBtn").textContent = "Wallet Connected";
-        setLog("वॉलेट Polygon Mainnet पर कनेक्ट हो गया।", "ok");
+        document.getElementById("connectBtn").textContent = "Connected";
+        document.getElementById("walletAddress").textContent = shortAddress(userAddress);
+        document.getElementById("walletChip").classList.add("show");
+        setLog("Wallet connected on Polygon Mainnet: " + shortAddress(userAddress), "ok");
         await refreshData();
       } catch (err) {
-        if (!isSilent) {
-          setLog("कनेक्ट त्रुटि: " + (err.shortMessage || err.message), "err");
-        } else {
-          setLog("Connect Wallet दबाकर Polygon Mainnet कनेक्ट करें।", "");
-        }
+        if (!isSilent) setLog("Connection error: " + (err.shortMessage || err.message), "err");
+        else setLog("Click Connect Wallet to connect on Polygon Mainnet.");
       }
     }
 
@@ -596,9 +1028,7 @@
         try {
           const buyRateRaw = await sigmaContract.getCurrentBuyRate();
           const normalized = normalizeRateToUsdt6(buyRateRaw);
-          if (normalized > 0n) {
-            price6 = normalized;
-          }
+          if (normalized > 0n) price6 = normalized;
         } catch (_) {}
 
         const priceNum = Number(ethers.formatUnits(price6, 6));
@@ -618,6 +1048,7 @@
         document.getElementById("dPend").textContent = fmtNum(pDaily, sigmaDecimals) + " SIGMA";
         document.getElementById("dUsdt").textContent = "$" + dUsdtVal.toFixed(2);
         document.getElementById("dClaimed").textContent = fmtNum(dPos.totalClaimed, sigmaDecimals);
+        document.getElementById("dUnclaimedClaim").textContent = fmtNum(pDaily, sigmaDecimals) + " SIGMA";
         document.getElementById("dTimer").textContent = formatCountdown(Number(dPos.nextClaimTime));
 
         document.getElementById("mDep").textContent = fmtNum(mPos.deposited, sigmaDecimals);
@@ -625,7 +1056,11 @@
         document.getElementById("mPend").textContent = fmtNum(pMonthly, sigmaDecimals) + " SIGMA";
         document.getElementById("mUsdt").textContent = "$" + mUsdtVal.toFixed(2);
         document.getElementById("mClaimed").textContent = fmtNum(mPos.totalClaimed, sigmaDecimals);
+        document.getElementById("mUnclaimedClaim").textContent = fmtNum(pMonthly, sigmaDecimals) + " SIGMA";
         document.getElementById("mTimer").textContent = formatCountdown(Number(mPos.nextClaimTime));
+
+        updateStatement("D", dPos.deposited, dPos.maxRewardCap, dPos.totalClaimed, pDaily, Number(dPos.nextClaimTime), priceNum);
+        updateStatement("M", mPos.deposited, mPos.maxRewardCap, mPos.totalClaimed, pMonthly, Number(mPos.nextClaimTime), priceNum);
 
         stateCache = {
           dNext: Number(dPos.nextClaimTime),
@@ -644,86 +1079,84 @@
         };
         updateClaimCards();
       } catch (err) {
-        setLog("डेटा अपडेट त्रुटि: " + (err.shortMessage || err.message), "err");
+        setLog("Data update error: " + (err.shortMessage || err.message), "err");
       }
     }
 
     async function approveExact(inputId) {
       try {
-        if (!sigmaContract) return setLog("पहले वॉलेट कनेक्ट करें।", "err");
+        if (!sigmaContract) return setLog("Please connect wallet first.", "err");
         await ensurePolygon();
         const rawAmt = document.getElementById(inputId).value.trim();
-        if (!rawAmt || Number(rawAmt) <= 0) return setLog("सही SIGMA राशि दर्ज करें।", "err");
+        if (!rawAmt || Number(rawAmt) <= 0) return setLog("Enter a valid SIGMA amount.", "err");
         const amountToApprove = ethers.parseUnits(rawAmt, sigmaDecimals);
-        setLog("Approve Exact ट्रांजैक्शन भेजा जा रहा है...");
+        setLog("Sending Approve Exact transaction...");
         const tx = await sigmaContract.approve(STAKING_ADDRESS, amountToApprove);
         await tx.wait();
-        setLog("Approve Exact सफल हुआ: " + tx.hash, "ok");
+        setLog("Approve Exact successful: " + tx.hash, "ok");
         await refreshData();
       } catch (err) {
-        setLog("Approve त्रुटि: " + (err.shortMessage || err.message), "err");
+        setLog("Approve error: " + (err.shortMessage || err.message), "err");
       }
     }
 
     async function approveMaxClaim() {
       try {
-        if (!sigmaContract) return setLog("पहले वॉलेट कनेक्ट करें।", "err");
+        if (!sigmaContract) return setLog("Please connect wallet first.", "err");
         await ensurePolygon();
-        setLog("1-Time Max Approve ट्रांजैक्शन भेजा जा रहा है...");
+        setLog("Sending Max Approve transaction...");
         const tx = await sigmaContract.approve(STAKING_ADDRESS, ethers.MaxUint256);
         await tx.wait();
-        setLog("1-Time Max Approve सफल हुआ: " + tx.hash, "ok");
+        setLog("Max Approve successful: " + tx.hash, "ok");
         await refreshData();
       } catch (err) {
-        setLog("Approve त्रुटि: " + (err.shortMessage || err.message), "err");
+        setLog("Approve error: " + (err.shortMessage || err.message), "err");
       }
     }
 
     async function depositSigma(isMonthly, inputId) {
       try {
-        if (!stakingContract) return setLog("पहले वॉलेट कनेक्ट करें।", "err");
+        if (!stakingContract) return setLog("Please connect wallet first.", "err");
         await ensurePolygon();
         const rawAmt = document.getElementById(inputId).value.trim();
-        if (!rawAmt || Number(rawAmt) <= 0) return setLog("सही SIGMA राशि दर्ज करें।", "err");
+        if (!rawAmt || Number(rawAmt) <= 0) return setLog("Enter a valid SIGMA amount.", "err");
         const parsed = ethers.parseUnits(rawAmt, sigmaDecimals);
         const planName = isMonthly ? "Monthly" : "Daily";
-        setLog(`${planName} Burn & Stake भेजा जा रहा है...`);
+        setLog(`${planName} Burn & Stake in progress...`);
         const tx = await stakingContract["depositSigma(uint256,bool)"](parsed, isMonthly);
         await tx.wait();
-        setLog(`${planName} Burn & Stake सफल हुआ: ` + tx.hash, "ok");
+        setLog(`${planName} Burn & Stake successful: ` + tx.hash, "ok");
+        document.getElementById(inputId).value = "";
         await refreshData();
       } catch (err) {
-        setLog("Deposit त्रुटि: " + (err.shortMessage || err.message), "err");
+        setLog("Deposit error: " + (err.shortMessage || err.message), "err");
       }
     }
 
     async function claimReward(isMonthly) {
       try {
-        if (!stakingContract) return setLog("पहले वॉलेट कनेक्ट करें।", "err");
+        if (!stakingContract) return setLog("Please connect wallet first.", "err");
         await ensurePolygon();
-
         const selectId = isMonthly ? "monthlyClaimToken" : "dailyClaimToken";
         const inUsdt = document.getElementById(selectId).value === "true";
         const pendSigmaRaw = isMonthly ? stateCache.mPendRaw : stateCache.dPendRaw;
-
         await refreshData();
         if (!hasEnoughPoolForPlan(inUsdt, pendSigmaRaw)) {
-          showPoolPopup("Try after some time");
+          showPoolPopup();
           return;
         }
-
         const planName = isMonthly ? "Monthly" : "Daily";
-        setLog(`${planName} Claim Reward ट्रांजैक्शन भेजा जा रहा है...`);
+        setLog(`${planName} Claim transaction in progress...`);
         const tx = await stakingContract["claimReward(bool,bool)"](inUsdt, isMonthly);
         await tx.wait();
-        setLog(`${planName} Reward Claim सफल हुआ: ` + tx.hash, "ok");
+        setLog(`${planName} Reward Claim successful: ` + tx.hash, "ok");
         await refreshData();
       } catch (err) {
         const msg = err.shortMessage || err.message || "";
         if (msg.toLowerCase().includes("insufficient") && msg.toLowerCase().includes("pool")) {
-          showPoolPopup("Try after some time");
+          showPoolPopup();
         }
-        setLog("Claim त्रुटि: " + msg, "err");
+        setLog("Claim error: " + msg, "err");
       }
     }
 
@@ -736,6 +1169,8 @@
       if (userAddress) {
         document.getElementById("dTimer").textContent = formatCountdown(stateCache.dNext);
         document.getElementById("mTimer").textContent = formatCountdown(stateCache.mNext);
+        document.getElementById("stDNext").textContent = formatCountdown(stateCache.dNext);
+        document.getElementById("stMNext").textContent = formatCountdown(stateCache.mNext);
         updateClaimCards();
       }
     }, 30000);
