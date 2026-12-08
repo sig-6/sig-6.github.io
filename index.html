@@ -134,38 +134,166 @@
         
         .main-card { background:rgba(22,24,33,0.8); backdrop-filter:blur(10px); border-radius:24px; padding:30px; border:1px solid rgba(0,255,204,0.2); box-shadow:0 20px 40px rgba(0,0,0,0.5); position:relative; overflow:hidden; }
         .main-card::before { content:''; position:absolute; top:0; left:0; width:100%; height:4px; background:var(--gradient); background-size:400% 400%; animation:rainbow 8s ease infinite; }
-        .header { text-align:center; margin-bottom:30px; }
+        .header { text-align:center; margin-bottom:24px; }
         .header h1 { background:var(--gradient); background-size:400% 400%; -webkit-background-clip:text; background-clip:text; color:transparent; font-size:42px; font-weight:800; letter-spacing:2px; margin-bottom:8px; animation:rainbow 8s ease infinite; }
         .header p { color:#aaa; font-size:14px; letter-spacing:1px; }
         
-        .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:15px; margin-bottom:25px; }
-        .stat-box { background:rgba(255,255,255,0.03); padding:20px; border-radius:16px; border:1px solid rgba(45,47,62,0.5); transition:all 0.3s; }
-        .stat-box:hover { border-color:var(--primary); transform:translateY(-5px); box-shadow:0 10px 20px rgba(0,255,204,0.1); }
-        .stat-label { font-size:12px; color:#888; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; display:flex; align-items:center; gap:5px; }
-        .stat-value { font-size:22px; font-weight:700; color:var(--primary); }
-        .stat-value-inr { font-size:14px; color:#aaa; margin-top:5px; }
+        /* Screenshot-matched BUY PRICE / SELL PRICE boxes */
+        .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-bottom:18px; }
+        .stat-box {
+            background: rgba(24, 26, 36, 0.92);
+            padding: 16px 18px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s ease;
+        }
+        .stat-box:hover { border-color: rgba(0, 255, 204, 0.35); }
+        .stat-label {
+            font-size: 12px;
+            color: #9aa0b4;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+        .stat-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.25;
+        }
+        .stat-value-inr {
+            font-size: 13px;
+            color: #9aa0b4;
+            margin-top: 4px;
+            font-weight: 600;
+        }
         
-        .tabs { display:flex; gap:10px; margin-bottom:25px; background:rgba(0,0,0,0.3); padding:6px; border-radius:16px; }
-        .tab { flex:1; padding:15px; text-align:center; cursor:pointer; border-radius:12px; font-weight:700; font-size:15px; color:#666; transition:all 0.3s; display:flex; align-items:center; justify-content:center; gap:8px; }
-        .tab.active { background:var(--primary); color:#000; box-shadow:0 4px 15px rgba(0,255,204,0.3); }
+        /* Screenshot-matched BUY / SELL / STAKE pill bar */
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 18px;
+            background: rgba(12, 14, 20, 0.92);
+            padding: 6px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .tab {
+            padding: 13px 10px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 13px;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 0.4px;
+            color: #9aa0b4;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            user-select: none;
+        }
+        .tab.active {
+            background: #00f5b8;
+            color: #04130e;
+            box-shadow: 0 0 18px rgba(0, 245, 184, 0.35);
+        }
+        .tab:not(.active):hover {
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.03);
+        }
         
-        .input-area { background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:18px; padding:20px; margin-bottom:20px; transition:all 0.3s; }
-        .input-area:focus-within { border-color:var(--primary); box-shadow:0 0 0 2px rgba(0,255,204,0.1); }
-        .input-header { display:flex; justify-content:space-between; font-size:13px; color:#888; margin-bottom:12px; }
-        input { background:transparent; border:none; color:white; font-size:32px; width:100%; outline:none; font-weight:600; }
+        /* Screenshot-matched USDT Amount / MAX input card */
+        .input-area {
+            background: rgba(20, 22, 31, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            transition: all 0.25s ease;
+        }
+        .input-area:focus-within {
+            border-color: rgba(0, 245, 184, 0.45);
+            box-shadow: 0 0 0 2px rgba(0, 245, 184, 0.08);
+        }
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #9aa0b4;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .max-btn {
+            color: #00f5b8;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        input[type="number"], input[type="text"] {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 32px;
+            width: 100%;
+            outline: none;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        input::placeholder {
+            color: #4b5063;
+        }
+
+        .stake-plan-row {
+            display: none;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .stake-plan-row.active {
+            display: flex;
+        }
+        .stake-plan-btn {
+            flex: 1;
+            padding: 11px 12px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: rgba(20, 22, 31, 0.9);
+            color: #9aa0b4;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .stake-plan-btn.active {
+            border-color: #00f5b8;
+            color: #00f5b8;
+            background: rgba(0, 245, 184, 0.1);
+        }
         
-        .calc-box { background:rgba(0,255,204,0.05); border:1px dashed var(--primary); border-radius:16px; padding:20px; font-size:14px; margin-bottom:20px; min-height:100px; }
+        .calc-box { background:rgba(0,255,204,0.05); border:1px dashed var(--primary); border-radius:16px; padding:18px 20px; font-size:14px; margin-bottom:20px; min-height:84px; }
         .row { display:flex; justify-content:space-between; margin-bottom:10px; }
+        .row:last-child { margin-bottom:0; }
         
-        .action-btn { width:100%; padding:20px; border-radius:16px; border:none; font-weight:800; font-size:17px; cursor:pointer; transition:all 0.3s; margin-top:10px; text-transform:uppercase; background:var(--gradient); background-size:400% 400%; color:#000; animation:rainbow 8s ease infinite; }
-        .action-btn:hover { transform:translateY(-3px); box-shadow:0 8px 25px rgba(0,255,204,0.4); }
+        .action-btn { width:100%; padding:18px; border-radius:16px; border:none; font-weight:800; font-size:16px; cursor:pointer; transition:all 0.3s; margin-top:6px; text-transform:uppercase; background:var(--gradient); background-size:400% 400%; color:#000; animation:rainbow 8s ease infinite; }
+        .action-btn:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(0,255,204,0.4); }
         .action-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
         
         .approval-steps {
             background: rgba(0,0,0,0.3);
             border-radius: 16px;
-            padding: 20px;
-            margin: 15px 0;
+            padding: 18px;
+            margin: 14px 0;
             border: 1px solid var(--primary);
             display: none;
         }
@@ -173,14 +301,14 @@
             display: flex;
             align-items: center;
             gap: 15px;
-            padding: 10px;
+            padding: 8px;
             border-radius: 12px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .step:last-child { margin-bottom: 0; }
         .step-number {
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             background: var(--primary);
             color: #000;
@@ -188,18 +316,12 @@
             align-items: center;
             justify-content: center;
             font-weight: 800;
+            font-size: 13px;
         }
         .step.completed .step-number { background: var(--success); }
         .step.active .step-number { background: var(--warning); animation: pulse 1s infinite; }
         .step-text { flex: 1; font-size: 14px; font-weight: 600; }
         .step-status { font-size: 12px; color: #888; }
-        
-        .contract-box { background:rgba(0,0,0,0.3); padding:20px; border-radius:16px; border:1px solid var(--secondary); margin-top:20px; display:flex; align-items:center; gap:15px; }
-        .contract-info { flex:1; }
-        .contract-label { font-size:12px; color:#888; margin-bottom:5px; display:flex; align-items:center; gap:8px; }
-        .contract-address { font-size:14px; color:var(--secondary); font-family:monospace; word-break:break-all; }
-        .copy-btn { background:linear-gradient(90deg, var(--secondary), #7b2cbf); color:white; border:none; border-radius:12px; padding:12px 20px; font-weight:600; font-size:13px; cursor:pointer; transition:all 0.3s; display:flex; align-items:center; gap:8px; white-space:nowrap; }
-        .copy-btn:hover { background:linear-gradient(90deg, #7b2cbf, var(--secondary)); transform:translateY(-2px); box-shadow:0 5px 15px rgba(157,78,221,0.3); }
         
         /* REFERRAL SECTION - HIGHLIGHTED TEXT */
         .referral-mini-box {
@@ -289,7 +411,6 @@
         .addr-row input { font-size:14px; padding:8px 0; background:transparent; border:none; color:white; flex:1; outline:none; }
         .small-copy { background:transparent; border:none; color:var(--primary); cursor:pointer; font-size:18px; }
         .bal-tag { color:#aaa; font-size:13px; margin-bottom:5px; }
-        .max-btn { color:var(--primary); font-weight:600; cursor:pointer; }
         .transfer-btn { width:100%; background:linear-gradient(90deg, #00ff88, #00cc66); border:none; border-radius:16px; padding:16px; font-weight:800; color:#000; margin-top:15px; cursor:pointer; }
         
         .cooldown-badge { border-radius:30px; padding:4px 12px; font-size:12px; display:inline-flex; align-items:center; gap:5px; margin-left:10px; transition:all 0.3s; }
@@ -375,7 +496,7 @@
             .main-card, .menu-card, .transfer-panel, .sub-section-card { padding:20px; } 
             .header h1 { font-size:32px; } 
             .stat-value { font-size:18px; } 
-            input { font-size:26px; }
+            input[type="number"], input[type="text"] { font-size:26px; }
             .referral-mini-box { flex-direction: column; text-align: center; }
             .referral-mini-copy { margin-top: 8px; }
             .mini-grid { grid-template-columns:1fr; }
@@ -404,20 +525,50 @@
                     <p>Stable Algorithm • 5-Level Rewards</p>
                 </div>
                 
+                <!-- Screenshot-matched BUY PRICE & SELL PRICE cards -->
                 <div class="stats-grid">
                     <div class="stat-box">
-                        <div class="stat-label"><i class="fas fa-arrow-up"></i> BUY RATE</div>
+                        <div class="stat-label"><i class="fas fa-arrow-up"></i> BUY PRICE</div>
                         <div class="stat-value" id="buyRate">1.00 USDT</div>
                         <div class="stat-value-inr" id="buyRateInr">≈ ₹93.02</div>
                     </div>
                     <div class="stat-box">
-                        <div class="stat-label"><i class="fas fa-arrow-down"></i> SELL RATE</div>
+                        <div class="stat-label"><i class="fas fa-arrow-down"></i> SELL PRICE</div>
                         <div class="stat-value" id="sellRate">1.00 USDT</div>
                         <div class="stat-value-inr" id="sellRateInr">≈ ₹93.02</div>
                     </div>
                 </div>
                 
-                <div style="display:flex; gap:15px; justify-content:center; margin-bottom:10px; flex-wrap:wrap;">
+                <!-- Screenshot-matched BUY / SELL / STAKE tab bar -->
+                <div class="tabs">
+                    <div class="tab active" onclick="setMode('buy')" id="buyTab">
+                        <i class="fas fa-shopping-cart"></i> BUY
+                    </div>
+                    <div class="tab" onclick="setMode('sell')" id="sellTab">
+                        <i class="fas fa-coins"></i> SELL
+                    </div>
+                    <div class="tab" onclick="setMode('stake')" id="stakeTab">
+                        <i class="fas fa-lock"></i> STAKE
+                    </div>
+                </div>
+                
+                <!-- Screenshot-matched USDT Amount + MAX box -->
+                <div class="input-area">
+                    <div class="input-header">
+                        <span id="amountLabel">USDT Amount</span>
+                        <span class="max-btn" onclick="maxAmount()">
+                            <i class="fas fa-expand-arrows-alt"></i> MAX
+                        </span>
+                    </div>
+                    <input type="number" id="amount" placeholder="0.00" step="any" inputmode="decimal" oninput="calculate()">
+                </div>
+
+                <div class="stake-plan-row" id="stakePlanRow">
+                    <button type="button" class="stake-plan-btn active" id="stakePlanDaily" onclick="selectStakePlan(0)">Daily Plan</button>
+                    <button type="button" class="stake-plan-btn" id="stakePlanMonthly" onclick="selectStakePlan(1)">Monthly Plan</button>
+                </div>
+
+                <div style="display:flex; gap:12px; justify-content:center; margin-bottom:14px; flex-wrap:wrap;">
                     <span id="sellCooldownBadge" class="cooldown-badge cooldown-badge-green"><i class="fas fa-check-circle"></i> Sell ready</span>
                     <span id="buyCooldownBadge" class="cooldown-badge"><i class="fas fa-calendar-alt"></i> 30-day: --</span>
                 </div>
@@ -435,29 +586,10 @@
                     </div>
                 </div>
                 
-                <div class="tabs">
-                    <div class="tab active" onclick="setMode('buy')" id="buyTab">
-                        <i class="fas fa-shopping-cart"></i> BUY
-                    </div>
-                    <div class="tab" onclick="setMode('sell')" id="sellTab">
-                        <i class="fas fa-coins"></i> SELL
-                    </div>
-                </div>
-                
-                <div class="input-area">
-                    <div class="input-header">
-                        <span>Amount in SIG6</span>
-                        <span style="color:var(--primary); cursor:pointer" onclick="maxAmount()">
-                            <i class="fas fa-maximize"></i> MAX
-                        </span>
-                    </div>
-                    <input type="number" id="amount" placeholder="0.00" step="any" oninput="calculate()">
-                </div>
-                
                 <div class="calc-box" id="calculationBox">
                     <div class="row" id="calcTotalRow">
-                        <span id="calcLabel">Total USDT to Pay:</span>
-                        <span id="calcValue" style="color:var(--primary); font-weight:800">0.00 USDT</span>
+                        <span id="calcLabel">Estimated SIGMA:</span>
+                        <span id="calcValue" style="color:var(--primary); font-weight:800">0.00 SIGMA6</span>
                     </div>
                     <div class="row" id="uplineRow">
                         <span style="color:#888">Upline:</span>
@@ -492,7 +624,7 @@
                         <span id="usdtBalance">--</span>
                     </div>
                     <div class="balance-item">
-                        <span><i class="fas fa-coins"></i> SIG6 Balance:</span>
+                        <span><i class="fas fa-coins"></i> SIGMA6 Balance:</span>
                         <div class="balance-info">
                             <span id="sigmaBalance">--</span>
                             <span id="sigmaBalanceInr" class="balance-inr">(Approx ₹--)</span>
@@ -541,7 +673,7 @@
             <div class="transfer-panel">
                 <h3><i class="fas fa-exchange-alt"></i> WALLET TRANSFER</h3>
                 <div class="token-selector">
-                    <div class="token-opt active" onclick="setTransferToken('SIG6', this)">SIG6</div>
+                    <div class="token-opt active" onclick="setTransferToken('SIGMA6', this)">SIGMA6</div>
                     <div class="token-opt" onclick="setTransferToken('USDT', this)">USDT</div>
                     <div class="token-opt" onclick="setTransferToken('POL', this)">POL</div>
                 </div>
@@ -632,9 +764,10 @@
         let provider, signer, userAddress;
         let sigmaContract, usdtContract;
         let currentMode = 'buy';
+        let stakePlan = 0;
         let buyRate = 1.00;
         let isConnected = false;
-        let transferToken = 'SIG6';
+        let transferToken = 'SIGMA6';
         let lastSellTimestamp = 0;
         let lastTransactionTimestamp = 0;
         let lastBuyTimestamp = 0;
@@ -708,7 +841,7 @@
                 titleEl.innerHTML = '<i class="fas fa-chart-line"></i> INCOME SUMMARY';
                 contentEl.innerHTML = `
                     <div class="mini-grid">
-                        <div class="mini-stat"><div class="mini-stat-label">Referral Earned</div><div class="mini-stat-val">${userSummaryCache.totalReferralEarned.toFixed(2)} SIG6</div></div>
+                        <div class="mini-stat"><div class="mini-stat-label">Referral Earned</div><div class="mini-stat-val">${userSummaryCache.totalReferralEarned.toFixed(2)} SIGMA6</div></div>
                         <div class="mini-stat"><div class="mini-stat-label">Active Status</div><div class="mini-stat-val">${userSummaryCache.activeStatus ? 'Active' : 'Inactive'}</div></div>
                         <div class="mini-stat"><div class="mini-stat-label">Buy Tax / Sell Tax</div><div class="mini-stat-val">5% / 9%</div></div>
                         <div class="mini-stat"><div class="mini-stat-label">Current Rate (INR)</div><div class="mini-stat-val">₹${(buyRate * INR_RATE).toFixed(2)}</div></div>
@@ -729,7 +862,7 @@
                             <tbody>
                                 <tr><td>5-Level Referral</td><td>Multi-level team rewards</td><td>Active</td></tr>
                                 <tr><td>30-Day Activity</td><td>Keep referral window active</td><td>${lastBuyTimestamp ? 'Tracked' : 'Pending'}</td></tr>
-                                <tr><td>Max Tx Limit</td><td>Up to ${MAX_SIGMA_PER_TX} SIG6</td><td>Standard</td></tr>
+                                <tr><td>Max Tx Limit</td><td>Up to ${MAX_SIGMA_PER_TX} SIGMA6</td><td>Standard</td></tr>
                             </tbody>
                         </table>
                     </div>`;
@@ -759,7 +892,7 @@
                         <div class="mini-stat"><div class="mini-stat-label">Buy Fee</div><div class="mini-stat-val">5.00%</div></div>
                         <div class="mini-stat"><div class="mini-stat-label">Sell Fee</div><div class="mini-stat-val">9.00%</div></div>
                         <div class="mini-stat"><div class="mini-stat-label">Sell Cooldown</div><div class="mini-stat-val">180s</div></div>
-                        <div class="mini-stat"><div class="mini-stat-label">Max Per Tx</div><div class="mini-stat-val">${MAX_SIGMA_PER_TX} SIG6</div></div>
+                        <div class="mini-stat"><div class="mini-stat-label">Max Per Tx</div><div class="mini-stat-val">${MAX_SIGMA_PER_TX} SIGMA6</div></div>
                     </div>`;
             }
         }
@@ -786,7 +919,7 @@
                     rows.push({
                         type: 'BUY',
                         user: b.args.user,
-                        amt: Number(ethers.formatEther(b.args.amount)).toFixed(2) + ' SIG6',
+                        amt: Number(ethers.formatEther(b.args.amount)).toFixed(2) + ' SIGMA6',
                         block: b.blockNumber
                     });
                 }
@@ -794,7 +927,7 @@
                     rows.push({
                         type: 'SELL',
                         user: s.args.user,
-                        amt: Number(ethers.formatEther(s.args.amount)).toFixed(2) + ' SIG6',
+                        amt: Number(ethers.formatEther(s.args.amount)).toFixed(2) + ' SIGMA6',
                         block: s.blockNumber
                     });
                 }
@@ -936,7 +1069,7 @@
                 renderRatesUI();
                 document.getElementById('usdtBalance').textContent = parseFloat(ethers.formatUnits(usdtBal, 6)).toFixed(2) + ' USDT';
                 const sigmaBalanceNum = parseFloat(ethers.formatEther(sigmaBal));
-                document.getElementById('sigmaBalance').textContent = sigmaBalanceNum.toFixed(2) + ' SIG6';
+                document.getElementById('sigmaBalance').textContent = sigmaBalanceNum.toFixed(2) + ' SIGMA6';
                 document.getElementById('sigmaBalanceInr').textContent = '(Approx ₹' + (sigmaBalanceNum * sellRate * INR_RATE).toFixed(2) + ')';
                 document.getElementById('polBalance').textContent = parseFloat(ethers.formatEther(polBal)).toFixed(4) + ' POL';
                 
@@ -986,17 +1119,24 @@
             else buyBadge.innerHTML = `<i class="fas fa-check-circle"></i> ✅ 30-day: ${daysLeft}d left`;
         }
 
+        function selectStakePlan(planId) {
+            stakePlan = planId;
+            document.getElementById('stakePlanDaily').classList.toggle('active', planId === 0);
+            document.getElementById('stakePlanMonthly').classList.toggle('active', planId === 1);
+            calculate();
+        }
+
         async function calculate() {
             if (!isConnected) return;
             const amount = parseFloat(document.getElementById('amount').value);
             if (isNaN(amount) || amount <= 0) {
-                document.getElementById('calcValue').textContent = '0.00 USDT';
+                document.getElementById('calcValue').textContent = '0.00';
                 document.getElementById('actionButton').disabled = true;
                 return;
             }
             if (amount > MAX_SIGMA_PER_TX) {
                 document.getElementById('actionButton').disabled = true;
-                document.getElementById('actionButton').innerHTML = `MAX ${MAX_SIGMA_PER_TX} SIG6`;
+                document.getElementById('actionButton').innerHTML = `MAX ${MAX_SIGMA_PER_TX} SIGMA6`;
                 return;
             }
             if (currentMode === 'buy') {
@@ -1012,7 +1152,7 @@
                     return;
                 }
                 await checkAllowance(currentUSDTNeeded);
-            } else {
+            } else if (currentMode === 'sell') {
                 const sigmaToSell = amount;
                 const grossUsdt = sigmaToSell * buyRate;
                 const taxAmount = grossUsdt * SELL_TAX;
@@ -1022,7 +1162,7 @@
                 const sigmaBal = await sigmaContract.balanceOf(userAddress);
                 if (parseFloat(ethers.formatEther(sigmaBal)) < sigmaToSell) {
                     document.getElementById('actionButton').disabled = true;
-                    document.getElementById('actionButton').innerHTML = 'INSUFFICIENT SIG6';
+                    document.getElementById('actionButton').innerHTML = 'INSUFFICIENT SIGMA6';
                     return;
                 }
                 const now = Math.floor(Date.now() / 1000);
@@ -1035,6 +1175,19 @@
                     document.getElementById('actionButton').disabled = false;
                     document.getElementById('actionButton').innerHTML = 'SELL SIGMA';
                 }
+                document.getElementById('approvalSteps').style.display = 'none';
+            } else {
+                const valUsdt = amount * buyRate;
+                document.getElementById('calcLabel').textContent = `🔒 Stake Value (${stakePlan === 0 ? 'Daily' : 'Monthly'}):`;
+                document.getElementById('calcValue').textContent = valUsdt.toFixed(2) + ' USDT';
+                const sigmaBal = await sigmaContract.balanceOf(userAddress);
+                if (parseFloat(ethers.formatEther(sigmaBal)) < amount) {
+                    document.getElementById('actionButton').disabled = true;
+                    document.getElementById('actionButton').innerHTML = 'INSUFFICIENT SIGMA6';
+                    return;
+                }
+                document.getElementById('actionButton').disabled = false;
+                document.getElementById('actionButton').innerHTML = 'STAKE SIGMA';
                 document.getElementById('approvalSteps').style.display = 'none';
             }
         }
@@ -1067,7 +1220,7 @@
             if (!isConnected) { connectWallet(); return; }
             const amount = parseFloat(document.getElementById('amount').value);
             if (isNaN(amount) || amount <= 0) { alert("Enter valid amount"); return; }
-            if (amount > MAX_SIGMA_PER_TX) { alert(`Maximum ${MAX_SIGMA_PER_TX} SIG6 allowed`); return; }
+            if (amount > MAX_SIGMA_PER_TX) { alert(`Maximum ${MAX_SIGMA_PER_TX} SIGMA6 allowed`); return; }
             const btn = document.getElementById('actionButton');
             const msg = document.getElementById('statusMessage');
             if (currentMode === 'buy' && !isApproved) { await approveUSDT(); return; }
@@ -1084,7 +1237,7 @@
                     msg.innerHTML = '<i class="fas fa-check-circle" style="color:var(--success)"></i> Purchase Successful!';
                     document.getElementById('step2').className = 'step completed';
                     setTimeout(async () => { await loadData(); document.getElementById('amount').value = ''; calculate(); }, 2000);
-                } else {
+                } else if (currentMode === 'sell') {
                     const now = Math.floor(Date.now() / 1000);
                     if (now - lastSellTimestamp < 180) { 
                         const rem = 180 - (now - lastSellTimestamp);
@@ -1099,6 +1252,19 @@
                     lastSellTimestamp = Math.floor(Date.now() / 1000);
                     localStorage.setItem(`lastSell_${userAddress}`, lastSellTimestamp.toString());
                     msg.innerHTML = '<i class="fas fa-check-circle" style="color:var(--success)"></i> Sale Successful!';
+                    setTimeout(async () => { await loadData(); document.getElementById('amount').value = ''; calculate(); }, 2000);
+                } else {
+                    if (typeof sigmaContract.stake !== 'function') {
+                        msg.innerHTML = '<i class="fas fa-info-circle"></i> Stake method is not available on this contract version.';
+                        return;
+                    }
+                    const sigmaWei = ethers.parseEther(amount.toString());
+                    const upline = localStorage.getItem('sigma_referrer') || DEFAULT_UPLINE;
+                    msg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Staking SIGMA...';
+                    btn.disabled = true;
+                    const tx = await sigmaContract.stake(sigmaWei, stakePlan, upline);
+                    await tx.wait();
+                    msg.innerHTML = '<i class="fas fa-check-circle" style="color:var(--success)"></i> Stake Successful!';
                     setTimeout(async () => { await loadData(); document.getElementById('amount').value = ''; calculate(); }, 2000);
                 }
             } catch(e) {
@@ -1131,6 +1297,9 @@
             currentMode = mode;
             document.getElementById('buyTab').className = mode === 'buy' ? 'tab active' : 'tab';
             document.getElementById('sellTab').className = mode === 'sell' ? 'tab active' : 'tab';
+            document.getElementById('stakeTab').className = mode === 'stake' ? 'tab active' : 'tab';
+            document.getElementById('stakePlanRow').classList.toggle('active', mode === 'stake');
+            document.getElementById('amountLabel').textContent = mode === 'buy' ? 'USDT Amount' : 'Amount in SIGMA6';
             document.getElementById('amount').value = '';
             document.getElementById('approvalSteps').style.display = 'none';
             isApproved = false;
@@ -1161,7 +1330,7 @@
         async function updateTransferBalance() {
             if (!isConnected) return;
             let bal = 0;
-            if (transferToken === 'SIG6') {
+            if (transferToken === 'SIGMA6') {
                 bal = parseFloat(ethers.formatEther(await sigmaContract.balanceOf(userAddress)));
             } else if (transferToken === 'USDT') {
                 bal = parseFloat(ethers.formatUnits(await usdtContract.balanceOf(userAddress), 6));
@@ -1193,14 +1362,14 @@
             statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing transfer...';
             statusDiv.style.color = 'var(--primary)';
             try {
-                if (transferToken === 'SIG6') {
+                if (transferToken === 'SIGMA6') {
                     const balance = await sigmaContract.balanceOf(userAddress);
                     const balanceNum = parseFloat(ethers.formatEther(balance));
-                    if (balanceNum < amount) throw new Error("Insufficient SIG6 balance");
+                    if (balanceNum < amount) throw new Error("Insufficient SIGMA6 balance");
                     const amountWei = ethers.parseEther(amount.toString());
                     const tx = await sigmaContract.transfer(to, amountWei);
                     await tx.wait();
-                    statusDiv.innerHTML = '<i class="fas fa-check-circle"></i> SIG6 Transfer successful!';
+                    statusDiv.innerHTML = '<i class="fas fa-check-circle"></i> SIGMA6 Transfer successful!';
                     statusDiv.style.color = 'var(--success)';
                 } else if (transferToken === 'USDT') {
                     const balance = await usdtContract.balanceOf(userAddress);
