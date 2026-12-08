@@ -179,6 +179,12 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
+
+    .sub-note {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -217,21 +223,25 @@
       <div class="stat-card">
         <div class="stat-title">SIG6 प्राइस (USDT)</div>
         <div id="sig6Usdt" class="stat-value">—</div>
+        <div id="sig6Source" class="sub-note">price-history.json से लोड होगा</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-title">अनुमानित प्राइस (INR)</div>
         <div id="sig6Inr" class="stat-value">—</div>
+        <div class="sub-note">SIG6 USDT × USDT/INR रेट</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-title">USDT → INR रेट</div>
-        <div id="usdtInr" class="stat-value">कैलकुलेट होगा</div>
+        <div id="usdtInr" class="stat-value">कैलकुलेट हो रहा है...</div>
+        <div id="fxCacheNote" class="sub-note">localStorage कैश सक्रिय</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-title">वॉलेट स्थिति</div>
         <div id="walletStatus" class="stat-value">कनेक्ट नहीं है</div>
+        <div id="networkNote" class="sub-note">Polygon Mainnet (137)</div>
       </div>
     </section>
   </div>
@@ -239,12 +249,22 @@
   <script>
     const SIGMA6_CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
     const POLYGON_CHAIN_ID_HEX = "0x89"; // 137
+    const USDT_INR_CACHE_KEY = "sigma6_usdt_inr_cache_v1";
+    const CACHE_TTL_MS = 10 * 60 * 1000; // 10 मिनट
+    const FALLBACK_USDT_INR = 84.5;
 
     const connectBtn = document.getElementById("connectWalletBtn");
     const copyBtn = document.getElementById("copyContractBtn");
     const statusMsg = document.getElementById("statusMsg");
     const walletStatus = document.getElementById("walletStatus");
+    const networkNote = document.getElementById("networkNote");
+    const sig6UsdtEl = document.getElementById("sig6Usdt");
+    const sig6InrEl = document.getElementById("sig6Inr");
+    const sig6SourceEl = document.getElementById("sig6Source");
+    const usdtInrEl = document.getElementById("usdtInr");
+    const fxCacheNoteEl = document.getElementById("fxCacheNote");
 
+    // कॉन्ट्रैक्ट एड्रेस कॉपी करना
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(SIGMA6_CONTRACT_ADDRESS);
@@ -257,6 +277,7 @@
       }
     });
 
+    // वॉलेट प्रोवाइडर चुनना (MetaMask, Bitget, Trust Wallet, TokenPocket)
     function pickProvider() {
       if (!window.ethereum) return null;
       if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
@@ -280,6 +301,7 @@
       return "Wallet";
     }
 
+    // Polygon Mainnet सुनिश्चित करना
     async function ensurePolygon(provider) {
       const chainId = await provider.request({ method: "eth_chainId" });
       if (chainId && chainId.toLowerCase() === POLYGON_CHAIN_ID_HEX) return;
@@ -309,6 +331,7 @@
       }
     }
 
+    // वॉलेट कनेक्ट करना
     connectBtn.addEventListener("click", async () => {
       const provider = pickProvider();
       if (!provider) {
@@ -333,12 +356,104 @@
 
         const shortAddr = `${account.slice(0, 6)}...${account.slice(-4)}`;
         walletStatus.textContent = shortAddr;
+        networkNote.textContent = `${walletName} • Polygon (137)`;
         connectBtn.textContent = `${walletName}: ${shortAddr}`;
         statusMsg.textContent = `${walletName} Polygon Mainnet से सफलतापूर्वक जुड़ गया।`;
       } catch (error) {
         statusMsg.textContent = error?.message || "कनेक्शन रद्द या विफल हो गया।";
       }
     });
+
+    // USDT -> INR रेट (localStorage TTL कैश + API + fallback)
+    async function getUsdtToInrRate() {
+      try {
+        const raw = localStorage.getItem(USDT_INR_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.timestamp < CACHE_TTL_MS && Number(parsed.rate) > 0) {
+            fxCacheNoteEl.textContent = "localStorage ताज़ा कैश से";
+            return Number(parsed.rate);
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const res = await fetch(
+          "https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr"
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const liveRate = Number(data?.tether?.inr);
+          if (liveRate > 0) {
+            localStorage.setItem(
+              USDT_INR_CACHE_KEY,
+              JSON.stringify({ rate: liveRate, timestamp: Date.now() })
+            );
+            fxCacheNoteEl.textContent = "लाइव दर अपडेट हुई";
+            return liveRate;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const raw = localStorage.getItem(USDT_INR_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Number(parsed.rate) > 0) {
+            fxCacheNoteEl.textContent = "पुरानी कैश दर उपयोग में";
+            return Number(parsed.rate);
+          }
+        }
+      } catch (_) {}
+
+      fxCacheNoteEl.textContent = "डिफ़ॉल्ट फ़ॉलबैक दर उपयोग में";
+      return FALLBACK_USDT_INR;
+    }
+
+    // price-history.json से नवीनतम SIG6 प्राइस पढ़ना
+    async function getLatestSig6PriceUsdt() {
+      try {
+        const res = await fetch("./price-history.json", { cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+
+        const lastEntry = Array.isArray(data)
+          ? data[data.length - 1]
+          : data?.latest || (Array.isArray(data?.history) ? data.history[data.history.length - 1] : null);
+
+        const price = Number(lastEntry?.priceUsdt ?? lastEntry?.price ?? data?.priceUsdt);
+        if (price > 0) {
+          sig6SourceEl.textContent = "price-history.json से अपडेट";
+          return price;
+        }
+      } catch (_) {}
+
+      sig6SourceEl.textContent = "price-history.json उपलब्ध नहीं";
+      return null;
+    }
+
+    function renderPrices(sig6Usdt, usdtInr) {
+      usdtInrEl.textContent = `₹${usdtInr.toFixed(2)}`;
+
+      if (typeof sig6Usdt === "number" && sig6Usdt > 0) {
+        sig6UsdtEl.textContent = `$${sig6Usdt.toFixed(6)}`;
+        const inrVal = sig6Usdt * usdtInr;
+        sig6InrEl.textContent = `₹${inrVal.toFixed(4)}`;
+      } else {
+        sig6UsdtEl.textContent = "—";
+        sig6InrEl.textContent = "—";
+      }
+    }
+
+    async function initDashboard() {
+      const [usdtInr, sig6Usdt] = await Promise.all([
+        getUsdtToInrRate(),
+        getLatestSig6PriceUsdt(),
+      ]);
+      renderPrices(sig6Usdt, usdtInr);
+    }
+
+    initDashboard();
   </script>
 </body>
 </html>
