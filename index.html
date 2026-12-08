@@ -31,7 +31,7 @@
     }
 
     .wrap {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -134,7 +134,7 @@
     .contract-code {
       font-family: monospace;
       color: var(--primary);
-      word-break: break-all;
+      overflow-wrap: anywhere;
     }
 
     .copy-btn {
@@ -157,7 +157,7 @@
     .grid {
       margin-top: 22px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 16px;
     }
 
@@ -166,6 +166,8 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .stat-title {
@@ -175,13 +177,15 @@
 
     .stat-value {
       margin-top: 8px;
-      font-size: 1.4rem;
+      font-size: clamp(1.15rem, 1.8vw, 1.45rem);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
     }
 
     .sub-note {
-      margin-top: 6px;
+      margin-top: 8px;
       font-size: 0.78rem;
       color: var(--muted);
     }
@@ -223,7 +227,7 @@
       <div class="stat-card">
         <div class="stat-title">SIG6 प्राइस (USDT)</div>
         <div id="sig6Usdt" class="stat-value">—</div>
-        <div id="sig6Source" class="sub-note">spotPrice (0x398482d8) से लोड हो रहा है</div>
+        <div id="sig6Source" class="sub-note">spotPrice (0x398482d8) • 18 Decimals</div>
       </div>
 
       <div class="stat-card">
@@ -249,12 +253,12 @@
   <script>
     const SIGMA6_CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
     const SPOT_PRICE_SELECTOR = "0x398482d8"; // spotPrice()
-    const SPOT_PRICE_DECIMALS = 6; // ज़रूरत हो तो 18 करें
+    const SPOT_PRICE_DECIMALS = 18; // 1e18 scaled bonding-curve spot price
     const POLYGON_CHAIN_ID_HEX = "0x89"; // 137
     const POLYGON_PUBLIC_RPC = "https://polygon-rpc.com/";
     const USDT_INR_CACHE_KEY = "sigma6_usdt_inr_cache_v1";
     const CACHE_TTL_MS = 10 * 60 * 1000; // 10 मिनट
-    const FALLBACK_USDT_INR = 84.5;
+    const FALLBACK_USDT_INR = 92.58;
 
     const connectBtn = document.getElementById("connectWalletBtn");
     const copyBtn = document.getElementById("copyContractBtn");
@@ -300,6 +304,19 @@
       if (provider.isTokenPocket) return "TokenPocket";
       if (provider.isMetaMask) return "MetaMask";
       return "Wallet";
+    }
+
+    function setConnectedUi(walletName, account) {
+      if (!account) {
+        walletStatus.textContent = "कनेक्ट नहीं है";
+        networkNote.textContent = "Polygon Mainnet (137)";
+        connectBtn.textContent = "वॉलेट कनेक्ट करें";
+        return;
+      }
+      const shortAddr = `${account.slice(0, 6)}...${account.slice(-4)}`;
+      walletStatus.textContent = shortAddr;
+      networkNote.textContent = `${walletName} • Polygon (137)`;
+      connectBtn.textContent = `${walletName}: ${shortAddr}`;
     }
 
     async function ensurePolygon(provider) {
@@ -353,10 +370,7 @@
         statusMsg.textContent = "Polygon Mainnet चेक हो रहा है...";
         await ensurePolygon(provider);
 
-        const shortAddr = `${account.slice(0, 6)}...${account.slice(-4)}`;
-        walletStatus.textContent = shortAddr;
-        networkNote.textContent = `${walletName} • Polygon (137)`;
-        connectBtn.textContent = `${walletName}: ${shortAddr}`;
+        setConnectedUi(walletName, account);
         statusMsg.textContent = `${walletName} Polygon Mainnet से सफलतापूर्वक जुड़ गया।`;
         await initDashboard();
       } catch (error) {
@@ -370,7 +384,8 @@
       const divisor = BigInt(10) ** BigInt(decimals);
       const whole = raw / divisor;
       const remainder = raw % divisor;
-      const num = Number(`${whole}.${remainder.toString().padStart(decimals, "0")}`);
+      const fracStr = remainder.toString().padStart(decimals, "0").slice(0, 8);
+      const num = Number(`${whole}.${fracStr}`);
       return Number.isFinite(num) && num > 0 ? num : null;
     }
 
@@ -401,7 +416,6 @@
         } catch (_) {}
       }
 
-      // बिना वॉलेट कनेक्ट किए भी Polygon RPC से read-only spotPrice() पढ़ने का प्रयास
       try {
         const rpcRes = await fetch(POLYGON_PUBLIC_RPC, {
           method: "POST",
@@ -423,7 +437,6 @@
         }
       } catch (_) {}
 
-      // फ़ॉलबैक: price-history.json
       try {
         const histRes = await fetch("./price-history.json", { cache: "no-store" });
         if (histRes.ok) {
@@ -488,17 +501,47 @@
       return FALLBACK_USDT_INR;
     }
 
+    function formatSig6Usdt(val) {
+      if (val >= 1) return `$${val.toFixed(4)}`;
+      if (val >= 0.01) return `$${val.toFixed(6)}`;
+      return `$${val.toFixed(8)}`;
+    }
+
+    function formatSig6Inr(val) {
+      if (val >= 1) return `₹${val.toFixed(2)}`;
+      if (val >= 0.01) return `₹${val.toFixed(4)}`;
+      return `₹${val.toFixed(6)}`;
+    }
+
     function renderPrices(sig6Usdt, usdtInr) {
       usdtInrEl.textContent = `₹${usdtInr.toFixed(2)}`;
 
       if (typeof sig6Usdt === "number" && sig6Usdt > 0) {
-        sig6UsdtEl.textContent = `$${sig6Usdt.toFixed(6)}`;
+        sig6UsdtEl.textContent = formatSig6Usdt(sig6Usdt);
         const inrVal = sig6Usdt * usdtInr;
-        sig6InrEl.textContent = `₹${inrVal.toFixed(4)}`;
+        sig6InrEl.textContent = formatSig6Inr(inrVal);
       } else {
         sig6UsdtEl.textContent = "—";
         sig6InrEl.textContent = "—";
       }
+    }
+
+    async function syncExistingWalletState() {
+      const provider = pickProvider();
+      if (!provider) return;
+
+      try {
+        const accounts = await provider.request({ method: "eth_accounts" });
+        if (accounts && accounts[0]) {
+          setConnectedUi(getWalletName(provider), accounts[0]);
+        }
+        provider.on?.("accountsChanged", (accs) => {
+          setConnectedUi(getWalletName(provider), accs?.[0] || null);
+        });
+        provider.on?.("chainChanged", () => {
+          initDashboard();
+        });
+      } catch (_) {}
     }
 
     async function initDashboard() {
@@ -509,6 +552,7 @@
       renderPrices(sig6Usdt, usdtInr);
     }
 
+    syncExistingWalletState();
     initDashboard();
   </script>
 </body>
