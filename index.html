@@ -206,8 +206,8 @@
       <div class="badge">Polygon Mainnet • Bonding Curve dApp</div>
       <h1>SIGMA6 डैशबोर्ड में आपका स्वागत है</h1>
       <p>
-        यहाँ आप Polygon नेटवर्क पर SIGMA6 बॉन्डिंग-कर्व की जानकारी, USDT से INR दर, और अपना
-        वॉलेट स्टेटस एक ही जगह देख सकते हैं।
+        यहाँ आप Polygon नेटवर्क पर SIGMA6 बॉन्डिंग-कर्व के लाइव <code>spotPrice()</code>, USDT से
+        INR दर, और अपना वॉलेट स्टेटस एक ही जगह देख सकते हैं।
       </p>
 
       <div class="contract-box">
@@ -223,7 +223,7 @@
       <div class="stat-card">
         <div class="stat-title">SIG6 प्राइस (USDT)</div>
         <div id="sig6Usdt" class="stat-value">—</div>
-        <div id="sig6Source" class="sub-note">price-history.json से लोड होगा</div>
+        <div id="sig6Source" class="sub-note">spotPrice (0x398482d8) से लोड हो रहा है</div>
       </div>
 
       <div class="stat-card">
@@ -248,7 +248,10 @@
 
   <script>
     const SIGMA6_CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
+    const SPOT_PRICE_SELECTOR = "0x398482d8"; // spotPrice()
+    const SPOT_PRICE_DECIMALS = 6; // ज़रूरत हो तो 18 करें
     const POLYGON_CHAIN_ID_HEX = "0x89"; // 137
+    const POLYGON_PUBLIC_RPC = "https://polygon-rpc.com/";
     const USDT_INR_CACHE_KEY = "sigma6_usdt_inr_cache_v1";
     const CACHE_TTL_MS = 10 * 60 * 1000; // 10 मिनट
     const FALLBACK_USDT_INR = 84.5;
@@ -264,7 +267,6 @@
     const usdtInrEl = document.getElementById("usdtInr");
     const fxCacheNoteEl = document.getElementById("fxCacheNote");
 
-    // कॉन्ट्रैक्ट एड्रेस कॉपी करना
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(SIGMA6_CONTRACT_ADDRESS);
@@ -277,7 +279,6 @@
       }
     });
 
-    // वॉलेट प्रोवाइडर चुनना (MetaMask, Bitget, Trust Wallet, TokenPocket)
     function pickProvider() {
       if (!window.ethereum) return null;
       if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
@@ -301,7 +302,6 @@
       return "Wallet";
     }
 
-    // Polygon Mainnet सुनिश्चित करना
     async function ensurePolygon(provider) {
       const chainId = await provider.request({ method: "eth_chainId" });
       if (chainId && chainId.toLowerCase() === POLYGON_CHAIN_ID_HEX) return;
@@ -319,7 +319,7 @@
               {
                 chainId: POLYGON_CHAIN_ID_HEX,
                 chainName: "Polygon Mainnet",
-                rpcUrls: ["https://polygon-rpc.com/"],
+                rpcUrls: [POLYGON_PUBLIC_RPC],
                 blockExplorerUrls: ["https://polygonscan.com/"],
                 nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
               },
@@ -331,7 +331,6 @@
       }
     }
 
-    // वॉलेट कनेक्ट करना
     connectBtn.addEventListener("click", async () => {
       const provider = pickProvider();
       if (!provider) {
@@ -359,12 +358,91 @@
         networkNote.textContent = `${walletName} • Polygon (137)`;
         connectBtn.textContent = `${walletName}: ${shortAddr}`;
         statusMsg.textContent = `${walletName} Polygon Mainnet से सफलतापूर्वक जुड़ गया।`;
+        await initDashboard();
       } catch (error) {
         statusMsg.textContent = error?.message || "कनेक्शन रद्द या विफल हो गया।";
       }
     });
 
-    // USDT -> INR रेट (localStorage TTL कैश + API + fallback)
+    function decodeUint256(hexResult, decimals) {
+      if (!hexResult || hexResult === "0x") return null;
+      const raw = BigInt(hexResult);
+      const divisor = BigInt(10) ** BigInt(decimals);
+      const whole = raw / divisor;
+      const remainder = raw % divisor;
+      const num = Number(`${whole}.${remainder.toString().padStart(decimals, "0")}`);
+      return Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    async function readSpotPriceFromChain() {
+      const callPayload = {
+        method: "eth_call",
+        params: [
+          {
+            to: SIGMA6_CONTRACT_ADDRESS,
+            data: SPOT_PRICE_SELECTOR,
+          },
+          "latest",
+        ],
+      };
+
+      const provider = pickProvider();
+      if (provider) {
+        try {
+          const chainId = await provider.request({ method: "eth_chainId" });
+          if (chainId && chainId.toLowerCase() === POLYGON_CHAIN_ID_HEX) {
+            const hexRes = await provider.request(callPayload);
+            const price = decodeUint256(hexRes, SPOT_PRICE_DECIMALS);
+            if (price !== null) {
+              sig6SourceEl.textContent = "Polygon कॉन्ट्रैक्ट spotPrice() से लाइव";
+              return price;
+            }
+          }
+        } catch (_) {}
+      }
+
+      // बिना वॉलेट कनेक्ट किए भी Polygon RPC से read-only spotPrice() पढ़ने का प्रयास
+      try {
+        const rpcRes = await fetch(POLYGON_PUBLIC_RPC, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "eth_call",
+            params: callPayload.params,
+          }),
+        });
+        if (rpcRes.ok) {
+          const rpcJson = await rpcRes.json();
+          const price = decodeUint256(rpcJson?.result, SPOT_PRICE_DECIMALS);
+          if (price !== null) {
+            sig6SourceEl.textContent = "Polygon RPC spotPrice() से लाइव";
+            return price;
+          }
+        }
+      } catch (_) {}
+
+      // फ़ॉलबैक: price-history.json
+      try {
+        const histRes = await fetch("./price-history.json", { cache: "no-store" });
+        if (histRes.ok) {
+          const data = await histRes.json();
+          const lastEntry = Array.isArray(data)
+            ? data[data.length - 1]
+            : data?.latest || (Array.isArray(data?.history) ? data.history[data.length - 1] : null);
+          const histPrice = Number(lastEntry?.priceUsdt ?? lastEntry?.price ?? data?.priceUsdt);
+          if (histPrice > 0) {
+            sig6SourceEl.textContent = "price-history.json फ़ॉलबैक से";
+            return histPrice;
+          }
+        }
+      } catch (_) {}
+
+      sig6SourceEl.textContent = "spotPrice() डेटा उपलब्ध नहीं";
+      return null;
+    }
+
     async function getUsdtToInrRate() {
       try {
         const raw = localStorage.getItem(USDT_INR_CACHE_KEY);
@@ -410,28 +488,6 @@
       return FALLBACK_USDT_INR;
     }
 
-    // price-history.json से नवीनतम SIG6 प्राइस पढ़ना
-    async function getLatestSig6PriceUsdt() {
-      try {
-        const res = await fetch("./price-history.json", { cache: "no-store" });
-        if (!res.ok) return null;
-        const data = await res.json();
-
-        const lastEntry = Array.isArray(data)
-          ? data[data.length - 1]
-          : data?.latest || (Array.isArray(data?.history) ? data.history[data.history.length - 1] : null);
-
-        const price = Number(lastEntry?.priceUsdt ?? lastEntry?.price ?? data?.priceUsdt);
-        if (price > 0) {
-          sig6SourceEl.textContent = "price-history.json से अपडेट";
-          return price;
-        }
-      } catch (_) {}
-
-      sig6SourceEl.textContent = "price-history.json उपलब्ध नहीं";
-      return null;
-    }
-
     function renderPrices(sig6Usdt, usdtInr) {
       usdtInrEl.textContent = `₹${usdtInr.toFixed(2)}`;
 
@@ -448,7 +504,7 @@
     async function initDashboard() {
       const [usdtInr, sig6Usdt] = await Promise.all([
         getUsdtToInrRate(),
-        getLatestSig6PriceUsdt(),
+        readSpotPriceFromChain(),
       ]);
       renderPrices(sig6Usdt, usdtInr);
     }
