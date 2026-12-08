@@ -1,14 +1,9 @@
-
-
-
-HTML icon
-index
 <!DOCTYPE html>
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGMA Compact | Trade • Stake • Income • Team</title>
+    <title>SIGMA Compact | Trade • Stake • Menu</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -95,7 +90,13 @@ index
             gap: 10px;
             flex-wrap: wrap;
         }
-        .back-btn {
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .back-btn, .menu-trigger-btn {
             background: rgba(157,78,221,0.16);
             border: 1px solid rgba(157,78,221,0.42);
             color: #d8b4fe;
@@ -130,40 +131,91 @@ index
             box-shadow: none;
         }
 
-        /* Main Section Navigation Tabs */
-        .nav-tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-            background: rgba(22,24,33,0.92);
-            padding: 6px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            overflow-x: auto;
-            scrollbar-width: none;
+        /* Screenshot-style Menu Card */
+        .menu-card {
+            background: rgba(20, 22, 32, 0.94);
+            backdrop-filter: blur(14px);
+            border-radius: 22px;
+            padding: 20px 18px 22px;
+            border: 1px solid rgba(157, 78, 221, 0.32);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+            margin-bottom: 18px;
         }
-        .nav-tabs::-webkit-scrollbar { display: none; }
-        .nav-tab {
-            flex: 1 0 auto;
-            min-width: 118px;
-            padding: 10px 12px;
+        .menu-heading {
             text-align: center;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #b87cff, #f472b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .menu-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(28, 31, 44, 0.82);
+            border: 1px solid rgba(157, 78, 221, 0.24);
+            color: #fff;
+            text-align: left;
             cursor: pointer;
-            border-radius: 11px;
-            font-weight: 700;
-            font-size: 12px;
-            color: var(--muted);
-            transition: all 0.2s;
+            transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+        .menu-item:hover {
+            transform: translateY(-1px);
+            border-color: rgba(184, 124, 255, 0.55);
+            background: rgba(36, 40, 56, 0.92);
+        }
+        .menu-item.active {
+            border-color: var(--primary);
+            background: rgba(0, 255, 204, 0.08);
+            box-shadow: 0 0 0 1px rgba(0, 255, 204, 0.22) inset;
+        }
+        .menu-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            white-space: nowrap;
+            color: #b87cff;
+            font-size: 17px;
+            flex-shrink: 0;
         }
-        .nav-tab.active {
-            background: linear-gradient(90deg, var(--primary), #6ee7b7);
-            color: #000;
-            box-shadow: 0 3px 12px rgba(0,255,204,0.25);
+        .menu-item.active .menu-icon {
+            color: var(--primary);
+        }
+        .menu-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .menu-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+        .menu-sub {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.3;
         }
 
         .app-layout {
@@ -446,7 +498,6 @@ index
         .badge-buy { background: rgba(0,255,136,0.14); color: var(--success); }
         .badge-sell { background: rgba(255,77,77,0.14); color: var(--danger); }
         .badge-stake { background: rgba(0,255,204,0.14); color: var(--primary); }
-        .badge-claim { background: rgba(157,78,221,0.2); color: #e9d5ff; }
 
         .plan-cards {
             display: grid;
@@ -497,33 +548,77 @@ index
             <a href="dashboard.html" class="back-btn" id="backBtn">
                 <i class="fas fa-arrow-left"></i> Dashboard
             </a>
-            <button class="connect-btn" id="connectBtn" onclick="connectWallet()">
-                <i class="fas fa-wallet"></i> <span id="btnText">Connect Wallet</span>
-            </button>
+            <div class="top-actions">
+                <button class="menu-trigger-btn" onclick="scrollToMenu()">
+                    <i class="fas fa-bars"></i> MENU
+                </button>
+                <button class="connect-btn" id="connectBtn" onclick="connectWallet()">
+                    <i class="fas fa-wallet"></i> <span id="btnText">Connect Wallet</span>
+                </button>
+            </div>
         </div>
 
-        <!-- Tabs: Trade / Income / Team / Reward / Buy-Sell History / Price History / Plan -->
-        <div class="nav-tabs" role="tablist">
-            <div class="nav-tab active" data-section="trade" onclick="switchSection('trade')">
-                <i class="fas fa-exchange-alt"></i> Trade / Stake
+        <!-- Screenshot-style Menu -->
+        <div class="menu-card" id="menuCard">
+            <div class="menu-heading">
+                <i class="fas fa-bars"></i> MENU
             </div>
-            <div class="nav-tab" data-section="income" onclick="switchSection('income')">
-                <i class="fas fa-wallet"></i> Income
-            </div>
-            <div class="nav-tab" data-section="team" onclick="switchSection('team')">
-                <i class="fas fa-users"></i> Team
-            </div>
-            <div class="nav-tab" data-section="reward" onclick="switchSection('reward')">
-                <i class="fas fa-gift"></i> Reward
-            </div>
-            <div class="nav-tab" data-section="txhistory" onclick="switchSection('txhistory')">
-                <i class="fas fa-history"></i> Buy / Sell History
-            </div>
-            <div class="nav-tab" data-section="pricehistory" onclick="switchSection('pricehistory')">
-                <i class="fas fa-chart-area"></i> Price History
-            </div>
-            <div class="nav-tab" data-section="plan" onclick="switchSection('plan')">
-                <i class="fas fa-layer-group"></i> Plan
+            <div class="menu-list" role="tablist">
+                <button class="menu-item active" data-section="trade" onclick="switchSection('trade')">
+                    <span class="menu-icon"><i class="fas fa-exchange-alt"></i></span>
+                    <span class="menu-text">
+                        <span class="menu-title">Trade / Stake</span>
+                        <span class="menu-sub">Buy, Sell &amp; Stake swap</span>
+                    </span>
+                </button>
+
+                <button class="menu-item" data-section="income" onclick="switchSection('income')">
+                    <span class="menu-icon"><i class="fas fa-chart-line"></i></span>
+                    <span class="menu-text">
+                        <span class="menu-title">Income</span>
+                        <span class="menu-sub">Rewards report</span>
+                    </span>
+                </button>
+
+                <button class="menu-item" data-section="team" onclick="switchSection('team')">
+                    <span class="menu-icon"><i class="fas fa-users"></i></span>
+                    <span class="menu-text">
+                        <span class="menu-title">Team</span>
+                        <span class="menu-sub">Referral network</span>
+                    </span>
+                </button>
+
+                <button class="menu-item" data-section="reward" onclick="switchSection('reward')">
+                    <span class="menu-icon"><i class="fas fa-gift"></i></span>
+                    <span class="menu-text">
+                        <span class="menu-title">Reward</span>
+                        <span class="menu-sub">Stake claim &amp; rewards</span>
+                    </span>
+                </button>
+
+                <button class="menu-item" data-section="txhistory" onclick="switchSection('txhistory')">
+                    <span class="menu-icon"><i class="fas fa-right-left"></i></span>
+                    <span class="menu-text">
+                        <span class="menu-title">Buy/Sell History</span>
+                        <span class="menu-sub">Complete Open/Close report</span>
+                    </span>
+                </button>
+
+                <button class="menu-item" data-section="pricehistory" onclick="switchSection('pricehistory')">
+                    <span class="menu-icon"><i class="fas fa-chart-area"></i></span>
+                    <span class="menu-text">
+                        <span class="menu-title">Price History</span>
+                        <span class="menu-sub">Rate &amp; volume history</span>
+                    </span>
+                </button>
+
+                <button class="menu-item" data-section="plan" onclick="switchSection('plan')">
+                    <span class="menu-icon"><i class="fas fa-layer-group"></i></span>
+                    <span class="menu-text">
+                        <span class="menu-title">Plan</span>
+                        <span class="menu-sub">Staking plans &amp; multipliers</span>
+                    </span>
+                </button>
             </div>
         </div>
 
@@ -539,17 +634,17 @@ index
                     <div class="price-strip">
                         <div class="price-box">
                             <div class="price-label"><i class="fas fa-arrow-up" style="color:var(--success)"></i> Buy Price</div>
-                            <div class="price-val" id="buyRate">--</div>
-                            <div class="price-sub" id="buyRateInr">₹--</div>
+                            <div class="price-val" id="buyRate">1.00 USDT</div>
+                            <div class="price-sub" id="buyRateInr">≈ ₹93.02</div>
                         </div>
                         <div class="price-box">
                             <div class="price-label"><i class="fas fa-arrow-down" style="color:var(--danger)"></i> Sell Price</div>
-                            <div class="price-val" id="sellRate">--</div>
-                            <div class="price-sub" id="sellRateInr">₹--</div>
+                            <div class="price-val" id="sellRate">1.00 USDT</div>
+                            <div class="price-sub" id="sellRateInr">≈ ₹93.02</div>
                         </div>
                         <div class="price-box">
                             <div class="price-label"><i class="fas fa-chart-line" style="color:var(--secondary)"></i> Spot Price</div>
-                            <div class="price-val" id="spotRate">--</div>
+                            <div class="price-val" id="spotRate">1.00 USDT</div>
                             <div class="price-sub" id="curveSupply">Curve S: --</div>
                         </div>
                     </div>
@@ -727,8 +822,8 @@ index
                 <!-- 5. BUY / SELL HISTORY SECTION -->
                 <div class="main-card section-panel" id="panel-txhistory">
                     <div class="header">
-                        <h1>BUY / SELL HISTORY</h1>
-                        <p>हालिया ऑन-चेन Buy, Sell और Stake ट्रांज़ैक्शन्स</p>
+                        <h1>BUY/SELL HISTORY</h1>
+                        <p>Complete Open/Close report</p>
                     </div>
                     <div class="filter-row">
                         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -761,7 +856,7 @@ index
                 <div class="main-card section-panel" id="panel-pricehistory">
                     <div class="header">
                         <h1>PRICE HISTORY</h1>
-                        <p>ऑन-चेन प्राइस स्नैपशॉट और हिस्ट्री</p>
+                        <p>Rate &amp; volume history</p>
                     </div>
                     <div class="filter-row">
                         <span style="font-size:12px;color:var(--muted);" id="priceHistoryMeta">Live + Recorded Snapshots</span>
@@ -795,7 +890,7 @@ index
                 <div class="main-card section-panel" id="panel-plan">
                     <div class="header">
                         <h1>PLAN</h1>
-                        <p>स्टैकिंग प्लान चुनें और सीधे Stake करें</p>
+                        <p>Staking plans &amp; multipliers</p>
                     </div>
                     <div class="plan-cards">
                         <div class="plan-card">
@@ -917,10 +1012,11 @@ index
         let currentTxFilter = 'ALL';
         let txHistoryCache = [];
         let isConnected = false;
-        let buyP = 0, sellP = 0, spotP = 0, inrRate = 92.55;
+        let buyP = 1.0, sellP = 1.0, spotP = 1.0, inrRate = 93.02;
 
         window.addEventListener('load', async () => {
             handleRefFromURL();
+            renderPriceCards();
             await loadPublicPrices();
             loadPriceHistory();
             loadTxHistory();
@@ -939,9 +1035,14 @@ index
             }, 20000);
         });
 
+        function scrollToMenu() {
+            const el = document.getElementById('menuCard');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         function switchSection(sectionName) {
-            document.querySelectorAll('.nav-tab').forEach(tab => {
-                tab.classList.toggle('active', tab.dataset.section === sectionName);
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.section === sectionName);
             });
             document.querySelectorAll('.section-panel').forEach(panel => {
                 panel.classList.toggle('active', panel.id === 'panel-' + sectionName);
@@ -972,16 +1073,28 @@ index
             try {
                 const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr", { cache: "no-store" });
                 const data = await res.json();
-                if (data?.tether?.inr) inrRate = Number(data.tether.inr);
+                if (data?.tether?.inr) inrRate = Number(Number(data.tether.inr).toFixed(2));
             } catch (_) {}
         }
 
+        function formatRateUsdt(val) {
+            const num = Number(val);
+            if (!isFinite(num) || num <= 0) return '1.00 USDT';
+            return num.toFixed(2) + ' USDT';
+        }
+
+        function formatRateInr(val) {
+            const num = Number(val);
+            if (!isFinite(num) || num <= 0) return '≈ ₹93.02';
+            return '≈ ₹' + (num * inrRate).toFixed(2);
+        }
+
         function renderPriceCards(supplyNum = null) {
-            document.getElementById('buyRate').textContent = buyP > 0 ? buyP.toFixed(6) + ' USDT' : '--';
-            document.getElementById('sellRate').textContent = sellP > 0 ? sellP.toFixed(6) + ' USDT' : '--';
-            document.getElementById('spotRate').textContent = spotP > 0 ? spotP.toFixed(6) + ' USDT' : '--';
-            document.getElementById('buyRateInr').textContent = buyP > 0 ? '≈ ₹' + (buyP * inrRate).toFixed(4) : '₹--';
-            document.getElementById('sellRateInr').textContent = sellP > 0 ? '≈ ₹' + (sellP * inrRate).toFixed(4) : '₹--';
+            document.getElementById('buyRate').textContent = formatRateUsdt(buyP);
+            document.getElementById('sellRate').textContent = formatRateUsdt(sellP);
+            document.getElementById('spotRate').textContent = formatRateUsdt(spotP);
+            document.getElementById('buyRateInr').textContent = formatRateInr(buyP);
+            document.getElementById('sellRateInr').textContent = formatRateInr(sellP);
             if (supplyNum !== null) {
                 document.getElementById('curveSupply').textContent = 'Curve S: ' + supplyNum.toFixed(2);
             }
@@ -997,9 +1110,12 @@ index
                     readOnly.spotPrice(),
                     readOnly.curveS()
                 ]);
-                buyP = Number(ethers.formatUnits(prices.buyP, 18));
-                sellP = Number(ethers.formatUnits(prices.sellP, 18));
-                spotP = Number(ethers.formatUnits(sp, 18));
+                const rawBuy = Number(ethers.formatUnits(prices.buyP, 18));
+                const rawSell = Number(ethers.formatUnits(prices.sellP, 18));
+                const rawSpot = Number(ethers.formatUnits(sp, 18));
+                if (rawBuy > 0) buyP = rawBuy;
+                if (rawSell > 0) sellP = rawSell;
+                if (rawSpot > 0) spotP = rawSpot;
                 renderPriceCards(Number(ethers.formatEther(cs)));
                 if (buyP > 0 || sellP > 0 || spotP > 0) {
                     recordPriceSnapshot(true);
@@ -1007,6 +1123,7 @@ index
                 calculate();
             } catch (e) {
                 console.error("loadPublicPrices", e);
+                renderPriceCards();
             }
         }
 
@@ -1078,9 +1195,12 @@ index
                     sigmaContract.getStakeCount(userAddress).catch(() => 0n)
                 ]);
 
-                buyP = Number(ethers.formatUnits(prices.buyP, 18));
-                sellP = Number(ethers.formatUnits(prices.sellP, 18));
-                spotP = Number(ethers.formatUnits(sp, 18));
+                const rawBuy = Number(ethers.formatUnits(prices.buyP, 18));
+                const rawSell = Number(ethers.formatUnits(prices.sellP, 18));
+                const rawSpot = Number(ethers.formatUnits(sp, 18));
+                if (rawBuy > 0) buyP = rawBuy;
+                if (rawSell > 0) sellP = rawSell;
+                if (rawSpot > 0) spotP = rawSpot;
                 renderPriceCards(Number(ethers.formatEther(cs)));
 
                 document.getElementById('usdtBal').textContent = Number(ethers.formatUnits(usdtBal, 6)).toFixed(2);
@@ -1324,10 +1444,10 @@ index
             }
             list.push({
                 ts: now,
-                buy: Number(buyP.toFixed(8)),
-                sell: Number(sellP.toFixed(8)),
-                spot: Number(spotP.toFixed(8)),
-                inr: Number((spotP * inrRate).toFixed(4))
+                buy: Number(buyP.toFixed(2)),
+                sell: Number(sellP.toFixed(2)),
+                spot: Number(spotP.toFixed(2)),
+                inr: Number((spotP * inrRate).toFixed(2))
             });
             const trimmed = list.slice(-50);
             localStorage.setItem(PRICE_HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
@@ -1352,10 +1472,10 @@ index
                     return `
                         <tr>
                             <td>${dt}</td>
-                            <td style="color:var(--success);font-weight:700;">${Number(pt.buy).toFixed(6)}</td>
-                            <td style="color:var(--danger);font-weight:700;">${Number(pt.sell).toFixed(6)}</td>
-                            <td style="color:var(--primary);font-weight:700;">${Number(pt.spot).toFixed(6)}</td>
-                            <td>₹${Number(pt.inr).toFixed(4)}</td>
+                            <td style="color:var(--success);font-weight:700;">${Number(pt.buy).toFixed(2)}</td>
+                            <td style="color:var(--danger);font-weight:700;">${Number(pt.sell).toFixed(2)}</td>
+                            <td style="color:var(--primary);font-weight:700;">${Number(pt.spot).toFixed(2)}</td>
+                            <td>₹${Number(pt.inr).toFixed(2)}</td>
                         </tr>
                     `;
                 }).join('');
@@ -1458,13 +1578,13 @@ index
             } else if (currentMode === 'sell') {
                 const net = (amt * sellP) * 0.95;
                 document.getElementById('calcLabel').textContent = 'अनुमानित प्राप्त USDT:';
-                document.getElementById('calcValue').textContent = '~' + net.toFixed(4) + ' USDT';
+                document.getElementById('calcValue').textContent = '~' + net.toFixed(2) + ' USDT';
                 btn.disabled = false;
                 btn.innerHTML = 'SELL SIGMA';
             } else {
                 const val = amt * (spotP > 0 ? spotP : buyP);
                 document.getElementById('calcLabel').textContent = 'अनुमानित Stake Value:';
-                document.getElementById('calcValue').textContent = '~' + val.toFixed(4) + ' USDT';
+                document.getElementById('calcValue').textContent = '~' + val.toFixed(2) + ' USDT';
                 btn.disabled = false;
                 btn.innerHTML = 'STAKE SIGMA';
             }
@@ -1557,4 +1677,3 @@ index
     </script>
 </body>
 </html>
-Processed and analyzed in code
