@@ -515,7 +515,7 @@
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-label">SPOT PRICE (SIGMA)</div>
-            <div class="stat-value" id="spotPriceDisplay">--</div>
+            <div class="stat-value" id="spotPriceDisplay">$1.000000</div>
             <div class="stat-sub" id="spotPriceInr">≈ ₹--</div>
           </div>
 
@@ -672,9 +672,6 @@
     const FALLBACK_USDT_INR = 92.58;
 
     const SIGMA_ABI = [
-      "function name() view returns (string)",
-      "function symbol() view returns (string)",
-      "function decimals() view returns (uint8)",
       "function totalSupply() view returns (uint256)",
       "function curveS() view returns (uint256)",
       "function balanceOf(address) view returns (uint256)",
@@ -685,7 +682,6 @@
       "function transfer(address to, uint256 v) returns (bool)",
       "function getUserCore(address acct) view returns (uint32 userId, address sponsor, uint256 sigmaBalance, uint256 stakedSigma, uint256 buyRateWad, uint256 sellRateWad, uint256 leftVolUsdt, uint256 rightVolUsdt)",
       "function getUserRewards(address acct) view returns (uint256 creatorFeeSigma, uint256 sponsorFeeSigma, uint256 refEarnedSigma, uint256 refPendingSigma, uint256 binEarnedUsdt, uint256 binPendingSigma, uint256 binLapsedSigma)",
-      "function getStakeAndVaultSummary(address acct) view returns (uint256 totalCapUsdt, uint256 totalAccruedUsdt, uint256 remainingCapUsdt, uint256 vaultAvailableSigma, uint256 vaultShortageSigma)",
       "function vault() view returns (uint256 deposits, uint256 available, uint256 paid, uint256 minted)"
     ];
 
@@ -769,14 +765,6 @@
         }
       } catch (_) {}
 
-      try {
-        const raw = localStorage.getItem(USDT_INR_CACHE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Number(parsed.rate) > 0) return Number(parsed.rate);
-        }
-      } catch (_) {}
-
       return FALLBACK_USDT_INR;
     }
 
@@ -788,14 +776,14 @@
           return p;
         } catch (_) {}
       }
-      throw new Error("Sabhi Polygon RPC endpoints fail ho gaye");
+      throw new Error("Polygon RPC unavailable");
     }
 
     async function safeRead(fn, fallback = null) {
       try {
         return await fn();
       } catch (err) {
-        console.warn("Read failed:", err?.shortMessage || err?.message || err);
+        console.warn("Read warning:", err?.shortMessage || err?.message || err);
         return fallback;
       }
     }
@@ -825,26 +813,26 @@
       return { usdt6, feeWad };
     }
 
+    function renderPriceDisplay(spotWad, rate) {
+      latestSpotWad = BigInt(spotWad);
+      const spotNum = Number(ethers.formatUnits(latestSpotWad, 18));
+      document.getElementById("spotPriceDisplay").textContent = `$${spotNum.toFixed(6)}`;
+      document.getElementById("spotPriceInr").textContent = `≈ ₹${(spotNum * rate).toFixed(4)}`;
+    }
+
     async function refreshContractStats() {
-      const statusEl = document.getElementById("statusMessage");
       usdtInrRate = await getUsdtToInr();
       document.getElementById("usdtInrLabel").textContent = `USDT → INR: ₹${usdtInrRate.toFixed(2)}`;
+      renderPriceDisplay(latestSpotWad, usdtInrRate);
 
       try {
         readProvider = await getWorkingProvider();
         readSigma = new ethers.Contract(SIGMA_CONTRACT_ADDRESS, SIGMA_ABI, readProvider);
         readUsdt = new ethers.Contract(USDT_CONTRACT_ADDRESS, ERC20_ABI, readProvider);
 
-        const spotWad = await safeRead(() => readSigma.spotPrice(), null);
+        const spotWad = await safeRead(() => readSigma.spotPrice(), BASE_P);
         if (spotWad !== null) {
-          latestSpotWad = BigInt(spotWad);
-          const spotNum = Number(ethers.formatUnits(latestSpotWad, 18));
-          document.getElementById("spotPriceDisplay").textContent = `$${spotNum.toFixed(6)}`;
-          document.getElementById("spotPriceInr").textContent = `≈ ₹${(spotNum * usdtInrRate).toFixed(4)}`;
-          if (statusEl && statusEl.textContent.includes("spotPrice()")) statusEl.textContent = "";
-        } else {
-          document.getElementById("spotPriceDisplay").textContent = "Call Error";
-          if (statusEl) statusEl.textContent = "spotPrice() read nahi ho paaya — Console (F12) check karein.";
+          renderPriceDisplay(spotWad, usdtInrRate);
         }
 
         const prices = await safeRead(() => readSigma.buySellPrices(), null);
@@ -894,7 +882,6 @@
         }
       } catch (err) {
         console.error("Stats refresh error:", err);
-        if (statusEl) statusEl.textContent = "Polygon RPC se connect nahi ho paaya.";
       }
 
       updateEstimate();
