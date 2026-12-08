@@ -1,9 +1,14 @@
+
+
+
+HTML icon
+index
 <!DOCTYPE html>
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGMA Compact | Buy • Sell • Stake</title>
+    <title>SIGMA Compact | Trade • Stake • Income • Team</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -76,9 +81,9 @@
 
         .container {
             width: 100%;
-            max-width: 1020px;
+            max-width: 1080px;
             margin: 0 auto;
-            padding: 16px 14px 44px;
+            padding: 16px 14px 48px;
             position: relative;
             z-index: 1;
         }
@@ -86,7 +91,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             gap: 10px;
             flex-wrap: wrap;
         }
@@ -125,16 +130,50 @@
             box-shadow: none;
         }
 
+        /* Main Section Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            background: rgba(22,24,33,0.92);
+            padding: 6px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .nav-tab {
+            flex: 1 0 auto;
+            min-width: 118px;
+            padding: 10px 12px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 11px;
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--muted);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .nav-tab.active {
+            background: linear-gradient(90deg, var(--primary), #6ee7b7);
+            color: #000;
+            box-shadow: 0 3px 12px rgba(0,255,204,0.25);
+        }
+
         .app-layout {
             display: grid;
             grid-template-columns: 1.25fr 0.85fr;
             gap: 18px;
             align-items: start;
         }
-        @media (max-width: 860px) {
-            .app-layout {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 880px) {
+            .app-layout { grid-template-columns: 1fr; }
         }
 
         .main-card, .side-card {
@@ -181,10 +220,8 @@
             gap: 8px;
             margin-bottom: 16px;
         }
-        @media (max-width: 480px) {
-            .price-strip {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 520px) {
+            .price-strip { grid-template-columns: 1fr; }
         }
         .price-box {
             background: rgba(255,255,255,0.03);
@@ -205,7 +242,7 @@
         .price-val { font-size: 14px; font-weight: 800; color: var(--primary); }
         .price-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-        .tabs {
+        .mode-tabs {
             display: flex;
             gap: 6px;
             margin-bottom: 16px;
@@ -213,7 +250,7 @@
             padding: 5px;
             border-radius: 14px;
         }
-        .tab {
+        .mode-tab {
             flex: 1;
             padding: 11px 6px;
             text-align: center;
@@ -228,7 +265,7 @@
             justify-content: center;
             gap: 6px;
         }
-        .tab.active {
+        .mode-tab.active {
             background: var(--primary);
             color: #000;
             box-shadow: 0 3px 12px rgba(0,255,204,0.28);
@@ -249,7 +286,7 @@
             margin-bottom: 6px;
         }
         .input-header .max-btn { color: var(--primary); cursor: pointer; font-weight: 700; }
-        input[type="number"], input[type="text"] {
+        input[type="number"], input[type="text"], select {
             background: transparent;
             border: none;
             color: #fff;
@@ -266,7 +303,7 @@
             background: rgba(255,255,255,0.04);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 11px 8px;
+            padding: 12px 8px;
             text-align: center;
             cursor: pointer;
             font-size: 13px;
@@ -278,7 +315,6 @@
             border-color: var(--primary);
             color: var(--primary);
         }
-        .plan-opt small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: 400; }
 
         .calc-box {
             background: rgba(0,255,204,0.05);
@@ -288,12 +324,11 @@
             font-size: 13px;
             margin-bottom: 14px;
         }
-        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; gap: 8px; }
-        .row:last-child { margin-bottom: 0; }
+        .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
         .action-btn {
             width: 100%;
-            padding: 15px;
+            padding: 14px;
             border-radius: 14px;
             border: none;
             font-weight: 800;
@@ -307,6 +342,23 @@
             letter-spacing: 0.4px;
         }
         .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .mini-btn {
+            padding: 9px 13px;
+            border-radius: 11px;
+            border: 1px solid rgba(0,255,204,0.35);
+            background: rgba(0,255,204,0.12);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .mini-btn.secondary {
+            border-color: rgba(157,78,221,0.45);
+            background: rgba(157,78,221,0.15);
+            color: #e9d5ff;
+        }
+
         #statusMessage {
             font-size: 12px;
             text-align: center;
@@ -315,63 +367,24 @@
             color: var(--primary);
             font-weight: 600;
         }
-        .stake-note {
-            font-size: 11px;
-            color: #bbb;
-            margin-bottom: 12px;
-            line-height: 1.45;
-            background: rgba(255,170,0,0.08);
-            border: 1px solid rgba(255,170,0,0.25);
-            border-radius: 12px;
-            padding: 10px 12px;
-        }
 
         .info-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-        .info-box {
-            background: rgba(0,0,0,0.26);
-            border-radius: 12px;
-            padding: 11px 12px;
-            border: 1px solid rgba(45,47,62,0.55);
-        }
-        .info-label { font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
-        .info-value { font-size: 13px; font-weight: 700; color: #fff; word-break: break-all; }
-
-        .referral-box {
-            background: rgba(0,0,0,0.3);
-            border: 1px dashed var(--primary);
-            border-radius: 14px;
-            padding: 12px 14px;
-            margin-top: 12px;
-            display: none;
-            align-items: center;
+            grid-template-columns: repeat(2, 1fr);
             gap: 10px;
         }
-        .referral-box.show { display: flex; }
-        .referral-info { flex: 1; min-width: 0; }
-        .referral-label { font-size: 11px; font-weight: 800; color: var(--primary); margin-bottom: 3px; }
-        .referral-addr {
-            font-size: 11px;
-            color: #ddd;
-            font-family: monospace;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+        @media (min-width: 640px) {
+            .info-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
         }
-        .copy-mini {
-            background: var(--primary);
-            color: #000;
-            border: none;
-            border-radius: 10px;
-            padding: 8px 11px;
-            font-weight: 700;
-            font-size: 11px;
-            cursor: pointer;
-            white-space: nowrap;
+        .info-box {
+            background: rgba(0,0,0,0.28);
+            border-radius: 14px;
+            padding: 12px;
+            border: 1px solid rgba(45,47,62,0.6);
         }
+        .info-label { font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; }
+        .info-value { font-size: 14px; font-weight: 800; color: #fff; word-break: break-word; }
+
         .balance-item {
             display: flex;
             justify-content: space-between;
@@ -392,28 +405,86 @@
             font-size: 12px;
         }
         .wallet-row span { font-family: monospace; color: #ccc; }
-        .contract-box {
-            background: rgba(0,0,0,0.3);
-            padding: 12px 14px;
+
+        .section-panel { display: none; }
+        .section-panel.active { display: block; }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
             border-radius: 14px;
-            border: 1px solid rgba(157,78,221,0.35);
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            border: 1px solid var(--border);
+            background: rgba(0,0,0,0.25);
+            margin-top: 12px;
         }
-        .contract-info { flex: 1; min-width: 0; }
-        .contract-label { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
-        .contract-address { font-size: 11px; color: #d8b4fe; font-family: monospace; word-break: break-all; }
-        .copy-btn {
-            background: linear-gradient(90deg, var(--secondary), #7b2cbf);
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-weight: 600;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 540px;
+        }
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        th {
+            background: rgba(255,255,255,0.04);
+            color: var(--muted);
             font-size: 11px;
-            cursor: pointer;
-            white-space: nowrap;
+            text-transform: uppercase;
+        }
+        tr:last-child td { border-bottom: none; }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .badge-buy { background: rgba(0,255,136,0.14); color: var(--success); }
+        .badge-sell { background: rgba(255,77,77,0.14); color: var(--danger); }
+        .badge-stake { background: rgba(0,255,204,0.14); color: var(--primary); }
+        .badge-claim { background: rgba(157,78,221,0.2); color: #e9d5ff; }
+
+        .plan-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+        @media (max-width: 600px) {
+            .plan-cards { grid-template-columns: 1fr; }
+        }
+        .plan-card {
+            background: rgba(0,0,0,0.28);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 15px;
+        }
+        .plan-card h3 { font-size: 16px; color: var(--primary); margin-bottom: 8px; }
+        .plan-card ul { list-style: none; font-size: 12px; color: #cbd5e1; display: grid; gap: 6px; margin-bottom: 12px; }
+
+        .chart-wrap {
+            background: rgba(0,0,0,0.28);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+        canvas.price-chart {
+            width: 100%;
+            height: 220px;
+            display: block;
+        }
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
         }
     </style>
 </head>
@@ -431,93 +502,327 @@
             </button>
         </div>
 
+        <!-- Tabs: Trade / Income / Team / Reward / Buy-Sell History / Price History / Plan -->
+        <div class="nav-tabs" role="tablist">
+            <div class="nav-tab active" data-section="trade" onclick="switchSection('trade')">
+                <i class="fas fa-exchange-alt"></i> Trade / Stake
+            </div>
+            <div class="nav-tab" data-section="income" onclick="switchSection('income')">
+                <i class="fas fa-wallet"></i> Income
+            </div>
+            <div class="nav-tab" data-section="team" onclick="switchSection('team')">
+                <i class="fas fa-users"></i> Team
+            </div>
+            <div class="nav-tab" data-section="reward" onclick="switchSection('reward')">
+                <i class="fas fa-gift"></i> Reward
+            </div>
+            <div class="nav-tab" data-section="txhistory" onclick="switchSection('txhistory')">
+                <i class="fas fa-history"></i> Buy / Sell History
+            </div>
+            <div class="nav-tab" data-section="pricehistory" onclick="switchSection('pricehistory')">
+                <i class="fas fa-chart-area"></i> Price History
+            </div>
+            <div class="nav-tab" data-section="plan" onclick="switchSection('plan')">
+                <i class="fas fa-layer-group"></i> Plan
+            </div>
+        </div>
+
         <div class="app-layout">
-            <div class="main-card">
-                <div class="header">
-                    <h1>SIGMA COMPACT</h1>
-                    <p>Polygon Mainnet • Buy • Sell • Stake • Binary Rewards</p>
+            <div>
+                <!-- 1. TRADE & STAKE SECTION -->
+                <div class="main-card section-panel active" id="panel-trade">
+                    <div class="header">
+                        <h1>SIGMA COMPACT</h1>
+                        <p>Buy • Sell • Stake</p>
+                    </div>
+
+                    <div class="price-strip">
+                        <div class="price-box">
+                            <div class="price-label"><i class="fas fa-arrow-up" style="color:var(--success)"></i> Buy Price</div>
+                            <div class="price-val" id="buyRate">--</div>
+                            <div class="price-sub" id="buyRateInr">₹--</div>
+                        </div>
+                        <div class="price-box">
+                            <div class="price-label"><i class="fas fa-arrow-down" style="color:var(--danger)"></i> Sell Price</div>
+                            <div class="price-val" id="sellRate">--</div>
+                            <div class="price-sub" id="sellRateInr">₹--</div>
+                        </div>
+                        <div class="price-box">
+                            <div class="price-label"><i class="fas fa-chart-line" style="color:var(--secondary)"></i> Spot Price</div>
+                            <div class="price-val" id="spotRate">--</div>
+                            <div class="price-sub" id="curveSupply">Curve S: --</div>
+                        </div>
+                    </div>
+
+                    <div class="mode-tabs">
+                        <div class="mode-tab active" onclick="setMode('buy')" id="buyTab">
+                            <i class="fas fa-shopping-cart"></i> BUY
+                        </div>
+                        <div class="mode-tab" onclick="setMode('sell')" id="sellTab">
+                            <i class="fas fa-coins"></i> SELL
+                        </div>
+                        <div class="mode-tab" onclick="setMode('stake')" id="stakeTab">
+                            <i class="fas fa-lock"></i> STAKE
+                        </div>
+                    </div>
+
+                    <div class="input-area" id="amountArea">
+                        <div class="input-header">
+                            <span id="amountLabel">USDT Amount</span>
+                            <span class="max-btn" onclick="maxAmount()"><i class="fas fa-maximize"></i> MAX</span>
+                        </div>
+                        <input type="number" id="amount" placeholder="0.00" step="any" inputmode="decimal" oninput="calculate()">
+                    </div>
+
+                    <div class="plan-selector" id="planSelector" style="display:none;">
+                        <div class="plan-opt active" onclick="setPlan(0)" id="plan0">Daily</div>
+                        <div class="plan-opt" onclick="setPlan(1)" id="plan1">Monthly</div>
+                    </div>
+
+                    <div class="input-area" id="sponsorArea" style="padding:10px 14px;">
+                        <div class="input-header" style="margin-bottom:4px;">
+                            <span>Sponsor (वैकल्पिक)</span>
+                        </div>
+                        <input type="text" id="sponsor" placeholder="0x... या खाली छोड़ें" style="font-size:14px;">
+                    </div>
+
+                    <div class="calc-box" id="calcBox">
+                        <div class="row">
+                            <span id="calcLabel">अनुमानित प्राप्त राशि:</span>
+                            <span id="calcValue" style="color:var(--primary); font-weight:800;">0.00 SIGMA</span>
+                        </div>
+                    </div>
+
+                    <button class="action-btn" id="actionButton" onclick="executeAction()" disabled>
+                        <i class="fas fa-lock"></i> CONNECT WALLET
+                    </button>
+
+                    <div id="statusMessage"></div>
                 </div>
 
-                <div class="price-strip">
-                    <div class="price-box">
-                        <div class="price-label"><i class="fas fa-arrow-up" style="color:var(--success)"></i> Buy Price</div>
-                        <div class="price-val" id="buyRate">--</div>
-                        <div class="price-sub" id="buyRateInr">₹--</div>
+                <!-- 2. INCOME SECTION -->
+                <div class="main-card section-panel" id="panel-income">
+                    <div class="header">
+                        <h1>INCOME</h1>
+                        <p>ऑन-चेन इनकम और क्लेम स्थिति</p>
                     </div>
-                    <div class="price-box">
-                        <div class="price-label"><i class="fas fa-arrow-down" style="color:var(--danger)"></i> Sell Price</div>
-                        <div class="price-val" id="sellRate">--</div>
-                        <div class="price-sub" id="sellRateInr">₹--</div>
+                    <div class="info-grid cols-3">
+                        <div class="info-box">
+                            <div class="info-label">Direct Ref Earned</div>
+                            <div class="info-value" id="incRefEarned">0.0000</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Direct Ref Pending</div>
+                            <div class="info-value" id="incRefPending">0.0000</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Binary Earned (USDT)</div>
+                            <div class="info-value" id="incBinEarned">0.00</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Binary Pending</div>
+                            <div class="info-value" id="incBinPending">0.0000</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Total Accrued (USDT)</div>
+                            <div class="info-value" id="incTotalAccrued">0.00</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Remaining Cap (USDT)</div>
+                            <div class="info-value" id="incRemCap">0.00</div>
+                        </div>
                     </div>
-                    <div class="price-box">
-                        <div class="price-label"><i class="fas fa-chart-line" style="color:var(--secondary)"></i> Spot Price</div>
-                        <div class="price-val" id="spotRate">--</div>
-                        <div class="price-sub" id="curveSupply">Curve S: --</div>
-                    </div>
-                </div>
-
-                <div class="tabs">
-                    <div class="tab active" onclick="setMode('buy')" id="buyTab">
-                        <i class="fas fa-shopping-cart"></i> BUY
-                    </div>
-                    <div class="tab" onclick="setMode('sell')" id="sellTab">
-                        <i class="fas fa-coins"></i> SELL
-                    </div>
-                    <div class="tab" onclick="setMode('stake')" id="stakeTab">
-                        <i class="fas fa-lock"></i> STAKE
-                    </div>
-                </div>
-
-                <div class="input-area" id="amountArea">
-                    <div class="input-header">
-                        <span id="amountLabel">USDT Amount</span>
-                        <span class="max-btn" onclick="maxAmount()"><i class="fas fa-maximize"></i> MAX</span>
-                    </div>
-                    <input type="number" id="amount" placeholder="0.00" step="any" inputmode="decimal" oninput="calculate()">
-                </div>
-
-                <div class="plan-selector" id="planSelector" style="display:none;">
-                    <div class="plan-opt active" onclick="setPlan(0)" id="plan0">
-                        Daily Plan
-                        <small>0.5%/weekday • 200× cap</small>
-                    </div>
-                    <div class="plan-opt" onclick="setPlan(1)" id="plan1">
-                        Monthly Plan
-                        <small>0.5%/weekday • 250× cap</small>
+                    <div class="filter-row" style="margin-top:14px;">
+                        <button class="mini-btn" onclick="claimPoolAction(0)"><i class="fas fa-hand-holding-usd"></i> Claim Referral</button>
+                        <button class="mini-btn secondary" onclick="claimPoolAction(1)"><i class="fas fa-project-diagram"></i> Claim Binary</button>
+                        <button class="mini-btn" onclick="refreshAllTabs()"><i class="fas fa-sync"></i> Refresh</button>
                     </div>
                 </div>
 
-                <div class="input-area" id="sponsorArea" style="padding:10px 14px;">
-                    <div class="input-header" style="margin-bottom:4px;">
-                        <span>Sponsor / Referrer (वैकल्पिक)</span>
+                <!-- 3. TEAM SECTION -->
+                <div class="main-card section-panel" id="panel-team">
+                    <div class="header">
+                        <h1>TEAM</h1>
+                        <p>बाइनरी ट्री और लेफ्ट/राइट वॉल्यूम</p>
                     </div>
-                    <input type="text" id="sponsor" placeholder="0x... या खाली छोड़ें" style="font-size:14px;">
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <div class="info-label">User ID</div>
+                            <div class="info-value" id="teamUserId">--</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Position Side</div>
+                            <div class="info-value" id="teamSide">--</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Left Volume (USDT)</div>
+                            <div class="info-value" id="teamLeftVol">0.00</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Right Volume (USDT)</div>
+                            <div class="info-value" id="teamRightVol">0.00</div>
+                        </div>
+                    </div>
+                    <div class="info-grid" style="margin-top:10px;">
+                        <div class="info-box">
+                            <div class="info-label">Sponsor</div>
+                            <div class="info-value" id="teamSponsor" style="font-family:monospace;font-size:12px;">--</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Left / Right Leg</div>
+                            <div class="info-value" id="teamLegs" style="font-family:monospace;font-size:12px;">-- / --</div>
+                        </div>
+                    </div>
+                    <div class="input-area" style="margin-top:12px;padding:12px;">
+                        <div class="input-header"><span>किसी अन्य वॉलेट की टीम देखें</span></div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <input type="text" id="lookupTeamAddr" placeholder="0x..." style="font-size:14px;">
+                            <button class="mini-btn" onclick="lookupCustomTeam()">देखें</button>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="calc-box" id="calcBox">
-                    <div class="row">
-                        <span id="calcLabel">अनुमानित प्राप्त राशि:</span>
-                        <span id="calcValue" style="color:var(--primary); font-weight:800;">0.00 SIGMA</span>
+                <!-- 4. REWARD SECTION -->
+                <div class="main-card section-panel" id="panel-reward">
+                    <div class="header">
+                        <h1>REWARD</h1>
+                        <p>स्टेक क्लेम, एक्रूअल और रिवॉर्ड समरी</p>
                     </div>
-                    <div class="row" style="font-size:12px; color:var(--muted);">
-                        <span id="feeLabel">Fee (5%)</span>
-                        <span id="feeValue">0.00</span>
+                    <div class="info-grid cols-3">
+                        <div class="info-box">
+                            <div class="info-label">Active Stakes</div>
+                            <div class="info-value" id="rewStakeCount">0</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Total Cap (USDT)</div>
+                            <div class="info-value" id="rewTotalCap">0.00</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Vault Available</div>
+                            <div class="info-value" id="rewVaultAvail">0.00</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Binary Lapsed</div>
+                            <div class="info-value" id="rewBinLapsed">0.0000</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Sponsor Fee Earned</div>
+                            <div class="info-value" id="rewSponsorFee">0.0000</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Binary Today (USDT)</div>
+                            <div class="info-value" id="rewBinToday">0.00</div>
+                        </div>
+                    </div>
+                    <div class="input-area" style="margin-top:12px;padding:12px;">
+                        <div class="input-header"><span>Stake ID (Accrue / Claim के लिए)</span></div>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <input type="number" id="stakeActionId" value="0" min="0" step="1" style="font-size:16px;max-width:120px;">
+                            <button class="mini-btn secondary" onclick="accrueStakeAction()"><i class="fas fa-clock"></i> Accrue</button>
+                            <button class="mini-btn" onclick="claimStakeAction()"><i class="fas fa-check"></i> Claim Stake</button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="stake-note" id="stakeNote" style="display:none;">
-                    <strong>Stake जानकारी:</strong> केवल कार्यदिवसों (Weekdays) पर 0.5% एक्रूअल। कैप = 200× (Daily) या 250× (Monthly)। डायरेक्ट रेफ़रल 5% और कमज़ोर लेग पर बाइनरी मैचिंग।
+                <!-- 5. BUY / SELL HISTORY SECTION -->
+                <div class="main-card section-panel" id="panel-txhistory">
+                    <div class="header">
+                        <h1>BUY / SELL HISTORY</h1>
+                        <p>हालिया ऑन-चेन Buy, Sell और Stake ट्रांज़ैक्शन्स</p>
+                    </div>
+                    <div class="filter-row">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button class="mini-btn" onclick="setTxFilter('ALL')">All</button>
+                            <button class="mini-btn" onclick="setTxFilter('BUY')">Buy</button>
+                            <button class="mini-btn" onclick="setTxFilter('SELL')">Sell</button>
+                            <button class="mini-btn" onclick="setTxFilter('STAKE')">Stake</button>
+                        </div>
+                        <button class="mini-btn secondary" onclick="loadTxHistory()"><i class="fas fa-rotate"></i> Sync Logs</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Block</th>
+                                    <th>Tx</th>
+                                </tr>
+                            </thead>
+                            <tbody id="txHistoryBody">
+                                <tr><td colspan="5" style="color:var(--muted);text-align:center;">लॉग्स लोड हो रहे हैं...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <button class="action-btn" id="actionButton" onclick="executeAction()" disabled>
-                    <i class="fas fa-lock"></i> CONNECT WALLET
-                </button>
+                <!-- 6. PRICE HISTORY SECTION -->
+                <div class="main-card section-panel" id="panel-pricehistory">
+                    <div class="header">
+                        <h1>PRICE HISTORY</h1>
+                        <p>ऑन-चेन प्राइस स्नैपशॉट और हिस्ट्री</p>
+                    </div>
+                    <div class="filter-row">
+                        <span style="font-size:12px;color:var(--muted);" id="priceHistoryMeta">Live + Recorded Snapshots</span>
+                        <div style="display:flex;gap:6px;">
+                            <button class="mini-btn" onclick="recordPriceSnapshot()"><i class="fas fa-plus"></i> Snapshot</button>
+                            <button class="mini-btn secondary" onclick="loadPriceHistory()"><i class="fas fa-sync"></i> Refresh</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="priceChartCanvas" class="price-chart" width="600" height="220"></canvas>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Buy (USDT)</th>
+                                    <th>Sell (USDT)</th>
+                                    <th>Spot (USDT)</th>
+                                    <th>INR</th>
+                                </tr>
+                            </thead>
+                            <tbody id="priceHistoryBody">
+                                <tr><td colspan="5" style="color:var(--muted);text-align:center;">प्राइस हिस्ट्री लोड हो रही है...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-                <div id="statusMessage"></div>
+                <!-- 7. PLAN SECTION -->
+                <div class="main-card section-panel" id="panel-plan">
+                    <div class="header">
+                        <h1>PLAN</h1>
+                        <p>स्टैकिंग प्लान चुनें और सीधे Stake करें</p>
+                    </div>
+                    <div class="plan-cards">
+                        <div class="plan-card">
+                            <h3>Daily Plan</h3>
+                            <ul>
+                                <li><i class="fas fa-circle-check" style="color:var(--primary)"></i> Plan ID: 0</li>
+                                <li><i class="fas fa-circle-check" style="color:var(--primary)"></i> Cap Multiplier: 200×</li>
+                                <li><i class="fas fa-circle-check" style="color:var(--primary)"></i> Accrual: Weekdays</li>
+                            </ul>
+                            <button class="mini-btn" style="width:100%;" onclick="quickSelectPlan(0)">Daily चुनें और Stake करें</button>
+                        </div>
+                        <div class="plan-card">
+                            <h3>Monthly Plan</h3>
+                            <ul>
+                                <li><i class="fas fa-circle-check" style="color:var(--secondary)"></i> Plan ID: 1</li>
+                                <li><i class="fas fa-circle-check" style="color:var(--secondary)"></i> Cap Multiplier: 250×</li>
+                                <li><i class="fas fa-circle-check" style="color:var(--secondary)"></i> Accrual: Weekdays</li>
+                            </ul>
+                            <button class="mini-btn secondary" style="width:100%;" onclick="quickSelectPlan(1)">Monthly चुनें और Stake करें</button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
+            <!-- Right Sidebar: Balances & User Summary -->
             <div>
-                <div class="side-card">
+                <div class="side-card" style="margin-bottom:0;">
                     <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:10px; text-transform:uppercase;">
                         <i class="fas fa-wallet"></i> वॉलेट बैलेंस
                     </div>
@@ -540,19 +845,11 @@
                             <i class="fas fa-copy"></i>
                         </button>
                     </div>
-
-                    <div class="referral-box" id="referralBox">
-                        <div class="referral-info">
-                            <div class="referral-label">YOUR REFERRAL LINK</div>
-                            <div class="referral-addr" id="referralAddr">--</div>
-                        </div>
-                        <button class="copy-mini" onclick="copyReferral()"><i class="fas fa-copy"></i> COPY</button>
-                    </div>
                 </div>
 
-                <div class="side-card" id="userStats" style="display:none;">
+                <div class="side-card" id="userStats" style="display:none; margin-top:14px; margin-bottom:0;">
                     <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:10px; text-transform:uppercase;">
-                        <i class="fas fa-user-check"></i> आपकी स्टेक और रिवॉर्ड स्थिति
+                        <i class="fas fa-user-check"></i> स्टेक और रिवॉर्ड
                     </div>
                     <div class="info-grid">
                         <div class="info-box">
@@ -573,16 +870,6 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="side-card" style="margin-bottom:0;">
-                    <div class="contract-box">
-                        <div class="contract-info">
-                            <div class="contract-label"><i class="fas fa-file-contract"></i> SIGMA CONTRACT</div>
-                            <div class="contract-address" id="contractAddr">0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28</div>
-                        </div>
-                        <button class="copy-btn" onclick="copyContract()"><i class="fas fa-copy"></i></button>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -591,6 +878,7 @@
         const SIGMA_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
         const USDT_ADDRESS  = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
         const PUBLIC_RPC    = "https://polygon-rpc.com/";
+        const PRICE_HISTORY_STORAGE_KEY = "sigma_price_history_v1";
 
         const SIGMA_ABI = [
             "function balanceOf(address) view returns (uint256)",
@@ -599,12 +887,21 @@
             "function spotPrice() view returns (uint256)",
             "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
             "function curveS() view returns (uint256)",
+            "function vault() view returns (uint256 deposits, uint256 available, uint256 paid, uint256 minted)",
+            "function getStakeCount(address) view returns (uint256)",
             "function buy(uint256 usdt6, address sp)",
             "function sell(uint256 sigmaAmt)",
             "function stake(uint256 sigmaAmt, uint8 plan, address sp)",
+            "function claimStake(uint256 id)",
+            "function claimPool(uint8 pool)",
+            "function accrue(uint256 id)",
             "function getUserCore(address) view returns (uint32 userId, address sponsor, uint256 sigmaBalance, uint256 stakedSigma, uint256 buyRateWad, uint256 sellRateWad, uint256 leftVolUsdt, uint256 rightVolUsdt)",
             "function getUserRewards(address) view returns (uint256 creatorFeeSigma, uint256 sponsorFeeSigma, uint256 refEarnedSigma, uint256 refPendingSigma, uint256 binEarnedUsdt, uint256 binPendingSigma, uint256 binLapsedSigma)",
-            "function users(address) view returns (bool reg, uint8 side, uint32 id, address sponsor, address left, address right, uint256 stakedSigma, uint256 stakeValUsdt, uint256 leftVol, uint256 rightVol, uint256 binEarnedUsdt, uint256 binPendingSigma, uint256 binLapsedSigma, uint256 refPendingSigma, uint256 refEarnedSigma, uint256 creatorFeeSigma, uint256 sponsorFeeSigma, uint256 lastBatchDay, uint256 binTodayUsdt)"
+            "function getStakeAndVaultSummary(address) view returns (uint256 totalCapUsdt, uint256 totalAccruedUsdt, uint256 remainingCapUsdt, uint256 vaultAvailableSigma, uint256 vaultShortageSigma)",
+            "function users(address) view returns (bool reg, uint8 side, uint32 id, address sponsor, address left, address right, uint256 stakedSigma, uint256 stakeValUsdt, uint256 leftVol, uint256 rightVol, uint256 binEarnedUsdt, uint256 binPendingSigma, uint256 binLapsedSigma, uint256 refPendingSigma, uint256 refEarnedSigma, uint256 creatorFeeSigma, uint256 sponsorFeeSigma, uint256 lastBatchDay, uint256 binTodayUsdt)",
+            "event Bought(address indexed user, address indexed sponsor, uint256 usdt6, uint256 sigmaOut)",
+            "event Sold(address indexed user, uint256 sigmaIn, uint256 usdt6Out)",
+            "event Staked(address indexed user, uint256 indexed id, uint8 plan, uint256 sigmaAmt, uint256 valUsdt)"
         ];
 
         const USDT_ABI = [
@@ -617,14 +914,16 @@
         let sigmaContract, usdtContract;
         let currentMode = 'buy';
         let currentPlan = 0;
+        let currentTxFilter = 'ALL';
+        let txHistoryCache = [];
         let isConnected = false;
         let buyP = 0, sellP = 0, spotP = 0, inrRate = 92.55;
-
-        document.getElementById('contractAddr').textContent = SIGMA_ADDRESS;
 
         window.addEventListener('load', async () => {
             handleRefFromURL();
             await loadPublicPrices();
+            loadPriceHistory();
+            loadTxHistory();
             if (window.ethereum) {
                 try {
                     const tempProvider = new ethers.BrowserProvider(window.ethereum);
@@ -639,6 +938,20 @@
                 else loadPublicPrices();
             }, 20000);
         });
+
+        function switchSection(sectionName) {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.section === sectionName);
+            });
+            document.querySelectorAll('.section-panel').forEach(panel => {
+                panel.classList.toggle('active', panel.id === 'panel-' + sectionName);
+            });
+            if (sectionName === 'pricehistory') loadPriceHistory();
+            if (sectionName === 'txhistory') loadTxHistory();
+            if (sectionName === 'income' || sectionName === 'team' || sectionName === 'reward') {
+                if (isConnected) loadData();
+            }
+        }
 
         function handleRefFromURL() {
             const params = new URLSearchParams(window.location.search);
@@ -688,6 +1001,9 @@
                 sellP = Number(ethers.formatUnits(prices.sellP, 18));
                 spotP = Number(ethers.formatUnits(sp, 18));
                 renderPriceCards(Number(ethers.formatEther(cs)));
+                if (buyP > 0 || sellP > 0 || spotP > 0) {
+                    recordPriceSnapshot(true);
+                }
                 calculate();
             } catch (e) {
                 console.error("loadPublicPrices", e);
@@ -726,11 +1042,6 @@
                 document.getElementById('connectBtn').classList.add('connected');
                 document.getElementById('btnText').textContent = userAddress.slice(0, 6) + '...' + userAddress.slice(-4);
                 document.getElementById('walletShort').textContent = userAddress.slice(0, 8) + '...' + userAddress.slice(-6);
-
-                const link = window.location.origin + window.location.pathname + '?ref=' + userAddress;
-                document.getElementById('referralAddr').textContent = link;
-                window.referralLink = link;
-                document.getElementById('referralBox').classList.add('show');
                 document.getElementById('userStats').style.display = 'block';
 
                 await loadData();
@@ -753,7 +1064,7 @@
             if (!isConnected || !sigmaContract) return;
             try {
                 await loadUsdtInrRate();
-                const [prices, sp, cs, sigmaBal, usdtBal, polBal, core, rewards, userInfo] = await Promise.all([
+                const [prices, sp, cs, sigmaBal, usdtBal, polBal, core, rewards, userInfo, stakeSummary, stakeCount] = await Promise.all([
                     sigmaContract.buySellPrices(),
                     sigmaContract.spotPrice(),
                     sigmaContract.curveS(),
@@ -762,7 +1073,9 @@
                     provider.getBalance(userAddress),
                     sigmaContract.getUserCore(userAddress).catch(() => null),
                     sigmaContract.getUserRewards(userAddress).catch(() => null),
-                    sigmaContract.users(userAddress).catch(() => null)
+                    sigmaContract.users(userAddress).catch(() => null),
+                    sigmaContract.getStakeAndVaultSummary(userAddress).catch(() => null),
+                    sigmaContract.getStakeCount(userAddress).catch(() => 0n)
                 ]);
 
                 buyP = Number(ethers.formatUnits(prices.buyP, 18));
@@ -776,14 +1089,46 @@
 
                 if (core) {
                     document.getElementById('stakedSigma').textContent = Number(ethers.formatEther(core.stakedSigma)).toFixed(2);
+                    document.getElementById('teamUserId').textContent = '#' + core.userId.toString();
+                    document.getElementById('teamSponsor').textContent = shortAddr(core.sponsor);
+                    document.getElementById('teamLeftVol').textContent = Number(ethers.formatUnits(core.leftVolUsdt, 18)).toFixed(2);
+                    document.getElementById('teamRightVol').textContent = Number(ethers.formatUnits(core.rightVolUsdt, 18)).toFixed(2);
                 }
                 if (rewards) {
-                    document.getElementById('binPending').textContent = Number(ethers.formatEther(rewards.binPendingSigma)).toFixed(4);
-                    document.getElementById('refPending').textContent = Number(ethers.formatEther(rewards.refPendingSigma)).toFixed(4);
+                    const refEarn = Number(ethers.formatEther(rewards.refEarnedSigma));
+                    const refPend = Number(ethers.formatEther(rewards.refPendingSigma));
+                    const binEarn = Number(ethers.formatUnits(rewards.binEarnedUsdt, 18));
+                    const binPend = Number(ethers.formatEther(rewards.binPendingSigma));
+                    const binLaps = Number(ethers.formatEther(rewards.binLapsedSigma));
+                    const spFee   = Number(ethers.formatEther(rewards.sponsorFeeSigma));
+
+                    document.getElementById('binPending').textContent = binPend.toFixed(4);
+                    document.getElementById('refPending').textContent = refPend.toFixed(4);
+                    document.getElementById('incRefEarned').textContent = refEarn.toFixed(4);
+                    document.getElementById('incRefPending').textContent = refPend.toFixed(4);
+                    document.getElementById('incBinEarned').textContent = binEarn.toFixed(2);
+                    document.getElementById('incBinPending').textContent = binPend.toFixed(4);
+                    document.getElementById('rewBinLapsed').textContent = binLaps.toFixed(4);
+                    document.getElementById('rewSponsorFee').textContent = spFee.toFixed(4);
                 }
                 if (userInfo) {
                     document.getElementById('stakeVal').textContent = Number(ethers.formatUnits(userInfo.stakeValUsdt, 18)).toFixed(2);
+                    document.getElementById('teamSide').textContent = Number(userInfo.side) === 0 ? 'Left' : 'Right';
+                    document.getElementById('teamLegs').textContent = shortAddr(userInfo.left) + ' / ' + shortAddr(userInfo.right);
+                    document.getElementById('rewBinToday').textContent = Number(ethers.formatUnits(userInfo.binTodayUsdt, 18)).toFixed(2);
                 }
+                if (stakeSummary) {
+                    const totAcc = Number(ethers.formatUnits(stakeSummary.totalAccruedUsdt, 18));
+                    const remCap = Number(ethers.formatUnits(stakeSummary.remainingCapUsdt, 18));
+                    const totCap = Number(ethers.formatUnits(stakeSummary.totalCapUsdt, 18));
+                    const vAvail = Number(ethers.formatEther(stakeSummary.vaultAvailableSigma));
+
+                    document.getElementById('incTotalAccrued').textContent = totAcc.toFixed(2);
+                    document.getElementById('incRemCap').textContent = remCap.toFixed(2);
+                    document.getElementById('rewTotalCap').textContent = totCap.toFixed(2);
+                    document.getElementById('rewVaultAvail').textContent = vAvail.toFixed(2);
+                }
+                document.getElementById('rewStakeCount').textContent = stakeCount.toString();
 
                 calculate();
             } catch (e) {
@@ -791,14 +1136,282 @@
             }
         }
 
+        async function refreshAllTabs() {
+            if (!isConnected) {
+                await loadPublicPrices();
+                return;
+            }
+            await loadData();
+            setStatus("डेटा अपडेट हो गया।");
+            setTimeout(() => setStatus(''), 1500);
+        }
+
+        async function lookupCustomTeam() {
+            const addrInput = document.getElementById('lookupTeamAddr').value.trim();
+            if (!ethers.isAddress(addrInput)) {
+                setStatus("कृपया सही 0x वॉलेट एड्रेस दर्ज करें।", true);
+                return;
+            }
+            try {
+                const rpcProvider = new ethers.JsonRpcProvider(PUBLIC_RPC);
+                const readOnly = new ethers.Contract(SIGMA_ADDRESS, SIGMA_ABI, rpcProvider);
+                const [core, u] = await Promise.all([
+                    readOnly.getUserCore(addrInput),
+                    readOnly.users(addrInput)
+                ]);
+                document.getElementById('teamUserId').textContent = '#' + core.userId.toString();
+                document.getElementById('teamSponsor').textContent = shortAddr(core.sponsor);
+                document.getElementById('teamLeftVol').textContent = Number(ethers.formatUnits(core.leftVolUsdt, 18)).toFixed(2);
+                document.getElementById('teamRightVol').textContent = Number(ethers.formatUnits(core.rightVolUsdt, 18)).toFixed(2);
+                document.getElementById('teamSide').textContent = Number(u.side) === 0 ? 'Left' : 'Right';
+                document.getElementById('teamLegs').textContent = shortAddr(u.left) + ' / ' + shortAddr(u.right);
+            } catch (e) {
+                console.error(e);
+                setStatus("टीम डेटा लोड नहीं हो सका।", true);
+            }
+        }
+
+        async function claimPoolAction(poolId) {
+            if (!isConnected) { await connectWallet(); return; }
+            try {
+                setStatus('<i class="fas fa-spinner fa-spin"></i> Claim हो रहा है...');
+                await (await sigmaContract.claimPool(poolId)).wait();
+                setStatus('<i class="fas fa-check-circle" style="color:var(--success)"></i> Claim सफल रहा!');
+                await loadData();
+            } catch (e) {
+                const reason = e.shortMessage || e.reason || e.message || 'Claim failed';
+                setStatus('<i class="fas fa-exclamation-triangle"></i> ' + reason.slice(0, 90), true);
+            }
+        }
+
+        async function accrueStakeAction() {
+            if (!isConnected) { await connectWallet(); return; }
+            const id = parseInt(document.getElementById('stakeActionId').value || '0', 10);
+            try {
+                setStatus('<i class="fas fa-spinner fa-spin"></i> Accrue हो रहा है...');
+                await (await sigmaContract.accrue(id)).wait();
+                setStatus('<i class="fas fa-check-circle" style="color:var(--success)"></i> Accrue अपडेट हो गया!');
+                await loadData();
+            } catch (e) {
+                const reason = e.shortMessage || e.reason || e.message || 'Accrue failed';
+                setStatus('<i class="fas fa-exclamation-triangle"></i> ' + reason.slice(0, 90), true);
+            }
+        }
+
+        async function claimStakeAction() {
+            if (!isConnected) { await connectWallet(); return; }
+            const id = parseInt(document.getElementById('stakeActionId').value || '0', 10);
+            try {
+                setStatus('<i class="fas fa-spinner fa-spin"></i> Stake Claim हो रहा है...');
+                await (await sigmaContract.claimStake(id)).wait();
+                setStatus('<i class="fas fa-check-circle" style="color:var(--success)"></i> Stake Claim सफल रहा!');
+                await loadData();
+            } catch (e) {
+                const reason = e.shortMessage || e.reason || e.message || 'Claim stake failed';
+                setStatus('<i class="fas fa-exclamation-triangle"></i> ' + reason.slice(0, 90), true);
+            }
+        }
+
+        function quickSelectPlan(planId) {
+            setPlan(planId);
+            setMode('stake');
+            switchSection('trade');
+        }
+
+        function setTxFilter(type) {
+            currentTxFilter = type;
+            renderTxHistory();
+        }
+
+        async function loadTxHistory() {
+            const tbody = document.getElementById('txHistoryBody');
+            tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;">ट्रांज़ैक्शन लॉग्स लोड हो रहे हैं...</td></tr>';
+            try {
+                const rpcProvider = new ethers.JsonRpcProvider(PUBLIC_RPC);
+                const readOnly = new ethers.Contract(SIGMA_ADDRESS, SIGMA_ABI, rpcProvider);
+                const latestBlock = await rpcProvider.getBlockNumber();
+                const fromBlock = Math.max(0, latestBlock - 4500);
+
+                const [boughtLogs, soldLogs, stakedLogs] = await Promise.all([
+                    readOnly.queryFilter(readOnly.filters.Bought(), fromBlock, latestBlock).catch(() => []),
+                    readOnly.queryFilter(readOnly.filters.Sold(), fromBlock, latestBlock).catch(() => []),
+                    readOnly.queryFilter(readOnly.filters.Staked(), fromBlock, latestBlock).catch(() => [])
+                ]);
+
+                const items = [];
+                for (const ev of boughtLogs) {
+                    items.push({
+                        type: 'BUY',
+                        user: ev.args.user,
+                        amountText: Number(ethers.formatUnits(ev.args.usdt6, 6)).toFixed(2) + ' USDT → ' + Number(ethers.formatEther(ev.args.sigmaOut)).toFixed(4) + ' SIGMA',
+                        block: ev.blockNumber,
+                        hash: ev.transactionHash
+                    });
+                }
+                for (const ev of soldLogs) {
+                    items.push({
+                        type: 'SELL',
+                        user: ev.args.user,
+                        amountText: Number(ethers.formatEther(ev.args.sigmaIn)).toFixed(4) + ' SIGMA → ' + Number(ethers.formatUnits(ev.args.usdt6Out, 6)).toFixed(2) + ' USDT',
+                        block: ev.blockNumber,
+                        hash: ev.transactionHash
+                    });
+                }
+                for (const ev of stakedLogs) {
+                    items.push({
+                        type: 'STAKE',
+                        user: ev.args.user,
+                        amountText: Number(ethers.formatEther(ev.args.sigmaAmt)).toFixed(4) + ' SIGMA (Plan ' + Number(ev.args.plan) + ')',
+                        block: ev.blockNumber,
+                        hash: ev.transactionHash
+                    });
+                }
+
+                items.sort((a, b) => b.block - a.block);
+                txHistoryCache = items.slice(0, 40);
+                renderTxHistory();
+            } catch (e) {
+                console.error("loadTxHistory", e);
+                tbody.innerHTML = '<tr><td colspan="5" style="color:var(--warning);text-align:center;">अभी RPC से लॉग्स नहीं मिल पाए, कृपया दोबारा Sync करें।</td></tr>';
+            }
+        }
+
+        function renderTxHistory() {
+            const tbody = document.getElementById('txHistoryBody');
+            const filtered = currentTxFilter === 'ALL'
+                ? txHistoryCache
+                : txHistoryCache.filter(x => x.type === currentTxFilter);
+
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;">इस फ़िल्टर के लिए कोई ट्रांज़ैक्शन नहीं मिला।</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(row => {
+                const badgeClass = row.type === 'BUY' ? 'badge-buy' : row.type === 'SELL' ? 'badge-sell' : 'badge-stake';
+                return `
+                    <tr>
+                        <td><span class="badge ${badgeClass}">${row.type}</span></td>
+                        <td style="font-family:monospace;">${shortAddr(row.user)}</td>
+                        <td>${row.amountText}</td>
+                        <td>#${row.block}</td>
+                        <td><a href="https://polygonscan.com/tx/${row.hash}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;font-family:monospace;">${row.hash.slice(0, 8)}...</a></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function getSavedPriceHistory() {
+            try {
+                const raw = localStorage.getItem(PRICE_HISTORY_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function recordPriceSnapshot(auto = false) {
+            if (buyP <= 0 && sellP <= 0 && spotP <= 0) return;
+            const list = getSavedPriceHistory();
+            const now = Date.now();
+            if (auto && list.length > 0) {
+                const last = list[list.length - 1];
+                if (now - last.ts < 60000 && Math.abs(last.spot - spotP) < 1e-9) {
+                    renderPriceHistory();
+                    return;
+                }
+            }
+            list.push({
+                ts: now,
+                buy: Number(buyP.toFixed(8)),
+                sell: Number(sellP.toFixed(8)),
+                spot: Number(spotP.toFixed(8)),
+                inr: Number((spotP * inrRate).toFixed(4))
+            });
+            const trimmed = list.slice(-50);
+            localStorage.setItem(PRICE_HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
+            renderPriceHistory();
+        }
+
+        function loadPriceHistory() {
+            renderPriceHistory();
+        }
+
+        function renderPriceHistory() {
+            const list = getSavedPriceHistory();
+            const tbody = document.getElementById('priceHistoryBody');
+            document.getElementById('priceHistoryMeta').textContent = `कुल स्नैपशॉट: ${list.length}`;
+
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;">अभी कोई प्राइस स्नैपशॉट उपलब्ध नहीं है।</td></tr>';
+            } else {
+                const reversed = [...list].reverse().slice(0, 20);
+                tbody.innerHTML = reversed.map(pt => {
+                    const dt = new Date(pt.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    return `
+                        <tr>
+                            <td>${dt}</td>
+                            <td style="color:var(--success);font-weight:700;">${Number(pt.buy).toFixed(6)}</td>
+                            <td style="color:var(--danger);font-weight:700;">${Number(pt.sell).toFixed(6)}</td>
+                            <td style="color:var(--primary);font-weight:700;">${Number(pt.spot).toFixed(6)}</td>
+                            <td>₹${Number(pt.inr).toFixed(4)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            drawPriceChart(list);
+        }
+
+        function drawPriceChart(points) {
+            const canvas = document.getElementById('priceChartCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            if (!points || points.length < 2) {
+                ctx.fillStyle = '#9aa0b4';
+                ctx.font = '13px Inter, sans-serif';
+                ctx.fillText('ग्राफ़ के लिए कम से कम 2 प्राइस स्नैपशॉट ज़रूरी हैं।', 18, h / 2);
+                return;
+            }
+
+            const pad = 28;
+            const values = points.flatMap(p => [p.buy, p.sell, p.spot]).filter(v => typeof v === 'number' && !isNaN(v));
+            const minV = Math.min(...values);
+            const maxV = Math.max(...values);
+            const span = maxV - minV || 1e-6;
+
+            const toX = (idx) => pad + (idx / (points.length - 1)) * (w - pad * 2);
+            const toY = (val) => h - pad - ((val - minV) / span) * (h - pad * 2);
+
+            const drawLine = (key, color) => {
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.2;
+                points.forEach((p, idx) => {
+                    const x = toX(idx);
+                    const y = toY(p[key]);
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            };
+
+            drawLine('buy', '#00ff88');
+            drawLine('sell', '#ff4d4d');
+            drawLine('spot', '#00ffcc');
+        }
+
         function setMode(mode) {
             currentMode = mode;
-            document.getElementById('buyTab').className = mode === 'buy' ? 'tab active' : 'tab';
-            document.getElementById('sellTab').className = mode === 'sell' ? 'tab active' : 'tab';
-            document.getElementById('stakeTab').className = mode === 'stake' ? 'tab active' : 'tab';
+            document.getElementById('buyTab').className = mode === 'buy' ? 'mode-tab active' : 'mode-tab';
+            document.getElementById('sellTab').className = mode === 'sell' ? 'mode-tab active' : 'mode-tab';
+            document.getElementById('stakeTab').className = mode === 'stake' ? 'mode-tab active' : 'mode-tab';
 
             document.getElementById('planSelector').style.display = mode === 'stake' ? 'flex' : 'none';
-            document.getElementById('stakeNote').style.display = mode === 'stake' ? 'block' : 'none';
             document.getElementById('sponsorArea').style.display = (mode === 'buy' || mode === 'stake') ? 'block' : 'none';
 
             document.getElementById('amountLabel').textContent = mode === 'buy' ? 'USDT Amount' : 'SIGMA Amount';
@@ -830,38 +1443,28 @@
             }
             if (isNaN(amt) || amt <= 0) {
                 document.getElementById('calcValue').textContent = '0.00';
-                document.getElementById('feeValue').textContent = '0.00';
                 btn.disabled = true;
                 btn.innerHTML = currentMode.toUpperCase();
                 return;
             }
 
             if (currentMode === 'buy') {
-                const fee = amt * 0.05;
-                const net = amt - fee;
+                const net = amt * 0.95;
                 const sigmaOut = buyP > 0 ? net / buyP : 0;
                 document.getElementById('calcLabel').textContent = 'अनुमानित प्राप्त SIGMA:';
                 document.getElementById('calcValue').textContent = '~' + sigmaOut.toFixed(4) + ' SIGMA';
-                document.getElementById('feeLabel').textContent = 'Fee (5%)';
-                document.getElementById('feeValue').textContent = fee.toFixed(4) + ' USDT';
                 btn.disabled = false;
                 btn.innerHTML = 'BUY SIGMA';
             } else if (currentMode === 'sell') {
-                const gross = amt * sellP;
-                const fee = gross * 0.05;
-                const net = gross - fee;
+                const net = (amt * sellP) * 0.95;
                 document.getElementById('calcLabel').textContent = 'अनुमानित प्राप्त USDT:';
                 document.getElementById('calcValue').textContent = '~' + net.toFixed(4) + ' USDT';
-                document.getElementById('feeLabel').textContent = 'Fee (5%)';
-                document.getElementById('feeValue').textContent = fee.toFixed(4) + ' USDT';
                 btn.disabled = false;
                 btn.innerHTML = 'SELL SIGMA';
             } else {
                 const val = amt * (spotP > 0 ? spotP : buyP);
                 document.getElementById('calcLabel').textContent = 'अनुमानित Stake Value:';
                 document.getElementById('calcValue').textContent = '~' + val.toFixed(4) + ' USDT';
-                document.getElementById('feeLabel').textContent = 'Max Cap';
-                document.getElementById('feeValue').textContent = currentPlan === 0 ? '200× (Daily)' : '250× (Monthly)';
                 btn.disabled = false;
                 btn.innerHTML = 'STAKE SIGMA';
             }
@@ -889,7 +1492,6 @@
                 return;
             }
             const btn = document.getElementById('actionButton');
-            const msg = document.getElementById('statusMessage');
             const sp = getSponsor();
 
             try {
@@ -924,6 +1526,7 @@
                 }
                 document.getElementById('amount').value = '';
                 await loadData();
+                await loadTxHistory();
                 setTimeout(() => setStatus(''), 3000);
             } catch (e) {
                 console.error(e);
@@ -932,6 +1535,11 @@
             } finally {
                 calculate();
             }
+        }
+
+        function shortAddr(addr) {
+            if (!addr || addr === ethers.ZeroAddress) return '--';
+            return addr.slice(0, 6) + '...' + addr.slice(-4);
         }
 
         function setStatus(html, isErr = false) {
@@ -945,9 +1553,8 @@
             setStatus(label + ' कॉपी हो गया!');
             setTimeout(() => setStatus(''), 1600);
         }
-        function copyContract() { copyText(SIGMA_ADDRESS, 'Contract'); }
-        function copyReferral() { if (window.referralLink) copyText(window.referralLink, 'Referral link'); }
         function copyWallet() { if (userAddress) copyText(userAddress, 'Wallet'); }
     </script>
 </body>
 </html>
+Processed and analyzed in code
