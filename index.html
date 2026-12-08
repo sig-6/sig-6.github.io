@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGMA6 — Polygon dApp</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-2: #17223b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --secondary: #22c55e;
+      --warning: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: radial-gradient(circle at top, #132340 0%, var(--bg) 58%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 7px 12px;
+      border-radius: 8px;
+      transition: 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--text);
+      background: var(--card-2);
+    }
+
+    .connect-btn {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #051018;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .hero {
+      margin-top: 24px;
+      padding: 26px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: var(--secondary);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 68ch;
+    }
+
+    .contract-box {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--card-2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .contract-code {
+      font-family: monospace;
+      color: var(--primary);
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .status {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--warning);
+      min-height: 1.3em;
+    }
+
+    .grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .stat-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      margin-top: 8px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="logo">SIGMA6</div>
+      <nav class="nav">
+        <a href="index.html" class="active">होम</a>
+        <a href="price.html">प्राइस</a>
+        <a href="plan.html">प्लान</a>
+        <a href="income.html">इनकम</a>
+        <a href="team.html">टीम</a>
+        <a href="transfer.html">ट्रांसफर</a>
+      </nav>
+      <button id="connectWalletBtn" class="connect-btn" type="button">वॉलेट कनेक्ट करें</button>
+    </header>
+
+    <section class="hero">
+      <div class="badge">Polygon Mainnet • Bonding Curve dApp</div>
+      <h1>SIGMA6 डैशबोर्ड में आपका स्वागत है</h1>
+      <p>
+        यहाँ आप Polygon नेटवर्क पर SIGMA6 बॉन्डिंग-कर्व की जानकारी, USDT से INR दर, और अपना
+        वॉलेट स्टेटस एक ही जगह देख सकते हैं।
+      </p>
+
+      <div class="contract-box">
+        <span>कॉन्ट्रैक्ट एड्रेस:</span>
+        <span id="contractAddress" class="contract-code">0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28</span>
+        <button id="copyContractBtn" class="copy-btn" type="button">कॉपी करें</button>
+      </div>
+
+      <div id="statusMsg" class="status"></div>
+    </section>
+
+    <section class="grid">
+      <div class="stat-card">
+        <div class="stat-title">SIG6 प्राइस (USDT)</div>
+        <div id="sig6Usdt" class="stat-value">—</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">अनुमानित प्राइस (INR)</div>
+        <div id="sig6Inr" class="stat-value">—</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">USDT → INR रेट</div>
+        <div id="usdtInr" class="stat-value">कैलकुलेट होगा</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">वॉलेट स्थिति</div>
+        <div id="walletStatus" class="stat-value">कनेक्ट नहीं है</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SIGMA6_CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
+    const POLYGON_CHAIN_ID_HEX = "0x89"; // 137
+
+    const connectBtn = document.getElementById("connectWalletBtn");
+    const copyBtn = document.getElementById("copyContractBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const walletStatus = document.getElementById("walletStatus");
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(SIGMA6_CONTRACT_ADDRESS);
+        copyBtn.textContent = "कॉपी हो गया";
+        setTimeout(() => {
+          copyBtn.textContent = "कॉपी करें";
+        }, 1800);
+      } catch {
+        statusMsg.textContent = "एड्रेस कॉपी नहीं हो सका।";
+      }
+    });
+
+    function pickProvider() {
+      if (!window.ethereum) return null;
+      if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
+        return (
+          window.ethereum.providers.find((p) => p.isMetaMask) ||
+          window.ethereum.providers.find((p) => p.isBitKeep || p.isBitget) ||
+          window.ethereum.providers.find((p) => p.isTrust || p.isTrustWallet) ||
+          window.ethereum.providers.find((p) => p.isTokenPocket) ||
+          window.ethereum.providers[0]
+        );
+      }
+      return window.ethereum;
+    }
+
+    function getWalletName(provider) {
+      if (!provider) return "वॉलेट";
+      if (provider.isBitKeep || provider.isBitget) return "Bitget Wallet";
+      if (provider.isTrust || provider.isTrustWallet) return "Trust Wallet";
+      if (provider.isTokenPocket) return "TokenPocket";
+      if (provider.isMetaMask) return "MetaMask";
+      return "Wallet";
+    }
+
+    async function ensurePolygon(provider) {
+      const chainId = await provider.request({ method: "eth_chainId" });
+      if (chainId && chainId.toLowerCase() === POLYGON_CHAIN_ID_HEX) return;
+
+      try {
+        await provider.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: POLYGON_CHAIN_ID_HEX }],
+        });
+      } catch (err) {
+        if (err && err.code === 4902) {
+          await provider.request({
+            method: "wallet_addEthereumChain",
+            params: [
+              {
+                chainId: POLYGON_CHAIN_ID_HEX,
+                chainName: "Polygon Mainnet",
+                rpcUrls: ["https://polygon-rpc.com/"],
+                blockExplorerUrls: ["https://polygonscan.com/"],
+                nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+              },
+            ],
+          });
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    connectBtn.addEventListener("click", async () => {
+      const provider = pickProvider();
+      if (!provider) {
+        statusMsg.textContent =
+          "वॉलेट नहीं मिला। कृपया MetaMask, Bitget, Trust Wallet या TokenPocket खोलें।";
+        return;
+      }
+
+      try {
+        const walletName = getWalletName(provider);
+        statusMsg.textContent = `${walletName} से कनेक्ट किया जा रहा है...`;
+
+        const accounts = await provider.request({ method: "eth_requestAccounts" });
+        const account = accounts && accounts[0];
+        if (!account) {
+          statusMsg.textContent = "कोई अकाउंट नहीं चुना गया।";
+          return;
+        }
+
+        statusMsg.textContent = "Polygon Mainnet चेक हो रहा है...";
+        await ensurePolygon(provider);
+
+        const shortAddr = `${account.slice(0, 6)}...${account.slice(-4)}`;
+        walletStatus.textContent = shortAddr;
+        connectBtn.textContent = `${walletName}: ${shortAddr}`;
+        statusMsg.textContent = `${walletName} Polygon Mainnet से सफलतापूर्वक जुड़ गया।`;
+      } catch (error) {
+        statusMsg.textContent = error?.message || "कनेक्शन रद्द या विफल हो गया।";
+      }
+    });
+  </script>
+</body>
+</html>
