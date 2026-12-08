@@ -653,7 +653,11 @@
     const USDT_CONTRACT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
     const POLYGON_CHAIN_ID = 137n;
     const POLYGON_CHAIN_HEX = "0x89";
-    const POLYGON_RPC = "https://polygon-rpc.com/";
+    const POLYGON_RPCS = [
+      "https://polygon-rpc.com/",
+      "https://polygon-bor-rpc.publicnode.com",
+      "https://rpc-mainnet.matic.network"
+    ];
 
     const WAD = 10n ** 18n;
     const USDT_SCALE = 10n ** 12n;
@@ -697,6 +701,7 @@
     let mode = "buy";
     let transferToken = "SIGMA";
     let usdtInrRate = FALLBACK_USDT_INR;
+    let latestSpotWad = BASE_P;
     let latestCurveS = 0n;
 
     function initVisuals() {
@@ -775,6 +780,26 @@
       return FALLBACK_USDT_INR;
     }
 
+    async function getWorkingProvider() {
+      for (const url of POLYGON_RPCS) {
+        try {
+          const p = new ethers.JsonRpcProvider(url);
+          await p.getBlockNumber();
+          return p;
+        } catch (_) {}
+      }
+      throw new Error("Sabhi Polygon RPC endpoints fail ho gaye");
+    }
+
+    async function safeRead(fn, fallback = null) {
+      try {
+        return await fn();
+      } catch (err) {
+        console.warn("Read failed:", err?.shortMessage || err?.message || err);
+        return fallback;
+      }
+    }
+
     function integralCurve(s0, d) {
       const lin = (s0 * d) / WAD;
       const quad = (d * d) / (2n * WAD);
@@ -801,50 +826,75 @@
     }
 
     async function refreshContractStats() {
+      const statusEl = document.getElementById("statusMessage");
       usdtInrRate = await getUsdtToInr();
       document.getElementById("usdtInrLabel").textContent = `USDT → INR: ₹${usdtInrRate.toFixed(2)}`;
 
-      readProvider = new ethers.JsonRpcProvider(POLYGON_RPC);
-      readSigma = new ethers.Contract(SIGMA_CONTRACT_ADDRESS, SIGMA_ABI, readProvider);
-      readUsdt = new ethers.Contract(USDT_CONTRACT_ADDRESS, ERC20_ABI, readProvider);
-
       try {
-        const [spotWad, prices, curveS, totSup, vaultInfo] = await Promise.all([
-          readSigma.spotPrice(),
-          readSigma.buySellPrices(),
-          readSigma.curveS(),
-          readSigma.totalSupply(),
-          readSigma.vault()
-        ]);
+        readProvider = await getWorkingProvider();
+        readSigma = new ethers.Contract(SIGMA_CONTRACT_ADDRESS, SIGMA_ABI, readProvider);
+        readUsdt = new ethers.Contract(USDT_CONTRACT_ADDRESS, ERC20_ABI, readProvider);
 
-        latestCurveS = BigInt(curveS);
+        const spotWad = await safeRead(() => readSigma.spotPrice(), null);
+        if (spotWad !== null) {
+          latestSpotWad = BigInt(spotWad);
+          const spotNum = Number(ethers.formatUnits(latestSpotWad, 18));
+          document.getElementById("spotPriceDisplay").textContent = `$${spotNum.toFixed(6)}`;
+          document.getElementById("spotPriceInr").textContent = `≈ ₹${(spotNum * usdtInrRate).toFixed(4)}`;
+          if (statusEl && statusEl.textContent.includes("spotPrice()")) statusEl.textContent = "";
+        } else {
+          document.getElementById("spotPriceDisplay").textContent = "Call Error";
+          if (statusEl) statusEl.textContent = "spotPrice() read nahi ho paaya — Console (F12) check karein.";
+        }
 
-        const spotNum = Number(ethers.formatUnits(spotWad, 18));
-        const buyNum = Number(ethers.formatUnits(prices.buyP, 18));
-        const sellNum = Number(ethers.formatUnits(prices.sellP, 18));
+        const prices = await safeRead(() => readSigma.buySellPrices(), null);
+        if (prices) {
+          const buyNum = Number(ethers.formatUnits(prices.buyP, 18));
+          const sellNum = Number(ethers.formatUnits(prices.sellP, 18));
+          document.getElementById("buySellRateDisplay").textContent = `${buyNum.toFixed(4)} / ${sellNum.toFixed(4)}`;
+        }
 
-        document.getElementById("spotPriceDisplay").textContent = `$${spotNum.toFixed(6)}`;
-        document.getElementById("spotPriceInr").textContent = `≈ ₹${(spotNum * usdtInrRate).toFixed(4)}`;
-        document.getElementById("buySellRateDisplay").textContent = `${buyNum.toFixed(4)} / ${sellNum.toFixed(4)}`;
-        document.getElementById("curveSupplyDisplay").textContent = `${Number(ethers.formatEther(latestCurveS)).toLocaleString("en-IN", { maximumFractionDigits: 2 })} SIGMA`;
-        document.getElementById("totalSupplyDisplay").textContent = `Total: ${Number(ethers.formatEther(totSup)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-        document.getElementById("vaultAvailDisplay").textContent = `${Number(ethers.formatEther(vaultInfo.available)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-        document.getElementById("vaultPaidDisplay").textContent = `Paid: ${Number(ethers.formatEther(vaultInfo.paid)).toFixed(2)}`;
+        const curveS = await safeRead(() => readSigma.curveS(), null);
+        const totSup = await safeRead(() => readSigma.totalSupply(), null);
+        if (curveS !== null) {
+          latestCurveS = BigInt(curveS);
+          document.getElementById("curveSupplyDisplay").textContent =
+            `${Number(ethers.formatEther(latestCurveS)).toLocaleString("en-IN", { maximumFractionDigits: 2 })} SIGMA`;
+        }
+        if (totSup !== null) {
+          document.getElementById("totalSupplyDisplay").textContent =
+            `Total: ${Number(ethers.formatEther(totSup)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+        }
+
+        const vaultInfo = await safeRead(() => readSigma.vault(), null);
+        if (vaultInfo) {
+          document.getElementById("vaultAvailDisplay").textContent =
+            `${Number(ethers.formatEther(vaultInfo.available)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+          document.getElementById("vaultPaidDisplay").textContent =
+            `Paid: ${Number(ethers.formatEther(vaultInfo.paid)).toFixed(2)}`;
+        }
 
         if (userAddr) {
           const [uBal, sBal, core, rewards] = await Promise.all([
-            readUsdt.balanceOf(userAddr),
-            readSigma.balanceOf(userAddr),
-            readSigma.getUserCore(userAddr),
-            readSigma.getUserRewards(userAddr)
+            safeRead(() => readUsdt.balanceOf(userAddr), 0n),
+            safeRead(() => readSigma.balanceOf(userAddr), 0n),
+            safeRead(() => readSigma.getUserCore(userAddr), null),
+            safeRead(() => readSigma.getUserRewards(userAddr), null)
           ]);
           document.getElementById("userSigmaBal").textContent = `${Number(ethers.formatEther(sBal)).toFixed(4)} SIGMA`;
           document.getElementById("userUsdtBal").textContent = `${Number(ethers.formatUnits(uBal, 6)).toFixed(2)} USDT`;
-          document.getElementById("userBinaryVol").textContent = `${Number(ethers.formatUnits(core.leftVolUsdt, 18)).toFixed(2)} / ${Number(ethers.formatUnits(core.rightVolUsdt, 18)).toFixed(2)}`;
-          document.getElementById("userPendingRewards").textContent = `${Number(ethers.formatEther(rewards.refPendingSigma)).toFixed(2)} / ${Number(ethers.formatEther(rewards.binPendingSigma)).toFixed(2)}`;
+          if (core) {
+            document.getElementById("userBinaryVol").textContent =
+              `${Number(ethers.formatUnits(core.leftVolUsdt, 18)).toFixed(2)} / ${Number(ethers.formatUnits(core.rightVolUsdt, 18)).toFixed(2)}`;
+          }
+          if (rewards) {
+            document.getElementById("userPendingRewards").textContent =
+              `${Number(ethers.formatEther(rewards.refPendingSigma)).toFixed(2)} / ${Number(ethers.formatEther(rewards.binPendingSigma)).toFixed(2)}`;
+          }
         }
       } catch (err) {
-        console.error(err);
+        console.error("Stats refresh error:", err);
+        if (statusEl) statusEl.textContent = "Polygon RPC se connect nahi ho paaya.";
       }
 
       updateEstimate();
