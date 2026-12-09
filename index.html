@@ -32,6 +32,72 @@
         linear-gradient(90deg, rgba(0,245,160,0.03) 1px, transparent 1px);
       background-size: 40px 40px;
     }
+
+    /* ===== LIVE MARKET TICKER ===== */
+    .market-ticker {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: linear-gradient(90deg, #0a0b12 0%, #12141f 50%, #0a0b12 100%);
+      border-bottom: 1px solid #2a2e42;
+      overflow: hidden;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: #e2e8f0;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    }
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      animation: ticker-scroll 48s linear infinite;
+      will-change: transform;
+    }
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes ticker-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 22px;
+      border-right: 1px solid #2a2e42;
+    }
+    .ticker-item .sym {
+      color: #94a3b8;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .ticker-item .price {
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .ticker-item .chg {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .ticker-item .chg.up {
+      color: #00f5a0;
+      background: rgba(0, 245, 160, 0.12);
+    }
+    .ticker-item .chg.down {
+      color: #ff2d78;
+      background: rgba(255, 45, 120, 0.12);
+    }
+    .ticker-item .chg.flat {
+      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.1);
+    }
+
     .header {
       display: flex;
       justify-content: space-between;
@@ -41,7 +107,7 @@
       background: rgba(10,11,18,0.9);
       backdrop-filter: blur(12px);
       position: sticky;
-      top: 0;
+      top: 36px; /* ticker height */
       z-index: 100;
     }
     .wallet-chip {
@@ -168,7 +234,6 @@
       gap: 6px;
       transition: all 0.2s;
     }
-    /* Buy / Sell toggle buttons */
     .btn-buy, .btn-sell {
       background: var(--card);
       color: var(--muted);
@@ -524,6 +589,8 @@
       .info-card { padding: 10px; }
       .info-card .val { font-size: 13px; }
       .stake-stats { grid-template-columns: 1fr 1fr; }
+      .market-ticker { font-size: 12px; height: 34px; }
+      .ticker-item { padding: 0 16px; }
     }
     @media (min-width: 768px) {
       .container { max-width: 780px; padding: 24px 20px 60px; }
@@ -534,6 +601,14 @@
   </style>
 </head>
 <body>
+
+  <!-- ===== LIVE MARKET TICKER ===== -->
+  <div class="market-ticker" id="marketTicker">
+    <div class="ticker-track" id="tickerTrack">
+      <!-- items injected by JS -->
+    </div>
+  </div>
+
   <header class="header">
     <div class="wallet-chip" id="walletBtn" onclick="connectWallet()">
       <span class="dot" id="walletDot" style="background:#64748b; box-shadow:none;"></span>
@@ -543,7 +618,7 @@
 
   <div class="container">
 
-    <!-- 1. BUY / SELL - सबसे ऊपर -->
+    <!-- 1. BUY / SELL -->
     <div class="trade-card" id="mainTrade">
       <div class="brand">
         <h1>SIGMA SIX</h1>
@@ -594,7 +669,7 @@
       </div>
     </div>
 
-    <!-- 2. MENU - Buy/Sell के बाद -->
+    <!-- 2. MENU -->
     <div class="menu-section">
       <div class="menu-title">☰ मेनू</div>
       <div class="menu-grid">
@@ -784,7 +859,7 @@
 
     let provider, signer, contract, usdtContract, userAddress;
     let mode = "buy";
-    let USDT_INR = 90; // fallback, will update from live rate
+    let USDT_INR = 90;
 
     // Live USDT → INR rate
     async function fetchInrRate() {
@@ -794,12 +869,87 @@
         if (data?.tether?.inr) {
           USDT_INR = Number(data.tether.inr);
         }
-      } catch (e) {
-        // keep fallback
-      }
+      } catch (e) {}
     }
     fetchInrRate();
-    setInterval(fetchInrRate, 5 * 60 * 1000); // every 5 min
+    setInterval(fetchInrRate, 5 * 60 * 1000);
+
+    // ===== LIVE MARKET TICKER =====
+    const TICKER_SYMBOLS = [
+      { id: 'BTCUSD',  name: 'BTC',     type: 'biquote' },
+      { id: 'XAUUSD',  name: 'GOLD',    type: 'biquote' },
+      { id: 'XAGUSD',  name: 'SILVER',  type: 'biquote' },
+      { id: 'US30',    name: 'DOW',     type: 'biquote' },
+      { id: 'USTEC',   name: 'NASDAQ',  type: 'biquote' },
+      { id: 'USDINR',  name: 'USD/INR', type: 'biquote' },
+      { id: 'sensex',  name: 'SENSEX',  type: 'india' },
+      { id: 'nifty',   name: 'NIFTY',   type: 'india' }
+    ];
+
+    function formatTickerNum(n, decimals = 2) {
+      if (n >= 1000) return n.toLocaleString('en-IN', { maximumFractionDigits: decimals });
+      return Number(n).toFixed(decimals);
+    }
+
+    function createTickerItem(name, price, changePct) {
+      const chgClass = changePct > 0.01 ? 'up' : changePct < -0.01 ? 'down' : 'flat';
+      const sign = changePct > 0 ? '+' : '';
+      return `
+        <div class="ticker-item">
+          <span class="sym">${name}</span>
+          <span class="price">${price}</span>
+          <span class="chg ${chgClass}">${sign}${Number(changePct).toFixed(2)}%</span>
+        </div>
+      `;
+    }
+
+    async function updateTicker() {
+      const track = document.getElementById('tickerTrack');
+      if (!track) return;
+
+      try {
+        const biquoteIds = TICKER_SYMBOLS.filter(s => s.type === 'biquote').map(s => s.id);
+        const params = biquoteIds.map(s => `symbols=${s}`).join('&');
+
+        const [bqRes, indiaRes] = await Promise.all([
+          fetch(`https://biquote.io/api/latest?${params}`),
+          fetch('https://downstox.com/api/india-markets/overview')
+        ]);
+
+        const bqData = await bqRes.json();
+        const indiaData = await indiaRes.json();
+
+        let html = '';
+
+        // Biquote items
+        TICKER_SYMBOLS.filter(s => s.type === 'biquote').forEach(s => {
+          const d = bqData[s.id];
+          if (!d) return;
+          const price = (s.id === 'BTCUSD' || s.id === 'US30' || s.id === 'USTEC')
+            ? formatTickerNum(d.mid, 0)
+            : formatTickerNum(d.mid, 2);
+          html += createTickerItem(s.name, price, d.dayDiffPercent || 0);
+        });
+
+        // India indices
+        if (indiaData?.success) {
+          const sensex = indiaData.indices?.bse;
+          const nifty  = indiaData.indices?.nse;
+          if (sensex) html += createTickerItem('SENSEX', formatTickerNum(sensex.price, 2), sensex.change || 0);
+          if (nifty)  html += createTickerItem('NIFTY',  formatTickerNum(nifty.price, 2),  nifty.change  || 0);
+        }
+
+        // Duplicate for seamless infinite scroll
+        track.innerHTML = html + html;
+
+      } catch (err) {
+        console.warn('Ticker update failed:', err);
+      }
+    }
+
+    // Start ticker
+    updateTicker();
+    setInterval(updateTicker, 12000);
 
     function toast(msg, isError = false) {
       const t = document.getElementById("toast");
@@ -888,7 +1038,6 @@
         document.getElementById("sigmaBal").textContent = fmt(ethers.formatUnits(sigmaBal, 18), 4) + " SIG6";
         const usdtBal = await usdtContract.balanceOf(userAddress);
         document.getElementById("usdtBal").textContent = fmt(ethers.formatUnits(usdtBal, 6), 2) + " USDT";
-        // POL (native) balance
         const polBal = await provider.getBalance(userAddress);
         document.getElementById("polBal").textContent = fmt(ethers.formatEther(polBal), 4) + " POL";
 
