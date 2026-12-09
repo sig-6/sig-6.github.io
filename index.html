@@ -359,6 +359,8 @@
       cursor: pointer;
       transition: all 0.2s;
       text-align: center;
+      text-decoration: none;
+      color: inherit;
     }
     .menu-item:hover, .menu-item.active {
       border-color: var(--purple);
@@ -565,12 +567,6 @@
     }
     .stake-actions button:hover { border-color: var(--purple); color: var(--purple); }
     .stake-actions .claim-btn { border-color: var(--green); color: var(--green); }
-    .history-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
 
     @media (max-width: 600px) {
       .header { padding: 12px 14px; }
@@ -701,11 +697,12 @@
           <h3>स्टेकिंग</h3>
           <p>नया • टॉप-अप • क्लेम</p>
         </div>
-        <div class="menu-item" id="menu-history" onclick="openSection('history')">
+        <!-- Alag page buy sell history.html par redirect -->
+        <a href="buy%20sell%20history.html" class="menu-item" id="menu-history">
           <div class="icon">🔄</div>
           <h3>इतिहास</h3>
-          <p>खरीद/बिक्री</p>
-        </div>
+          <p>खरीद/बिक्री ↗</p>
+        </a>
         <div class="menu-item" id="menu-price" onclick="openSection('price')">
           <div class="icon">📊</div>
           <h3>प्राइस</h3>
@@ -796,22 +793,6 @@
           <input type="number" id="topUpAmt" placeholder="0.00" step="any" min="0" />
         </div>
         <button class="btn-primary" id="topUpBtn" onclick="doTopUp()">टॉप-अप करें</button>
-      </div>
-    </div>
-
-    <div class="content-card" id="sec-history">
-      <h2>🔄 खरीद/बिक्री इतिहास</h2>
-      <div style="margin-bottom: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
-        <button class="btn-primary" style="width: auto; padding: 9px 16px; font-size: 13px;" onclick="loadHistory()">Refresh</button>
-        <a id="polygonscanLink" href="#" target="_blank" 
-           style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; 
-                  background: var(--card); border: 1px solid var(--border); border-radius: 10px; 
-                  color: var(--cyan); text-decoration: none; font-size: 13px; font-weight: 600;">
-          Polygonscan पर देखें →
-        </a>
-      </div>
-      <div id="historyList">
-        <div class="empty-state">वॉलेट कनेक्ट करें या कोई transaction करें</div>
       </div>
     </div>
 
@@ -1001,7 +982,7 @@
       }
     }
 
-    // ===== HISTORY =====
+    // ===== HISTORY STORAGE =====
     function saveHistory(type, amount, txHash) {
       if (!userAddress) return;
       const key = `sig6_history_${userAddress.toLowerCase()}`;
@@ -1009,42 +990,6 @@
       list.unshift({ type, amount, txHash, time: Date.now() });
       if (list.length > 50) list = list.slice(0, 50);
       localStorage.setItem(key, JSON.stringify(list));
-    }
-
-    function loadHistory() {
-      const container = document.getElementById("historyList");
-      if (!userAddress) {
-        container.innerHTML = `<div class="empty-state">पहले वॉलेट कनेक्ट करें</div>`;
-        return;
-      }
-      const link = document.getElementById("polygonscanLink");
-      if (link) link.href = `https://polygonscan.com/address/${userAddress}#tokentxns`;
-
-      const key = `sig6_history_${userAddress.toLowerCase()}`;
-      const list = JSON.parse(localStorage.getItem(key) || "[]");
-
-      if (list.length === 0) {
-        container.innerHTML = `<div class="empty-state">अभी कोई transaction नहीं है<br><small style="color:var(--muted)">Buy/Sell करने के बाद यहाँ दिखेगा</small></div>`;
-        return;
-      }
-
-      let html = `<div style="display:flex; flex-direction:column; gap:10px;">`;
-      list.forEach(item => {
-        const isBuy = item.type === "buy";
-        const date = new Date(item.time).toLocaleString("hi-IN");
-        const shortHash = item.txHash ? item.txHash.slice(0, 10) + "..." + item.txHash.slice(-6) : "—";
-        html += `
-          <div class="history-item">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="font-weight:700; color:${isBuy ? 'var(--green)' : 'var(--pink)'};">${isBuy ? '🛒 खरीद' : '💰 बिक्री'}</span>
-              <span style="font-size:12px; color:var(--muted);">${date}</span>
-            </div>
-            <div style="font-size:14px; font-weight:600; margin-bottom:4px;">${item.amount}</div>
-            <a href="https://polygonscan.com/tx/${item.txHash}" target="_blank" style="font-size:12px; color:var(--cyan); text-decoration:none;">${shortHash} ↗</a>
-          </div>`;
-      });
-      html += `</div>`;
-      container.innerHTML = html;
     }
 
     function toast(msg, isError = false) {
@@ -1107,7 +1052,6 @@
         showReferralLink();
         checkReferralFromURL();
         await refreshAll();
-        loadHistory();
         setInterval(refreshAll, 20000);
         window.ethereum.on("accountsChanged", () => location.reload());
         window.ethereum.on("chainChanged", () => location.reload());
@@ -1327,7 +1271,6 @@
         
         document.getElementById("amountInput").value = "";
         await refreshAll();
-        loadHistory();
       } catch (err) {
         toast((err.reason || err.shortMessage || err.message || "फेल").slice(0, 90), true);
       } finally {
@@ -1447,7 +1390,6 @@
         sec.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       if (name === "staking") switchStakeTab("new");
-      if (name === "history") loadHistory();
       if (userAddress) refreshAll();
     }
 
