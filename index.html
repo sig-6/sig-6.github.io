@@ -52,7 +52,7 @@
     .ticker-track {
       display: flex;
       white-space: nowrap;
-      animation: ticker-scroll 48s linear infinite;
+      animation: ticker-scroll 55s linear infinite;
       will-change: transform;
     }
     .ticker-track:hover {
@@ -867,7 +867,7 @@
     fetchInrRate();
     setInterval(fetchInrRate, 5 * 60 * 1000);
 
-    // ===== LIVE MARKET TICKER (with INR) =====
+    // ===== LIVE MARKET TICKER (India Retail Gold/Silver + Sensex + Nifty) =====
     const TICKER_SYMBOLS = [
       { id: 'BTCUSD',  name: 'BTC' },
       { id: 'XAUUSD',  name: 'GOLD' },
@@ -877,21 +877,19 @@
       { id: 'USDINR',  name: 'USD/INR' }
     ];
 
+    const OUNCE_TO_GRAM = 31.1035;
+    const GOLD_RETAIL_MULTIPLIER = 1.72;
+    const SILVER_RETAIL_MULTIPLIER = 1.45;
+
     function formatTickerNum(n, decimals = 2) {
       if (n >= 1000) return Number(n).toLocaleString('en-IN', { maximumFractionDigits: decimals });
       return Number(n).toFixed(decimals);
     }
 
-    function createTickerItem(name, priceUsd, changePct, showInr = true) {
+    function createTickerItem(name, priceText, changePct) {
       const chg = Number(changePct) || 0;
       const chgClass = chg > 0.01 ? 'up' : chg < -0.01 ? 'down' : 'flat';
       const sign = chg > 0 ? '+' : '';
-
-      let priceText = priceUsd;
-      if (showInr && name !== 'USD/INR') {
-        const inrValue = Number(String(priceUsd).replace(/,/g, '')) * USDT_INR;
-        priceText = `${priceUsd} (₹${formatTickerNum(inrValue, 0)})`;
-      }
 
       return `
         <div class="ticker-item">
@@ -908,25 +906,64 @@
 
       try {
         const params = TICKER_SYMBOLS.map(s => `symbols=${s.id}`).join('&');
-        const res = await fetch(`https://biquote.io/api/latest?${params}`);
-        if (!res.ok) throw new Error('API error');
-        const data = await res.json();
+        const bqRes = await fetch(`https://biquote.io/api/latest?${params}`);
+        const bqData = await bqRes.json();
+
+        let sensex = null, nifty = null;
+        try {
+          const indiaRes = await fetch('https://proxy.cors.dev/https://downstox.com/api/india-markets/overview');
+          const indiaData = await indiaRes.json();
+          if (indiaData?.success) {
+            sensex = indiaData.indices?.bse;
+            nifty  = indiaData.indices?.nse;
+          }
+        } catch (e) {
+          console.warn('India indices failed:', e);
+        }
 
         let html = '';
+
         TICKER_SYMBOLS.forEach(s => {
-          const d = data[s.id];
+          const d = bqData[s.id];
           if (!d) return;
 
-          let price;
-          if (s.id === 'BTCUSD' || s.id === 'US30' || s.id === 'USTEC') {
-            price = formatTickerNum(d.mid, 0);
-          } else {
-            price = formatTickerNum(d.mid, 2);
-          }
+          let priceText = '';
+          let change = d.dayDiffPercent || 0;
 
-          const showInr = s.id !== 'USDINR';
-          html += createTickerItem(s.name, price, d.dayDiffPercent || 0, showInr);
+          if (s.id === 'XAUUSD') {
+            const spotPerGramUSD = d.mid / OUNCE_TO_GRAM;
+            const retailPerGramINR = spotPerGramUSD * USDT_INR * GOLD_RETAIL_MULTIPLIER;
+            priceText = `₹${formatTickerNum(retailPerGramINR, 0)}/g`;
+            html += createTickerItem('GOLD 24K', priceText, change);
+          } 
+          else if (s.id === 'XAGUSD') {
+            const spotPerGramUSD = d.mid / OUNCE_TO_GRAM;
+            const retailPerGramINR = spotPerGramUSD * USDT_INR * SILVER_RETAIL_MULTIPLIER;
+            priceText = `₹${formatTickerNum(retailPerGramINR, 1)}/g`;
+            html += createTickerItem('SILVER', priceText, change);
+          }
+          else if (s.id === 'BTCUSD' || s.id === 'US30' || s.id === 'USTEC') {
+            const price = formatTickerNum(d.mid, 0);
+            const inrValue = d.mid * USDT_INR;
+            priceText = `${price} (₹${formatTickerNum(inrValue, 0)})`;
+            html += createTickerItem(s.name, priceText, change);
+          }
+          else if (s.id === 'USDINR') {
+            priceText = formatTickerNum(d.mid, 2);
+            html += createTickerItem(s.name, priceText, change);
+          }
+          else {
+            priceText = formatTickerNum(d.mid, 2);
+            html += createTickerItem(s.name, priceText, change);
+          }
         });
+
+        if (sensex) {
+          html += createTickerItem('SENSEX', formatTickerNum(sensex.price, 0), sensex.change || 0);
+        }
+        if (nifty) {
+          html += createTickerItem('NIFTY', formatTickerNum(nifty.price, 0), nifty.change || 0);
+        }
 
         if (html) {
           track.innerHTML = html + html;
@@ -937,7 +974,7 @@
     }
 
     updateTicker();
-    setInterval(updateTicker, 12000);
+    setInterval(updateTicker, 15000);
 
     function toast(msg, isError = false) {
       const t = document.getElementById("toast");
