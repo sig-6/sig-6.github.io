@@ -88,7 +88,7 @@
     }
 
     .container {
-      max-width: 1060px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 20px 14px 56px;
     }
@@ -307,11 +307,11 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 780px;
+      min-width: 760px;
       font-size: 13px;
     }
     th, td {
-      padding: 12px 14px;
+      padding: 11px 12px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
@@ -319,21 +319,22 @@
     th {
       background: #141724;
       color: var(--muted);
-      font-size: 11.5px;
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       font-weight: 700;
+      white-space: nowrap;
     }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
     .type-badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      margin-right: 6px;
+      margin-right: 5px;
     }
     .type-buy {
       background: rgba(0, 245, 160, 0.14);
@@ -347,7 +348,7 @@
     }
     .sub-inr {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--green);
       margin-top: 2px;
       font-weight: 600;
@@ -357,6 +358,30 @@
       font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
+    }
+    .pnl-profit {
+      color: var(--green);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .pnl-loss {
+      color: var(--pink);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .pnl-sub-profit {
+      display: block;
+      font-size: 11px;
+      color: var(--green);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .pnl-sub-loss {
+      display: block;
+      font-size: 11px;
+      color: var(--pink);
+      margin-top: 2px;
+      font-weight: 600;
     }
 
     .empty-state {
@@ -391,7 +416,7 @@
 <body>
 
   <header class="header">
-    <a href="index.html" class="back-link">← मुख्य पेज (index.html)</a>
+    <a href="index.html" class="back-link">← मुख्य पेज</a>
     <div class="wallet-chip" id="walletBtn" onclick="connectWallet(true)">
       <span class="dot" id="walletDot"></span>
       <span id="walletText">वॉलेट कनेक्ट करें</span>
@@ -406,12 +431,12 @@
       <div class="action-bar">
         <div class="btn-row">
           <button class="btn btn-primary" onclick="loadHistoryData()">🔍 डेटा लोड करें</button>
-          <button class="btn btn-export" onclick="exportToCsv()">📥 CSV डाउनलोड करें</button>
+          <button class="btn btn-export" onclick="exportToCsv()">📥 CSV डाउनलोड</button>
         </div>
         <div class="meta-pills">
-          <div class="info-pill">From Block: #98719490</div>
-          <div class="info-pill">Order: Z → A</div>
-          <div class="inr-pill" id="inrRateBadge">USD/INR: ₹92.50</div>
+          <div class="info-pill" id="sellRateBadge">Sell Price: 0.00 USDT</div>
+          <div class="info-pill">Z → A</div>
+          <div class="inr-pill" id="inrRateBadge">INR: ₹92.50</div>
         </div>
       </div>
     </section>
@@ -446,20 +471,20 @@
           <div class="stat-label">अंतर (Difference: Buy − Sell)</div>
           <div class="stat-main" id="sumDiffUsdt">0.00 USDT</div>
           <div class="stat-inr" id="sumDiffInr">≈ ₹0.00</div>
-          <div class="stat-note" id="sumQtyDiff">मात्रा अंतर (Buy − Sell): 0.00 SIG6</div>
+          <div class="stat-note" id="sumQtyDiff">मात्रा अंतर: 0.00 SIG6</div>
         </div>
       </div>
     </section>
 
     <div class="toolbar-row">
       <div class="section-heading" style="margin-bottom:0;">
-        <span>📋 इतिहास तालिका (History • Z → A)</span>
+        <span>📋 इतिहास तालिका (Z → A)</span>
       </div>
 
       <div class="type-filters" role="group" aria-label="Buy Sell Filter">
-        <button class="filter-pill active all" id="filterAllBtn" onclick="setTypeFilter('all')">सभी (All)</button>
-        <button class="filter-pill buy" id="filterBuyBtn" onclick="setTypeFilter('buy')">🟢 केवल Buy</button>
-        <button class="filter-pill sell" id="filterSellBtn" onclick="setTypeFilter('sell')">🔴 केवल Sell</button>
+        <button class="filter-pill active all" id="filterAllBtn" onclick="setTypeFilter('all')">All</button>
+        <button class="filter-pill buy" id="filterBuyBtn" onclick="setTypeFilter('buy')">🟢 Buy</button>
+        <button class="filter-pill sell" id="filterSellBtn" onclick="setTypeFilter('sell')">🔴 Sell</button>
       </div>
     </div>
 
@@ -468,16 +493,17 @@
         <table>
           <thead>
             <tr>
-              <th>Serial No</th>
+              <th>Sl.No</th>
               <th>Date</th>
               <th>Buy Price</th>
-              <th>Buy Quantity</th>
-              <th>Total Value (USDT &amp; INR)</th>
+              <th>Qty</th>
+              <th>Total Value</th>
+              <th>P&amp;L</th>
             </tr>
           </thead>
           <tbody id="historyTableBody">
             <tr>
-              <td colspan="5" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td>
+              <td colspan="6" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td>
             </tr>
           </tbody>
         </table>
@@ -507,6 +533,7 @@
 
     let provider, signer, userAddress;
     let usdtInr = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
+    let liveSellPrice = 1;
     let currentRecords = [];
     let activeTypeFilter = "all";
 
@@ -548,6 +575,17 @@
       });
     }
 
+    function calculatePnL(rec) {
+      const buyPrice = Number(rec.priceUsdt || 0);
+      const qty = Number(rec.qty || 0);
+      const perUnitDiff = Number(liveSellPrice || 0) - buyPrice;
+      const totalPnlUsdt = perUnitDiff * qty;
+      return {
+        perUnitDiff,
+        totalPnlUsdt
+      };
+    }
+
     function sortZToA(records) {
       return [...records].sort((a, b) => {
         const blockDiff = Number(b.blockNumber || 0) - Number(a.blockNumber || 0);
@@ -587,17 +625,18 @@
       }
 
       const headers = [
-        "Serial No",
+        "Sl.No",
         "Wallet",
-        "Block Number",
         "Date",
         "Type",
-        "Buy/Sell Price (USDT)",
-        "Price (INR)",
-        "Buy/Sell Quantity (SIG6)",
+        "Buy Price (USDT)",
+        "Buy Price (INR)",
+        "Qty (SIG6)",
         "Total Value (USDT)",
         "Total Value (INR)",
-        "Tx Hash"
+        "Current Sell Price (USDT)",
+        "P&L (USDT)",
+        "P&L (INR)"
       ];
 
       const lines = [headers.map(escapeCsvCell).join(",")];
@@ -608,11 +647,12 @@
         const totalUsdt = Number(rec.totalUsdt || 0);
         const priceInr = priceUsdt * usdtInr;
         const totalInr = totalUsdt * usdtInr;
+        const { totalPnlUsdt } = calculatePnL(rec);
+        const pnlInr = totalPnlUsdt * usdtInr;
 
         const row = [
           idx + 1,
           userAddress,
-          rec.blockNumber || START_BLOCK,
           formatDate(rec.time),
           rec.type === "sell" ? "SELL" : "BUY",
           priceUsdt.toFixed(6),
@@ -620,7 +660,9 @@
           qty.toFixed(4),
           totalUsdt.toFixed(4),
           totalInr.toFixed(2),
-          rec.txHash || ""
+          Number(liveSellPrice || 0).toFixed(6),
+          totalPnlUsdt.toFixed(4),
+          pnlInr.toFixed(2)
         ];
         lines.push(row.map(escapeCsvCell).join(","));
       });
@@ -664,7 +706,7 @@
           }
         } catch (e) {}
       }
-      document.getElementById("inrRateBadge").textContent = `USD/INR: ₹${usdtInr.toFixed(2)}`;
+      document.getElementById("inrRateBadge").textContent = `INR: ₹${usdtInr.toFixed(2)}`;
       renderTableAndSummary(currentRecords);
     }
 
@@ -701,6 +743,8 @@
           }
         } catch (e2) {}
       }
+      liveSellPrice = currentSellPrice;
+      document.getElementById("sellRateBadge").textContent = `Sell: ${fmtNum(liveSellPrice, 4)} USDT`;
       return { currentBuyPrice, currentSellPrice };
     }
 
@@ -1000,12 +1044,12 @@
       diffEl.textContent = `${sign}${fmtNum(diffUsdt, 2)} USDT`;
       diffEl.className = `stat-main ${diffUsdt > 0 ? "green" : diffUsdt < 0 ? "pink" : ""}`;
       document.getElementById("sumDiffInr").textContent = `≈ ${diffUsdt < 0 ? "-" : ""}${fmtInr(Math.abs(diffUsdt))}`;
-      document.getElementById("sumQtyDiff").textContent = `मात्रा अंतर (Buy − Sell): ${qtyDiff > 0 ? "+" : ""}${fmtNum(qtyDiff, 4)} SIG6`;
+      document.getElementById("sumQtyDiff").textContent = `मात्रा अंतर: ${qtyDiff > 0 ? "+" : ""}${fmtNum(qtyDiff, 4)} SIG6`;
 
       if (!userAddress) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="empty-state">
+            <td colspan="6" class="empty-state">
               अपना खरीद/बिक्री इतिहास देखने के लिए कृपया ऊपर से अपना वॉलेट कनेक्ट करें।
             </td>
           </tr>
@@ -1020,8 +1064,8 @@
           activeTypeFilter === "buy" ? "Buy" : activeTypeFilter === "sell" ? "Sell" : "";
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="empty-state">
-              कनेक्टेड वॉलेट (${userAddress.slice(0, 6)}...${userAddress.slice(-4)}) के लिए ब्लॉक #${START_BLOCK} के बाद कोई ${filterLabel} रिकॉर्ड नहीं मिला।
+            <td colspan="6" class="empty-state">
+              कनेक्टेड वॉलेट (${userAddress.slice(0, 6)}...${userAddress.slice(-4)}) के लिए कोई ${filterLabel} रिकॉर्ड नहीं मिला।
             </td>
           </tr>
         `;
@@ -1032,21 +1076,33 @@
         const isSell = rec.type === "sell";
         const badgeHtml = `<span class="type-badge ${isSell ? "type-sell" : "type-buy"}">${isSell ? "SELL" : "BUY"}</span>`;
 
+        const { totalPnlUsdt } = calculatePnL(rec);
+        const isProfit = totalPnlUsdt >= 0;
+        const arrow = isProfit ? "▲" : "▼";
+        const pnlSign = isProfit ? "+" : "-";
+        const absPnlUsdt = Math.abs(totalPnlUsdt);
+        const pnlClass = isProfit ? "pnl-profit" : "pnl-loss";
+        const pnlSubClass = isProfit ? "pnl-sub-profit" : "pnl-sub-loss";
+
         return `
           <tr>
             <td><strong>#${index + 1}</strong></td>
             <td><div>${formatDate(rec.time)}</div></td>
             <td>
               <div>${badgeHtml}<strong>${fmtNum(rec.priceUsdt, 6)} USDT</strong></div>
-              <span class="sub-inr">INR Value: ${fmtInr(rec.priceUsdt)}</span>
+              <span class="sub-inr">${fmtInr(rec.priceUsdt)}</span>
             </td>
             <td>
               <div><strong>${fmtNum(rec.qty, 4)} SIG6</strong></div>
-              <span class="muted-small">${isSell ? "बिक्री मात्रा" : "खरीद मात्रा"}</span>
+              <span class="muted-small">${isSell ? "Sell" : "Buy"}</span>
             </td>
             <td>
               <div><strong>${fmtNum(rec.totalUsdt, 4)} USDT</strong></div>
-              <span class="sub-inr">Total INR: ${fmtInr(rec.totalUsdt)}</span>
+              <span class="sub-inr">${fmtInr(rec.totalUsdt)}</span>
+            </td>
+            <td>
+              <div class="${pnlClass}">${arrow} ${pnlSign}${fmtNum(absPnlUsdt, 4)} USDT</div>
+              <span class="${pnlSubClass}">${pnlSign}${fmtInr(absPnlUsdt)}</span>
             </td>
           </tr>
         `;
@@ -1061,10 +1117,10 @@
       }
 
       document.getElementById("activeWalletDesc").innerHTML =
-        `कनेक्टेड वॉलेट <strong>${userAddress.slice(0, 6)}...${userAddress.slice(-4)}</strong> का ब्लॉक <strong>#${START_BLOCK}</strong> के बाद का खरीद/बिक्री रिकॉर्ड।`;
+        `कनेक्टेड वॉलेट <strong>${userAddress.slice(0, 6)}...${userAddress.slice(-4)}</strong> का खरीद/बिक्री रिकॉर्ड।`;
 
       document.getElementById("historyTableBody").innerHTML = `
-        <tr><td colspan="5" class="empty-state">कनेक्टेड वॉलेट का डेटा ब्लॉक #${START_BLOCK} से लोड हो रहा है...</td></tr>
+        <tr><td colspan="6" class="empty-state">कनेक्टेड वॉलेट का डेटा लोड हो रहा है...</td></tr>
       `;
 
       const readProvider = await getWorkingReadProvider();
@@ -1114,7 +1170,7 @@
           document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
           document.getElementById("walletDot").style.background = "#64748b";
           document.getElementById("activeWalletDesc").innerHTML =
-            `अपना वॉलेट कनेक्ट करें ताकि ब्लॉक <strong>#${START_BLOCK}</strong> के बाद का रिकॉर्ड दिखे।`;
+            `अपना खरीद/बिक्री इतिहास देखने के लिए वॉलेट कनेक्ट करें।`;
         }
       } catch (err) {
         userAddress = null;
@@ -1124,7 +1180,7 @@
     }
 
     window.addEventListener("load", async () => {
-      document.getElementById("inrRateBadge").textContent = `USD/INR: ₹${usdtInr.toFixed(2)}`;
+      document.getElementById("inrRateBadge").textContent = `INR: ₹${usdtInr.toFixed(2)}`;
       await connectWallet(false);
       await loadHistoryData();
       fetchInrRate();
