@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEB3 स्टेकिंग डैशबोर्ड</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #050811;
+      --bg-secondary: #0b1120;
+      --bg-card: rgba(13, 20, 38, 0.86);
+      --bg-card-hover: rgba(18, 28, 52, 0.96);
+      --bg-muted: rgba(24, 35, 60, 0.62);
+      --border-color: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-violet: #8b5cf6;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-lg: 0 24px 54px -14px rgba(0, 0, 0, 0.75);
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding-bottom: 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #cryptoBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 12%, rgba(99, 102, 241, 0.15), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.08), transparent 45%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 18px 0;
+    }
+
+    /* शीर्ष नेविगेशन */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(18px);
+      margin-bottom: 18px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #040914;
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-live {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.36);
+    }
+
+    .badge-demo {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .brand-subtitle {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button, a.btn {
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(38, 54, 89, 0.9);
+      border-color: rgba(148, 163, 184, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      color: #050b16;
+      border: none;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 12px 26px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #f0fdf4;
+      border: none;
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #fffbeb;
+      border: none;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* लाइव रेट और वॉलेट बैलेंस पट्टी */
+    .ticker-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(16px);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .ticker-item {
+      background: var(--bg-muted);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+    }
+
+    .ticker-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .ticker-value {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .ticker-sub {
+      font-size: 0.76rem;
+      color: var(--accent-cyan);
+      margin-top: 2px;
+    }
+
+    /* सारांश कार्ड ग्रिड */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+    }
+
+    .summary-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--card-accent, var(--accent-cyan));
+    }
+
+    .summary-title {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .summary-main {
+      font-size: 1.44rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .summary-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* नया स्टेक और टॉप-अप ग्रिड */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 920px) {
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      backdrop-filter: blur(16px);
+    }
+
+    .panel-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .panel-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .plan-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .plan-card {
+      background: var(--bg-muted);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+    }
+
+    .plan-card.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.16));
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .plan-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .plan-card.active .plan-badge {
+      background: var(--accent-cyan);
+      color: #050b16;
+    }
+
+    .plan-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .plan-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: rgba(6, 10, 20, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px 4px 14px;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--accent-cyan);
+    }
+
+    .input-wrap input,
+    .form-select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      padding: 9px 6px 9px 0;
+    }
+
+    .form-select {
+      background: rgba(6, 10, 20, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    .form-select option {
+      background: #0b1120;
+      color: #f8fafc;
+    }
+
+    .preview-box {
+      background: var(--bg-muted);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .preview-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .preview-val {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    /* स्टेक सूची तालिका */
+    .table-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      backdrop-filter: blur(16px);
+    }
+
+    .table-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 12px;
+      font-size: 0.86rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(24, 35, 60, 0.35);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .status-active {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+
+    .status-done {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .progress-mini {
+      width: 110px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(6, 9, 17, 0.9);
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .progress-mini-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+      border-radius: 999px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    /* टोस्ट सूचना */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 380px;
+    }
+
+    .toast {
+      background: #0c1220;
+      color: var(--text-primary);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      animation: slideIn 0.22s ease;
+    }
+
+    .toast.success {
+      border-left-color: #10b981;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .toast.warn {
+      border-left-color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cryptoBgCanvas"></canvas>
+  <div class="bg-overlay"></div>
+
+  <div class="container">
+    <!-- शीर्ष नेविगेशन -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo">W3</div>
+        <div>
+          <div class="brand-title">
+            <span>WEB3 स्टेकिंग डैशबोर्ड</span>
+            <span id="connectionBadge" class="badge badge-demo">वॉलेट जांच जारी...</span>
+          </div>
+          <div class="brand-subtitle">
+            नया स्टेक • टॉप-अप • दैनिक और मासिक रिवॉर्ड क्लेम (Polygon नेटवर्क)
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <a href="index.html" class="btn">
+          ← बैक टू डैशबोर्ड
+        </a>
+        <a href="income.html" class="btn">
+          📈 इनकम रिपोर्ट
+        </a>
+        <button id="connectWalletBtn" class="btn btn-primary" type="button">
+          वॉलेट कनेक्ट करें
+        </button>
+      </div>
+    </header>
+
+    <!-- लाइव मार्केट रेट और वॉलेट बैलेंस पट्टी -->
+    <section class="ticker-bar" aria-label="मार्केट और बैलेंस विवरण">
+      <div class="ticker-item">
+        <div class="ticker-label">सक्रिय वॉलेट / यूज़र ID</div>
+        <div id="userIdDisplay" class="ticker-value mono">#104 • 0x7a3...91c4</div>
+        <div class="ticker-sub">Polygon Mainnet</div>
+      </div>
+      <div class="ticker-item">
+        <div class="ticker-label">स्पॉट रेट (USDT / INR)</div>
+        <div id="spotPriceDisplay" class="ticker-value mono">$1.2500 USDT</div>
+        <div id="spotInrDisplay" class="ticker-sub mono">≈ ₹105.00 INR</div>
+      </div>
+      <div class="ticker-item">
+        <div class="ticker-label">खरीद / बिक्री दर</div>
+        <div id="buySellRateDisplay" class="ticker-value mono">$1.256 / $1.244</div>
+        <div class="ticker-sub">±0.50% स्प्रेड</div>
+      </div>
+      <div class="ticker-item">
+        <div class="ticker-label">उपलब्ध WEB3 बैलेंस</div>
+        <div id="walletBalanceDisplay" class="ticker-value mono">4,250.00 WEB3</div>
+        <div id="walletBalanceUsdt" class="ticker-sub mono">≈ $5,312.50 USDT</div>
+      </div>
+      <div class="ticker-item">
+        <div class="ticker-label">कुल स्टेक किया गया</div>
+        <div id="totalStakedDisplay" class="ticker-value mono">3,000.00 WEB3</div>
+        <div id="activeStakesCount" class="ticker-sub">2 सक्रिय स्टेक</div>
+      </div>
+    </section>
+
+    <!-- स्टेक और वॉल्ट सारांश कार्ड्स -->
+    <section class="summary-grid" aria-label="स्टेकिंग सारांश">
+      <div class="summary-card" style="--card-accent: var(--accent-cyan);">
+        <div class="summary-title">कुल रिवॉर्ड कैप (USDT)</div>
+        <div id="totalCapUsdt" class="summary-main mono">$8,250.00</div>
+        <div class="summary-sub">प्लान 0 (200%) व प्लान 1 (250%)</div>
+      </div>
+
+      <div class="summary-card" style="--card-accent: var(--accent-emerald);">
+        <div class="summary-title">कुल अर्जित रिवॉर्ड (Accrued)</div>
+        <div id="totalAccruedUsdt" class="summary-main mono">$1,640.00</div>
+        <div id="remainingCapUsdt" class="summary-sub mono">शेष कैप: $6,610.00</div>
+      </div>
+
+      <div class="summary-card" style="--card-accent: var(--accent-violet);">
+        <div class="summary-title">क्लेम योग्य रिवॉर्ड (Pending)</div>
+        <div id="totalPendingSigma" class="summary-main mono">248.40 WEB3</div>
+        <div id="totalPendingUsdt" class="summary-sub mono">≈ $310.50 USDT</div>
+      </div>
+
+      <div class="summary-card" style="--card-accent: var(--accent-amber);">
+        <div class="summary-title">स्टेकिंग वॉल्ट तरलता</div>
+        <div id="vaultAvailableDisplay" class="summary-main mono">1,45,000 WEB3</div>
+        <div class="summary-sub">तुरंत भुगतान के लिए उपलब्ध</div>
+      </div>
+    </section>
+
+    <!-- नया स्टेक और टॉप-अप पैनल -->
+    <section class="action-grid">
+      <!-- नया स्टेक करें -->
+      <div class="panel">
+        <h2 class="panel-title">नया WEB3 स्टेक शुरू करें</h2>
+        <p class="panel-subtitle">अपना पसंदीदा स्टेकिंग प्लान चुनें — प्रत्येक कार्यदिवस (सोम–शुक्र) 0.50% दैनिक रिवॉर्ड</p>
+
+        <div class="plan-selector" role="radiogroup" aria-label="स्टेकिंग प्लान चयन">
+          <button id="plan0Btn" type="button" class="plan-card active" data-plan="0">
+            <span class="plan-badge">प्लान 0 • डेली</span>
+            <div class="plan-name">दैनिक क्लेम प्लान (200% कैप)</div>
+            <div class="plan-meta">0.50% प्रति कार्यदिवस • रोज़ाना क्लेम उपलब्ध</div>
+          </button>
+
+          <button id="plan1Btn" type="button" class="plan-card" data-plan="1">
+            <span class="plan-badge">प्लान 1 • मंथली</span>
+            <div class="plan-name">मासिक बकेट प्लान (250% कैप)</div>
+            <div class="plan-meta">0.50% प्रति कार्यदिवस • 30-दिन चक्र पर क्लेम</div>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="stakeAmountInput">स्टेक राशि (WEB3 में)</label>
+            <span>उपलब्ध: <strong id="availForStakeLabel" class="mono">4,250.00</strong></span>
+          </div>
+          <div class="input-wrap">
+            <input id="stakeAmountInput" type="number" min="1" step="any" placeholder="उदा. 500" value="500" />
+            <button id="maxStakeBtn" type="button" class="btn btn-sm">MAX</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="sponsorInput">स्पॉन्सर पता (वैकल्पिक)</label>
+          </div>
+          <div class="input-wrap">
+            <input id="sponsorInput" type="text" placeholder="0x0000000000000000000000000000000000000000" />
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <div>
+            <div class="preview-label">स्टेक मूल्य (USDT)</div>
+            <div id="previewStakeUsdt" class="preview-val mono">$625.00</div>
+          </div>
+          <div>
+            <div class="preview-label">कुल कैप रिटर्न</div>
+            <div id="previewCapUsdt" class="preview-val mono" style="color: #34d399;">$1,250.00</div>
+          </div>
+          <div>
+            <div class="preview-label">दैनिक दर (कार्यदिवस)</div>
+            <div id="previewDailyUsdt" class="preview-val mono">$3.13 / दिन</div>
+          </div>
+        </div>
+
+        <button id="submitStakeBtn" type="button" class="btn btn-primary" style="width: 100%; padding: 13px;">
+          🔒 अभी स्टेक करें
+        </button>
+      </div>
+
+      <!-- मौजूदा स्टेक टॉप-अप करें -->
+      <div class="panel">
+        <h2 class="panel-title">मौजूदा स्टेक टॉप-अप करें</h2>
+        <p class="panel-subtitle">अपने सक्रिय स्टेक ID में अतिरिक्त WEB3 जोड़कर अपनी कुल कैप बढ़ाएं</p>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="topUpStakeSelect">सक्रिय स्टेक चुनें</label>
+          </div>
+          <select id="topUpStakeSelect" class="form-select"></select>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="topUpAmountInput">टॉप-अप राशि (WEB3 में)</label>
+            <span>बैलेंस: <strong id="availForTopUpLabel" class="mono">4,250.00</strong></span>
+          </div>
+          <div class="input-wrap">
+            <input id="topUpAmountInput" type="number" min="1" step="any" placeholder="उदा. 250" value="250" />
+            <button id="maxTopUpBtn" type="button" class="btn btn-sm">MAX</button>
+          </div>
+        </div>
+
+        <div class="preview-box" style="grid-template-columns: repeat(2, 1fr);">
+          <div>
+            <div class="preview-label">अतिरिक्त स्टेक मूल्य</div>
+            <div id="previewTopUpUsdt" class="preview-val mono">$312.50</div>
+          </div>
+          <div>
+            <div class="preview-label">अतिरिक्त कैप वृद्धि</div>
+            <div id="previewTopUpCap" class="preview-val mono" style="color: #34d399;">+$625.00</div>
+          </div>
+        </div>
+
+        <button id="submitTopUpBtn" type="button" class="btn btn-amber" style="width: 100%; padding: 13px;">
+          ⚡ स्टेक टॉप-अप करें
+        </button>
+      </div>
+    </section>
+
+    <!-- सक्रिय और पूर्ण स्टेक्स सूची -->
+    <section class="table-panel" aria-label="मेरे स्टेक्स">
+      <div class="table-header">
+        <div>
+          <h2 class="panel-title">मेरे स्टेकिंग रिकॉर्ड्स</h2>
+          <p class="panel-subtitle" style="margin-bottom: 0;">
+            प्रत्येक स्टेक के लिए रिवॉर्ड अपडेट (Accrue) और तुरंत क्लेम (Claim) करें
+          </p>
+        </div>
+        <button id="refreshStakesBtn" type="button" class="btn btn-sm">
+          🔄 सूची रीफ़्रेश करें
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>स्टेक ID</th>
+              <th>प्लान</th>
+              <th>स्टेक राशि</th>
+              <th>मूल्य (USDT)</th>
+              <th>अर्जित / कुल कैप</th>
+              <th>क्लेम योग्य</th>
+              <th>स्थिति</th>
+              <th>कार्रवाई</th>
+            </tr>
+          </thead>
+          <tbody id="stakesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // एनिमेटेड डिजिटल क्रिप्टो बैकग्राउंड
+    (function initCryptoCanvas() {
+      const canvas = document.getElementById("cryptoBgCanvas");
+      const ctx = canvas.getContext("2d");
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const nodeCount = Math.min(55, Math.floor((width * height) / 24000));
+      const nodes = Array.from({ length: nodeCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 2 + 1.2
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        // सूक्ष्म डिजिटल ग्रिड
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.035)";
+        ctx.lineWidth = 1;
+        const step = 64;
+        for (let x = 0; x < width; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+          ctx.stroke();
+        }
+        for (let y = 0; y < height; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+
+        // ब्लॉकचेन नोड्स और कनेक्शन
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < 0 || a.x > width) a.vx *= -1;
+          if (a.y < 0 || a.y > height) a.vy *= -1;
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 145) {
+              ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - dist / 145) * 0.22})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+
+          ctx.fillStyle = "rgba(56, 189, 248, 0.65)";
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // स्मार्ट कॉन्ट्रैक्ट कॉन्फ़िगरेशन
+    const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
+    const INR_PER_USDT = 84;
+    const WAD = 10n ** 18n;
+
+    const CONTRACT_ABI = [
+      "function spotPrice() view returns (uint256)",
+      "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
+      "function getUserCore(address acct) view returns (uint32 userId, address sponsor, uint256 sigmaBalance, uint256 stakedSigma, uint256 buyRateWad, uint256 sellRateWad, uint256 leftVolUsdt, uint256 rightVolUsdt)",
+      "function getStakeAndVaultSummary(address acct) view returns (uint256 totalCapUsdt, uint256 totalAccruedUsdt, uint256 remainingCapUsdt, uint256 vaultAvailableSigma, uint256 vaultShortageSigma)",
+      "function getStakeCount(address acct) view returns (uint256)",
+      "function userStakes(address, uint256) view returns (uint256)",
+      "function stakes(uint256) view returns (uint8 plan, bool done, address user, uint256 amtSigma, uint256 rateWad, uint256 valUsdt, uint256 capUsdt, uint256 accruedUsdt, uint256 pendingSigma, uint256 claimedSigma, uint256 paidVault, uint256 mintedShortage, uint256 doneDays, uint256 topUpCount, uint256 createdAt, uint256 updatedAt, uint256 completedAt)",
+      "function stake(uint256 sigmaAmt, uint8 plan, address sp)",
+      "function topUp(uint256 stakeId, uint256 sigmaAmt)",
+      "function accrue(uint256 id)",
+      "function claimStake(uint256 id)"
+    ];
+
+    const state = {
+      walletConnected: false,
+      walletAddress: "0x7a39F28d1044b62C88E10942d5e8012b4a691c4",
+      provider: null,
+      signer: null,
+      contract: null,
+      selectedPlan: 0,
+      userId: 104,
+      spotPrice: 1.25,
+      buyPrice: 1.25625,
+      sellPrice: 1.24375,
+      walletBalance: 4250.0,
+      vaultAvailable: 145000.0,
+      stakes: [
+        {
+          id: 1,
+          plan: 0,
+          done: false,
+          amtSigma: 2000.0,
+          valUsdt: 2500.0,
+          capUsdt: 5000.0,
+          accruedUsdt: 1125.0,
+          pendingSigma: 168.4,
+          doneDays: 90,
+          topUpCount: 1
+        },
+        {
+          id: 2,
+          plan: 1,
+          done: false,
+          amtSigma: 1000.0,
+          valUsdt: 1300.0,
+          capUsdt: 3250.0,
+          accruedUsdt: 515.0,
+          pendingSigma: 80.0,
+          doneDays: 79,
+          topUpCount: 0
+        }
+      ]
+    };
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 220);
+      }, 3400);
+    }
+
+    function shortAddr(addr) {
+      if (!addr || addr.length < 10) return "0x000...000";
+      return `${addr.slice(0, 5)}...${addr.slice(-4)}`;
+    }
+
+    function fmtNum(val, dec = 2) {
+      return Number(val || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function updatePreviews() {
+      const stakeAmt = Math.max(0, parseFloat(document.getElementById("stakeAmountInput").value) || 0);
+      const stakeUsdt = stakeAmt * state.spotPrice;
+      const capMultiplier = state.selectedPlan === 0 ? 2.0 : 2.5;
+      const capUsdt = stakeUsdt * capMultiplier;
+      const dailyUsdt = stakeUsdt * 0.005;
+
+      document.getElementById("previewStakeUsdt").textContent = `$${fmtNum(stakeUsdt)}`;
+      document.getElementById("previewCapUsdt").textContent = `$${fmtNum(capUsdt)}`;
+      document.getElementById("previewDailyUsdt").textContent = `$${fmtNum(dailyUsdt)} / दिन`;
+
+      const topUpAmt = Math.max(0, parseFloat(document.getElementById("topUpAmountInput").value) || 0);
+      const topUpUsdt = topUpAmt * state.spotPrice;
+      const selectedId = Number(document.getElementById("topUpStakeSelect").value);
+      const targetStake = state.stakes.find((s) => s.id === selectedId);
+      const topUpMult = targetStake && targetStake.plan === 1 ? 2.5 : 2.0;
+
+      document.getElementById("previewTopUpUsdt").textContent = `$${fmtNum(topUpUsdt)}`;
+      document.getElementById("previewTopUpCap").textContent = `+$${fmtNum(topUpUsdt * topUpMult)}`;
+    }
+
+    function renderUI() {
+      const badge = document.getElementById("connectionBadge");
+      const connectBtn = document.getElementById("connectWalletBtn");
+
+      if (state.walletConnected) {
+        badge.textContent = "वॉलेट कनेक्टेड";
+        badge.className = "badge badge-live";
+        connectBtn.textContent = shortAddr(state.walletAddress);
+      } else {
+        badge.textContent = "वॉलेट डिस्कनेक्टेड";
+        badge.className = "badge badge-demo";
+        connectBtn.textContent = "वॉलेट कनेक्ट करें";
+      }
+
+      document.getElementById("userIdDisplay").textContent = `#${state.userId} • ${shortAddr(state.walletAddress)}`;
+      document.getElementById("spotPriceDisplay").textContent = `$${fmtNum(state.spotPrice, 4)} USDT`;
+      document.getElementById("spotInrDisplay").textContent = `≈ ₹${fmtNum(state.spotPrice * INR_PER_USDT, 2)} INR`;
+      document.getElementById("buySellRateDisplay").textContent =
+        `$${fmtNum(state.buyPrice, 3)} / $${fmtNum(state.sellPrice, 3)}`;
+
+      document.getElementById("walletBalanceDisplay").textContent = `${fmtNum(state.walletBalance)} WEB3`;
+      document.getElementById("walletBalanceUsdt").textContent =
+        `≈ $${fmtNum(state.walletBalance * state.spotPrice)} USDT`;
+      document.getElementById("availForStakeLabel").textContent = fmtNum(state.walletBalance);
+      document.getElementById("availForTopUpLabel").textContent = fmtNum(state.walletBalance);
+
+      const totalStaked = state.stakes.reduce((sum, s) => sum + s.amtSigma, 0);
+      const activeCount = state.stakes.filter((s) => !s.done).length;
+      const totalCap = state.stakes.reduce((sum, s) => sum + s.capUsdt, 0);
+      const totalAccrued = state.stakes.reduce((sum, s) => sum + s.accruedUsdt, 0);
+      const remCap = Math.max(0, totalCap - totalAccrued);
+      const totalPending = state.stakes.reduce((sum, s) => sum + s.pendingSigma, 0);
+
+      document.getElementById("totalStakedDisplay").textContent = `${fmtNum(totalStaked)} WEB3`;
+      document.getElementById("activeStakesCount").textContent = `${activeCount} सक्रिय स्टेक`;
+
+      document.getElementById("totalCapUsdt").textContent = `$${fmtNum(totalCap)}`;
+      document.getElementById("totalAccruedUsdt").textContent = `$${fmtNum(totalAccrued)}`;
+      document.getElementById("remainingCapUsdt").textContent = `शेष कैप: $${fmtNum(remCap)}`;
+      document.getElementById("totalPendingSigma").textContent = `${fmtNum(totalPending)} WEB3`;
+      document.getElementById("totalPendingUsdt").textContent = `≈ $${fmtNum(totalPending * state.spotPrice)} USDT`;
+      document.getElementById("vaultAvailableDisplay").textContent = `${fmtNum(state.vaultAvailable, 0)} WEB3`;
+
+      // टॉप-अप ड्रॉपडाउन अपडेट
+      const select = document.getElementById("topUpStakeSelect");
+      const prevVal = select.value;
+      const activeStakes = state.stakes.filter((s) => !s.done);
+      if (!activeStakes.length) {
+        select.innerHTML = `<option value="">कोई सक्रिय स्टेक उपलब्ध नहीं</option>`;
+        document.getElementById("submitTopUpBtn").disabled = true;
+      } else {
+        select.innerHTML = activeStakes
+          .map(
+            (s) =>
+              `<option value="${s.id}">स्टेक #${s.id} • ${s.plan === 0 ? "डेली (200%)" : "मंथली (250%)"} • ${fmtNum(s.amtSigma)} WEB3</option>`
+          )
+          .join("");
+        if (prevVal && activeStakes.some((s) => String(s.id) === prevVal)) {
+          select.value = prevVal;
+        }
+        document.getElementById("submitTopUpBtn").disabled = false;
+      }
+
+      // स्टेक तालिका रेंडर करें
+      const tbody = document.getElementById("stakesTableBody");
+      if (!state.stakes.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:24px;">अभी कोई स्टेक रिकॉर्ड नहीं है। ऊपर से नया स्टेक शुरू करें।</td></tr>`;
+      } else {
+        tbody.innerHTML = state.stakes
+          .map((s) => {
+            const pct = s.capUsdt > 0 ? Math.min(100, (s.accruedUsdt / s.capUsdt) * 100) : 0;
+            const planLabel = s.plan === 0 ? "प्लान 0 • डेली (200%)" : "प्लान 1 • मंथली (250%)";
+            const statusHtml = s.done
+              ? `<span class="status-pill status-done">पूर्ण (100%)</span>`
+              : `<span class="status-pill status-active">सक्रिय (${s.doneDays} दिन)</span>`;
+
+            return `
+              <tr>
+                <td class="mono"><strong>#${s.id}</strong></td>
+                <td>${planLabel}</td>
+                <td class="mono">${fmtNum(s.amtSigma)} WEB3</td>
+                <td class="mono">$${fmtNum(s.valUsdt)}</td>
+                <td>
+                  <div class="mono">$${fmtNum(s.accruedUsdt)} / $${fmtNum(s.capUsdt)}</div>
+                  <div class="progress-mini"><div class="progress-mini-fill" style="width:${pct.toFixed(1)}%"></div></div>
+                </td>
+                <td class="mono" style="color:#34d399; font-weight:700;">${fmtNum(s.pendingSigma)} WEB3</td>
+                <td>${statusHtml}</td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="btn btn-sm" onclick="handleAccrue(${s.id})" ${s.done ? "disabled" : ""}>Accrue</button>
+                    <button type="button" class="btn btn-sm btn-success" onclick="handleClaimStake(${s.id})" ${s.pendingSigma <= 0 ? "disabled" : ""}>क्लेम</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      updatePreviews();
+    }
+
+    // प्लान चयन बटन
+    document.querySelectorAll(".plan-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".plan-card").forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        state.selectedPlan = Number(card.dataset.plan);
+        updatePreviews();
+      });
+    });
+
+    document.getElementById("stakeAmountInput").addEventListener("input", updatePreviews);
+    document.getElementById("topUpAmountInput").addEventListener("input", updatePreviews);
+    document.getElementById("topUpStakeSelect").addEventListener("change", updatePreviews);
+
+    document.getElementById("maxStakeBtn").addEventListener("click", () => {
+      document.getElementById("stakeAmountInput").value = state.walletBalance.toFixed(2);
+      updatePreviews();
+    });
+
+    document.getElementById("maxTopUpBtn").addEventListener("click", () => {
+      document.getElementById("topUpAmountInput").value = state.walletBalance.toFixed(2);
+      updatePreviews();
+    });
+
+    // नया स्टेक सबमिट
+    document.getElementById("submitStakeBtn").addEventListener("click", async () => {
+      const amt = parseFloat(document.getElementById("stakeAmountInput").value);
+      if (!amt || amt <= 0) {
+        showToast("कृपया मान्य WEB3 राशि दर्ज करें।", "warn");
+        return;
+      }
+      if (amt > state.walletBalance) {
+        showToast("वॉलेट में पर्याप्त WEB3 बैलेंस नहीं है।", "warn");
+        return;
+      }
+
+      if (state.walletConnected && state.contract) {
+        try {
+          const spInput = document.getElementById("sponsorInput").value.trim();
+          const sponsorAddr = ethers.isAddress(spInput) ? spInput : ethers.ZeroAddress;
+          const weiAmt = ethers.parseUnits(amt.toString(), 18);
+          const tx = await state.contract.stake(weiAmt, state.selectedPlan, sponsorAddr);
+          showToast("स्टेक ट्रांजैक्शन भेजा गया है...", "info");
+          await tx.wait();
+          showToast("नया स्टेक सफलतापूर्वक सक्रिय हो गया!", "success");
+          await loadContractData();
+          return;
+        } catch (err) {
+          showToast("स्टेक ट्रांजैक्शन रद्द या विफल रहा।", "warn");
+          return;
+        }
+      }
+
+      // ऑफ़लाइन फ़ॉलबैक सिमुलेशन
+      const valUsdt = amt * state.spotPrice;
+      const capUsdt = valUsdt * (state.selectedPlan === 0 ? 2.0 : 2.5);
+      const nextId = state.stakes.length ? Math.max(...state.stakes.map((s) => s.id)) + 1 : 1;
+
+      state.walletBalance -= amt;
+      state.vaultAvailable += amt;
+      state.stakes.unshift({
+        id: nextId,
+        plan: state.selectedPlan,
+        done: false,
+        amtSigma: amt,
+        valUsdt,
+        capUsdt,
+        accruedUsdt: 0,
+        pendingSigma: 0,
+        doneDays: 0,
+        topUpCount: 0
+      });
+
+      showToast(`स्टेक #${nextId} (${fmtNum(amt)} WEB3) सफलतापूर्वक शुरू हो गया।`, "success");
+      renderUI();
+    });
+
+    // टॉप-अप सबमिट
+    document.getElementById("submitTopUpBtn").addEventListener("click", async () => {
+      const stakeId = Number(document.getElementById("topUpStakeSelect").value);
+      const amt = parseFloat(document.getElementById("topUpAmountInput").value);
+      if (!stakeId) {
+        showToast("कृपया कोई सक्रिय स्टेक चुनें।", "warn");
+        return;
+      }
+      if (!amt || amt <= 0 || amt > state.walletBalance) {
+        showToast("कृपया मान्य टॉप-अप राशि दर्ज करें।", "warn");
+        return;
+      }
+
+      if (state.walletConnected && state.contract) {
+        try {
+          const weiAmt = ethers.parseUnits(amt.toString(), 18);
+          const tx = await state.contract.topUp(stakeId, weiAmt);
+          showToast("टॉप-अप ट्रांजैक्शन भेजा गया...", "info");
+          await tx.wait();
+          showToast("स्टेक टॉप-अप सफल रहा!", "success");
+          await loadContractData();
+          return;
+        } catch (err) {
+          showToast("टॉप-अप ट्रांजैक्शन विफल रहा।", "warn");
+          return;
+        }
+      }
+
+      const target = state.stakes.find((s) => s.id === stakeId);
+      if (!target) return;
+      const addedUsdt = amt * state.spotPrice;
+      const addedCap = addedUsdt * (target.plan === 0 ? 2.0 : 2.5);
+
+      state.walletBalance -= amt;
+      state.vaultAvailable += amt;
+      target.amtSigma += amt;
+      target.valUsdt += addedUsdt;
+      target.capUsdt += addedCap;
+      target.topUpCount += 1;
+
+      showToast(`स्टेक #${stakeId} में ${fmtNum(amt)} WEB3 टॉप-अप जोड़ा गया।`, "success");
+      renderUI();
+    });
+
+    // Accrue और Claim हैंडलर
+    window.handleAccrue = async function (stakeId) {
+      if (state.walletConnected && state.contract) {
+        try {
+          const tx = await state.contract.accrue(stakeId);
+          showToast("रिवॉर्ड गणना (Accrue) भेजी गई...", "info");
+          await tx.wait();
+          showToast("रिवॉर्ड अपडेट हो गया।", "success");
+          await loadContractData();
+          return;
+        } catch (err) {
+          showToast("Accrue ट्रांजैक्शन विफल रहा।", "warn");
+          return;
+        }
+      }
+
+      const target = state.stakes.find((s) => s.id === stakeId);
+      if (!target || target.done) return;
+      const dailyUsdt = target.valUsdt * 0.005;
+      const rem = Math.max(0, target.capUsdt - target.accruedUsdt);
+      const addUsdt = Math.min(dailyUsdt, rem);
+      const addSigma = addUsdt / state.spotPrice;
+
+      target.accruedUsdt += addUsdt;
+      target.pendingSigma += addSigma;
+      target.doneDays += 1;
+      if (target.accruedUsdt >= target.capUsdt) target.done = true;
+
+      showToast(`स्टेक #${stakeId}: +${fmtNum(addSigma)} WEB3 रिवॉर्ड जोड़ा गया।`, "success");
+      renderUI();
+    };
+
+    window.handleClaimStake = async function (stakeId) {
+      if (state.walletConnected && state.contract) {
+        try {
+          const tx = await state.contract.claimStake(stakeId);
+          showToast("क्लेम ट्रांजैक्शन भेजा गया...", "info");
+          await tx.wait();
+          showToast("स्टेकिंग रिवॉर्ड वॉलेट में क्लेम हो गया!", "success");
+          await loadContractData();
+          return;
+        } catch (err) {
+          showToast("क्लेम ट्रांजैक्शन विफल रहा।", "warn");
+          return;
+        }
+      }
+
+      const target = state.stakes.find((s) => s.id === stakeId);
+      if (!target || target.pendingSigma <= 0) return;
+      const claimAmt = target.pendingSigma;
+      target.pendingSigma = 0;
+      state.walletBalance += claimAmt;
+      state.vaultAvailable = Math.max(0, state.vaultAvailable - claimAmt);
+
+      showToast(`स्टेक #${stakeId} से ${fmtNum(claimAmt)} WEB3 क्लेम किया गया।`, "success");
+      renderUI();
+    };
+
+    // वॉलेट ऑटो-कनेक्ट और डेटा लोड
+    async function connectWallet(isAuto = false) {
+      if (!window.ethereum || typeof ethers === "undefined") {
+        if (!isAuto) showToast("कृपया MetaMask या कोई Web3 वॉलेट खोलें।", "warn");
+        renderUI();
+        return;
+      }
+      try {
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        const method = isAuto ? "eth_accounts" : "eth_requestAccounts";
+        const accounts = await provider.send(method, []);
+        if (!accounts || !accounts.length) {
+          state.walletConnected = false;
+          renderUI();
+          return;
+        }
+        const signer = await provider.getSigner();
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+
+        state.walletConnected = true;
+        state.provider = provider;
+        state.signer = signer;
+        state.contract = contract;
+        state.walletAddress = accounts[0];
+
+        if (!isAuto) showToast("वॉलेट कनेक्ट हो गया।", "success");
+        await loadContractData();
+      } catch (err) {
+        if (!isAuto) showToast("वॉलेट कनेक्शन विफल रहा।", "warn");
+        renderUI();
+      }
+    }
+
+    async function loadContractData() {
+      if (!state.walletConnected || !state.contract) {
+        renderUI();
+        return;
+      }
+      try {
+        const [core, summary, countBig] = await Promise.all([
+          state.contract.getUserCore(state.walletAddress),
+          state.contract.getStakeAndVaultSummary(state.walletAddress),
+          state.contract.getStakeCount(state.walletAddress)
+        ]);
+
+        state.userId = Number(core.userId);
+        state.walletBalance = Number(ethers.formatUnits(core.sigmaBalance, 18));
+        state.buyPrice = Number(ethers.formatUnits(core.buyRateWad, 18));
+        state.sellPrice = Number(ethers.formatUnits(core.sellRateWad, 18));
+        state.spotPrice = (state.buyPrice + state.sellPrice) / 2 || 1.25;
+        state.vaultAvailable = Number(ethers.formatUnits(summary.vaultAvailableSigma, 18));
+
+        const count = Number(countBig);
+        const loadedStakes = [];
+        for (let i = 0; i < count; i++) {
+          const idBig = await state.contract.userStakes(state.walletAddress, i);
+          const s = await state.contract.stakes(idBig);
+          loadedStakes.push({
+            id: Number(idBig),
+            plan: Number(s.plan),
+            done: Boolean(s.done),
+            amtSigma: Number(ethers.formatUnits(s.amtSigma, 18)),
+            valUsdt: Number(ethers.formatUnits(s.valUsdt, 18)),
+            capUsdt: Number(ethers.formatUnits(s.capUsdt, 18)),
+            accruedUsdt: Number(ethers.formatUnits(s.accruedUsdt, 18)),
+            pendingSigma: Number(ethers.formatUnits(s.pendingSigma, 18)),
+            doneDays: Number(s.doneDays),
+            topUpCount: Number(s.topUpCount)
+          });
+        }
+        state.stakes = loadedStakes.reverse();
+        renderUI();
+      } catch (err) {
+        renderUI();
+      }
+    }
+
+    document.getElementById("connectWalletBtn").addEventListener("click", () => connectWallet(false));
+    document.getElementById("refreshStakesBtn").addEventListener("click", async () => {
+      if (state.walletConnected) await loadContractData();
+      else renderUI();
+      showToast("स्टेकिंग डेटा रीफ़्रेश किया गया।", "info");
+    });
+
+    if (window.ethereum) {
+      window.ethereum.on("accountsChanged", (accounts) => {
+        if (!accounts || !accounts.length) {
+          state.walletConnected = false;
+          state.contract = null;
+          renderUI();
+        } else {
+          state.walletAddress = accounts[0];
+          connectWallet(true);
+        }
+      });
+      window.ethereum.on("chainChanged", () => {
+        if (state.walletConnected) loadContractData();
+      });
+    }
+
+    renderUI();
+    window.addEventListener("load", () => {
+      connectWallet(true);
+    });
+  </script>
+</body>
+</html>
