@@ -282,10 +282,24 @@
       "function decimals() view returns (uint8)"
     ];
 
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
     let userAddress = null;
     let userSigmaBalance = 0;
     let tokenDecimals = 18;
-    let usdtInr = Number(localStorage.getItem(INDEX_INR_CACHE_KEY)) || 92.5;
+    let usdtInr = Number(safeGetStorage(INDEX_INR_CACHE_KEY)) || 92.5;
     let tokenPriceUsdt = 1;
 
     function toast(msg, isError = false) {
@@ -471,7 +485,7 @@
           const r = await fn();
           if (r && Number.isFinite(r) && r > 50 && r < 200) {
             usdtInr = r;
-            localStorage.setItem(INDEX_INR_CACHE_KEY, String(r));
+            safeSetStorage(INDEX_INR_CACHE_KEY, String(r));
             renderBalanceCard();
             break;
           }
@@ -491,7 +505,6 @@
           tokenDecimals = Number(dec) || 18;
         } catch (e) {}
 
-        // 1. Fetch Token Price
         try {
           const [, sellP] = await contract.buySellPrices();
           const s = Number(ethers.formatUnits(sellP, 18));
@@ -504,7 +517,6 @@
           } catch (e2) {}
         }
 
-        // 2. Fetch Connected User's Live SIG6 Balance
         if (userAddress) {
           try {
             const rawBal = await contract.balanceOf(userAddress);
