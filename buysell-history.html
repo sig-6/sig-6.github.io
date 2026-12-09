@@ -426,14 +426,14 @@
     <a href="index.html" class="back-link">← मुख्य पेज (index.html)</a>
     <div class="wallet-chip" id="walletBtn" onclick="connectWallet(true)">
       <span class="dot" id="walletDot"></span>
-      <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
+      <span id="walletText">वॉलेट कनेक्ट करें</span>
     </div>
   </header>
 
   <main class="container">
     <section class="top-card">
       <h1 class="page-title">खरीद / बिक्री इतिहास</h1>
-      <p class="page-sub">ब्लॉक <strong>#98719490</strong> के बाद कॉन्ट्रैक्ट और वॉलेट का खरीद/बिक्री रिकॉर्ड, फ़िल्टर, CSV एक्सपोर्ट और कुल सारांश।</p>
+      <p class="page-sub" id="activeWalletDesc">कनेक्टेड वॉलेट का ब्लॉक <strong>#98719490</strong> के बाद का खरीद/बिक्री रिकॉर्ड देखें।</p>
 
       <div class="api-row">
         <input
@@ -486,7 +486,7 @@
           </thead>
           <tbody id="historyTableBody">
             <tr>
-              <td colspan="5" class="empty-state">इतिहास लोड हो रहा है...</td>
+              <td colspan="5" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td>
             </tr>
           </tbody>
         </table>
@@ -530,7 +530,6 @@
 
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
-    const FALLBACK_WALLET = "0xDf572e4D93582a9b2EEA65BDb0C588FB5fD4EC4b";
     const START_BLOCK = 98719490;
     const RPC_URLS = [
       "https://polygon-bor-rpc.publicnode.com",
@@ -594,13 +593,6 @@
       });
     }
 
-    function getTargetWallet() {
-      if (userAddress && window.ethers && ethers.isAddress(userAddress)) {
-        return userAddress;
-      }
-      return FALLBACK_WALLET;
-    }
-
     function getFilteredRecords() {
       if (activeTypeFilter === "all") return currentRecords;
       return currentRecords.filter((rec) => rec.type === activeTypeFilter);
@@ -620,6 +612,9 @@
     }
 
     function exportToCsv() {
+      if (!userAddress) {
+        return toast("पहले अपना वॉलेट कनेक्ट करें", true);
+      }
       const rowsToExport = getFilteredRecords();
       if (!rowsToExport.length) {
         return toast("एक्सपोर्ट करने के लिए कोई रिकॉर्ड उपलब्ध नहीं है", true);
@@ -627,6 +622,7 @@
 
       const headers = [
         "Serial No",
+        "Wallet",
         "Block Number",
         "Date",
         "Type",
@@ -649,6 +645,7 @@
 
         const row = [
           idx + 1,
+          userAddress,
           rec.blockNumber || START_BLOCK,
           formatDate(rec.time),
           rec.type === "sell" ? "SELL" : "BUY",
@@ -668,7 +665,7 @@
 
       const link = document.createElement("a");
       link.href = url;
-      link.download = `buysell-history-block-${START_BLOCK}-${activeTypeFilter}.csv`;
+      link.download = `buysell-history-${userAddress.slice(0, 8)}-${activeTypeFilter}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -1047,6 +1044,17 @@
       document.getElementById("sumDiffInr").textContent = `≈ ${diffUsdt < 0 ? "-" : ""}${fmtInr(Math.abs(diffUsdt))}`;
       document.getElementById("sumQtyDiff").textContent = `मात्रा अंतर (Buy − Sell): ${qtyDiff > 0 ? "+" : ""}${fmtNum(qtyDiff, 4)} SIG6`;
 
+      if (!userAddress) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-state">
+              अपना खरीद/बिक्री इतिहास देखने के लिए कृपया ऊपर से अपना वॉलेट कनेक्ट करें।
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
       const filteredRecords = getFilteredRecords();
 
       if (!filteredRecords.length) {
@@ -1055,7 +1063,7 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="5" class="empty-state">
-              ब्लॉक #${START_BLOCK} के बाद कोई ${filterLabel} रिकॉर्ड नहीं मिला।
+              कनेक्टेड वॉलेट (${userAddress.slice(0, 6)}...${userAddress.slice(-4)}) के लिए ब्लॉक #${START_BLOCK} के बाद कोई ${filterLabel} रिकॉर्ड नहीं मिला।
             </td>
           </tr>
         `;
@@ -1094,22 +1102,28 @@
     }
 
     async function loadHistoryData() {
-      const walletAddr = getTargetWallet();
+      if (!userAddress || !window.ethers || !ethers.isAddress(userAddress)) {
+        currentRecords = [];
+        renderTableAndSummary(currentRecords);
+        return;
+      }
 
       document.getElementById("polygonscanLink").href =
-        `https://polygonscan.com/address/${CONTRACT_ADDRESS}#tokentxns`;
+        `https://polygonscan.com/address/${userAddress}#tokentxns`;
+      document.getElementById("activeWalletDesc").innerHTML =
+        `कनेक्टेड वॉलेट <strong>${userAddress.slice(0, 6)}...${userAddress.slice(-4)}</strong> का ब्लॉक <strong>#${START_BLOCK}</strong> के बाद का खरीद/बिक्री रिकॉर्ड।`;
 
       document.getElementById("historyTableBody").innerHTML = `
-        <tr><td colspan="5" class="empty-state">ब्लॉक #${START_BLOCK} से रिकॉर्ड लोड किए जा रहे हैं...</td></tr>
+        <tr><td colspan="5" class="empty-state">कनेक्टेड वॉलेट का डेटा ब्लॉक #${START_BLOCK} से लोड हो रहा है...</td></tr>
       `;
 
       const readProvider = await getWorkingReadProvider();
       const prices = await fetchTokenPricePair(readProvider);
 
       const [apiRecs, localRecs, chainRecs] = await Promise.all([
-        fetchPolygonscanApiRecords(walletAddr, prices),
-        Promise.resolve(parseSavedLocalRecords(walletAddr, prices)),
-        fetchChainTransferRecords(walletAddr, readProvider, prices)
+        fetchPolygonscanApiRecords(userAddress, prices),
+        Promise.resolve(parseSavedLocalRecords(userAddress, prices)),
+        fetchChainTransferRecords(userAddress, readProvider, prices)
       ]);
 
       currentRecords = mergeAndSortRecords(apiRecs, localRecs, chainRecs);
@@ -1119,8 +1133,10 @@
     async function connectWallet(requestPermission = false) {
       try {
         if (!window.ethereum || !window.ethers) {
-          document.getElementById("walletText").textContent =
-            FALLBACK_WALLET.slice(0, 6) + "..." + FALLBACK_WALLET.slice(-4);
+          userAddress = null;
+          document.getElementById("walletText").textContent = "MetaMask आवश्यक";
+          document.getElementById("walletDot").style.background = "#64748b";
+          renderTableAndSummary([]);
           return;
         }
         provider = new ethers.BrowserProvider(window.ethereum);
@@ -1137,16 +1153,23 @@
           userAddress = null;
         }
 
-        const displayAddr = userAddress || FALLBACK_WALLET;
-        document.getElementById("walletText").textContent =
-          displayAddr.slice(0, 6) + "..." + displayAddr.slice(-4);
-        document.getElementById("walletDot").style.background = userAddress ? "var(--green)" : "#64748b";
-        if (requestPermission && userAddress) {
-          toast("वॉलेट कनेक्ट हो गया ✓");
+        if (userAddress) {
+          document.getElementById("walletText").textContent =
+            userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
+          document.getElementById("walletDot").style.background = "var(--green)";
+          if (requestPermission) {
+            toast("वॉलेट कनेक्ट हो गया ✓");
+          }
+        } else {
+          document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+          document.getElementById("walletDot").style.background = "#64748b";
+          document.getElementById("activeWalletDesc").innerHTML =
+            `अपना वॉलेट कनेक्ट करें ताकि ब्लॉक <strong>#${START_BLOCK}</strong> के बाद का रिकॉर्ड दिखे।`;
         }
       } catch (err) {
-        document.getElementById("walletText").textContent =
-          FALLBACK_WALLET.slice(0, 6) + "..." + FALLBACK_WALLET.slice(-4);
+        userAddress = null;
+        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+        document.getElementById("walletDot").style.background = "#64748b";
       }
     }
 
@@ -1163,6 +1186,7 @@
 
       if (window.ethereum) {
         window.ethereum.on("accountsChanged", async () => {
+          currentRecords = [];
           await connectWallet(false);
           await loadHistoryData();
         });
