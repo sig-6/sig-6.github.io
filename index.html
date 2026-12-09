@@ -466,14 +466,6 @@
 
   <div class="container">
 
-    <div id="walletAddressBox" class="wallet-address-box" style="display:none;">
-      <div class="wallet-address-meta">
-        <span class="wallet-address-label">Wallet Address</span>
-        <span class="wallet-address-value" id="walletAddressValue">—</span>
-      </div>
-      <button type="button" class="wallet-copy-btn" onclick="copyWalletAddress()" aria-label="Copy wallet address">कॉपी</button>
-    </div>
-
     <div class="trade-card" id="mainTrade">
       <div class="brand">
         <h1>SIGMA SIX</h1>
@@ -533,6 +525,14 @@
             कॉपी
           </button>
         </div>
+      </div>
+
+      <div id="walletAddressBox" class="wallet-address-box" style="display:none; margin-top:12px; margin-bottom:0;">
+        <div class="wallet-address-meta">
+          <span class="wallet-address-label">Wallet Address</span>
+          <span class="wallet-address-value" id="walletAddressValue">—</span>
+        </div>
+        <button type="button" class="wallet-copy-btn" onclick="copyWalletAddress()" aria-label="Copy wallet address">कॉपी</button>
       </div>
     </div>
 
@@ -796,19 +796,37 @@
       const box = document.getElementById("referralBox");
       const input = document.getElementById("referralLink");
       if (box && input) {
-        const link = `${window.location.origin}${window.location.pathname}?ref=${userAddress}`;
-        input.value = link;
+        const fullLink = `${window.location.origin}${window.location.pathname}?ref=${userAddress}`;
+        input.dataset.fullLink = fullLink;
+        // स्क्रीन पर लिंक छोटा दिखेगा; कॉपी करने पर पूरा लिंक जाएगा।
+        input.value = `${window.location.origin}${window.location.pathname}?ref=${shortAddr(userAddress)}`;
+        input.title = fullLink;
         box.style.display = "block";
       }
     }
 
-    function copyReferral() {
+    async function copyReferral() {
       const input = document.getElementById("referralLink");
       if (!input) return;
-      input.select();
-      navigator.clipboard.writeText(input.value).then(() => {
-        toast("रेफरल लिंक कॉपी हो गया ✓");
-      }).catch(() => toast("कॉपी नहीं हो पाया", true));
+      const fullLink = input.dataset.fullLink || input.value;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(fullLink);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = fullLink;
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.select();
+          const copied = document.execCommand("copy");
+          temp.remove();
+          if (!copied) throw new Error("Copy failed");
+        }
+        toast("पूरा रेफरल लिंक कॉपी हो गया ✓");
+      } catch (err) {
+        toast("कॉपी नहीं हो पाया", true);
+      }
     }
 
     function checkReferralFromURL() {
@@ -817,10 +835,37 @@
       if (ref && window.ethers && ethers.isAddress(ref)) {
         const sponsorInput = document.getElementById("sponsorInput");
         if (sponsorInput && !sponsorInput.value) {
-          sponsorInput.value = ref;
+          // दिखाने के लिए छोटा एड्रेस, ट्रांजैक्शन के लिए पूरा एड्रेस सुरक्षित।
+          sponsorInput.value = shortAddr(ref);
+          sponsorInput.dataset.fullAddress = ref;
+          sponsorInput.title = ref;
         }
       }
     }
+
+    // यूज़र Sponsor field को खुद बदलता है तो पुराना URL वाला पता इस्तेमाल न हो।
+    document.addEventListener("DOMContentLoaded", () => {
+      const sponsorInput = document.getElementById("sponsorInput");
+      if (sponsorInput) {
+        sponsorInput.addEventListener("input", () => {
+          delete sponsorInput.dataset.fullAddress;
+          sponsorInput.removeAttribute("title");
+        });
+        sponsorInput.addEventListener("focus", () => {
+          if (sponsorInput.dataset.fullAddress) {
+            sponsorInput.value = sponsorInput.dataset.fullAddress;
+          }
+        });
+        sponsorInput.addEventListener("blur", () => {
+          const full = sponsorInput.value.trim();
+          if (window.ethers && ethers.isAddress(full)) {
+            sponsorInput.dataset.fullAddress = full;
+            sponsorInput.value = shortAddr(full);
+            sponsorInput.title = full;
+          }
+        });
+      }
+    });
 
 
     function toast(msg, isError = false) {
@@ -846,7 +891,8 @@
     }
 
     function getSponsor() {
-      const sp = document.getElementById("sponsorInput").value.trim();
+      const input = document.getElementById("sponsorInput");
+      const sp = input ? (input.dataset.fullAddress || input.value).trim() : "";
       if (sp && window.ethers && ethers.isAddress(sp)) return sp;
       return window.ethers ? ethers.ZeroAddress : "0x0000000000000000000000000000000000000000";
     }
@@ -902,7 +948,7 @@
         const addressBox = document.getElementById("walletAddressBox");
         const addressValue = document.getElementById("walletAddressValue");
         if (addressBox && addressValue) {
-          addressValue.textContent = userAddress;
+          addressValue.textContent = shortAddr(userAddress);
           addressValue.title = userAddress;
           addressBox.style.display = "flex";
         }
