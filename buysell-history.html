@@ -731,18 +731,54 @@
       try {
         const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
         const [buyP, sellP] = await tokenContract.buySellPrices();
-        currentBuyPrice = Number(ethers.formatUnits(buyP, 18)) || 1;
-        currentSellPrice = Number(ethers.formatUnits(sellP, 18)) || 1;
+        const b = Number(ethers.formatUnits(buyP, 18));
+        const s = Number(ethers.formatUnits(sellP, 18));
+        if (b > 0) currentBuyPrice = b;
+        if (s > 0) currentSellPrice = s;
       } catch (e) {
         try {
           const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
           const spot = await tokenContract.spotPrice();
-          const sp = Number(ethers.formatUnits(spot, 18)) || 1;
-          currentBuyPrice = sp;
-          currentSellPrice = sp;
+          const sp = Number(ethers.formatUnits(spot, 18));
+          if (sp > 0) {
+            currentBuyPrice = sp;
+            currentSellPrice = sp;
+          }
         } catch (e2) {}
       }
       return { currentBuyPrice, currentSellPrice };
+    }
+
+    function normalizeRecordAmounts({ type, qty, totalUsdt, priceUsdt, fallbackPrice }) {
+      const safePrice =
+        Number(priceUsdt) > 0
+          ? Number(priceUsdt)
+          : Number(fallbackPrice) > 0
+            ? Number(fallbackPrice)
+            : 1;
+
+      let finalQty = Number(qty) > 0 ? Number(qty) : 0;
+      let finalTotalUsdt = Number(totalUsdt) > 0 ? Number(totalUsdt) : 0;
+
+      if (finalQty > 0 && finalTotalUsdt <= 0) {
+        finalTotalUsdt = finalQty * safePrice;
+      } else if (finalTotalUsdt > 0 && finalQty <= 0) {
+        finalQty = finalTotalUsdt / safePrice;
+      }
+
+      const finalPriceUsdt =
+        Number(priceUsdt) > 0
+          ? Number(priceUsdt)
+          : finalQty > 0 && finalTotalUsdt > 0
+            ? finalTotalUsdt / finalQty
+            : safePrice;
+
+      return {
+        type,
+        priceUsdt: finalPriceUsdt,
+        qty: finalQty,
+        totalUsdt: finalTotalUsdt
+      };
     }
 
     async function fetchPolygonscanApiRecords(walletAddr, prices) {
@@ -768,21 +804,23 @@
           .filter((tx) => Number(tx.blockNumber || 0) >= START_BLOCK)
           .map((tx) => {
             const decimals = Number(tx.tokenDecimal || 18);
-            const qty = Number(ethers.formatUnits(tx.value || "0", decimals));
+            const rawQty = Number(ethers.formatUnits(tx.value || "0", decimals));
             const isSell = String(tx.from || "").toLowerCase() === wLower && String(tx.to || "").toLowerCase() !== wLower;
             const type = isSell ? "sell" : "buy";
-            const priceUsdt = isSell ? prices.currentSellPrice : prices.currentBuyPrice;
-            const totalUsdt = qty * priceUsdt;
-            const ts = Number(tx.timeStamp || 0) * 1000 || Date.now();
+            const basePrice = isSell ? prices.currentSellPrice : prices.currentBuyPrice;
+            const norm = normalizeRecordAmounts({
+              type,
+              qty: rawQty,
+              totalUsdt: 0,
+              priceUsdt: basePrice,
+              fallbackPrice: basePrice
+            });
 
             return {
               id: `${String(tx.hash || "").toLowerCase()}_${type}_${tx.logIndex || ""}`,
-              type,
-              priceUsdt,
-              qty,
-              totalUsdt,
+              ...norm,
               blockNumber: Number(tx.blockNumber || START_BLOCK),
-              time: ts,
+              time: Number(tx.timeStamp || 0) * 1000 || Date.now(),
               txHash: tx.hash || "",
               source: "polygonscan-api"
             };
@@ -806,34 +844,41 @@
         })
         .map((item, idx) => {
           const type = item.type === "sell" ? "sell" : "buy";
-          const amtText = String(item.amount || "");
-          const numericMatch = amtText.match(/[\d.]+/);
-          const rawNum = numericMatch ? Number(numericMatch[0]) : 0;
-          const priceUsdt = type === "sell" ? prices.currentSellPrice : prices.currentBuyPrice;
+          const fallbackPrice = type === "sell" ? prices.currentSellPrice : prices.currentBuyPrice;
 
-          let qty = 0;
-          let totalUsdt = 0;
+          let qty = Number(item.qty || item.quantity || 0);
+          let totalUsdt = Number(item.totalUsdt || item.usdtAmount || 0);
+          let priceUsdt = Number(item.priceUsdt || item.rateUsdt || 0);
 
-          if (amtText.toUpperCase().includes("USDT")) {
-            totalUsdt = rawNum;
-            qty = priceUsdt > 0 ? totalUsdt / priceUsdt : 0;
-          } else {
-            qty = rawNum;
-            totalUsdt = qty * priceUsdt;
+          if (!qty && !totalUsdt) {
+            const amtText = String(item.amount || "");
+            const numericMatch = amtText.match(/[\d.]+/);
+            const rawNum = numericMatch ? Number(numericMatch[0]) : 0;
+            if (amtText.toUpperCase().includes("USDT")) {
+              totalUsdt = rawNum;
+            } else {
+              qty = rawNum;
+            }
           }
+
+          const norm = normalizeRecordAmounts({
+            type,
+            qty,
+            totalUsdt,
+            priceUsdt,
+            fallbackPrice
+          });
 
           return {
             id: item.txHash ? `${item.txHash.toLowerCase()}_${type}` : `local_${idx}_${item.time || idx}`,
-            type,
-            priceUsdt,
-            qty,
-            totalUsdt,
+            ...norm,
             blockNumber: Number(item.blockNumber || START_BLOCK),
             time: item.time || Date.now(),
             txHash: item.txHash || "",
             source: "local"
           };
-        });
+        })
+        .filter((r) => r.qty > 0);
     }
 
     async function fetchLogsInChunks(tokenContract, filter, startBlock, endBlock, chunkSize = 4000) {
@@ -896,17 +941,19 @@
 
         for (const ev of incomingLogs) {
           if (Number(ev.blockNumber) < START_BLOCK) continue;
-          const qty = Number(ethers.formatUnits(ev.args?.value || 0n, 18));
-          if (qty <= 0) continue;
-          const priceUsdt = prices.currentBuyPrice;
-          const totalUsdt = qty * priceUsdt;
+          const rawQty = Number(ethers.formatUnits(ev.args?.value || 0n, 18));
+          if (rawQty <= 0) continue;
+          const norm = normalizeRecordAmounts({
+            type: "buy",
+            qty: rawQty,
+            totalUsdt: 0,
+            priceUsdt: prices.currentBuyPrice,
+            fallbackPrice: prices.currentBuyPrice
+          });
           const ts = await getBlockTime(ev.blockNumber);
           records.push({
-            id: `${ev.transactionHash.toLowerCase()}_buy`,
-            type: "buy",
-            priceUsdt,
-            qty,
-            totalUsdt,
+            id: `${ev.transactionHash.toLowerCase()}_buy_${ev.index ?? ""}`,
+            ...norm,
             blockNumber: Number(ev.blockNumber),
             time: ts,
             txHash: ev.transactionHash,
@@ -916,17 +963,19 @@
 
         for (const ev of outgoingLogs) {
           if (Number(ev.blockNumber) < START_BLOCK) continue;
-          const qty = Number(ethers.formatUnits(ev.args?.value || 0n, 18));
-          if (qty <= 0) continue;
-          const priceUsdt = prices.currentSellPrice;
-          const totalUsdt = qty * priceUsdt;
+          const rawQty = Number(ethers.formatUnits(ev.args?.value || 0n, 18));
+          if (rawQty <= 0) continue;
+          const norm = normalizeRecordAmounts({
+            type: "sell",
+            qty: rawQty,
+            totalUsdt: 0,
+            priceUsdt: prices.currentSellPrice,
+            fallbackPrice: prices.currentSellPrice
+          });
           const ts = await getBlockTime(ev.blockNumber);
           records.push({
-            id: `${ev.transactionHash.toLowerCase()}_sell`,
-            type: "sell",
-            priceUsdt,
-            qty,
-            totalUsdt,
+            id: `${ev.transactionHash.toLowerCase()}_sell_${ev.index ?? ""}`,
+            ...norm,
             blockNumber: Number(ev.blockNumber),
             time: ts,
             txHash: ev.transactionHash,
