@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>खरीद/बिक्री इतिहास • SIGMA SIX</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0b12;
+      --panel: #12141f;
+      --card: #1a1d2b;
+      --border: #2a2e42;
+      --green: #00f5a0;
+      --green-dim: #00c47a;
+      --pink: #ff2d78;
+      --purple: #a855f7;
+      --cyan: #22d3ee;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image:
+        linear-gradient(rgba(0,245,160,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,160,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .market-ticker {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: linear-gradient(90deg, #0a0b12 0%, #12141f 50%, #0a0b12 100%);
+      border-bottom: 1px solid #2a2e42;
+      overflow: hidden;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: #e2e8f0;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.45);
+    }
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      animation: ticker-scroll 55s linear infinite;
+      will-change: transform;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes ticker-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 18px;
+      border-right: 1px solid #2a2e42;
+    }
+    .ticker-item .sym {
+      color: #94a3b8;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      font-size: 12px;
+    }
+    .ticker-item .price {
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .ticker-item .chg {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .ticker-item .chg.up { color: #00f5a0; background: rgba(0, 245, 160, 0.13); }
+    .ticker-item .chg.down { color: #ff2d78; background: rgba(255, 45, 120, 0.13); }
+    .ticker-item .chg.flat { color: #94a3b8; background: rgba(148, 163, 184, 0.12); }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,11,18,0.9);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 38px;
+      z-index: 100;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .back-btn:hover {
+      border-color: var(--purple);
+      color: var(--purple);
+      box-shadow: 0 0 16px rgba(168,85,247,0.2);
+    }
+    .wallet-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1px solid var(--green);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .wallet-chip:hover { box-shadow: 0 0 20px rgba(0,245,160,0.25); }
+    .wallet-chip .dot {
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 14px 50px;
+      width: 100%;
+    }
+    .history-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .history-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--pink), var(--green));
+    }
+    .page-title {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .page-title h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--pink), #ff6b9d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .page-title p { color: var(--muted); font-size: 12px; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .sum-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .sum-box .lbl { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .sum-box .val { font-size: 16px; font-weight: 700; color: var(--cyan); }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .filter-tab {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .filter-tab.active {
+      background: rgba(168,85,247,0.15);
+      color: var(--purple);
+      border-color: var(--purple);
+    }
+
+    .action-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-refresh {
+      background: linear-gradient(135deg, var(--purple), #7c3aed);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-scan {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-scan:hover { border-color: var(--cyan); }
+
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: border-color 0.2s;
+    }
+    .history-item:hover { border-color: var(--purple); }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .header { padding: 12px 14px; top: 36px; }
+      .back-btn, .wallet-chip { font-size: 12px; padding: 7px 12px; }
+      .history-card { padding: 18px 14px; border-radius: 16px; }
+      .page-title h1 { font-size: 19px; }
+      .market-ticker { font-size: 12px; height: 36px; }
+    }
+    @media (min-width: 768px) {
+      .container { max-width: 780px; padding: 24px 20px 60px; }
+      .history-card { padding: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="market-ticker" id="marketTicker">
+    <div class="ticker-track" id="tickerTrack">
+      <div class="ticker-item"><span class="sym">Loading market data...</span></div>
+    </div>
+  </div>
+
+  <header class="header">
+    <a href="index.html" class="back-btn">← डैशबोर्ड पर वापस जाएं</a>
+    <div class="wallet-chip" id="walletBtn" onclick="connectWallet()">
+      <span class="dot" id="walletDot" style="background:#64748b; box-shadow:none;"></span>
+      <span id="walletText">वॉलेट कनेक्ट करें</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="history-card">
+      <div class="page-title">
+        <h1>🔄 खरीद/बिक्री इतिहास</h1>
+        <p>SIGMA SIX • आपके सभी Buy और Sell ट्रांजैक्शन</p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="sum-box">
+          <div class="lbl">कुल ट्रांजैक्शन</div>
+          <div class="val" id="totalTxCount">0</div>
+        </div>
+        <div class="sum-box">
+          <div class="lbl">कुल खरीद</div>
+          <div class="val" id="buyTxCount" style="color:var(--green);">0</div>
+        </div>
+        <div class="sum-box">
+          <div class="lbl">कुल बिक्री</div>
+          <div class="val" id="sellTxCount" style="color:var(--pink);">0</div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="filter-tabs">
+          <button class="filter-tab active" id="tab-all" onclick="setFilter('all')">सभी</button>
+          <button class="filter-tab" id="tab-buy" onclick="setFilter('buy')">🛒 खरीद</button>
+          <button class="filter-tab" id="tab-sell" onclick="setFilter('sell')">💰 बिक्री</button>
+        </div>
+
+        <div class="action-links">
+          <button class="btn-refresh" onclick="loadHistory()">Refresh</button>
+          <a id="polygonscanLink" href="https://polygonscan.com/" target="_blank" class="btn-scan">
+            Polygonscan ↗
+          </a>
+        </div>
+      </div>
+
+      <div id="historyList">
+        <div class="empty-state">वॉलेट कनेक्ट हो रहा है...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let provider, signer, userAddress;
+    let currentFilter = "all";
+    let USDT_INR = 90;
+
+    async function fetchInrRate() {
+      try {
+        const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
+        const data = await res.json();
+        if (data?.tether?.inr) USDT_INR = Number(data.tether.inr);
+      } catch (e) {}
+    }
+    fetchInrRate();
+
+    // ===== TICKER =====
+    const TICKER_SYMBOLS = [
+      { id: 'BTCUSD',  name: 'BTC' },
+      { id: 'XAUUSD',  name: 'GOLD' },
+      { id: 'XAGUSD',  name: 'SILVER' },
+      { id: 'US30',    name: 'DOW' },
+      { id: 'USTEC',   name: 'NASDAQ' },
+      { id: 'USDINR',  name: 'USD/INR' }
+    ];
+    const OUNCE_TO_GRAM = 31.1035;
+    const GOLD_RETAIL_MULTIPLIER = 1.72;
+    const SILVER_RETAIL_MULTIPLIER = 1.45;
+
+    function formatTickerNum(n, decimals = 2) {
+      if (n >= 1000) return Number(n).toLocaleString('en-IN', { maximumFractionDigits: decimals });
+      return Number(n).toFixed(decimals);
+    }
+
+    function createTickerItem(name, priceText, changePct) {
+      const chg = Number(changePct) || 0;
+      const chgClass = chg > 0.01 ? 'up' : chg < -0.01 ? 'down' : 'flat';
+      const sign = chg > 0 ? '+' : '';
+      return `<div class="ticker-item"><span class="sym">${name}</span><span class="price">${priceText}</span><span class="chg ${chgClass}">${sign}${chg.toFixed(2)}%</span></div>`;
+    }
+
+    async function updateTicker() {
+      const track = document.getElementById('tickerTrack');
+      if (!track) return;
+      try {
+        const params = TICKER_SYMBOLS.map(s => `symbols=${s.id}`).join('&');
+        const bqRes = await fetch(`https://biquote.io/api/latest?${params}`);
+        const bqData = await bqRes.json();
+
+        let sensex = null, nifty = null;
+        try {
+          const indiaRes = await fetch('https://proxy.cors.dev/https://downstox.com/api/india-markets/overview');
+          const indiaData = await indiaRes.json();
+          if (indiaData?.success) {
+            sensex = indiaData.indices?.bse;
+            nifty  = indiaData.indices?.nse;
+          }
+        } catch (e) {}
+
+        let html = '';
+        TICKER_SYMBOLS.forEach(s => {
+          const d = bqData[s.id];
+          if (!d) return;
+          let priceText = '', change = d.dayDiffPercent || 0;
+
+          if (s.id === 'XAUUSD') {
+            const retail = (d.mid / OUNCE_TO_GRAM) * USDT_INR * GOLD_RETAIL_MULTIPLIER;
+            priceText = `₹${formatTickerNum(retail, 0)}/g`;
+            html += createTickerItem('GOLD 24K', priceText, change);
+          } else if (s.id === 'XAGUSD') {
+            const retail = (d.mid / OUNCE_TO_GRAM) * USDT_INR * SILVER_RETAIL_MULTIPLIER;
+            priceText = `₹${formatTickerNum(retail, 1)}/g`;
+            html += createTickerItem('SILVER', priceText, change);
+          } else if (s.id === 'BTCUSD' || s.id === 'US30' || s.id === 'USTEC') {
+            priceText = `${formatTickerNum(d.mid, 0)} (₹${formatTickerNum(d.mid * USDT_INR, 0)})`;
+            html += createTickerItem(s.name, priceText, change);
+          } else if (s.id === 'USDINR') {
+            html += createTickerItem(s.name, formatTickerNum(d.mid, 2), change);
+          } else {
+            html += createTickerItem(s.name, formatTickerNum(d.mid, 2), change);
+          }
+        });
+
+        if (sensex) html += createTickerItem('SENSEX', formatTickerNum(sensex.price, 0), sensex.change || 0);
+        if (nifty)  html += createTickerItem('NIFTY', formatTickerNum(nifty.price, 0), nifty.change || 0);
+        if (html) track.innerHTML = html + html;
+      } catch (err) {}
+    }
+    updateTicker();
+    setInterval(updateTicker, 15000);
+
+    function toast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.borderColor = isError ? "var(--pink)" : "var(--green)";
+      t.style.color = isError ? "var(--pink)" : "var(--green)";
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3500);
+    }
+
+    function shortAddr(a) {
+      if (!a || a === ethers.ZeroAddress) return "—";
+      return a.slice(0, 6) + "..." + a.slice(-4);
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-tab").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + filter).classList.add("active");
+      loadHistory();
+    }
+
+    function loadHistory() {
+      const container = document.getElementById("historyList");
+      if (!userAddress) {
+        container.innerHTML = `<div class="empty-state">इतिहास देखने के लिए ऊपर से वॉलेट कनेक्ट करें</div>`;
+        return;
+      }
+
+      const link = document.getElementById("polygonscanLink");
+      if (link) link.href = `https://polygonscan.com/address/${userAddress}#tokentxns`;
+
+      const key = `sig6_history_${userAddress.toLowerCase()}`;
+      const allList = JSON.parse(localStorage.getItem(key) || "[]");
+
+      // Summary counts
+      const buyCount = allList.filter(i => i.type === "buy").length;
+      const sellCount = allList.filter(i => i.type === "sell").length;
+      document.getElementById("totalTxCount").textContent = allList.length;
+      document.getElementById("buyTxCount").textContent = buyCount;
+      document.getElementById("sellTxCount").textContent = sellCount;
+
+      const filteredList = currentFilter === "all"
+        ? allList
+        : allList.filter(item => item.type === currentFilter);
+
+      if (filteredList.length === 0) {
+        container.innerHTML = `<div class="empty-state">इस श्रेणी में कोई ट्रांजैक्शन नहीं मिला<br><small style="color:var(--muted)">डैशबोर्ड पर Buy/Sell करने के बाद यहाँ दिखेगा</small></div>`;
+        return;
+      }
+
+      let html = `<div style="display:flex; flex-direction:column; gap:10px;">`;
+      filteredList.forEach(item => {
+        const isBuy = item.type === "buy";
+        const date = new Date(item.time).toLocaleString("hi-IN");
+        const shortHash = item.txHash ? item.txHash.slice(0, 12) + "..." + item.txHash.slice(-8) : "—";
+        html += `
+          <div class="history-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-weight:700; font-size:14px; color:${isBuy ? 'var(--green)' : 'var(--pink)'};">
+                ${isBuy ? '🛒 खरीद (BUY)' : '💰 बिक्री (SELL)'}
+              </span>
+              <span style="font-size:12px; color:var(--muted);">${date}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:15px; font-weight:700; color:var(--text);">${item.amount}</span>
+              <a href="https://polygonscan.com/tx/${item.txHash}" target="_blank" style="font-size:12px; color:var(--cyan); text-decoration:none; font-weight:600;">
+                ${shortHash} ↗
+              </a>
+            </div>
+          </div>`;
+      });
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    async function connectWallet(silent = false) {
+      try {
+        if (!window.ethereum) {
+          if (!silent) toast("MetaMask इंस्टॉल करें", true);
+          loadHistory();
+          return;
+        }
+        provider = new ethers.BrowserProvider(window.ethereum);
+        if (!silent) {
+          await provider.send("eth_requestAccounts", []);
+        }
+        signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+
+        try {
+          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
+        } catch (e) {}
+
+        document.getElementById("walletText").textContent = shortAddr(userAddress);
+        document.getElementById("walletDot").style.background = "var(--green)";
+        document.getElementById("walletDot").style.boxShadow = "0 0 8px var(--green)";
+        if (!silent) toast("वॉलेट कनेक्ट हो गया ✓");
+
+        loadHistory();
+
+        window.ethereum.on("accountsChanged", () => location.reload());
+        window.ethereum.on("chainChanged", () => location.reload());
+      } catch (err) {
+        if (!silent) toast("कनेक्ट फेल: " + (err.reason || err.message || "Unknown"), true);
+        loadHistory();
+      }
+    }
+
+    // Auto wallet connect on page load
+    window.addEventListener("load", async () => {
+      if (window.ethereum) {
+        const accs = await window.ethereum.request({ method: "eth_accounts" });
+        if (accs && accs.length > 0) {
+          await connectWallet(true);
+        } else {
+          loadHistory();
+        }
+      } else {
+        loadHistory();
+      }
+    });
+  </script>
+</body>
+</html>
