@@ -286,6 +286,8 @@
       color: var(--pink);
       border-color: var(--pink);
     }
+    .filter-pill.active.transfer { background: rgba(34,211,238,.15); color: var(--cyan); border-color: var(--cyan); }
+    .filter-pill.active.gas { background: rgba(168,85,247,.15); color: var(--purple); border-color: var(--purple); }
 
     .panel-box {
       background: var(--panel);
@@ -423,7 +425,7 @@
   <main class="container">
     <section class="top-card">
       <h1 class="page-title">खरीद / बिक्री इतिहास</h1>
-      <p class="page-sub" id="activeWalletDesc">कनेक्टेड वॉलेट का ब्लॉक <strong>#98719490</strong> के बाद का खरीद/बिक्री रिकॉर्ड।</p>
+      <p class="page-sub" id="activeWalletDesc">Polygon Blockchain से इस wallet का उपलब्ध इतिहास; डेटा किसी भी device पर wallet connect करने से मिलेगा।</p>
 
       <div class="action-bar">
         <div class="btn-row">
@@ -432,7 +434,7 @@
         </div>
         <div class="meta-pills">
           <div class="info-pill" id="sellRateBadge">Sell Price: 0.00 USDT</div>
-          <div class="info-pill">Z → A</div>
+          <div class="info-pill">Newest first</div>
           <div class="inr-pill" id="inrRateBadge">INR: ₹92.50</div>
         </div>
       </div>
@@ -475,13 +477,15 @@
 
     <div class="toolbar-row">
       <div class="section-heading" style="margin-bottom:0;">
-        <span>📋 इतिहास तालिका (Z → A)</span>
+        <span>📋 इतिहास तालिका (Newest first)</span>
       </div>
 
       <div class="type-filters" role="group" aria-label="Buy Sell Filter">
         <button class="filter-pill active all" id="filterAllBtn" onclick="setTypeFilter('all')">All</button>
         <button class="filter-pill buy" id="filterBuyBtn" onclick="setTypeFilter('buy')">🟢 Buy</button>
         <button class="filter-pill sell" id="filterSellBtn" onclick="setTypeFilter('sell')">🔴 Sell</button>
+        <button class="filter-pill transfer" id="filterTransferBtn" onclick="setTypeFilter('transfer')">↔ Transfer</button>
+        <button class="filter-pill gas" id="filterGasBtn" onclick="setTypeFilter('gas')">⛽ Gas Fee</button>
       </div>
     </div>
 
@@ -512,9 +516,14 @@
 
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
+    const USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58E8F";
+    const BLOCKSCOUT_API = "https://polygon.blockscout.com/api/v2";
     const START_BLOCK = 98719490;
     const DEFAULT_POLYGONSCAN_API_KEY = "";
+    // Alchemy Polygon Mainnet RPC (client-side key: restrict by allowed origins and usage limits in Alchemy Dashboard).
+    const ALCHEMY_POLYGON_RPC = "https://polygon-mainnet.g.alchemy.com/v2/alch_QWSVzYJ5iBvp-6hBHHiLk";
     const RPC_URLS = [
+      ALCHEMY_POLYGON_RPC,
       "https://polygon-bor-rpc.publicnode.com",
       "https://1rpc.io/matic",
       "https://polygon-rpc.com/"
@@ -573,38 +582,108 @@
     }
 
     function calculatePnL(rec) {
-      const buyPrice = Number(rec.priceUsdt || 0);
-      const qty = Number(rec.qty || 0);
-      const perUnitDiff = Number(liveSellPrice || 0) - buyPrice;
-      const totalPnlUsdt = perUnitDiff * qty;
-      return {
-        perUnitDiff,
-        totalPnlUsdt
-      };
+      const value = rec.realizedPnlUsdt;
+      return { perUnitDiff: 0, totalPnlUsdt: Number.isFinite(value) ? value : 0, available: Number.isFinite(value) };
     }
 
     function sortZToA(records) {
-      return [...records].sort((a, b) => {
-        const blockDiff = Number(b.blockNumber || 0) - Number(a.blockNumber || 0);
-        if (blockDiff !== 0) return blockDiff;
-        const timeDiff = Number(b.time || 0) - Number(a.time || 0);
-        if (timeDiff !== 0) return timeDiff;
-        return String(b.id || "").localeCompare(String(a.id || ""));
-      });
+      return [...records].sort((a, b) => Number(b.blockNumber || 0) - Number(a.blockNumber || 0) || Number(b.time || 0) - Number(a.time || 0));
     }
 
     function getFilteredRecords() {
       const sorted = sortZToA(currentRecords);
-      if (activeTypeFilter === "all") return sorted;
-      return sorted.filter((rec) => rec.type === activeTypeFilter);
+      return activeTypeFilter === "all" ? sorted : sorted.filter((rec) => rec.type === activeTypeFilter);
     }
 
     function setTypeFilter(type) {
       activeTypeFilter = type;
-      document.getElementById("filterAllBtn").classList.toggle("active", type === "all");
-      document.getElementById("filterBuyBtn").classList.toggle("active", type === "buy");
-      document.getElementById("filterSellBtn").classList.toggle("active", type === "sell");
+      ["all", "buy", "sell", "transfer", "gas"].forEach((key) => {
+        const el = document.getElementById(`filter${key[0].toUpperCase()}${key.slice(1)}Btn`);
+        if (el) el.classList.toggle("active", key === type);
+      });
       renderTableAndSummary(currentRecords);
+    }
+
+    function addrOf(v) {
+      if (!v) return "";
+      return String(typeof v === "string" ? v : (v.hash || v.address_hash || "")).toLowerCase();
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { headers: { "accept": "application/json" } });
+      if (!res.ok) throw new Error(`Blockchain API HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    async function fetchAllPages(path, maxPages = 200) {
+      const [basePath, initialQuery = ""] = path.split("?");
+      let url = `${BLOCKSCOUT_API}${path}`;
+      const all = [];
+      for (let page = 0; page < maxPages && url; page++) {
+        const data = await fetchJson(url);
+        if (!Array.isArray(data.items)) break;
+        all.push(...data.items);
+        const next = data.next_page_params;
+        if (!next || !Object.keys(next).length) break;
+        const q = new URLSearchParams(initialQuery);
+        Object.entries(next).forEach(([k, v]) => { if (v !== null && v !== undefined) q.set(k, String(v)); });
+        url = `${BLOCKSCOUT_API}${basePath}?${q.toString()}`;
+      }
+      return all;
+    }
+
+    function amountFromTransfer(item) {
+      const raw = item?.total?.value ?? item?.value ?? "0";
+      const decimals = Number(item?.token?.decimals ?? item?.token?.decimals_count ?? 18);
+      try { return Number(ethers.formatUnits(BigInt(raw), decimals)); } catch (_) { return 0; }
+    }
+
+    function transferTokenAddress(item) { return addrOf(item?.token?.address_hash || item?.token); }
+
+    function assignFifoPnl(records) {
+      const lots = [];
+      const chronological = [...records].filter(r => r.type === "buy" || r.type === "sell")
+        .sort((a,b) => Number(a.blockNumber||0)-Number(b.blockNumber||0) || Number(a.time||0)-Number(b.time||0));
+      for (const rec of chronological) {
+        rec.realizedPnlUsdt = null;
+        if (!(rec.qty > 0) || !(rec.totalUsdt > 0)) continue;
+        if (rec.type === "buy") {
+          lots.push({ qty: rec.qty, unitCost: rec.totalUsdt / rec.qty });
+          continue;
+        }
+        let remain = rec.qty, cost = 0, costKnown = true;
+        while (remain > 1e-10 && lots.length) {
+          const lot = lots[0];
+          const used = Math.min(remain, lot.qty);
+          cost += used * lot.unitCost;
+          lot.qty -= used;
+          remain -= used;
+          if (lot.qty <= 1e-10) lots.shift();
+        }
+        if (remain > 1e-8) costKnown = false;
+        if (costKnown) rec.realizedPnlUsdt = rec.totalUsdt - cost;
+      }
+    }
+
+    async function getTxMethod(tx) {
+      const m = String(tx?.method || tx?.decoded_input?.method_call || "").toLowerCase();
+      if (m === "buy" || m.startsWith("buy(") || m === "sell" || m.startsWith("sell(")) return m.startsWith("buy") ? "buy" : "sell";
+      const input = tx?.raw_input || tx?.input || "";
+      if (input && input !== "0x") {
+        try {
+          const iface = new ethers.Interface(["function buy(uint256,address)", "function sell(uint256)"]);
+          const parsed = iface.parseTransaction({ data: input });
+          if (parsed?.name === "buy" || parsed?.name === "sell") return parsed.name;
+        } catch (_) {}
+      }
+      return m === "transfer" || m.startsWith("transfer(") ? "transfer" : "";
+    }
+
+    async function getTransactionTransfers(hash) {
+      try {
+        const data = await fetchJson(`${BLOCKSCOUT_API}/transactions/${hash}/token-transfers`);
+        return Array.isArray(data.items) ? data.items : [];
+      } catch (_) { return []; }
     }
 
     function escapeCsvCell(value) {
@@ -644,22 +723,22 @@
         const totalUsdt = Number(rec.totalUsdt || 0);
         const priceInr = priceUsdt * usdtInr;
         const totalInr = totalUsdt * usdtInr;
-        const { totalPnlUsdt } = calculatePnL(rec);
+        const { totalPnlUsdt, available } = calculatePnL(rec);
         const pnlInr = totalPnlUsdt * usdtInr;
 
         const row = [
           idx + 1,
           userAddress,
           formatDate(rec.time),
-          rec.type === "sell" ? "SELL" : "BUY",
+          rec.type.toUpperCase(),
           priceUsdt.toFixed(6),
           priceInr.toFixed(2),
           qty.toFixed(4),
           totalUsdt.toFixed(4),
           totalInr.toFixed(2),
           Number(liveSellPrice || 0).toFixed(6),
-          totalPnlUsdt.toFixed(4),
-          pnlInr.toFixed(2)
+          available ? totalPnlUsdt.toFixed(4) : "N/A",
+          available ? pnlInr.toFixed(2) : "N/A"
         ];
         lines.push(row.map(escapeCsvCell).join(","));
       });
@@ -1004,105 +1083,62 @@
 
     function renderTableAndSummary(records) {
       const tbody = document.getElementById("historyTableBody");
-
-      let totalBuyUsdt = 0;
-      let totalSellUsdt = 0;
-      let totalBuyQty = 0;
-      let totalSellQty = 0;
-
-      records.forEach((rec) => {
-        if (rec.type === "sell") {
-          totalSellUsdt += Number(rec.totalUsdt || 0);
-          totalSellQty += Number(rec.qty || 0);
-        } else {
-          totalBuyUsdt += Number(rec.totalUsdt || 0);
-          totalBuyQty += Number(rec.qty || 0);
-        }
-      });
-
-      const totalTradeUsdt = totalBuyUsdt + totalSellUsdt;
+      const trades = records.filter(r => r.type === "buy" || r.type === "sell");
+      const buys = trades.filter(r => r.type === "buy");
+      const sells = trades.filter(r => r.type === "sell");
+      const totalBuyUsdt = buys.reduce((s,r) => s + Number(r.totalUsdt || 0), 0);
+      const totalSellUsdt = sells.reduce((s,r) => s + Number(r.totalUsdt || 0), 0);
+      const totalBuyQty = buys.reduce((s,r) => s + Number(r.qty || 0), 0);
+      const totalSellQty = sells.reduce((s,r) => s + Number(r.qty || 0), 0);
       const diffUsdt = totalBuyUsdt - totalSellUsdt;
       const qtyDiff = totalBuyQty - totalSellQty;
-
-      document.getElementById("sumTotalTradeUsdt").textContent = `${fmtNum(totalTradeUsdt, 2)} USDT`;
-      document.getElementById("sumTotalTradeInr").textContent = `≈ ${fmtInr(totalTradeUsdt)}`;
-      document.getElementById("sumTradeCount").textContent = `कुल ट्रांज़ैक्शन: ${records.length}`;
-
+      document.getElementById("sumTotalTradeUsdt").textContent = `${fmtNum(totalBuyUsdt + totalSellUsdt, 2)} USDT`;
+      document.getElementById("sumTotalTradeInr").textContent = `≈ ${fmtInr(totalBuyUsdt + totalSellUsdt)}`;
+      document.getElementById("sumTradeCount").textContent = `कुल Buy/Sell: ${trades.length}`;
       document.getElementById("sumTotalBuyUsdt").textContent = `${fmtNum(totalBuyUsdt, 2)} USDT`;
       document.getElementById("sumTotalBuyInr").textContent = `≈ ${fmtInr(totalBuyUsdt)}`;
       document.getElementById("sumBuyQty").textContent = `कुल खरीद मात्रा: ${fmtNum(totalBuyQty, 4)} SIG6`;
-
       document.getElementById("sumTotalSellUsdt").textContent = `${fmtNum(totalSellUsdt, 2)} USDT`;
       document.getElementById("sumTotalSellInr").textContent = `≈ ${fmtInr(totalSellUsdt)}`;
       document.getElementById("sumSellQty").textContent = `कुल बिक्री मात्रा: ${fmtNum(totalSellQty, 4)} SIG6`;
-
       const diffEl = document.getElementById("sumDiffUsdt");
-      const sign = diffUsdt > 0 ? "+" : "";
-      diffEl.textContent = `${sign}${fmtNum(diffUsdt, 2)} USDT`;
+      diffEl.textContent = `${diffUsdt > 0 ? "+" : ""}${fmtNum(diffUsdt, 2)} USDT`;
       diffEl.className = `stat-main ${diffUsdt > 0 ? "green" : diffUsdt < 0 ? "pink" : ""}`;
       document.getElementById("sumDiffInr").textContent = `≈ ${diffUsdt < 0 ? "-" : ""}${fmtInr(Math.abs(diffUsdt))}`;
       document.getElementById("sumQtyDiff").textContent = `मात्रा अंतर: ${qtyDiff > 0 ? "+" : ""}${fmtNum(qtyDiff, 4)} SIG6`;
 
       if (!userAddress) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="empty-state">
-              अपना खरीद/बिक्री इतिहास देखने के लिए कृपया ऊपर से अपना वॉलेट कनेक्ट करें।
-            </td>
-          </tr>
-        `;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">इतिहास देखने के लिए Polygon wallet connect करें।</td></tr>`;
         return;
       }
-
-      const filteredRecords = getFilteredRecords();
-
-      if (!filteredRecords.length) {
-        const filterLabel =
-          activeTypeFilter === "buy" ? "Buy" : activeTypeFilter === "sell" ? "Sell" : "";
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="empty-state">
-              कनेक्टेड वॉलेट (${userAddress.slice(0, 6)}...${userAddress.slice(-4)}) के लिए कोई ${filterLabel} रिकॉर्ड नहीं मिला।
-            </td>
-          </tr>
-        `;
+      const rows = getFilteredRecords();
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">इस श्रेणी में कोई रिकॉर्ड नहीं मिला।</td></tr>`;
         return;
       }
-
-      tbody.innerHTML = filteredRecords.map((rec, index) => {
+      tbody.innerHTML = rows.map((rec, i) => {
+        const trade = rec.type === "buy" || rec.type === "sell";
         const isSell = rec.type === "sell";
-        const badgeHtml = `<span class="type-badge ${isSell ? "type-sell" : "type-buy"}">${isSell ? "SELL" : "BUY"}</span>`;
-
-        const { totalPnlUsdt } = calculatePnL(rec);
-        const isProfit = totalPnlUsdt >= 0;
-        const arrow = isProfit ? "▲" : "▼";
-        const pnlSign = isProfit ? "+" : "-";
-        const absPnlUsdt = Math.abs(totalPnlUsdt);
-        const pnlClass = isProfit ? "pnl-profit" : "pnl-loss";
-        const pnlSubClass = isProfit ? "pnl-sub-profit" : "pnl-sub-loss";
-
-        return `
-          <tr>
-            <td><strong>#${index + 1}</strong></td>
-            <td><div>${formatDate(rec.time)}</div></td>
-            <td>
-              <div>${badgeHtml}<strong>${fmtNum(rec.priceUsdt, 6)} USDT</strong></div>
-              <span class="sub-inr">${fmtInr(rec.priceUsdt)}</span>
-            </td>
-            <td>
-              <div><strong>${fmtNum(rec.qty, 4)} SIG6</strong></div>
-              <span class="muted-small">${isSell ? "Sell" : "Buy"}</span>
-            </td>
-            <td>
-              <div><strong>${fmtNum(rec.totalUsdt, 4)} USDT</strong></div>
-              <span class="sub-inr">${fmtInr(rec.totalUsdt)}</span>
-            </td>
-            <td>
-              <div class="${pnlClass}">${arrow} ${pnlSign}${fmtNum(absPnlUsdt, 4)} USDT</div>
-              <span class="${pnlSubClass}">${pnlSign}${fmtInr(absPnlUsdt)}</span>
-            </td>
-          </tr>
-        `;
+        let badge = "";
+        if (rec.type === "buy") badge = '<span class="type-badge type-buy">BUY</span>';
+        else if (rec.type === "sell") badge = '<span class="type-badge type-sell">SELL</span>';
+        else if (rec.type === "transfer") badge = '<span class="type-badge" style="color:var(--cyan)">TRANSFER</span>';
+        else badge = '<span class="type-badge" style="color:var(--purple)">GAS FEE</span>';
+        const valueText = trade ? `${fmtNum(rec.totalUsdt, 4)} USDT` : rec.asset === "POL" ? `${fmtNum(rec.amount, 6)} POL` : `${fmtNum(rec.amount, 6)} ${rec.asset || "TOKEN"}`;
+        const priceText = trade && rec.priceUsdt > 0 ? `${fmtNum(rec.priceUsdt, 6)} USDT` : "—";
+        const qtyText = trade ? `${fmtNum(rec.qty, 4)} SIG6` : `${rec.direction ? rec.direction + " · " : ""}${fmtNum(rec.amount, 6)} ${rec.asset || "POL"}`;
+        const pnlText = trade && isSell && Number.isFinite(rec.realizedPnlUsdt)
+          ? `${rec.realizedPnlUsdt >= 0 ? "+" : ""}${fmtNum(rec.realizedPnlUsdt, 4)} USDT`
+          : trade && isSell ? "FIFO आधार उपलब्ध नहीं" : "—";
+        const hashLink = rec.txHash ? `https://polygonscan.com/tx/${rec.txHash}` : "#";
+        return `<tr>
+          <td><strong>#${i + 1}</strong></td>
+          <td><div>${formatDate(rec.time)}</div><a class="muted-small" href="${hashLink}" target="_blank" rel="noopener">${rec.txHash ? rec.txHash.slice(0,8)+"…"+rec.txHash.slice(-5) : ""}</a></td>
+          <td><div>${badge}<strong>${priceText}</strong></div></td>
+          <td><strong>${qtyText}</strong></td>
+          <td><strong>${valueText}</strong></td>
+          <td>${pnlText}</td>
+        </tr>`;
       }).join("");
     }
 
@@ -1112,25 +1148,92 @@
         renderTableAndSummary(currentRecords);
         return;
       }
+      const wallet = userAddress.toLowerCase();
+      document.getElementById("activeWalletDesc").innerHTML = `Polygon wallet <strong>${wallet.slice(0,6)}...${wallet.slice(-4)}</strong> का blockchain history।`;
+      document.getElementById("historyTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Blockchain history लोड हो रहा है…</td></tr>`;
+      try {
+        const [txs, tokenTransfers] = await Promise.all([
+          fetchAllPages(`/addresses/${wallet}/transactions`),
+          fetchAllPages(`/addresses/${wallet}/token-transfers?type=ERC-20`)
+        ]);
+        const txMap = new Map(txs.map(t => [String(t.hash || "").toLowerCase(), t]));
+        const records = [];
+        const tradeCandidates = [];
+        for (const tx of txs) {
+          const from = addrOf(tx.from);
+          const to = addrOf(tx.to);
+          const isOutgoing = from === wallet;
+          const isIncoming = to === wallet;
+          if (!isOutgoing && !isIncoming) continue;
+          const method = isOutgoing ? await getTxMethod(tx) : "";
+          if (isOutgoing && to === CONTRACT_ADDRESS.toLowerCase() && (method === "buy" || method === "sell")) tradeCandidates.push({tx, method});
+          if (isOutgoing) {
+            const feeRaw = tx.fee?.value ?? tx.transaction_fee?.value ?? null;
+            let fee = 0;
+            if (feeRaw !== null) { try { fee = Number(ethers.formatEther(BigInt(feeRaw))); } catch (_) {} }
+            else {
+              const gasUsed = tx.gas_used ?? tx.gasUsed;
+              const gasPrice = tx.gas_price ?? tx.gasPrice;
+              if (gasUsed && gasPrice) { try { fee = Number(ethers.formatEther(BigInt(gasUsed) * BigInt(gasPrice))); } catch (_) {} }
+            }
+            if (fee > 0) records.push({ id:`${tx.hash}_gas`, type:"gas", asset:"POL", amount:fee, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash, totalUsdt:0, qty:0 });
+          }
+          const valueRaw = tx.value || "0";
+          try {
+            const nativeAmount = Number(ethers.formatEther(BigInt(valueRaw)));
+            if (nativeAmount > 0 && (isOutgoing || isIncoming)) records.push({ id:`${tx.hash}_native`, type:"transfer", asset:"POL", amount:nativeAmount, direction:isOutgoing?"Sent":"Received", blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash, note:"Native POL transfer (chain record; UI source cannot be verified)" });
+          } catch (_) {}
+        }
 
-      document.getElementById("activeWalletDesc").innerHTML =
-        `कनेक्टेड वॉलेट <strong>${userAddress.slice(0, 6)}...${userAddress.slice(-4)}</strong> का खरीद/बिक्री रिकॉर्ड।`;
+        // Classify only contract calls decoded as buy()/sell(); never infer trades from token transfers alone.
+        const tradeDetails = await Promise.all(tradeCandidates.map(async ({tx, method}) => ({tx, method, transfers: await getTransactionTransfers(tx.hash)})));
+        for (const item of tradeDetails) {
+          const {tx, method, transfers} = item;
+          let sigmaQty = 0, usdtValue = 0;
+          for (const tr of transfers) {
+            const token = transferTokenAddress(tr);
+            const from = addrOf(tr.from), to = addrOf(tr.to);
+            const amount = amountFromTransfer(tr);
+            if (token === CONTRACT_ADDRESS.toLowerCase()) {
+              if (method === "buy" && to === wallet) sigmaQty += amount;
+              if (method === "sell" && from === wallet) sigmaQty += amount;
+            }
+            if (token === USDT_ADDRESS.toLowerCase()) {
+              if (method === "buy" && from === wallet) usdtValue += amount;
+              if (method === "sell" && to === wallet) usdtValue += amount;
+            }
+          }
+          const qty = sigmaQty;
+          const price = qty > 0 && usdtValue > 0 ? usdtValue / qty : 0;
+          records.push({ id:`${tx.hash}_${method}`, type:method, qty, totalUsdt:usdtValue, priceUsdt:price, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash, source:"blockscout-receipt" });
+        }
 
-      document.getElementById("historyTableBody").innerHTML = `
-        <tr><td colspan="6" class="empty-state">कनेक्टेड वॉलेट का डेटा लोड हो रहा है...</td></tr>
-      `;
-
-      const readProvider = await getWorkingReadProvider();
-      const prices = await fetchTokenPricePair(readProvider);
-
-      const [apiRecs, localRecs, chainRecs] = await Promise.all([
-        fetchPolygonscanApiRecords(userAddress, prices),
-        Promise.resolve(parseSavedLocalRecords(userAddress, prices)),
-        fetchChainTransferRecords(userAddress, readProvider, prices)
-      ]);
-
-      currentRecords = mergeAndSortRecords(apiRecs, localRecs, chainRecs);
-      renderTableAndSummary(currentRecords);
+        // Token transfer tab: include only ordinary transfer() calls for SIGMA and USDT.
+        const seenTransfers = new Set();
+        for (const tr of tokenTransfers) {
+          const token = transferTokenAddress(tr);
+          if (token !== CONTRACT_ADDRESS.toLowerCase() && token !== USDT_ADDRESS.toLowerCase()) continue;
+          const hash = String(tr.transaction_hash || tr.tx_hash || "").toLowerCase();
+          if (!hash || seenTransfers.has(`${hash}_${token}`)) continue;
+          const tx = txMap.get(hash);
+          if (!tx || await getTxMethod(tx) !== "transfer") continue;
+          const from = addrOf(tr.from), to = addrOf(tr.to);
+          const amount = amountFromTransfer(tr);
+          const asset = token === CONTRACT_ADDRESS.toLowerCase() ? "SIG6" : "USDT";
+          const direction = from === wallet ? "Sent" : to === wallet ? "Received" : "";
+          if (!direction || amount <= 0) continue;
+          seenTransfers.add(`${hash}_${token}`);
+          records.push({ id:`${hash}_${token}_transfer`, type:"transfer", asset, amount, direction, blockNumber:Number(tr.block_number||tx.block||0), time:Date.parse(tr.timestamp||tx.timestamp||"")||Date.now(), txHash:hash, note:"ERC-20 transfer call; UI source cannot be verified" });
+        }
+        assignFifoPnl(records);
+        currentRecords = records.sort((a,b)=>Number(b.blockNumber||0)-Number(a.blockNumber||0));
+        renderTableAndSummary(currentRecords);
+        console.info(`Blockchain records: ${records.length}. Transfer records are on-chain transfers; TRF Panel source cannot be independently proven.`);
+      } catch (err) {
+        console.error("Blockchain history error:", err);
+        document.getElementById("historyTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Blockchain data लोड नहीं हो पाया: ${String(err.message||err).replace(/[<>]/g,"")}. थोड़ी देर बाद फिर कोशिश करें।</td></tr>`;
+        toast("Blockchain history API उपलब्ध नहीं है; बाद में retry करें।", true);
+      }
     }
 
     async function connectWallet(requestPermission = false) {
