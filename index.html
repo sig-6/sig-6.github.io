@@ -168,19 +168,38 @@
       gap: 6px;
       transition: all 0.2s;
     }
-    .btn-buy { background: var(--green); color: #031a12; }
-    .btn-buy:hover { background: #00e090; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,245,160,0.3); }
-    .btn-sell {
+    /* Buy / Sell toggle buttons */
+    .btn-buy, .btn-sell {
       background: var(--card);
       color: var(--muted);
       border: 1px solid var(--border);
+    }
+    .btn-buy.active {
+      background: var(--green);
+      color: #031a12;
+      border-color: var(--green);
+      box-shadow: 0 4px 16px rgba(0,245,160,0.25);
+    }
+    .btn-buy:not(.active):hover {
+      border-color: var(--green);
+      color: var(--green);
     }
     .btn-sell.active {
       background: #1e293b;
       color: var(--pink);
       border-color: var(--pink);
+      box-shadow: 0 4px 16px rgba(255,45,120,0.2);
     }
-    .btn-sell:hover { border-color: var(--pink); color: var(--pink); }
+    .btn-sell:not(.active):hover {
+      border-color: var(--pink);
+      color: var(--pink);
+    }
+    .btn-buy:not(.active), .btn-sell:not(.active) {
+      opacity: 0.55;
+    }
+    .btn-buy:not(.active):hover, .btn-sell:not(.active):hover {
+      opacity: 0.85;
+    }
     .amount-box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -546,7 +565,7 @@
         <span class="badge ok">● बिक्री तैयार</span>
       </div>
       <div class="action-row">
-        <button class="btn btn-buy" id="buyBtn" onclick="setMode('buy')">🛒 खरीदें</button>
+        <button class="btn btn-buy active" id="buyBtn" onclick="setMode('buy')">🛒 खरीदें</button>
         <button class="btn btn-sell" id="sellBtn" onclick="setMode('sell')">💰 बेचें</button>
       </div>
       <div class="amount-box">
@@ -984,16 +1003,21 @@
 
     function setMode(m) {
       mode = m;
+      const buyBtn = document.getElementById("buyBtn");
+      const sellBtn = document.getElementById("sellBtn");
       const actionBtn = document.getElementById("actionBtn");
       const label = document.getElementById("amountLabel");
+
       if (m === "buy") {
-        document.getElementById("sellBtn").classList.remove("active");
+        buyBtn.classList.add("active");
+        sellBtn.classList.remove("active");
         actionBtn.textContent = "खरीदें";
-        actionBtn.className = "btn btn-buy";
+        actionBtn.className = "btn btn-buy active";
         actionBtn.style.width = "100%";
         label.textContent = "राशि USDT में";
       } else {
-        document.getElementById("sellBtn").classList.add("active");
+        sellBtn.classList.add("active");
+        buyBtn.classList.remove("active");
         actionBtn.textContent = "बेचें";
         actionBtn.className = "btn btn-sell active";
         actionBtn.style.width = "100%";
