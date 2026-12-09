@@ -799,6 +799,61 @@
     const OUNCE_TO_GRAM = 31.1035;
     const GOLD_RETAIL_MULTIPLIER = 1.72;
     const SILVER_RETAIL_MULTIPLIER = 1.45;
+    let cryptoTickerHtml = '';
+    let lastCryptoTickerFetch = 0;
+
+    async function updateCryptoTicker() {
+      // USDT and POL prices are fetched independently from the market-index feed.
+      if (Date.now() - lastCryptoTickerFetch < 60000 && cryptoTickerHtml) return cryptoTickerHtml;
+      try {
+        const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether,polygon-ecosystem-token&vs_currencies=inr&include_24hr_change=true');
+        if (!response.ok) throw new Error(`Coin price API HTTP ${response.status}`);
+        const prices = await response.json();
+        const usdt = prices?.tether;
+        const pol = prices?.['polygon-ecosystem-token'];
+        let items = '';
+        if (Number.isFinite(Number(usdt?.inr))) {
+          items += createTickerItem('USDT', `₹${formatTickerNum(usdt.inr, 2)}`, usdt.inr_24h_change || 0);
+        }
+        if (Number.isFinite(Number(pol?.inr))) {
+          items += createTickerItem('POL', `₹${formatTickerNum(pol.inr, 4)}`, pol.inr_24h_change || 0);
+        }
+        if (items) {
+          cryptoTickerHtml = items;
+          lastCryptoTickerFetch = Date.now();
+        }
+      } catch (error) {
+        console.warn('USDT/POL ticker fetch error:', error);
+      }
+      return cryptoTickerHtml;
+    }
+
+    let sigmaTickerHtml = '';
+    let lastSigmaTickerFetch = 0;
+
+    async function updateSigmaTicker() {
+      // SIGMA price comes from the deployed Polygon contract, not an external estimate.
+      if (Date.now() - lastSigmaTickerFetch < 30000 && sigmaTickerHtml) return sigmaTickerHtml;
+      const readers = publicPriceContracts.length ? publicPriceContracts : (readContract ? [readContract] : []);
+      for (const reader of readers) {
+        try {
+          const [buyRaw, sellRaw] = await reader.buySellPrices();
+          const buy = Number(ethers.formatUnits(buyRaw, 18));
+          const sell = Number(ethers.formatUnits(sellRaw, 18));
+          if (!Number.isFinite(buy) || buy <= 0) continue;
+          const inr = buy * USDT_INR;
+          sigmaTickerHtml = `<div class="ticker-item"><span class="sym">SIGMA</span><span class="price">${formatTickerNum(buy, 6)} USDT (₹${formatTickerNum(inr, 2)})</span><span class="chg flat">BUY</span></div>`;
+          if (Number.isFinite(sell) && sell > 0) {
+            sigmaTickerHtml += `<div class="ticker-item"><span class="sym">SIGMA SELL</span><span class="price">${formatTickerNum(sell, 6)} USDT (₹${formatTickerNum(sell * USDT_INR, 2)})</span></div>`;
+          }
+          lastSigmaTickerFetch = Date.now();
+          return sigmaTickerHtml;
+        } catch (error) {
+          console.warn('SIGMA contract ticker read failed:', error);
+        }
+      }
+      return sigmaTickerHtml;
+    }
 
     function formatTickerNum(n, decimals = 2) {
       if (n >= 1000) return Number(n).toLocaleString('en-IN', { maximumFractionDigits: decimals });
@@ -856,6 +911,9 @@
 
         if (sensex) html += createTickerItem('SENSEX', formatTickerNum(sensex.price, 0), sensex.change || 0);
         if (nifty)  html += createTickerItem('NIFTY', formatTickerNum(nifty.price, 0), nifty.change || 0);
+        // Keep the existing market ticker items unchanged; append contract SIGMA and crypto prices.
+        html += await updateSigmaTicker();
+        html += await updateCryptoTicker();
         if (html) track.innerHTML = html + html;
       } catch (err) {
         console.warn('Ticker error:', err);
