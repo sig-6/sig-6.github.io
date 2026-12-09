@@ -123,39 +123,29 @@
     .page-sub {
       font-size: 12.5px;
       color: var(--muted);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
-    .filter-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    .api-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
       margin-bottom: 14px;
+      align-items: center;
     }
-    @media (max-width: 680px) {
-      .filter-grid { grid-template-columns: 1fr; }
-    }
-    .field label {
-      display: block;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-    .field input {
-      width: 100%;
+    .api-row input {
+      flex: 1;
+      min-width: 220px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
+      border-radius: 10px;
+      padding: 9px 12px;
       color: var(--text);
-      font-size: 13px;
+      font-size: 12.5px;
       outline: none;
       font-family: monospace;
     }
-    .field input:focus {
-      border-color: var(--cyan);
-    }
+    .api-row input:focus { border-color: var(--cyan); }
 
     .action-bar {
       display: flex;
@@ -201,13 +191,22 @@
     .btn-export:hover {
       background: rgba(0, 245, 160, 0.2);
     }
-    .btn-ghost {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-    .btn-ghost:hover { color: var(--text); border-color: var(--purple); }
 
+    .meta-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .info-pill {
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      color: var(--cyan);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+    }
     .inr-pill {
       background: rgba(0, 245, 160, 0.08);
       border: 1px solid rgba(0, 245, 160, 0.25);
@@ -425,49 +424,38 @@
 
   <header class="header">
     <a href="index.html" class="back-link">← मुख्य पेज (index.html)</a>
-    <div class="wallet-chip" id="walletBtn" onclick="connectWallet()">
+    <div class="wallet-chip" id="walletBtn" onclick="connectWallet(true)">
       <span class="dot" id="walletDot"></span>
-      <span id="walletText">वॉलेट कनेक्ट करें</span>
+      <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
     </div>
   </header>
 
   <main class="container">
     <section class="top-card">
       <h1 class="page-title">खरीद / बिक्री इतिहास</h1>
-      <p class="page-sub">किसी भी कॉन्ट्रैक्ट एड्रेस के लिए विशेष वॉलेट का खरीद/बिक्री रिकॉर्ड, फ़िल्टर, CSV एक्सपोर्ट और कुल सारांश देखें।</p>
+      <p class="page-sub">ब्लॉक <strong>#98719490</strong> के बाद कॉन्ट्रैक्ट और वॉलेट का खरीद/बिक्री रिकॉर्ड, फ़िल्टर, CSV एक्सपोर्ट और कुल सारांश।</p>
 
-      <div class="filter-grid">
-        <div class="field">
-          <label for="contractInput">कॉन्ट्रैक्ट एड्रेस (Contract Address)</label>
-          <input
-            type="text"
-            id="contractInput"
-            value="0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28"
-            placeholder="0x..."
-          />
-        </div>
-        <div class="field">
-          <label for="walletInput">वॉलेट एड्रेस (Target Wallet Address)</label>
-          <input
-            type="text"
-            id="walletInput"
-            value="0xDf572e4D93582a9b2EEA65BDb0C588FB5fD4EC4b"
-            placeholder="0x..."
-          />
-        </div>
+      <div class="api-row">
+        <input
+          type="password"
+          id="polygonscanApiKeyInput"
+          placeholder="Polygonscan / Etherscan V2 API Key (वैकल्पिक — पूरे इतिहास के लिए)"
+          onchange="saveApiKey()"
+        />
+        <button class="btn btn-primary" onclick="loadHistoryData()">🔍 डेटा लोड करें</button>
       </div>
 
       <div class="action-bar">
         <div class="btn-row">
-          <button class="btn btn-primary" onclick="loadHistoryData()">🔍 इतिहास चेक करें</button>
           <button class="btn btn-export" onclick="exportToCsv()">📥 CSV डाउनलोड करें</button>
-          <button class="btn btn-ghost" onclick="useDefaultAddresses()">डिफ़ॉल्ट सेट करें</button>
-          <button class="btn btn-ghost" onclick="useConnectedWallet()">कनेक्टेड वॉलेट लें</button>
-          <a id="polygonscanLink" href="https://polygonscan.com/address/0xDf572e4D93582a9b2EEA65BDb0C588FB5fD4EC4b#tokentxns" target="_blank" class="btn btn-secondary">
+          <a id="polygonscanLink" href="https://polygonscan.com/address/0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28#tokentxns" target="_blank" class="btn btn-secondary">
             Polygonscan →
           </a>
         </div>
-        <div class="inr-pill" id="inrRateBadge">USD/INR: ₹92.50</div>
+        <div class="meta-pills">
+          <div class="info-pill">From Block: #98719490</div>
+          <div class="inr-pill" id="inrRateBadge">USD/INR: ₹92.50</div>
+        </div>
       </div>
     </section>
 
@@ -541,10 +529,16 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const DEFAULT_CONTRACT = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
-    const DEFAULT_WALLET = "0xDf572e4D93582a9b2EEA65BDb0C588FB5fD4EC4b";
-    const PUBLIC_RPC_URL = "https://polygon-rpc.com/";
+    const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
+    const FALLBACK_WALLET = "0xDf572e4D93582a9b2EEA65BDb0C588FB5fD4EC4b";
+    const START_BLOCK = 98719490;
+    const RPC_URLS = [
+      "https://polygon-bor-rpc.publicnode.com",
+      "https://1rpc.io/matic",
+      "https://polygon-rpc.com/"
+    ];
     const INR_CACHE_KEY = "sig6_usdt_inr_cache";
+    const API_KEY_STORAGE = "sig6_polygonscan_api_key";
 
     const CONTRACT_ABI = [
       "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
@@ -564,6 +558,15 @@
       t.style.color = isError ? "var(--pink)" : "var(--green)";
       t.classList.add("show");
       setTimeout(() => t.classList.remove("show"), 3500);
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById("polygonscanApiKeyInput").value.trim();
+      localStorage.setItem(API_KEY_STORAGE, key);
+    }
+
+    function getApiKey() {
+      return document.getElementById("polygonscanApiKeyInput").value.trim() || localStorage.getItem(API_KEY_STORAGE) || "";
     }
 
     function fmtNum(val, dec = 4) {
@@ -589,6 +592,13 @@
         hour: "2-digit",
         minute: "2-digit"
       });
+    }
+
+    function getTargetWallet() {
+      if (userAddress && window.ethers && ethers.isAddress(userAddress)) {
+        return userAddress;
+      }
+      return FALLBACK_WALLET;
     }
 
     function getFilteredRecords() {
@@ -617,6 +627,7 @@
 
       const headers = [
         "Serial No",
+        "Block Number",
         "Date",
         "Type",
         "Buy/Sell Price (USDT)",
@@ -638,6 +649,7 @@
 
         const row = [
           idx + 1,
+          rec.blockNumber || START_BLOCK,
           formatDate(rec.time),
           rec.type === "sell" ? "SELL" : "BUY",
           priceUsdt.toFixed(6),
@@ -654,30 +666,15 @@
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
 
-      const walletShort = (document.getElementById("walletInput").value.trim() || "wallet").slice(0, 8);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `buysell-history-${activeTypeFilter}-${walletShort}.csv`;
+      link.download = `buysell-history-block-${START_BLOCK}-${activeTypeFilter}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
       toast("CSV फ़ाइल डाउनलोड हो गई ✓");
-    }
-
-    function useDefaultAddresses() {
-      document.getElementById("contractInput").value = DEFAULT_CONTRACT;
-      document.getElementById("walletInput").value = DEFAULT_WALLET;
-      loadHistoryData();
-    }
-
-    function useConnectedWallet() {
-      if (!userAddress) {
-        return toast("पहले वॉलेट कनेक्ट करें", true);
-      }
-      document.getElementById("walletInput").value = userAddress;
-      loadHistoryData();
     }
 
     function switchTab(tab) {
@@ -716,91 +713,192 @@
       renderTableAndSummary(currentRecords);
     }
 
-    function parseSavedLocalRecords(contractAddr, walletAddr) {
+    async function getWorkingReadProvider() {
+      for (const url of RPC_URLS) {
+        try {
+          const rp = new ethers.JsonRpcProvider(url);
+          await rp.getBlockNumber();
+          return rp;
+        } catch (e) {}
+      }
+      return provider || null;
+    }
+
+    async function fetchTokenPricePair(readProvider) {
+      let currentBuyPrice = 1;
+      let currentSellPrice = 1;
+      if (!readProvider || !window.ethers) return { currentBuyPrice, currentSellPrice };
+      try {
+        const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
+        const [buyP, sellP] = await tokenContract.buySellPrices();
+        currentBuyPrice = Number(ethers.formatUnits(buyP, 18)) || 1;
+        currentSellPrice = Number(ethers.formatUnits(sellP, 18)) || 1;
+      } catch (e) {
+        try {
+          const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
+          const spot = await tokenContract.spotPrice();
+          const sp = Number(ethers.formatUnits(spot, 18)) || 1;
+          currentBuyPrice = sp;
+          currentSellPrice = sp;
+        } catch (e2) {}
+      }
+      return { currentBuyPrice, currentSellPrice };
+    }
+
+    async function fetchPolygonscanApiRecords(walletAddr, prices) {
+      const apiKey = getApiKey();
+      if (!apiKey) return [];
+
+      try {
+        const url =
+          `https://api.etherscan.io/v2/api?chainid=137&module=account&action=tokentx` +
+          `&contractaddress=${CONTRACT_ADDRESS}` +
+          `&address=${walletAddr}` +
+          `&startblock=${START_BLOCK}` +
+          `&endblock=99999999` +
+          `&sort=desc` +
+          `&apikey=${encodeURIComponent(apiKey)}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!Array.isArray(data?.result)) return [];
+
+        const wLower = walletAddr.toLowerCase();
+        return data.result
+          .filter((tx) => Number(tx.blockNumber || 0) >= START_BLOCK)
+          .map((tx) => {
+            const decimals = Number(tx.tokenDecimal || 18);
+            const qty = Number(ethers.formatUnits(tx.value || "0", decimals));
+            const isSell = String(tx.from || "").toLowerCase() === wLower && String(tx.to || "").toLowerCase() !== wLower;
+            const type = isSell ? "sell" : "buy";
+            const priceUsdt = isSell ? prices.currentSellPrice : prices.currentBuyPrice;
+            const totalUsdt = qty * priceUsdt;
+            const ts = Number(tx.timeStamp || 0) * 1000 || Date.now();
+
+            return {
+              id: `${String(tx.hash || "").toLowerCase()}_${type}_${tx.logIndex || ""}`,
+              type,
+              priceUsdt,
+              qty,
+              totalUsdt,
+              blockNumber: Number(tx.blockNumber || START_BLOCK),
+              time: ts,
+              txHash: tx.hash || "",
+              source: "polygonscan-api"
+            };
+          })
+          .filter((r) => r.qty > 0);
+      } catch (err) {
+        console.warn("Polygonscan API fetch warning:", err);
+        return [];
+      }
+    }
+
+    function parseSavedLocalRecords(walletAddr, prices) {
       const key = `sig6_history_${walletAddr.toLowerCase()}`;
       const rawList = JSON.parse(localStorage.getItem(key) || "[]");
       if (!Array.isArray(rawList)) return [];
 
-      return rawList.map((item, idx) => {
-        const type = item.type === "sell" ? "sell" : "buy";
-        const amtText = String(item.amount || "");
-        const numericMatch = amtText.match(/[\d.]+/);
-        const rawNum = numericMatch ? Number(numericMatch[0]) : 0;
+      return rawList
+        .filter((item) => {
+          const blk = Number(item.blockNumber || START_BLOCK);
+          return blk >= START_BLOCK;
+        })
+        .map((item, idx) => {
+          const type = item.type === "sell" ? "sell" : "buy";
+          const amtText = String(item.amount || "");
+          const numericMatch = amtText.match(/[\d.]+/);
+          const rawNum = numericMatch ? Number(numericMatch[0]) : 0;
+          const priceUsdt = type === "sell" ? prices.currentSellPrice : prices.currentBuyPrice;
 
-        let qty = 0;
-        let totalUsdt = 0;
-        let priceUsdt = 1;
+          let qty = 0;
+          let totalUsdt = 0;
 
-        if (amtText.toUpperCase().includes("USDT")) {
-          totalUsdt = rawNum;
-          qty = priceUsdt > 0 ? totalUsdt / priceUsdt : 0;
-        } else {
-          qty = rawNum;
-          totalUsdt = qty * priceUsdt;
-        }
+          if (amtText.toUpperCase().includes("USDT")) {
+            totalUsdt = rawNum;
+            qty = priceUsdt > 0 ? totalUsdt / priceUsdt : 0;
+          } else {
+            qty = rawNum;
+            totalUsdt = qty * priceUsdt;
+          }
 
-        return {
-          id: item.txHash ? `${item.txHash.toLowerCase()}_${type}` : `local_${idx}_${item.time || idx}`,
-          type,
-          priceUsdt,
-          qty,
-          totalUsdt,
-          time: item.time || Date.now(),
-          txHash: item.txHash || "",
-          contract: contractAddr,
-          source: "local"
-        };
-      });
+          return {
+            id: item.txHash ? `${item.txHash.toLowerCase()}_${type}` : `local_${idx}_${item.time || idx}`,
+            type,
+            priceUsdt,
+            qty,
+            totalUsdt,
+            blockNumber: Number(item.blockNumber || START_BLOCK),
+            time: item.time || Date.now(),
+            txHash: item.txHash || "",
+            source: "local"
+          };
+        });
     }
 
-    async function fetchChainTransferRecords(contractAddr, walletAddr) {
-      if (!window.ethers) return [];
-      try {
-        const readProvider = provider || new ethers.JsonRpcProvider(PUBLIC_RPC_URL);
-        const tokenContract = new ethers.Contract(contractAddr, CONTRACT_ABI, readProvider);
-
-        let currentBuyPrice = 1;
-        let currentSellPrice = 1;
+    async function fetchLogsInChunks(tokenContract, filter, startBlock, endBlock, chunkSize = 4000) {
+      const allLogs = [];
+      if (endBlock < startBlock) return allLogs;
+      let currentEnd = endBlock;
+      while (currentEnd >= startBlock && allLogs.length < 200) {
+        const currentStart = Math.max(startBlock, currentEnd - chunkSize + 1);
         try {
-          const [buyP, sellP] = await tokenContract.buySellPrices();
-          currentBuyPrice = Number(ethers.formatUnits(buyP, 18)) || 1;
-          currentSellPrice = Number(ethers.formatUnits(sellP, 18)) || 1;
+          const part = await tokenContract.queryFilter(filter, currentStart, currentEnd);
+          if (Array.isArray(part) && part.length) {
+            allLogs.push(...part);
+          }
         } catch (e) {
+          const mid = Math.floor((currentStart + currentEnd) / 2);
           try {
-            const spot = await tokenContract.spotPrice();
-            const sp = Number(ethers.formatUnits(spot, 18)) || 1;
-            currentBuyPrice = sp;
-            currentSellPrice = sp;
+            const p1 = await tokenContract.queryFilter(filter, mid + 1, currentEnd);
+            const p2 = await tokenContract.queryFilter(filter, currentStart, mid);
+            allLogs.push(...(p1 || []), ...(p2 || []));
           } catch (e2) {}
         }
+        currentEnd = currentStart - 1;
+      }
+      return allLogs;
+    }
 
+    async function fetchChainTransferRecords(walletAddr, readProvider, prices) {
+      if (!window.ethers || !readProvider) return [];
+      try {
+        const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
         const latestBlock = await readProvider.getBlockNumber();
-        const fromBlock = Math.max(0, latestBlock - 45000);
+        const effectiveStartBlock = Math.max(START_BLOCK, latestBlock - 32000);
+
+        if (latestBlock < START_BLOCK) {
+          return [];
+        }
 
         const incomingFilter = tokenContract.filters.Transfer(null, walletAddr);
         const outgoingFilter = tokenContract.filters.Transfer(walletAddr, null);
 
         const [incomingLogs, outgoingLogs] = await Promise.all([
-          tokenContract.queryFilter(incomingFilter, fromBlock, latestBlock),
-          tokenContract.queryFilter(outgoingFilter, fromBlock, latestBlock)
+          fetchLogsInChunks(tokenContract, incomingFilter, effectiveStartBlock, latestBlock, 4000),
+          fetchLogsInChunks(tokenContract, outgoingFilter, effectiveStartBlock, latestBlock, 4000)
         ]);
 
         const blockTimestampCache = new Map();
         async function getBlockTime(blockNum) {
           if (blockTimestampCache.has(blockNum)) return blockTimestampCache.get(blockNum);
-          const blk = await readProvider.getBlock(blockNum);
-          const ts = blk ? Number(blk.timestamp) * 1000 : Date.now();
-          blockTimestampCache.set(blockNum, ts);
-          return ts;
+          try {
+            const blk = await readProvider.getBlock(blockNum);
+            const ts = blk ? Number(blk.timestamp) * 1000 : Date.now();
+            blockTimestampCache.set(blockNum, ts);
+            return ts;
+          } catch (e) {
+            return Date.now();
+          }
         }
 
         const records = [];
 
         for (const ev of incomingLogs) {
+          if (Number(ev.blockNumber) < START_BLOCK) continue;
           const qty = Number(ethers.formatUnits(ev.args?.value || 0n, 18));
           if (qty <= 0) continue;
-          const isMintBuy = ev.args?.from === ethers.ZeroAddress;
-          const priceUsdt = currentBuyPrice;
+          const priceUsdt = prices.currentBuyPrice;
           const totalUsdt = qty * priceUsdt;
           const ts = await getBlockTime(ev.blockNumber);
           records.push({
@@ -809,17 +907,18 @@
             priceUsdt,
             qty,
             totalUsdt,
+            blockNumber: Number(ev.blockNumber),
             time: ts,
             txHash: ev.transactionHash,
-            contract: contractAddr,
-            source: isMintBuy ? "chain-mint" : "chain-in"
+            source: "chain-in"
           });
         }
 
         for (const ev of outgoingLogs) {
+          if (Number(ev.blockNumber) < START_BLOCK) continue;
           const qty = Number(ethers.formatUnits(ev.args?.value || 0n, 18));
           if (qty <= 0) continue;
-          const priceUsdt = currentSellPrice;
+          const priceUsdt = prices.currentSellPrice;
           const totalUsdt = qty * priceUsdt;
           const ts = await getBlockTime(ev.blockNumber);
           records.push({
@@ -828,9 +927,9 @@
             priceUsdt,
             qty,
             totalUsdt,
+            blockNumber: Number(ev.blockNumber),
             time: ts,
             txHash: ev.transactionHash,
-            contract: contractAddr,
             source: "chain-out"
           });
         }
@@ -842,7 +941,7 @@
       }
     }
 
-    function mergeAndSortRecords(localList, chainList) {
+    function mergeAndSortRecords(apiList, localList, chainList) {
       const map = new Map();
       for (const r of localList) {
         map.set(r.id, r);
@@ -850,7 +949,12 @@
       for (const r of chainList) {
         map.set(r.id, r);
       }
-      return Array.from(map.values()).sort((a, b) => Number(b.time) - Number(a.time));
+      for (const r of apiList) {
+        map.set(r.id, r);
+      }
+      return Array.from(map.values())
+        .filter((r) => Number(r.blockNumber || START_BLOCK) >= START_BLOCK)
+        .sort((a, b) => Number(b.time) - Number(a.time));
     }
 
     function renderTableAndSummary(records) {
@@ -902,7 +1006,7 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="5" class="empty-state">
-              इस कॉन्ट्रैक्ट और वॉलेट के लिए कोई ${filterLabel} रिकॉर्ड नहीं मिला।
+              ब्लॉक #${START_BLOCK} के बाद कोई ${filterLabel} रिकॉर्ड नहीं मिला।
             </td>
           </tr>
         `;
@@ -921,7 +1025,7 @@
             <td><strong>#${index + 1}</strong></td>
             <td>
               <div>${formatDate(rec.time)}</div>
-              <div>${hashHtml}</div>
+              <div>${hashHtml} <span class="muted-small" style="display:inline;">• Block #${rec.blockNumber || START_BLOCK}</span></div>
             </td>
             <td>
               <div>${badgeHtml}<strong>${fmtNum(rec.priceUsdt, 6)} USDT</strong></div>
@@ -941,52 +1045,80 @@
     }
 
     async function loadHistoryData() {
-      const contractAddr = document.getElementById("contractInput").value.trim();
-      const walletAddr = document.getElementById("walletInput").value.trim();
-
-      if (!window.ethers || !ethers.isAddress(contractAddr)) {
-        return toast("कृपया सही कॉन्ट्रैक्ट एड्रेस डालें", true);
-      }
-      if (!ethers.isAddress(walletAddr)) {
-        return toast("कृपया सही वॉलेट एड्रेस डालें", true);
-      }
+      const walletAddr = getTargetWallet();
 
       document.getElementById("polygonscanLink").href =
-        `https://polygonscan.com/address/${walletAddr}#tokentxns`;
+        `https://polygonscan.com/address/${CONTRACT_ADDRESS}#tokentxns`;
 
       document.getElementById("historyTableBody").innerHTML = `
-        <tr><td colspan="5" class="empty-state">रिकॉर्ड लोड किए जा रहे हैं...</td></tr>
+        <tr><td colspan="5" class="empty-state">ब्लॉक #${START_BLOCK} से रिकॉर्ड लोड किए जा रहे हैं...</td></tr>
       `;
 
-      const localRecs = parseSavedLocalRecords(contractAddr, walletAddr);
-      const chainRecs = await fetchChainTransferRecords(contractAddr, walletAddr);
-      currentRecords = mergeAndSortRecords(localRecs, chainRecs);
+      const readProvider = await getWorkingReadProvider();
+      const prices = await fetchTokenPricePair(readProvider);
 
+      const [apiRecs, localRecs, chainRecs] = await Promise.all([
+        fetchPolygonscanApiRecords(walletAddr, prices),
+        Promise.resolve(parseSavedLocalRecords(walletAddr, prices)),
+        fetchChainTransferRecords(walletAddr, readProvider, prices)
+      ]);
+
+      currentRecords = mergeAndSortRecords(apiRecs, localRecs, chainRecs);
       renderTableAndSummary(currentRecords);
     }
 
-    async function connectWallet() {
+    async function connectWallet(requestPermission = false) {
       try {
-        if (!window.ethereum) return toast("MetaMask इंस्टॉल करें", true);
+        if (!window.ethereum || !window.ethers) {
+          document.getElementById("walletText").textContent =
+            FALLBACK_WALLET.slice(0, 6) + "..." + FALLBACK_WALLET.slice(-4);
+          return;
+        }
         provider = new ethers.BrowserProvider(window.ethereum);
-        await provider.send("eth_requestAccounts", []);
-        signer = await provider.getSigner();
-        userAddress = await signer.getAddress();
+        const existingAccounts = await window.ethereum.request({ method: "eth_accounts" });
 
+        if (existingAccounts && existingAccounts.length > 0) {
+          signer = await provider.getSigner();
+          userAddress = await signer.getAddress();
+        } else if (requestPermission) {
+          await provider.send("eth_requestAccounts", []);
+          signer = await provider.getSigner();
+          userAddress = await signer.getAddress();
+        } else {
+          userAddress = null;
+        }
+
+        const displayAddr = userAddress || FALLBACK_WALLET;
         document.getElementById("walletText").textContent =
-          userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
-        document.getElementById("walletDot").style.background = "var(--green)";
-        toast("वॉलेट कनेक्ट हो गया ✓");
+          displayAddr.slice(0, 6) + "..." + displayAddr.slice(-4);
+        document.getElementById("walletDot").style.background = userAddress ? "var(--green)" : "#64748b";
+        if (requestPermission && userAddress) {
+          toast("वॉलेट कनेक्ट हो गया ✓");
+        }
       } catch (err) {
-        toast("कनेक्ट फेल: " + (err.shortMessage || err.message || "Error"), true);
+        document.getElementById("walletText").textContent =
+          FALLBACK_WALLET.slice(0, 6) + "..." + FALLBACK_WALLET.slice(-4);
       }
     }
 
     window.addEventListener("load", async () => {
+      const savedKey = localStorage.getItem(API_KEY_STORAGE);
+      if (savedKey) {
+        document.getElementById("polygonscanApiKeyInput").value = savedKey;
+      }
       document.getElementById("inrRateBadge").textContent = `USD/INR: ₹${usdtInr.toFixed(2)}`;
+      await connectWallet(false);
       await loadHistoryData();
       fetchInrRate();
       setInterval(fetchInrRate, 5 * 60 * 1000);
+
+      if (window.ethereum) {
+        window.ethereum.on("accountsChanged", async () => {
+          await connectWallet(false);
+          await loadHistoryData();
+        });
+        window.ethereum.on("chainChanged", () => location.reload());
+      }
     });
   </script>
 </body>
