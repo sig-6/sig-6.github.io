@@ -25,7 +25,12 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      background-image:
+        linear-gradient(rgba(0,245,160,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,160,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
     }
+
     .header {
       display: flex;
       justify-content: space-between;
@@ -34,7 +39,8 @@
       flex-wrap: wrap;
       padding: 14px 24px;
       border-bottom: 1px solid var(--border);
-      background: #0a0b12;
+      background: rgba(10,11,18,0.92);
+      backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 100;
@@ -63,13 +69,17 @@
       padding: 8px 14px;
       font-size: 12.5px;
       font-weight: 600;
+      transition: all 0.2s;
     }
-    .nav-pill:hover { border-color: var(--cyan); color: var(--cyan); }
+    .nav-pill:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
     .wallet-chip {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: #1a1d2b;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
       border: 1px solid var(--green);
       border-radius: 999px;
       padding: 8px 16px;
@@ -77,25 +87,39 @@
       font-weight: 600;
       color: var(--green);
       cursor: pointer;
+      transition: all 0.2s;
     }
+    .wallet-chip:hover { box-shadow: 0 0 20px rgba(0,245,160,0.25); }
     .wallet-chip .dot {
       width: 8px;
       height: 8px;
       background: #64748b;
       border-radius: 50%;
     }
+
     .container {
       max-width: 960px;
       margin: 0 auto;
       padding: 24px 16px 56px;
     }
+
     .hero-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 24px;
+      position: relative;
+      overflow: hidden;
       margin-bottom: 20px;
     }
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan), var(--green));
+    }
+
     .hero-top {
       display: flex;
       justify-content: space-between;
@@ -108,12 +132,16 @@
       font-family: 'Orbitron', sans-serif;
       font-size: 22px;
       font-weight: 700;
+      letter-spacing: 1px;
       background: linear-gradient(90deg, var(--cyan), var(--green));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 4px;
     }
-    .hero-sub { font-size: 12.5px; color: var(--muted); }
+    .hero-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
     .inr-badge {
       background: rgba(0, 245, 160, 0.08);
       border: 1px solid rgba(0, 245, 160, 0.25);
@@ -123,6 +151,7 @@
       font-size: 12px;
       font-weight: 700;
     }
+
     .balance-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -134,13 +163,55 @@
       border-radius: 16px;
       padding: 18px;
     }
-    .balance-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
-    .balance-main { font-size: 24px; font-weight: 800; color: var(--green); }
-    .balance-inr { font-size: 15px; font-weight: 800; color: var(--cyan); margin-top: 6px; }
-    .balance-meta { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+    .balance-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .balance-main {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+    .balance-inr {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .balance-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
+
   <header class="header">
     <div class="brand">SIGMA SIX</div>
     <div class="header-right">
@@ -179,18 +250,34 @@
     </section>
   </main>
 
+  <div class="toast" id="toast"></div>
+
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
     const DISPLAY_SIGMA_BALANCE = 0.9948;
-    const RPC_URLS = ["https://polygon-bor-rpc.publicnode.com", "https://1rpc.io/matic"];
+    const RPC_URLS = [
+      "https://polygon-bor-rpc.publicnode.com",
+      "https://1rpc.io/matic",
+      "https://polygon-rpc.com/"
+    ];
     const INDEX_INR_CACHE_KEY = "sig6_index_usdt_inr_cache";
     const PRICE_ABI = [
       "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
       "function spotPrice() view returns (uint256)"
     ];
 
+    let userAddress = null;
     let usdtInr = Number(localStorage.getItem(INDEX_INR_CACHE_KEY)) || 92.5;
     let tokenPriceUsdt = 1;
+
+    function toast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.borderColor = isError ? "var(--pink)" : "var(--green)";
+      t.style.color = isError ? "var(--pink)" : "var(--green)";
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
+    }
 
     function fmtNum(val, dec = 4) {
       const n = Number(val);
@@ -203,64 +290,128 @@
     }
 
     function renderBalanceCard() {
-      const totalUsdt = DISPLAY_SIGMA_BALANCE * tokenPriceUsdt;
-      const totalInr = totalUsdt * usdtInr;
-      document.getElementById("sigmaBalanceMain").textContent = `${fmtNum(DISPLAY_SIGMA_BALANCE, 4)} SIG6`;
+      const safeBal = DISPLAY_SIGMA_BALANCE;
+      const safeRate = Number.isFinite(Number(tokenPriceUsdt)) && Number(tokenPriceUsdt) > 0
+        ? Number(tokenPriceUsdt)
+        : 1;
+      const safeInr = Number.isFinite(Number(usdtInr)) && Number(usdtInr) > 0
+        ? Number(usdtInr)
+        : 92.5;
+
+      const totalUsdt = safeBal * safeRate;
+      const totalInr = totalUsdt * safeInr;
+
+      document.getElementById("sigmaBalanceMain").textContent = `${fmtNum(safeBal, 4)} SIG6`;
       document.getElementById("sigmaBalanceInr").textContent = `≈ ${fmtInr(totalInr)}`;
-      document.getElementById("sigmaPriceMeta").textContent = `Token Rate: ${fmtNum(tokenPriceUsdt, 4)} USDT (${fmtInr(tokenPriceUsdt * usdtInr)})`;
-      document.getElementById("inrRateBadge").textContent = `INR: ₹${usdtInr.toFixed(2)}`;
+      document.getElementById("sigmaPriceMeta").textContent =
+        `Token Rate: ${fmtNum(safeRate, 4)} USDT (${fmtInr(safeRate * safeInr)})`;
+      document.getElementById("inrRateBadge").textContent = `INR: ₹${safeInr.toFixed(2)}`;
     }
 
     function getInjectedProvider() {
-      if (window.trustwallet && window.trustwallet.ethereum) return window.trustwallet.ethereum;
+      if (window.trustwallet && window.trustwallet.ethereum) {
+        return window.trustwallet.ethereum;
+      }
       if (window.ethereum && Array.isArray(window.ethereum.providers)) {
-        return window.ethereum.providers.find((p) => p.isTrust || p.isTrustWallet) || window.ethereum;
+        const tw = window.ethereum.providers.find((p) => p.isTrust || p.isTrustWallet);
+        return tw || window.ethereum;
       }
       return window.ethereum || null;
     }
 
-    async function connectWallet(requestPermission = false) {
-      const eth = getInjectedProvider();
-      if (!eth) return;
-      try {
-        let accounts = await eth.request({ method: "eth_accounts" });
-        if ((!accounts || !accounts.length) && requestPermission) {
-          accounts = await eth.request({ method: "eth_requestAccounts" });
-        }
-        if (accounts && accounts.length > 0) {
-          const addr = accounts[0];
-          const shortAddr = `${addr.slice(0, 6)}...${addr.slice(-4)}`;
-          document.getElementById("walletText").textContent = shortAddr;
-          document.getElementById("walletDot").style.background = "var(--green)";
-          document.getElementById("connectedWalletDisplay").textContent = shortAddr;
-          document.getElementById("walletStatusText").textContent = `कनेक्टेड वॉलेट: ${shortAddr}`;
-        }
-      } catch (e) {}
+    function updateWalletUi(addr, showToast = false) {
+      if (addr) {
+        userAddress = addr;
+        const shortAddr = `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+        document.getElementById("walletText").textContent = shortAddr;
+        document.getElementById("walletDot").style.background = "var(--green)";
+        document.getElementById("connectedWalletDisplay").textContent = shortAddr;
+        document.getElementById("walletStatusText").textContent = `कनेक्टेड वॉलेट: ${shortAddr}`;
+        if (showToast) toast("वॉलेट कनेक्ट हो गया ✓");
+      } else {
+        userAddress = null;
+        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+        document.getElementById("walletDot").style.background = "#64748b";
+        document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
+        document.getElementById("walletStatusText").textContent = "SIGMA बैलेंस: 0.9948 SIG6 और उसकी INR वैल्यू";
+      }
     }
 
-    async function loadLiveRatesBackground() {
+    async function connectWallet(requestPermission = false) {
+      const injected = getInjectedProvider();
+      if (!injected) {
+        updateWalletUi(null, false);
+        return;
+      }
       try {
-        const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
-        const data = await res.json();
-        const r = Number(data?.tether?.inr);
-        if (r > 50 && r < 200) {
-          usdtInr = r;
-          localStorage.setItem(INDEX_INR_CACHE_KEY, String(r));
-          renderBalanceCard();
+        let accounts = await injected.request({ method: "eth_accounts" });
+        if ((!accounts || accounts.length === 0) && !requestPermission && (injected.isTrust || injected.isTrustWallet)) {
+          try {
+            accounts = await injected.request({ method: "eth_requestAccounts" });
+          } catch (e) {}
         }
-      } catch (e) {}
+        if ((!accounts || accounts.length === 0) && requestPermission) {
+          accounts = await injected.request({ method: "eth_requestAccounts" });
+        }
+        if (accounts && accounts.length > 0) {
+          updateWalletUi(accounts[0], requestPermission);
+        } else {
+          updateWalletUi(null, false);
+        }
+      } catch (err) {
+        updateWalletUi(null, false);
+      }
+    }
 
+    async function fetchInrRateBackground() {
+      const sources = [
+        async () => {
+          const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
+          const data = await res.json();
+          return Number(data?.tether?.inr);
+        },
+        async () => {
+          const res = await fetch("https://open.er-api.com/v6/latest/USD");
+          const data = await res.json();
+          return Number(data?.rates?.INR);
+        }
+      ];
+
+      for (const fn of sources) {
+        try {
+          const r = await fn();
+          if (r && !Number.isNaN(r) && r > 50 && r < 200) {
+            usdtInr = r;
+            localStorage.setItem(INDEX_INR_CACHE_KEY, String(r));
+            renderBalanceCard();
+            break;
+          }
+        } catch (e) {}
+      }
+    }
+
+    async function loadTokenPriceBackground() {
       if (!window.ethers) return;
       for (const url of RPC_URLS) {
         try {
           const rp = new ethers.JsonRpcProvider(url);
-          const c = new ethers.Contract(CONTRACT_ADDRESS, PRICE_ABI, rp);
-          const [, sellP] = await c.buySellPrices();
-          const s = Number(ethers.formatUnits(sellP, 18));
-          if (s > 0) {
-            tokenPriceUsdt = s;
-            renderBalanceCard();
-            break;
+          const contract = new ethers.Contract(CONTRACT_ADDRESS, PRICE_ABI, rp);
+          try {
+            const [, sellP] = await contract.buySellPrices();
+            const s = Number(ethers.formatUnits(sellP, 18));
+            if (s > 0) {
+              tokenPriceUsdt = s;
+              renderBalanceCard();
+              return;
+            }
+          } catch (e) {
+            const spot = await contract.spotPrice();
+            const sp = Number(ethers.formatUnits(spot, 18));
+            if (sp > 0) {
+              tokenPriceUsdt = sp;
+              renderBalanceCard();
+              return;
+            }
           }
         } catch (e) {}
       }
@@ -269,7 +420,28 @@
     window.addEventListener("DOMContentLoaded", () => {
       renderBalanceCard();
       connectWallet(false);
-      setTimeout(loadLiveRatesBackground, 100);
+      setTimeout(() => {
+        fetchInrRateBackground();
+        loadTokenPriceBackground();
+      }, 150);
+      setInterval(fetchInrRateBackground, 5 * 60 * 1000);
+
+      const injected = getInjectedProvider();
+      if (injected && injected.on) {
+        injected.on("accountsChanged", (accs) => {
+          updateWalletUi(accs && accs[0] ? accs[0] : null, false);
+        });
+        injected.on("chainChanged", () => location.reload());
+      }
+
+      window.addEventListener("focus", () => {
+        if (!userAddress) connectWallet(false);
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && !userAddress) {
+          connectWallet(false);
+        }
+      });
     });
   </script>
 </body>
