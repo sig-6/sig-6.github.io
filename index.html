@@ -186,7 +186,13 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
     }
     .rate-label {
       font-size: 11px;
@@ -194,17 +200,22 @@
       color: var(--muted);
       display: flex;
       align-items: center;
+      justify-content: center;
+      text-align: center;
       gap: 5px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      width: 100%;
     }
     .rate-value {
       font-size: 18px;
       font-weight: 700;
       color: var(--cyan);
       font-variant-numeric: tabular-nums;
+      text-align: center;
+      width: 100%;
+      overflow-wrap: anywhere;
     }
-    .rate-source { font-size: 10px; color: var(--green-dim); margin-top: 3px; text-align: center; letter-spacing: .2px; }
-    .rate-inr { font-size: 11px; color: var(--muted); margin-top: 5px; text-align: center; }
+    .rate-inr { font-size: 11px; color: var(--muted); margin-top: 6px; text-align: center; width: 100%; }
     .sigma-balance-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; }
     .sigma-balance-strip .rate-inr { grid-column: auto; width: auto; text-align: center; margin-top: 0; white-space: nowrap; }
     @media (max-width: 380px) { .sigma-balance-strip { column-gap: 7px; } .sigma-balance-strip .label { font-size: 12px; } .sigma-balance-strip .rate-inr { font-size: 10px; } .sigma-balance-strip .val { font-size: 12px; } }
@@ -476,13 +487,11 @@
         <div class="rate-box">
           <div class="rate-label"><span style="color:var(--green)">↑</span> खरीद दर</div>
           <div class="rate-value" id="buyRate">— USDT</div>
-          <div class="rate-source">Direct Contract</div>
           <div class="rate-inr" id="buyRateInr">≈ ₹—</div>
         </div>
         <div class="rate-box">
           <div class="rate-label"><span style="color:var(--pink)">↓</span> बिक्री दर</div>
           <div class="rate-value" id="sellRate">— USDT</div>
-          <div class="rate-source">Direct Contract</div>
           <div class="rate-inr" id="sellRateInr">≈ ₹—</div>
         </div>
       </div>
@@ -539,42 +548,6 @@
       </div>
     </div>
 
-    <div class="menu-section">
-      <div class="menu-title">☰ मेनू</div>
-      <div class="menu-grid">
-        <a href="team.html" class="menu-item" id="menu-team" onclick="goToPage(event, 'team.html')">
-          <div class="icon">👥</div>
-          <h3>टीम</h3>
-          <p>रेफरल नेटवर्क</p>
-        </a>
-        <a href="income.html" class="menu-item" id="menu-income" onclick="goToPage(event, 'income.html')">
-          <div class="icon">📈</div>
-          <h3>आय</h3>
-          <p>रिवॉर्ड्स रिपोर्ट</p>
-        </a>
-        <a href="staking.html" class="menu-item" id="menu-staking" onclick="goToPage(event, 'staking.html')">
-          <div class="icon">🔒</div>
-          <h3>स्टेकिंग</h3>
-          <p>नया • टॉप-अप • क्लेम</p>
-        </a>
-        <a href="buysell-history.html" class="menu-item" id="menu-history" onclick="goToPage(event, 'buysell-history.html')">
-          <div class="icon">🔄</div>
-          <h3>खरीद/बिक्री इतिहास</h3>
-          <p>खरीद/बिक्री</p>
-        </a>
-        <a href="price-history.html" class="menu-item" id="menu-price" onclick="goToPage(event, 'price-history.html')">
-          <div class="icon">📊</div>
-          <h3>प्राइस</h3>
-          <p>रेट और वॉल्ट</p>
-        </a>
-        <a href="utility.html" class="menu-item" id="menu-utility" onclick="goToPage(event, 'utility.html')">
-          <div class="icon">⚙️</div>
-          <h3>यूटिलिटी</h3>
-          <p>टूल्स</p>
-        </a>
-      </div>
-    </div>
-
   </div>
 
   <div class="toast" id="toast"></div>
@@ -582,8 +555,8 @@
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
     const USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
-    // Buy/Sell prices are always read from the SIGMA smart contract.
-    // Connected wallet provider is preferred; public Polygon RPC is used only when no usable wallet reader exists.
+    // Public price reads must not depend on the connected wallet provider.
+    // Trust Wallet may expose a wallet RPC/network that differs from the public Polygon reader.
     const PUBLIC_RPC_URLS = [
       "https://polygon-rpc.com/",
       "https://polygon-bor-rpc.publicnode.com",
@@ -639,7 +612,6 @@
     }
 
     let provider, signer, contract, usdtContract, userAddress;
-    let walletReadContract = null;
     let mode = "buy";
     let USDT_INR = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
     let lastBuyRate = null;
@@ -688,38 +660,17 @@
     }
 
     async function loadPublicPrices() {
-      if (!window.ethers) return;
+      if (!window.ethers || !publicPriceContracts.length) return;
       let lastError = null;
 
-      // 1) Wallet connected: read buySellPrices() directly from the SIGMA contract
-      // through the connected Trust Wallet / MetaMask provider (read-only call).
-      if (walletReadContract && provider) {
-        try {
-          const network = await provider.getNetwork();
-          if (Number(network.chainId) === 137) {
-            const [buyP, sellP] = await walletReadContract.buySellPrices();
-            const buy = Number(ethers.formatUnits(buyP, 18));
-            const sell = Number(ethers.formatUnits(sellP, 18));
-            if (!Number.isFinite(buy) || !Number.isFinite(sell) || buy <= 0 || sell <= 0) {
-              throw new Error("Contract returned an invalid price value");
-            }
-            renderRateDisplay(buy, sell);
-            return;
-          }
-          lastError = new Error("Wallet is not connected to Polygon Mainnet");
-        } catch (err) {
-          lastError = err;
-        }
-      }
-
-      // 2) No connected wallet / wallet read unavailable: use a public Polygon RPC
-      // only as the transport to read the SAME SIGMA smart contract.
+      // Always read price from Polygon public RPC. Do not use `contract` here:
+      // that instance is connected to Trust Wallet/MetaMask and may be on another chain.
       for (const priceContract of publicPriceContracts) {
         try {
           const [buyP, sellP] = await priceContract.buySellPrices();
           const buy = Number(ethers.formatUnits(buyP, 18));
           const sell = Number(ethers.formatUnits(sellP, 18));
-          if (!Number.isFinite(buy) || !Number.isFinite(sell) || buy <= 0 || sell <= 0) {
+          if (!Number.isFinite(buy) || !Number.isFinite(sell)) {
             throw new Error("Contract returned an invalid price value");
           }
           renderRateDisplay(buy, sell);
@@ -728,7 +679,7 @@
           lastError = err;
         }
       }
-      console.warn("SIGMA contract price read failed:", lastError);
+      console.warn("Public Polygon price fetch failed on all RPC endpoints:", lastError);
     }
 
     async function fetchInrRate() {
@@ -990,9 +941,6 @@
           }
         }
         contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-        // Read-only contract instance using the connected wallet's Polygon provider.
-        // Transactions continue to use `contract` with the signer above.
-        walletReadContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
         usdtContract = new ethers.Contract(USDT_ADDRESS, USDT_ABI, signer);
         document.getElementById("walletText").textContent = shortAddr(userAddress);
         const addressBox = document.getElementById("walletAddressBox");
