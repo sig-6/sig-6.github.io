@@ -348,6 +348,8 @@
       .menu-grid { grid-template-columns: 1fr 1fr 1fr; }
     }
     .menu-item {
+      text-decoration: none;
+      color: inherit;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -377,35 +379,6 @@
     }
     .menu-item h3 { font-size: 13px; font-weight: 600; }
     .menu-item p { font-size: 11px; color: var(--muted); }
-
-    .content-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px;
-      display: none;
-    }
-    .content-card.active { display: block; }
-    .content-card h2 {
-      font-size: 17px;
-      margin-bottom: 16px;
-      color: var(--purple);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .info-card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .info-card .lbl { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-    .info-card .val { font-size: 15px; font-weight: 600; color: var(--cyan); word-break: break-all; }
 
     .toast {
       position: fixed;
@@ -437,141 +410,6 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .form-group { margin-bottom: 12px; }
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 5px;
-      font-weight: 500;
-    }
-    .form-group input, .form-group select {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-    .form-group input:focus, .form-group select:focus { border-color: var(--purple); }
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(135deg, var(--purple), #7c3aed);
-      color: white;
-      border: none;
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: filter 0.2s;
-    }
-    .btn-primary:hover { filter: brightness(1.1); }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-green {
-      background: linear-gradient(135deg, #00c47a, #00f5a0);
-      color: #031a12;
-    }
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    .tab {
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--muted);
-      background: transparent;
-      border: 1px solid transparent;
-    }
-    .tab.active {
-      background: rgba(168,85,247,0.15);
-      color: var(--purple);
-      border-color: rgba(168,85,247,0.3);
-    }
-    .stake-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-    .stake-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .stake-card.done { opacity: 0.65; }
-    .stake-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .stake-id { font-size: 13px; font-weight: 700; color: var(--purple); }
-    .stake-plan {
-      font-size: 10px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .stake-plan.daily { background: rgba(0,245,160,0.15); color: var(--green); }
-    .stake-plan.monthly { background: rgba(168,85,247,0.15); color: var(--purple); }
-    .stake-plan.done-badge { background: rgba(148,163,184,0.2); color: var(--muted); }
-    .stake-stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .stake-stat .lbl { font-size: 10px; color: var(--muted); }
-    .stake-stat .val { font-size: 12px; font-weight: 600; color: var(--cyan); }
-    .progress-bar {
-      height: 5px;
-      background: #1e293b;
-      border-radius: 3px;
-      overflow: hidden;
-      margin: 6px 0 4px;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--green), var(--cyan));
-      border-radius: 3px;
-    }
-    .stake-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-    .stake-actions button {
-      flex: 1;
-      min-width: 80px;
-      padding: 7px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .stake-actions button:hover { border-color: var(--purple); color: var(--purple); }
-    .stake-actions .claim-btn { border-color: var(--green); color: var(--green); }
-    .history-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
     @media (max-width: 600px) {
       .header { padding: 12px 14px; }
       .wallet-chip { font-size: 12px; padding: 7px 12px; }
@@ -585,11 +423,6 @@
       .menu-item .icon { width: 34px; height: 34px; font-size: 17px; }
       .menu-item h3 { font-size: 12px; }
       .menu-item p { font-size: 10px; }
-      .content-card { padding: 16px 12px; border-radius: 16px; }
-      .info-grid { gap: 8px; }
-      .info-card { padding: 10px; }
-      .info-card .val { font-size: 13px; }
-      .stake-stats { grid-template-columns: 1fr 1fr; }
       .market-ticker { font-size: 12px; height: 36px; }
       .ticker-item { padding: 0 14px; }
       .header { top: 36px; }
@@ -663,7 +496,7 @@
         <span class="val" id="polBal" style="color:var(--purple);">0.00 POL</span>
       </div>
       <button class="btn btn-buy" style="width:100%; margin-top:14px;" id="actionBtn" onclick="executeTrade()">खरीदें</button>
-      
+
       <div class="sponsor-row">
         स्पॉन्सर (वैकल्पिक)
         <input type="text" id="sponsorInput" placeholder="0x..." />
@@ -673,9 +506,9 @@
       <div id="referralBox" style="display:none; margin-top:16px; background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.25); border-radius:12px; padding:14px;">
         <div style="font-size:12px; color:var(--muted); margin-bottom:8px; font-weight:600;">आपका रेफरल लिंक</div>
         <div style="display:flex; gap:8px; align-items:center;">
-          <input type="text" id="referralLink" readonly 
+          <input type="text" id="referralLink" readonly
                  style="flex:1; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; color:var(--text); font-size:13px; outline:none;" />
-          <button onclick="copyReferral()" 
+          <button onclick="copyReferral()"
                   style="background:var(--purple); color:white; border:none; border-radius:8px; padding:10px 16px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;">
             कॉपी
           </button>
@@ -686,157 +519,37 @@
     <div class="menu-section">
       <div class="menu-title">☰ मेनू</div>
       <div class="menu-grid">
-        <div class="menu-item" id="menu-team" onclick="openSection('team')">
+        <a href="team.html" class="menu-item" id="menu-team" onclick="goToPage(event, 'team.html')">
           <div class="icon">👥</div>
           <h3>टीम</h3>
           <p>रेफरल नेटवर्क</p>
-        </div>
-        <div class="menu-item" id="menu-income" onclick="openSection('income')">
+        </a>
+        <a href="income.html" class="menu-item" id="menu-income" onclick="goToPage(event, 'income.html')">
           <div class="icon">📈</div>
           <h3>आय</h3>
           <p>रिवॉर्ड्स रिपोर्ट</p>
-        </div>
-        <div class="menu-item" id="menu-staking" onclick="openSection('staking')">
+        </a>
+        <a href="staking.html" class="menu-item" id="menu-staking" onclick="goToPage(event, 'staking.html')">
           <div class="icon">🔒</div>
           <h3>स्टेकिंग</h3>
           <p>नया • टॉप-अप • क्लेम</p>
-        </div>
-        <div class="menu-item" id="menu-history" onclick="openSection('history')">
+        </a>
+        <a href="buysell-history.html" class="menu-item" id="menu-history" onclick="goToPage(event, 'buysell-history.html')">
           <div class="icon">🔄</div>
-          <h3>इतिहास</h3>
+          <h3>खरीद/बिक्री इतिहास</h3>
           <p>खरीद/बिक्री</p>
-        </div>
-        <div class="menu-item" id="menu-price" onclick="openSection('price')">
+        </a>
+        <a href="price-history.html" class="menu-item" id="menu-price" onclick="goToPage(event, 'price-history.html')">
           <div class="icon">📊</div>
           <h3>प्राइस</h3>
           <p>रेट और वॉल्ट</p>
-        </div>
-        <div class="menu-item" id="menu-utility" onclick="openSection('utility')">
+        </a>
+        <a href="utility.html" class="menu-item" id="menu-utility" onclick="goToPage(event, 'utility.html')">
           <div class="icon">⚙️</div>
           <h3>यूटिलिटी</h3>
           <p>टूल्स</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="content-card" id="sec-team">
-      <h2>👥 टीम • रेफरल नेटवर्क</h2>
-      <div class="info-grid">
-        <div class="info-card"><div class="lbl">यूजर आईडी</div><div class="val" id="userId">—</div></div>
-        <div class="info-card"><div class="lbl">स्पॉन्सर</div><div class="val" id="sponsorAddr">—</div></div>
-        <div class="info-card"><div class="lbl">लेफ्ट वॉल्यूम</div><div class="val" id="leftVol">0 USDT</div></div>
-        <div class="info-card"><div class="lbl">राइट वॉल्यूम</div><div class="val" id="rightVol">0 USDT</div></div>
-        <div class="info-card"><div class="lbl">स्टेक वैल्यू</div><div class="val" id="coreStakeVal">0 USDT</div></div>
-        <div class="info-card"><div class="lbl">स्टेक किए SIG6</div><div class="val" id="coreStaked">0</div></div>
-      </div>
-    </div>
-
-    <div class="content-card" id="sec-income">
-      <h2>📈 आय • रिवॉर्ड्स रिपोर्ट</h2>
-      <div class="info-grid">
-        <div class="info-card"><div class="lbl">रेफरल कमाई</div><div class="val" id="refEarned">0 SIG6</div></div>
-        <div class="info-card"><div class="lbl">रेफरल पेंडिंग</div><div class="val" id="refPending">0 SIG6</div></div>
-        <div class="info-card"><div class="lbl">बाइनरी कमाई</div><div class="val" id="binEarned">0 USDT</div></div>
-        <div class="info-card"><div class="lbl">बाइनरी पेंडिंग</div><div class="val" id="binPending">0 SIG6</div></div>
-        <div class="info-card"><div class="lbl">बाइनरी लैप्स्ड</div><div class="val" id="binLapsed">0 SIG6</div></div>
-        <div class="info-card"><div class="lbl">स्पॉन्सर फीस</div><div class="val" id="sponsorFee">0 SIG6</div></div>
-        <div class="info-card"><div class="lbl">क्रिएटर फीस</div><div class="val" id="creatorFee">0 SIG6</div></div>
-      </div>
-      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn-primary" style="flex:1;" onclick="claimPool(1)">रेफरल क्लेम</button>
-        <button class="btn-primary btn-green" style="flex:1;" onclick="claimPool(0)">बाइनरी क्लेम</button>
-      </div>
-    </div>
-
-    <div class="content-card" id="sec-staking">
-      <h2>🔒 स्टेकिंग</h2>
-      <div class="tabs">
-        <div class="tab active" id="tabNewStake" onclick="switchStakeTab('new')">नया स्टेक</div>
-        <div class="tab" id="tabMyStakes" onclick="switchStakeTab('list')">मेरे स्टेक्स</div>
-        <div class="tab" id="tabTopUp" onclick="switchStakeTab('topup')">टॉप-अप</div>
-      </div>
-      <div id="stakeNew">
-        <div class="info-grid" style="margin-bottom:14px;">
-          <div class="info-card"><div class="lbl">डेली प्लान</div><div class="val" style="font-size:12px;">0.5%/दिन • 2× कैप</div></div>
-          <div class="info-card"><div class="lbl">मंथली प्लान</div><div class="val" style="font-size:12px;">0.5%/दिन • 2.5× कैप</div></div>
-        </div>
-        <div class="form-group">
-          <label>स्टेक राशि (SIG6)</label>
-          <input type="number" id="stakeAmt" placeholder="0.00" step="any" min="0" />
-        </div>
-        <div class="form-group">
-          <label>प्लान</label>
-          <select id="stakePlan">
-            <option value="0">डेली प्लान (2× कैप)</option>
-            <option value="1">मंथली प्लान (2.5× कैप)</option>
-          </select>
-        </div>
-        <button class="btn-primary btn-green" id="stakeBtn" onclick="doStake()">स्टेक करें</button>
-        <div class="info-grid" style="margin-top:16px;">
-          <div class="info-card"><div class="lbl">कुल स्टेक SIG6</div><div class="val" id="stakedSigma">0</div></div>
-          <div class="info-card"><div class="lbl">स्टेक वैल्यू</div><div class="val" id="stakeValUsdt">0 USDT</div></div>
-          <div class="info-card"><div class="lbl">कुल कैप</div><div class="val" id="totalCap">0 USDT</div></div>
-          <div class="info-card"><div class="lbl">अर्जित / शेष</div><div class="val" id="accruedRem">0 / 0</div></div>
-          <div class="info-card"><div class="lbl">वॉल्ट उपलब्ध</div><div class="val" id="vaultAvail">0 SIG6</div></div>
-          <div class="info-card"><div class="lbl">स्टेक काउंट</div><div class="val" id="stakeCount">0</div></div>
-        </div>
-      </div>
-      <div id="stakeList" style="display:none;">
-        <div class="stake-list" id="myStakesContainer">
-          <div class="empty-state">वॉलेट कनेक्ट करें...</div>
-        </div>
-      </div>
-      <div id="stakeTopUp" style="display:none;">
-        <div class="form-group">
-          <label>स्टेक ID</label>
-          <input type="number" id="topUpStakeId" placeholder="Stake ID" min="1" />
-        </div>
-        <div class="form-group">
-          <label>टॉप-अप राशि (SIG6)</label>
-          <input type="number" id="topUpAmt" placeholder="0.00" step="any" min="0" />
-        </div>
-        <button class="btn-primary" id="topUpBtn" onclick="doTopUp()">टॉप-अप करें</button>
-      </div>
-    </div>
-
-    <div class="content-card" id="sec-history">
-      <h2>🔄 खरीद/बिक्री इतिहास</h2>
-      <div style="margin-bottom: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
-        <button class="btn-primary" style="width: auto; padding: 9px 16px; font-size: 13px;" onclick="loadHistory()">Refresh</button>
-        <a id="polygonscanLink" href="#" target="_blank" 
-           style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; 
-                  background: var(--card); border: 1px solid var(--border); border-radius: 10px; 
-                  color: var(--cyan); text-decoration: none; font-size: 13px; font-weight: 600;">
-          Polygonscan पर देखें →
         </a>
       </div>
-      <div id="historyList">
-        <div class="empty-state">वॉलेट कनेक्ट करें या कोई transaction करें</div>
-      </div>
-    </div>
-
-    <div class="content-card" id="sec-price">
-      <h2>📊 प्राइस और वॉल्ट</h2>
-      <div class="info-grid">
-        <div class="info-card"><div class="lbl">स्पॉट प्राइस</div><div class="val" id="spotPrice">—</div></div>
-        <div class="info-card"><div class="lbl">टोटल सप्लाई</div><div class="val" id="totalSupply">—</div></div>
-        <div class="info-card"><div class="lbl">कर्व S</div><div class="val" id="curveS">—</div></div>
-        <div class="info-card"><div class="lbl">वॉल्ट डिपॉजिट्स</div><div class="val" id="vaultDep">—</div></div>
-        <div class="info-card"><div class="lbl">वॉल्ट उपलब्ध</div><div class="val" id="vaultAvail2">—</div></div>
-        <div class="info-card"><div class="lbl">वॉल्ट मिंटेड</div><div class="val" id="vaultMinted">—</div></div>
-      </div>
-    </div>
-
-    <div class="content-card" id="sec-utility">
-      <h2>⚙️ यूटिलिटी</h2>
-      <div class="form-group">
-        <label>Accrue Stake (Stake ID)</label>
-        <div style="display:flex;gap:8px;">
-          <input type="number" id="accrueId" placeholder="Stake ID" style="flex:1;" />
-          <button class="btn-primary" style="width:auto;padding:11px 16px;" onclick="doAccrue()">Accrue</button>
-        </div>
-      </div>
-      <p style="font-size:12px;color:var(--muted);">Accrue से स्टेक की दैनिक कमाई अपडेट होती है।</p>
     </div>
 
   </div>
@@ -881,6 +594,11 @@
     let provider, signer, contract, usdtContract, userAddress;
     let mode = "buy";
     let USDT_INR = 90;
+
+    function goToPage(event, url) {
+      if (event) event.preventDefault();
+      window.location.href = url;
+    }
 
     async function fetchInrRate() {
       try {
@@ -1011,42 +729,6 @@
       localStorage.setItem(key, JSON.stringify(list));
     }
 
-    function loadHistory() {
-      const container = document.getElementById("historyList");
-      if (!userAddress) {
-        container.innerHTML = `<div class="empty-state">पहले वॉलेट कनेक्ट करें</div>`;
-        return;
-      }
-      const link = document.getElementById("polygonscanLink");
-      if (link) link.href = `https://polygonscan.com/address/${userAddress}#tokentxns`;
-
-      const key = `sig6_history_${userAddress.toLowerCase()}`;
-      const list = JSON.parse(localStorage.getItem(key) || "[]");
-
-      if (list.length === 0) {
-        container.innerHTML = `<div class="empty-state">अभी कोई transaction नहीं है<br><small style="color:var(--muted)">Buy/Sell करने के बाद यहाँ दिखेगा</small></div>`;
-        return;
-      }
-
-      let html = `<div style="display:flex; flex-direction:column; gap:10px;">`;
-      list.forEach(item => {
-        const isBuy = item.type === "buy";
-        const date = new Date(item.time).toLocaleString("hi-IN");
-        const shortHash = item.txHash ? item.txHash.slice(0, 10) + "..." + item.txHash.slice(-6) : "—";
-        html += `
-          <div class="history-item">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="font-weight:700; color:${isBuy ? 'var(--green)' : 'var(--pink)'};">${isBuy ? '🛒 खरीद' : '💰 बिक्री'}</span>
-              <span style="font-size:12px; color:var(--muted);">${date}</span>
-            </div>
-            <div style="font-size:14px; font-weight:600; margin-bottom:4px;">${item.amount}</div>
-            <a href="https://polygonscan.com/tx/${item.txHash}" target="_blank" style="font-size:12px; color:var(--cyan); text-decoration:none;">${shortHash} ↗</a>
-          </div>`;
-      });
-      html += `</div>`;
-      container.innerHTML = html;
-    }
-
     function toast(msg, isError = false) {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -1103,11 +785,10 @@
         document.getElementById("walletDot").style.background = "var(--green)";
         document.getElementById("walletDot").style.boxShadow = "0 0 8px var(--green)";
         toast("वॉलेट कनेक्ट हो गया ✓");
-        
+
         showReferralLink();
         checkReferralFromURL();
         await refreshAll();
-        loadHistory();
         setInterval(refreshAll, 20000);
         window.ethereum.on("accountsChanged", () => location.reload());
         window.ethereum.on("chainChanged", () => location.reload());
@@ -1141,113 +822,8 @@
         document.getElementById("usdtBal").textContent = fmt(ethers.formatUnits(usdtBal, 6), 2) + " USDT";
         const polBal = await provider.getBalance(userAddress);
         document.getElementById("polBal").textContent = fmt(ethers.formatEther(polBal), 4) + " POL";
-
-        const core = await contract.getUserCore(userAddress);
-        document.getElementById("userId").textContent = core.userId.toString();
-        document.getElementById("sponsorAddr").textContent = shortAddr(core.sponsor);
-        document.getElementById("leftVol").textContent = fmt(ethers.formatUnits(core.leftVolUsdt, 6), 2) + " USDT";
-        document.getElementById("rightVol").textContent = fmt(ethers.formatUnits(core.rightVolUsdt, 6), 2) + " USDT";
-        document.getElementById("coreStaked").textContent = fmt(ethers.formatUnits(core.stakedSigma, 18), 4);
-        document.getElementById("stakedSigma").textContent = fmt(ethers.formatUnits(core.stakedSigma, 18), 4);
-
-        try {
-          const u = await contract.users(userAddress);
-          document.getElementById("coreStakeVal").textContent = fmt(ethers.formatUnits(u.stakeValUsdt, 6), 2) + " USDT";
-          document.getElementById("stakeValUsdt").textContent = fmt(ethers.formatUnits(u.stakeValUsdt, 6), 2) + " USDT";
-        } catch(e){}
-
-        const rew = await contract.getUserRewards(userAddress);
-        document.getElementById("refEarned").textContent = fmt(ethers.formatUnits(rew.refEarnedSigma, 18), 4) + " SIG6";
-        document.getElementById("refPending").textContent = fmt(ethers.formatUnits(rew.refPendingSigma, 18), 4) + " SIG6";
-        document.getElementById("binEarned").textContent = fmt(ethers.formatUnits(rew.binEarnedUsdt, 6), 2) + " USDT";
-        document.getElementById("binPending").textContent = fmt(ethers.formatUnits(rew.binPendingSigma, 18), 4) + " SIG6";
-        document.getElementById("binLapsed").textContent = fmt(ethers.formatUnits(rew.binLapsedSigma, 18), 4) + " SIG6";
-        document.getElementById("sponsorFee").textContent = fmt(ethers.formatUnits(rew.sponsorFeeSigma, 18), 4) + " SIG6";
-        document.getElementById("creatorFee").textContent = fmt(ethers.formatUnits(rew.creatorFeeSigma, 18), 4) + " SIG6";
-
-        try {
-          const sum = await contract.getStakeAndVaultSummary(userAddress);
-          document.getElementById("totalCap").textContent = fmt(ethers.formatUnits(sum.totalCapUsdt, 6), 2) + " USDT";
-          document.getElementById("accruedRem").textContent = fmt(ethers.formatUnits(sum.totalAccruedUsdt, 6), 2) + " / " + fmt(ethers.formatUnits(sum.remainingCapUsdt, 6), 2);
-          document.getElementById("vaultAvail").textContent = fmt(ethers.formatUnits(sum.vaultAvailableSigma, 18), 2) + " SIG6";
-          document.getElementById("vaultAvail2").textContent = fmt(ethers.formatUnits(sum.vaultAvailableSigma, 18), 2) + " SIG6";
-        } catch(e){}
-
-        try {
-          const cnt = await contract.getStakeCount(userAddress);
-          document.getElementById("stakeCount").textContent = cnt.toString();
-        } catch(e){}
-
-        const spot = await contract.spotPrice();
-        document.getElementById("spotPrice").textContent = fmt(ethers.formatUnits(spot, 18), 6) + " USDT";
-        const supply = await contract.totalSupply();
-        document.getElementById("totalSupply").textContent = fmt(ethers.formatUnits(supply, 18), 2);
-        const cs = await contract.curveS();
-        document.getElementById("curveS").textContent = fmt(ethers.formatUnits(cs, 18), 2);
-        const vault = await contract.vault();
-        document.getElementById("vaultDep").textContent = fmt(ethers.formatUnits(vault.deposits, 18), 2);
-        document.getElementById("vaultMinted").textContent = fmt(ethers.formatUnits(vault.minted, 18), 2);
-
-        if (document.getElementById("stakeList").style.display !== "none") {
-          await loadMyStakes();
-        }
       } catch (err) {
         console.error("refresh error", err);
-      }
-    }
-
-    async function loadMyStakes() {
-      const container = document.getElementById("myStakesContainer");
-      if (!contract || !userAddress) {
-        container.innerHTML = '<div class="empty-state">पहले वॉलेट कनेक्ट करें</div>';
-        return;
-      }
-      try {
-        const count = Number(await contract.getStakeCount(userAddress));
-        if (count === 0) {
-          container.innerHTML = '<div class="empty-state">अभी कोई स्टेक नहीं है</div>';
-          return;
-        }
-        let html = "";
-        for (let i = 0; i < count; i++) {
-          const stakeId = await contract.userStakes(userAddress, i);
-          const s = await contract.stakes(stakeId);
-          const planName = Number(s.plan) === 0 ? "डेली" : "मंथली";
-          const planClass = Number(s.plan) === 0 ? "daily" : "monthly";
-          const done = s.done;
-          const amt = Number(ethers.formatUnits(s.amtSigma, 18));
-          const val = Number(ethers.formatUnits(s.valUsdt, 6));
-          const cap = Number(ethers.formatUnits(s.capUsdt, 6));
-          const accrued = Number(ethers.formatUnits(s.accruedUsdt, 6));
-          const pending = Number(ethers.formatUnits(s.pendingSigma, 18));
-          const claimed = Number(ethers.formatUnits(s.claimedSigma, 18));
-          const progress = cap > 0 ? Math.min(100, (accrued / cap) * 100) : 0;
-          html += `
-            <div class="stake-card ${done ? 'done' : ''}">
-              <div class="stake-card-header">
-                <span class="stake-id">#${stakeId.toString()}</span>
-                <span class="stake-plan ${done ? 'done-badge' : planClass}">${done ? 'पूर्ण ✓' : planName}</span>
-              </div>
-              <div class="stake-stats">
-                <div class="stake-stat"><div class="lbl">राशि</div><div class="val">${fmt(amt, 4)} SIG6</div></div>
-                <div class="stake-stat"><div class="lbl">वैल्यू</div><div class="val">${fmt(val, 2)} USDT</div></div>
-                <div class="stake-stat"><div class="lbl">कैप</div><div class="val">${fmt(cap, 2)} USDT</div></div>
-                <div class="stake-stat"><div class="lbl">अर्जित</div><div class="val">${fmt(accrued, 2)}</div></div>
-                <div class="stake-stat"><div class="lbl">पेंडिंग</div><div class="val">${fmt(pending, 4)}</div></div>
-                <div class="stake-stat"><div class="lbl">क्लेम्ड</div><div class="val">${fmt(claimed, 4)}</div></div>
-              </div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${progress.toFixed(1)}%"></div></div>
-              <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">प्रोग्रेस ${progress.toFixed(1)}% • टॉप-अप ${s.topUpCount} • दिन ${s.doneDays}</div>
-              <div class="stake-actions">
-                <button class="claim-btn" onclick="claimStakeById('${stakeId}')">क्लेम</button>
-                <button onclick="accrueById('${stakeId}')">Accrue</button>
-                <button onclick="prepareTopUp('${stakeId}')">टॉप-अप</button>
-              </div>
-            </div>`;
-        }
-        container.innerHTML = html;
-      } catch (err) {
-        container.innerHTML = '<div class="empty-state">लोड त्रुटि</div>';
       }
     }
 
@@ -1292,7 +868,7 @@
       if (!signer) return toast("वॉलेट कनेक्ट करें", true);
       const raw = document.getElementById("amountInput").value;
       if (!raw || Number(raw) <= 0) return toast("सही राशि डालें", true);
-      
+
       const btn = document.getElementById("actionBtn");
       const old = btn.textContent;
       btn.innerHTML = '<span class="loading"></span> प्रोसेसिंग...';
@@ -1302,7 +878,7 @@
         if (mode === "buy") {
           const amount = ethers.parseUnits(raw, 6);
           const allowance = await usdtContract.allowance(userAddress, CONTRACT_ADDRESS);
-          
+
           if (allowance < amount) {
             toast("पहली बार: USDT Approve करें...");
             const txA = await usdtContract.approve(CONTRACT_ADDRESS, ethers.MaxUint256);
@@ -1324,141 +900,15 @@
           toast("बिक्री सफल! 🎉");
           saveHistory("sell", raw + " SIG6", tx.hash);
         }
-        
+
         document.getElementById("amountInput").value = "";
         await refreshAll();
-        loadHistory();
       } catch (err) {
         toast((err.reason || err.shortMessage || err.message || "फेल").slice(0, 90), true);
       } finally {
         btn.textContent = old;
         btn.disabled = false;
       }
-    }
-
-    async function doStake() {
-      if (!signer) return toast("वॉलेट कनेक्ट करें", true);
-      const raw = document.getElementById("stakeAmt").value;
-      const plan = Number(document.getElementById("stakePlan").value);
-      if (!raw || Number(raw) <= 0) return toast("राशि डालें", true);
-      const btn = document.getElementById("stakeBtn");
-      btn.disabled = true;
-      btn.innerHTML = '<span class="loading"></span> स्टेक...';
-      try {
-        const amount = ethers.parseUnits(raw, 18);
-        const tx = await contract.stake(amount, plan, getSponsor());
-        await tx.wait();
-        toast("स्टेक सफल! 🔒");
-        document.getElementById("stakeAmt").value = "";
-        await refreshAll();
-        switchStakeTab("list");
-      } catch (err) {
-        toast((err.reason || err.shortMessage || err.message || "स्टेक फेल").slice(0, 90), true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "स्टेक करें";
-      }
-    }
-
-    async function doTopUp() {
-      if (!signer) return toast("वॉलेट कनेक्ट करें", true);
-      const id = document.getElementById("topUpStakeId").value;
-      const raw = document.getElementById("topUpAmt").value;
-      if (!id || !raw || Number(raw) <= 0) return toast("Stake ID और राशि डालें", true);
-      const btn = document.getElementById("topUpBtn");
-      btn.disabled = true;
-      btn.innerHTML = '<span class="loading"></span> टॉप-अप...';
-      try {
-        const amount = ethers.parseUnits(raw, 18);
-        const tx = await contract.topUp(id, amount);
-        await tx.wait();
-        toast("टॉप-अप सफल!");
-        document.getElementById("topUpAmt").value = "";
-        await refreshAll();
-        switchStakeTab("list");
-      } catch (err) {
-        toast((err.reason || err.message || "टॉप-अप फेल").slice(0, 90), true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "टॉप-अप करें";
-      }
-    }
-
-    async function claimStakeById(id) {
-      if (!signer) return toast("वॉलेट कनेक्ट करें", true);
-      try {
-        toast("क्लेम हो रहा है...");
-        try { await (await contract.accrue(id)).wait(); } catch(e){}
-        const tx = await contract.claimStake(id);
-        await tx.wait();
-        toast("क्लेम सफल! ✓");
-        await refreshAll();
-        await loadMyStakes();
-      } catch (err) {
-        toast((err.reason || err.message || "क्लेम फेल").slice(0, 90), true);
-      }
-    }
-
-    async function accrueById(id) {
-      if (!signer) return toast("वॉलेट कनेक्ट करें", true);
-      try {
-        toast("Accrue...");
-        const tx = await contract.accrue(id);
-        await tx.wait();
-        toast("Accrue पूरा!");
-        await loadMyStakes();
-      } catch (err) {
-        toast((err.reason || err.message || "Accrue फेल").slice(0, 90), true);
-      }
-    }
-
-    async function doAccrue() {
-      const id = document.getElementById("accrueId").value;
-      if (!id) return toast("Stake ID डालें", true);
-      await accrueById(id);
-    }
-
-    function prepareTopUp(id) {
-      switchStakeTab("topup");
-      document.getElementById("topUpStakeId").value = id;
-    }
-
-    async function claimPool(pool) {
-      if (!signer) return toast("वॉलेट कनेक्ट करें", true);
-      try {
-        toast(pool === 0 ? "बाइनरी क्लेम..." : "रेफरल क्लेम...");
-        const tx = await contract.claimPool(pool);
-        await tx.wait();
-        toast("क्लेम सफल!");
-        await refreshAll();
-      } catch (err) {
-        toast((err.reason || err.message || "क्लेम फेल").slice(0, 90), true);
-      }
-    }
-
-    function openSection(name) {
-      document.querySelectorAll(".menu-item").forEach(el => el.classList.remove("active"));
-      const menuEl = document.getElementById("menu-" + name);
-      if (menuEl) menuEl.classList.add("active");
-      document.querySelectorAll(".content-card").forEach(s => s.classList.remove("active"));
-      const sec = document.getElementById("sec-" + name);
-      if (sec) {
-        sec.classList.add("active");
-        sec.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      if (name === "staking") switchStakeTab("new");
-      if (name === "history") loadHistory();
-      if (userAddress) refreshAll();
-    }
-
-    function switchStakeTab(tab) {
-      document.getElementById("stakeNew").style.display = tab === "new" ? "block" : "none";
-      document.getElementById("stakeList").style.display = tab === "list" ? "block" : "none";
-      document.getElementById("stakeTopUp").style.display = tab === "topup" ? "block" : "none";
-      document.getElementById("tabNewStake").classList.toggle("active", tab === "new");
-      document.getElementById("tabMyStakes").classList.toggle("active", tab === "list");
-      document.getElementById("tabTopUp").classList.toggle("active", tab === "topup");
-      if (tab === "list") loadMyStakes();
     }
 
     setMode("buy");
