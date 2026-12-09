@@ -126,27 +126,6 @@
       margin-bottom: 16px;
     }
 
-    .api-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-      align-items: center;
-    }
-    .api-row input {
-      flex: 1;
-      min-width: 220px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      color: var(--text);
-      font-size: 12.5px;
-      outline: none;
-      font-family: monospace;
-    }
-    .api-row input:focus { border-color: var(--cyan); }
-
     .action-bar {
       display: flex;
       gap: 10px;
@@ -177,12 +156,6 @@
       color: #fff;
     }
     .btn-primary:hover { filter: brightness(1.12); }
-    .btn-secondary {
-      background: var(--card);
-      color: var(--cyan);
-      border: 1px solid var(--border);
-    }
-    .btn-secondary:hover { border-color: var(--cyan); }
     .btn-export {
       background: rgba(0, 245, 160, 0.12);
       color: var(--green);
@@ -217,35 +190,71 @@
       font-weight: 600;
     }
 
+    .section-heading {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .summary-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .stat-main {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-main.green { color: var(--green); }
+    .stat-main.pink { color: var(--pink); }
+    .stat-main.purple { color: var(--purple); }
+    .stat-inr {
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 700;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
     .toolbar-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      background: var(--panel);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .tab-btn.active {
-      background: rgba(168, 85, 247, 0.16);
-      color: var(--purple);
-      border-color: var(--purple);
+      margin-bottom: 14px;
     }
 
     .type-filters {
@@ -286,9 +295,7 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 20px;
-      display: none;
     }
-    .panel-box.active { display: block; }
 
     .table-wrap {
       width: 100%;
@@ -352,45 +359,6 @@
       margin-top: 2px;
     }
 
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .stat-label {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-    .stat-main {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--cyan);
-      font-variant-numeric: tabular-nums;
-    }
-    .stat-main.green { color: var(--green); }
-    .stat-main.pink { color: var(--pink); }
-    .stat-main.purple { color: var(--purple); }
-    .stat-inr {
-      font-size: 13px;
-      color: var(--green);
-      font-weight: 700;
-      margin-top: 6px;
-      font-variant-numeric: tabular-nums;
-    }
-    .stat-note {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
     .empty-state {
       text-align: center;
       padding: 36px 18px;
@@ -433,67 +401,25 @@
   <main class="container">
     <section class="top-card">
       <h1 class="page-title">खरीद / बिक्री इतिहास</h1>
-      <p class="page-sub" id="activeWalletDesc">कनेक्टेड वॉलेट का ब्लॉक <strong>#98719490</strong> के बाद का खरीद/बिक्री रिकॉर्ड देखें।</p>
-
-      <div class="api-row">
-        <input
-          type="password"
-          id="polygonscanApiKeyInput"
-          placeholder="Polygonscan / Etherscan V2 API Key (वैकल्पिक — पूरे इतिहास के लिए)"
-          onchange="saveApiKey()"
-        />
-        <button class="btn btn-primary" onclick="loadHistoryData()">🔍 डेटा लोड करें</button>
-      </div>
+      <p class="page-sub" id="activeWalletDesc">कनेक्टेड वॉलेट का ब्लॉक <strong>#98719490</strong> के बाद का खरीद/बिक्री रिकॉर्ड।</p>
 
       <div class="action-bar">
         <div class="btn-row">
+          <button class="btn btn-primary" onclick="loadHistoryData()">🔍 डेटा लोड करें</button>
           <button class="btn btn-export" onclick="exportToCsv()">📥 CSV डाउनलोड करें</button>
-          <a id="polygonscanLink" href="https://polygonscan.com/address/0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28#tokentxns" target="_blank" class="btn btn-secondary">
-            Polygonscan →
-          </a>
         </div>
         <div class="meta-pills">
           <div class="info-pill">From Block: #98719490</div>
+          <div class="info-pill">Order: Z → A</div>
           <div class="inr-pill" id="inrRateBadge">USD/INR: ₹92.50</div>
         </div>
       </div>
     </section>
 
-    <div class="toolbar-row">
-      <div class="tabs">
-        <button class="tab-btn active" id="tabHistoryBtn" onclick="switchTab('history')">📋 इतिहास तालिका (History)</button>
-        <button class="tab-btn" id="tabSummaryBtn" onclick="switchTab('summary')">📊 कुल सारांश (Total &amp; Difference)</button>
+    <section class="summary-box">
+      <div class="section-heading">
+        <span>📊 कुल सारांश (Total &amp; Difference)</span>
       </div>
-
-      <div class="type-filters" role="group" aria-label="Buy Sell Filter">
-        <button class="filter-pill active all" id="filterAllBtn" onclick="setTypeFilter('all')">सभी (All)</button>
-        <button class="filter-pill buy" id="filterBuyBtn" onclick="setTypeFilter('buy')">🟢 केवल Buy</button>
-        <button class="filter-pill sell" id="filterSellBtn" onclick="setTypeFilter('sell')">🔴 केवल Sell</button>
-      </div>
-    </div>
-
-    <section class="panel-box active" id="panelHistory">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Serial No</th>
-              <th>Date</th>
-              <th>Buy Price</th>
-              <th>Buy Quantity</th>
-              <th>Total Value (USDT &amp; INR)</th>
-            </tr>
-          </thead>
-          <tbody id="historyTableBody">
-            <tr>
-              <td colspan="5" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="panel-box" id="panelSummary">
       <div class="summary-grid">
         <div class="stat-card">
           <div class="stat-label">कुल ट्रेड (Total Trade)</div>
@@ -524,6 +450,39 @@
         </div>
       </div>
     </section>
+
+    <div class="toolbar-row">
+      <div class="section-heading" style="margin-bottom:0;">
+        <span>📋 इतिहास तालिका (History • Z → A)</span>
+      </div>
+
+      <div class="type-filters" role="group" aria-label="Buy Sell Filter">
+        <button class="filter-pill active all" id="filterAllBtn" onclick="setTypeFilter('all')">सभी (All)</button>
+        <button class="filter-pill buy" id="filterBuyBtn" onclick="setTypeFilter('buy')">🟢 केवल Buy</button>
+        <button class="filter-pill sell" id="filterSellBtn" onclick="setTypeFilter('sell')">🔴 केवल Sell</button>
+      </div>
+    </div>
+
+    <section class="panel-box">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Serial No</th>
+              <th>Date</th>
+              <th>Buy Price</th>
+              <th>Buy Quantity</th>
+              <th>Total Value (USDT &amp; INR)</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="5" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <div class="toast" id="toast"></div>
@@ -531,6 +490,7 @@
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
     const START_BLOCK = 98719490;
+    const DEFAULT_POLYGONSCAN_API_KEY = "";
     const RPC_URLS = [
       "https://polygon-bor-rpc.publicnode.com",
       "https://1rpc.io/matic",
@@ -559,13 +519,8 @@
       setTimeout(() => t.classList.remove("show"), 3500);
     }
 
-    function saveApiKey() {
-      const key = document.getElementById("polygonscanApiKeyInput").value.trim();
-      localStorage.setItem(API_KEY_STORAGE, key);
-    }
-
-    function getApiKey() {
-      return document.getElementById("polygonscanApiKeyInput").value.trim() || localStorage.getItem(API_KEY_STORAGE) || "";
+    function getBackgroundApiKey() {
+      return (localStorage.getItem(API_KEY_STORAGE) || DEFAULT_POLYGONSCAN_API_KEY || "").trim();
     }
 
     function fmtNum(val, dec = 4) {
@@ -593,9 +548,20 @@
       });
     }
 
+    function sortZToA(records) {
+      return [...records].sort((a, b) => {
+        const blockDiff = Number(b.blockNumber || 0) - Number(a.blockNumber || 0);
+        if (blockDiff !== 0) return blockDiff;
+        const timeDiff = Number(b.time || 0) - Number(a.time || 0);
+        if (timeDiff !== 0) return timeDiff;
+        return String(b.id || "").localeCompare(String(a.id || ""));
+      });
+    }
+
     function getFilteredRecords() {
-      if (activeTypeFilter === "all") return currentRecords;
-      return currentRecords.filter((rec) => rec.type === activeTypeFilter);
+      const sorted = sortZToA(currentRecords);
+      if (activeTypeFilter === "all") return sorted;
+      return sorted.filter((rec) => rec.type === activeTypeFilter);
     }
 
     function setTypeFilter(type) {
@@ -665,21 +631,13 @@
 
       const link = document.createElement("a");
       link.href = url;
-      link.download = `buysell-history-${userAddress.slice(0, 8)}-${activeTypeFilter}.csv`;
+      link.download = `buysell-history-${userAddress.slice(0, 8)}-ZtoA-${activeTypeFilter}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
       toast("CSV फ़ाइल डाउनलोड हो गई ✓");
-    }
-
-    function switchTab(tab) {
-      const isHist = tab === "history";
-      document.getElementById("tabHistoryBtn").classList.toggle("active", isHist);
-      document.getElementById("tabSummaryBtn").classList.toggle("active", !isHist);
-      document.getElementById("panelHistory").classList.toggle("active", isHist);
-      document.getElementById("panelSummary").classList.toggle("active", !isHist);
     }
 
     async function fetchInrRate() {
@@ -779,7 +737,7 @@
     }
 
     async function fetchPolygonscanApiRecords(walletAddr, prices) {
-      const apiKey = getApiKey();
+      const apiKey = getBackgroundApiKey();
       if (!apiKey) return [];
 
       try {
@@ -998,9 +956,9 @@
       for (const r of apiList) {
         map.set(r.id, r);
       }
-      return Array.from(map.values())
-        .filter((r) => Number(r.blockNumber || START_BLOCK) >= START_BLOCK)
-        .sort((a, b) => Number(b.time) - Number(a.time));
+      return sortZToA(
+        Array.from(map.values()).filter((r) => Number(r.blockNumber || START_BLOCK) >= START_BLOCK)
+      );
     }
 
     function renderTableAndSummary(records) {
@@ -1073,17 +1031,11 @@
       tbody.innerHTML = filteredRecords.map((rec, index) => {
         const isSell = rec.type === "sell";
         const badgeHtml = `<span class="type-badge ${isSell ? "type-sell" : "type-buy"}">${isSell ? "SELL" : "BUY"}</span>`;
-        const hashHtml = rec.txHash
-          ? `<a href="https://polygonscan.com/tx/${rec.txHash}" target="_blank" style="color:var(--cyan);text-decoration:none;font-size:11px;">${rec.txHash.slice(0, 8)}...${rec.txHash.slice(-6)} ↗</a>`
-          : `<span class="muted-small">लोकल रिकॉर्ड</span>`;
 
         return `
           <tr>
             <td><strong>#${index + 1}</strong></td>
-            <td>
-              <div>${formatDate(rec.time)}</div>
-              <div>${hashHtml} <span class="muted-small" style="display:inline;">• Block #${rec.blockNumber || START_BLOCK}</span></div>
-            </td>
+            <td><div>${formatDate(rec.time)}</div></td>
             <td>
               <div>${badgeHtml}<strong>${fmtNum(rec.priceUsdt, 6)} USDT</strong></div>
               <span class="sub-inr">INR Value: ${fmtInr(rec.priceUsdt)}</span>
@@ -1108,8 +1060,6 @@
         return;
       }
 
-      document.getElementById("polygonscanLink").href =
-        `https://polygonscan.com/address/${userAddress}#tokentxns`;
       document.getElementById("activeWalletDesc").innerHTML =
         `कनेक्टेड वॉलेट <strong>${userAddress.slice(0, 6)}...${userAddress.slice(-4)}</strong> का ब्लॉक <strong>#${START_BLOCK}</strong> के बाद का खरीद/बिक्री रिकॉर्ड।`;
 
@@ -1174,10 +1124,6 @@
     }
 
     window.addEventListener("load", async () => {
-      const savedKey = localStorage.getItem(API_KEY_STORAGE);
-      if (savedKey) {
-        document.getElementById("polygonscanApiKeyInput").value = savedKey;
-      }
       document.getElementById("inrRateBadge").textContent = `USD/INR: ₹${usdtInr.toFixed(2)}`;
       await connectWallet(false);
       await loadHistoryData();
