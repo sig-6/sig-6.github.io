@@ -130,6 +130,17 @@
       border-radius: 50%;
       box-shadow: 0 0 8px var(--green);
     }
+    .wallet-address-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 0 0 12px; padding: 11px 14px; border-radius: 12px;
+      background: rgba(34,211,238,0.06); border: 1px solid rgba(34,211,238,0.2);
+    }
+    .wallet-address-meta { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .wallet-address-label { color: var(--muted); font-size: 11px; }
+    .wallet-address-value { color: var(--cyan); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+    .wallet-copy-btn { flex: 0 0 auto; border: 1px solid var(--cyan); border-radius: 8px; padding: 7px 13px;
+      background: rgba(34,211,238,0.1); color: var(--cyan); font-weight: 700; cursor: pointer; }
+    .wallet-copy-btn:hover { background: rgba(34,211,238,0.18); }
     .container {
       max-width: 720px;
       margin: 0 auto;
@@ -192,7 +203,10 @@
       color: var(--cyan);
       font-variant-numeric: tabular-nums;
     }
-    .rate-inr { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .rate-inr { font-size: 11px; color: var(--muted); margin-top: 5px; text-align: center; }
+    .sigma-balance-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; }
+    .sigma-balance-strip .rate-inr { grid-column: auto; width: auto; text-align: center; margin-top: 0; white-space: nowrap; }
+    @media (max-width: 380px) { .sigma-balance-strip { column-gap: 7px; } .sigma-balance-strip .label { font-size: 12px; } .sigma-balance-strip .rate-inr { font-size: 10px; } .sigma-balance-strip .val { font-size: 12px; } }
     .status-row {
       display: flex;
       gap: 10px;
@@ -452,6 +466,14 @@
 
   <div class="container">
 
+    <div id="walletAddressBox" class="wallet-address-box" style="display:none;">
+      <div class="wallet-address-meta">
+        <span class="wallet-address-label">Wallet Address</span>
+        <span class="wallet-address-value" id="walletAddressValue">—</span>
+      </div>
+      <button type="button" class="wallet-copy-btn" onclick="copyWalletAddress()" aria-label="Copy wallet address">कॉपी</button>
+    </div>
+
     <div class="trade-card" id="mainTrade">
       <div class="brand">
         <h1>SIGMA SIX</h1>
@@ -469,9 +491,6 @@
           <div class="rate-inr" id="sellRateInr">≈ ₹—</div>
         </div>
       </div>
-      <div class="status-row">
-        <span class="badge ok">● बिक्री तैयार</span>
-      </div>
       <div class="action-row">
         <button class="btn btn-buy active" id="buyBtn" onclick="setMode('buy')">🛒 खरीदें</button>
         <button class="btn btn-sell" id="sellBtn" onclick="setMode('sell')">💰 बेचें</button>
@@ -483,12 +502,10 @@
         </div>
         <input type="number" class="amount-input" id="amountInput" placeholder="0.00" step="any" min="0" />
       </div>
-      <div class="balance-strip">
+      <div class="balance-strip sigma-balance-strip">
         <span class="label">SIGMA बैलेंस</span>
-        <span style="text-align:right;">
-          <span class="val" id="sigmaBal">0.00 SIG6</span>
-          <span class="rate-inr" id="sigmaBalInr" style="display:block;">अनुमानित मूल्य: ₹—</span>
-        </span>
+        <span class="rate-inr" id="sigmaBalInr">₹—</span>
+        <span class="val" id="sigmaBal" style="text-align:right;">0.00 SIG6</span>
       </div>
       <div class="balance-strip" style="background:rgba(34,211,238,0.06); border-color:rgba(34,211,238,0.15);">
         <span class="label">USDT बैलेंस</span>
@@ -645,11 +662,11 @@
       const el = document.getElementById("sigmaBalInr");
       if (!el) return;
       if (lastSigmaBalance === null || lastSellRate === null || !USDT_INR) {
-        el.textContent = "अनुमानित मूल्य: ₹—";
+        el.textContent = "₹—";
         return;
       }
       const inrValue = lastSigmaBalance * lastSellRate * USDT_INR;
-      el.textContent = "अनुमानित मूल्य: ₹" + inrValue.toLocaleString("en-IN", {
+      el.textContent = "₹" + inrValue.toLocaleString("en-IN", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
@@ -834,6 +851,28 @@
       return window.ethers ? ethers.ZeroAddress : "0x0000000000000000000000000000000000000000";
     }
 
+    async function copyWalletAddress() {
+      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(userAddress);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = userAddress;
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.select();
+          const copied = document.execCommand("copy");
+          temp.remove();
+          if (!copied) throw new Error("Copy failed");
+        }
+        toast("Wallet address कॉपी हो गया ✓");
+      } catch (err) {
+        toast("Address कॉपी नहीं हो पाया", true);
+      }
+    }
+
     async function connectWallet() {
       try {
         if (!window.ethereum) return toast("MetaMask इंस्टॉल करें", true);
@@ -860,6 +899,13 @@
         contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
         usdtContract = new ethers.Contract(USDT_ADDRESS, USDT_ABI, signer);
         document.getElementById("walletText").textContent = shortAddr(userAddress);
+        const addressBox = document.getElementById("walletAddressBox");
+        const addressValue = document.getElementById("walletAddressValue");
+        if (addressBox && addressValue) {
+          addressValue.textContent = userAddress;
+          addressValue.title = userAddress;
+          addressBox.style.display = "flex";
+        }
         document.getElementById("walletDot").style.background = "var(--green)";
         document.getElementById("walletDot").style.boxShadow = "0 0 8px var(--green)";
         toast("वॉलेट कनेक्ट हो गया ✓");
