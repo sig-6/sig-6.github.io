@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SIGMA SIX • Team Network</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<style>
+:root{--bg:#080a11;--panel:#111522;--panel2:#171d2c;--cyan:#00ffcc;--purple:#9d4edd;--pink:#ff2a6d;--muted:#929bad;--line:#293247;--green:#35d49a;--red:#ff667f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17162d 0,#080a11 48%,#070910 100%);color:#f4f7ff;font-family:Inter,Arial,sans-serif;min-height:100vh}.wrap{width:min(1120px,100%);margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:1.8px;font-size:20px}.brand span{color:var(--cyan)}.btn{border:1px solid #344058;background:#171d2c;color:#fff;padding:11px 15px;border-radius:12px;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#00cfa8,#6450d8);border:0;color:#061014}.btn:disabled{opacity:.55;cursor:not-allowed}.hero{background:linear-gradient(135deg,rgba(0,255,204,.12),rgba(157,78,221,.13));border:1px solid #2a4150;border-radius:20px;padding:22px;margin-bottom:16px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px}.hero h1{font-size:27px;margin:8px 0}.sub{color:var(--muted);font-size:13px;line-height:1.6}.wallet{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.addr{font-family:monospace;background:#090e18;border:1px solid var(--line);padding:10px 12px;border-radius:10px;color:#c9d5e8;word-break:break-all}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.card{background:linear-gradient(160deg,#151b2a,#0e1320);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.metric-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.metric{font-size:25px;font-weight:850;margin-top:8px;overflow-wrap:anywhere}.metric.cyan{color:var(--cyan)}.metric.purple{color:#c39aff}.metric.pink{color:#ff8aaa}.section{margin-top:18px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.section h2{font-size:17px;margin:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.progressbox{background:#0d1320;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}.bar{height:8px;border-radius:20px;background:#252d40;overflow:hidden;margin-top:10px}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .2s}.status{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#0d121e}table{width:100%;border-collapse:collapse;min-width:690px}th,td{padding:12px 13px;text-align:left;border-bottom:1px solid #222b3d;font-size:12px}th{color:var(--cyan);font-size:10px;letter-spacing:1px;text-transform:uppercase;background:#131a29;position:sticky;top:0}td{color:#dce4f2}tr:last-child td{border-bottom:0}.mono{font-family:monospace}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#17352f;color:#62e7bb;font-size:10px}.empty{text-align:center;color:var(--muted);padding:25px}.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.level{padding:12px;background:#111827;border:1px solid var(--line);border-radius:12px}.level b{display:block;color:var(--cyan);font-size:18px;margin-top:5px}.level span{font-size:10px;color:var(--muted)}.foot{font-size:11px;color:#778398;text-align:center;margin-top:22px;line-height:1.6}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2638;border:1px solid #3a4a66;padding:11px 16px;border-radius:12px;display:none;z-index:9;font-size:13px;max-width:92vw}.error{color:#ff8a9b}.good{color:var(--green)}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:18px}.hero h1{font-size:23px}.metric{font-size:22px}.top{align-items:flex-start}.brand{font-size:17px}}
+
+/* Team overview + 20-level summary */
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metric{font-size:clamp(21px,3vw,29px)}
+.summary-table{min-width:560px}
+.summary-table th,.summary-table td{text-align:right}
+.summary-table th:first-child,.summary-table td:first-child{text-align:left}
+.summary-table td:first-child{font-weight:800;color:var(--cyan)}
+.summary-table td{font-variant-numeric:tabular-nums}
+.small-note{font-size:11px;color:var(--muted);line-height:1.6}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.summary-table th,.summary-table td{padding:11px 9px;font-size:11px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div class="brand"><span>SIGMA</span> SIX</div><button class="btn" onclick="location.href='index.html'">← Dashboard</button></header>
+ <section class="hero">
+  <div class="eyebrow">SIGMA SIX • TEAM OVERVIEW</div><h1>मेरी टीम</h1>
+  <div class="sub">Direct, Left, Right और कुल Team के साथ 20 Level का Buy Volume और Staking Summary।</div>
+  <div class="wallet"><button class="btn primary" id="connectBtn" onclick="connectWallet()">Connect Wallet</button><span class="addr" id="walletAddr">Wallet कनेक्ट नहीं है</span><button class="btn" id="copyBtn" onclick="copyAddress()" disabled>कॉपी</button></div>
+ </section>
+ <div class="grid">
+  <div class="card"><div class="metric-label">Direct Team</div><div class="metric cyan" id="directCount">—</div><div class="sub">सीधे जुड़े सदस्य</div></div>
+  <div class="card"><div class="metric-label">Left Team</div><div class="metric purple" id="leftCount">—</div><div class="sub">Left branch के सदस्य</div></div>
+  <div class="card"><div class="metric-label">Right Team</div><div class="metric pink" id="rightCount">—</div><div class="sub">Right branch के सदस्य</div></div>
+  <div class="card"><div class="metric-label">Total Team</div><div class="metric cyan" id="teamCount">—</div><div class="sub">20 Levels तक</div></div>
+  <div class="card"><div class="metric-label">Total Buy Volume</div><div class="metric purple" id="teamVolume">—</div><div class="sub">USDT</div></div>
+  <div class="card"><div class="metric-label">Total Staking</div><div class="metric pink" id="teamStaking">—</div><div class="sub">SIGMA</div></div>
+ </div>
+ <section class="section">
+  <div class="section-head"><h2>20 Level Wise Team</h2><div class="toolbar"><button class="btn" id="refreshBtn" onclick="loadTeam()" disabled>↻ Refresh</button></div></div>
+  <div class="table-wrap"><table class="summary-table"><thead><tr><th>Level</th><th>Members</th><th>Buy Volume (USDT)</th><th>Staking (SIGMA)</th></tr></thead><tbody id="levelRows"><tr><td colspan="4" class="empty">Wallet connect करके टीम डेटा देखें।</td></tr></tbody><tfoot><tr><th>Total</th><th id="sumMembers">—</th><th id="sumBuy">—</th><th id="sumStake">—</th></tr></tfoot></table></div>
+ </section>
+ <div class="progressbox"><b id="progressTitle">टीम डेटा लोड करने के लिए Wallet Connect करें</b><div class="bar"><i id="progressBar"></i></div><div class="status" id="status">Polygon Mainnet पर Registered, Bought, Staked और ToppedUp Events पढ़े जाएंगे।</div></div>
+ <div class="foot">Polygon Mainnet (137) • SIGMA Contract: <span class="mono">0xdF8d…80B28</span><br><span class="small-note">यह Summary contract events में उपलब्ध इतिहास पर आधारित है। START_BLOCK से पहले के events इसमें शामिल नहीं होंगे।</span></div>
+</div><div class="toast" id="toast"></div>
+<script>
+const CONTRACT_ADDRESS="0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
+// Existing Team page scan start block. Set this to the contract deployment block for complete lifetime history.
+const START_BLOCK=98719490;
+const RPC_URLS=[
+ "https://polygon-mainnet.g.alchemy.com/v2/alch_QWSVzYJ5iBvp-6hBHHiLk",
+ "https://polygon-rpc.com/",
+ "https://polygon-bor-rpc.publicnode.com",
+ "https://polygon.drpc.org"
+];
+const ABI=[
+ "event Registered(address indexed user,uint32 indexed userId,address indexed sponsor,uint8 side)",
+ "event Bought(address indexed buyer,address indexed sponsor,uint256 usdt6,uint256 sigmaMinted,uint256 cFee,uint256 sFee)",
+ "event Staked(uint256 indexed stakeId,address indexed user,uint8 plan,uint256 sigmaAmt,uint256 rateWad,uint256 valUsdt)",
+ "event ToppedUp(uint256 indexed stakeId,address indexed user,uint256 sigmaAmt,uint256 addedValUsdt)"
+];
+let walletAddress=null,readProvider=null,busy=false;
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.style.display="none",3500)}
+function shortAddr(a){return a?`${a.slice(0,6)}…${a.slice(-4)}`:"—"}
+function fmt(n,d=2){return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function setProgress(p,title,msg){$("progressBar").style.width=Math.max(0,Math.min(100,p))+"%";$("progressTitle").textContent=title;$("status").textContent=msg}
+async function initReader(){let errors=[];for(const url of RPC_URLS){try{const provider=new ethers.JsonRpcProvider(url,137,{staticNetwork:true});await provider.getBlockNumber();readProvider=provider;return}catch(e){errors.push(e.message)}}throw new Error("Polygon RPC उपलब्ध नहीं: "+(errors[0]||"Unknown error"))}
+async function connectWallet(){try{if(!window.ethereum)throw new Error("Trust Wallet या MetaMask browser wallet खोलें");const p=new ethers.BrowserProvider(window.ethereum);await p.send("eth_requestAccounts",[]);const net=await p.getNetwork();if(Number(net.chainId)!==137){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x89"}]})}catch(e){if(e.code===4902)await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x89",chainName:"Polygon Mainnet",rpcUrls:["https://polygon-rpc.com/"],nativeCurrency:{name:"POL",symbol:"POL",decimals:18},blockExplorerUrls:["https://polygonscan.com/"]}]});else throw e}}
+walletAddress=await p.getSigner().then(s=>s.getAddress());$("walletAddr").textContent=walletAddress;$("copyBtn").disabled=false;$("refreshBtn").disabled=false;$("connectBtn").textContent=shortAddr(walletAddress);await loadTeam()}catch(e){toast(e.shortMessage||e.message||"Wallet connect failed")}}
+async function copyAddress(){if(!walletAddress)return;try{await navigator.clipboard.writeText(walletAddress);toast("Wallet address copied")}catch(_){toast("Copy उपलब्ध नहीं")}}
+async function loadTeam(){if(!walletAddress||busy)return;busy=true;$("refreshBtn").disabled=true;resetDisplay();
+try{await initReader();const latest=await readProvider.getBlockNumber();if(latest<START_BLOCK)throw new Error("START_BLOCK latest block से आगे है");const iface=new ethers.Interface(ABI);const events={Registered:iface.getEvent("Registered"),Bought:iface.getEvent("Bought"),Staked:iface.getEvent("Staked"),ToppedUp:iface.getEvent("ToppedUp")};const topics=Object.fromEntries(Object.entries(events).map(([k,v])=>[k,v.topicHash]));const logsByType={Registered:[],Bought:[],Staked:[],ToppedUp:[]};const chunk=1500,total=Math.ceil((latest-START_BLOCK+1)/chunk);let done=0;
+for(let from=START_BLOCK;from<=latest;from+=chunk){const to=Math.min(from+chunk-1,latest);for(const [name,topic] of Object.entries(topics)){const logs=await readProvider.getLogs({address:CONTRACT_ADDRESS,fromBlock:from,toBlock:to,topics:[topic]});logsByType[name].push(...logs)}done++;setProgress(done/total*100,"Blockchain scan: "+done+" / "+total,"Block "+from.toLocaleString()+" – "+to.toLocaleString()+" • Events: "+Object.values(logsByType).reduce((n,a)=>n+a.length,0).toLocaleString())}
+// Build the sponsor tree only from on-chain Registered events.
+const members=new Map();for(const log of logsByType.Registered){const x=iface.parseLog(log);const addr=x.args.user.toLowerCase();members.set(addr,{address:addr,sponsor:x.args.sponsor.toLowerCase(),side:Number(x.args.side),userId:String(x.args.userId),buy:0,stake:0,level:0,branch:0})}
+// Accumulate actual buy amounts (USDT has 6 decimals).
+for(const log of logsByType.Bought){const x=iface.parseLog(log);const m=members.get(x.args.buyer.toLowerCase());if(m)m.buy+=Number(ethers.formatUnits(x.args.usdt6,6))}
+// Staked principal plus subsequent top-ups (SIGMA has 18 decimals).
+for(const name of ["Staked","ToppedUp"]){for(const log of logsByType[name]){const x=iface.parseLog(log);const who=(name==="Staked"?x.args.user:x.args.user).toLowerCase();const m=members.get(who);if(m)m.stake+=Number(ethers.formatUnits(x.args.sigmaAmt,18))}}
+const root=walletAddress.toLowerCase();const children=new Map();for(const m of members.values()){if(!children.has(m.sponsor))children.set(m.sponsor,[]);children.get(m.sponsor).push(m)}
+const queue=(children.get(root)||[]).map(m=>({m,level:1,branch:m.side}));const seen=new Set([root]);const levelTotals=Array.from({length:20},()=>({members:0,buy:0,stake:0}));let direct=0,left=0,right=0,all=[];
+while(queue.length){const {m,level,branch}=queue.shift();if(level>20||seen.has(m.address))continue;seen.add(m.address);m.level=level;m.branch=branch;all.push(m);const row=levelTotals[level-1];row.members++;row.buy+=m.buy;row.stake+=m.stake;if(level===1){direct++;if(m.side===1)left++;else if(m.side===2)right++}for(const child of(children.get(m.address)||[]))queue.push({m:child,level:level+1,branch})}
+const totalBuy=all.reduce((s,m)=>s+m.buy,0),totalStake=all.reduce((s,m)=>s+m.stake,0);$("directCount").textContent=direct.toLocaleString();$("leftCount").textContent=left.toLocaleString();$("rightCount").textContent=right.toLocaleString();$("teamCount").textContent=all.length.toLocaleString();$("teamVolume").textContent=fmt(totalBuy);$("teamStaking").textContent=fmt(totalStake);$("sumMembers").textContent=all.length.toLocaleString();$("sumBuy").textContent=fmt(totalBuy);$("sumStake").textContent=fmt(totalStake);
+$("levelRows").innerHTML=levelTotals.map((r,i)=>`<tr><td>Level ${i+1}</td><td>${r.members.toLocaleString()}</td><td>${fmt(r.buy)}</td><td>${fmt(r.stake)}</td></tr>`).join("");setProgress(100,"टीम डेटा लोड हो गया ✓",`${logsByType.Registered.length.toLocaleString()} Registered • ${logsByType.Bought.length.toLocaleString()} Bought • ${logsByType.Staked.length.toLocaleString()} Staked • ${logsByType.ToppedUp.length.toLocaleString()} ToppedUp events • Latest block ${latest.toLocaleString()}`);toast("Team summary updated");
+}catch(e){setProgress(0,"टीम डेटा लोड नहीं हुआ",e.shortMessage||e.message||"Unknown error");$("levelRows").innerHTML='<tr><td colspan="4" class="empty error">'+escapeHtml(e.shortMessage||e.message||"डेटा उपलब्ध नहीं")+'</td></tr>';toast(e.shortMessage||e.message||"Scan failed")}finally{busy=false;$("refreshBtn").disabled=false}}
+function resetDisplay(){$("levelRows").innerHTML='<tr><td colspan="4" class="empty">Blockchain events स्कैन हो रहे हैं…</td></tr>';for(const id of ["directCount","leftCount","rightCount","teamCount","teamVolume","teamStaking","sumMembers","sumBuy","sumStake"])$(id).textContent="—";setProgress(0,"टीम डेटा स्कैन हो रहा है…","Polygon Mainnet से events पढ़े जा रहे हैं")}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if(window.ethereum){window.ethereum.on?.("accountsChanged",()=>location.reload());window.ethereum.on?.("chainChanged",()=>location.reload())}
+</script>
+</body></html>
