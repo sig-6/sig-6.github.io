@@ -186,13 +186,8 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 12px;
+      padding: 14px;
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: 0;
     }
     .rate-label {
       font-size: 11px;
@@ -201,21 +196,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
       gap: 5px;
-      margin-bottom: 8px;
-      width: 100%;
+      margin-bottom: 6px;
+      text-align: center;
     }
+    .rate-value { text-align: center; }
     .rate-value {
       font-size: 18px;
       font-weight: 700;
       color: var(--cyan);
       font-variant-numeric: tabular-nums;
-      text-align: center;
-      width: 100%;
-      overflow-wrap: anywhere;
     }
-    .rate-inr { font-size: 11px; color: var(--muted); margin-top: 6px; text-align: center; width: 100%; }
+    .rate-inr { font-size: 11px; color: var(--muted); margin-top: 5px; text-align: center; }
     .sigma-balance-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; }
     .sigma-balance-strip .rate-inr { grid-column: auto; width: auto; text-align: center; margin-top: 0; white-space: nowrap; }
     @media (max-width: 380px) { .sigma-balance-strip { column-gap: 7px; } .sigma-balance-strip .label { font-size: 12px; } .sigma-balance-strip .rate-inr { font-size: 10px; } .sigma-balance-strip .val { font-size: 12px; } }
@@ -545,6 +537,41 @@
           <span class="wallet-address-value" id="walletAddressValue">—</span>
         </div>
         <button type="button" class="wallet-copy-btn" onclick="copyWalletAddress()" aria-label="Copy wallet address">कॉपी</button>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-grid">
+        <a href="team.html" class="menu-item" id="menu-team" onclick="goToPage(event, 'team.html')">
+          <div class="icon">👥</div>
+          <h3>टीम</h3>
+          <p>रेफरल नेटवर्क</p>
+        </a>
+        <a href="income.html" class="menu-item" id="menu-income" onclick="goToPage(event, 'income.html')">
+          <div class="icon">📈</div>
+          <h3>आय</h3>
+          <p>रिवॉर्ड्स रिपोर्ट</p>
+        </a>
+        <a href="staking.html" class="menu-item" id="menu-staking" onclick="goToPage(event, 'staking.html')">
+          <div class="icon">🔒</div>
+          <h3>स्टेकिंग</h3>
+          <p>नया • टॉप-अप • क्लेम</p>
+        </a>
+        <a href="buysell-history.html" class="menu-item" id="menu-history" onclick="goToPage(event, 'buysell-history.html')">
+          <div class="icon">🔄</div>
+          <h3>खरीद/बिक्री इतिहास</h3>
+          <p>खरीद/बिक्री</p>
+        </a>
+        <a href="price-history.html" class="menu-item" id="menu-price" onclick="goToPage(event, 'price-history.html')">
+          <div class="icon">📊</div>
+          <h3>प्राइस</h3>
+          <p>रेट और वॉल्ट</p>
+        </a>
+        <a href="utility.html" class="menu-item" id="menu-utility" onclick="goToPage(event, 'utility.html')">
+          <div class="icon">⚙️</div>
+          <h3>यूटिलिटी</h3>
+          <p>टूल्स</p>
+        </a>
       </div>
     </div>
 
