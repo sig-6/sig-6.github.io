@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIGMA SIX • मुख्य पेज</title>
-  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -261,12 +261,13 @@
       "https://polygon-rpc.com/"
     ];
     const INDEX_INR_CACHE_KEY = "sig6_index_usdt_inr_cache";
+
     const PRICE_ABI = [
       "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
       "function spotPrice() view returns (uint256)"
     ];
 
-    let userAddress = null;
+    let provider, signer, userAddress;
     let usdtInr = Number(localStorage.getItem(INDEX_INR_CACHE_KEY)) || 92.5;
     let tokenPriceUsdt = 1;
 
@@ -281,12 +282,14 @@
 
     function fmtNum(val, dec = 4) {
       const n = Number(val);
-      return Number.isNaN(n) ? "0.0000" : n.toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      if (Number.isNaN(n)) return "0.0000";
+      return n.toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
     }
 
     function fmtInr(inrVal) {
       const n = Number(inrVal);
-      return Number.isNaN(n) ? "₹0.00" : "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (Number.isNaN(n)) return "₹0.00";
+      return "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function renderBalanceCard() {
@@ -319,51 +322,7 @@
       return window.ethereum || null;
     }
 
-    function updateWalletUi(addr, showToast = false) {
-      if (addr) {
-        userAddress = addr;
-        const shortAddr = `${addr.slice(0, 6)}...${addr.slice(-4)}`;
-        document.getElementById("walletText").textContent = shortAddr;
-        document.getElementById("walletDot").style.background = "var(--green)";
-        document.getElementById("connectedWalletDisplay").textContent = shortAddr;
-        document.getElementById("walletStatusText").textContent = `कनेक्टेड वॉलेट: ${shortAddr}`;
-        if (showToast) toast("वॉलेट कनेक्ट हो गया ✓");
-      } else {
-        userAddress = null;
-        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
-        document.getElementById("walletDot").style.background = "#64748b";
-        document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
-        document.getElementById("walletStatusText").textContent = "SIGMA बैलेंस: 0.9948 SIG6 और उसकी INR वैल्यू";
-      }
-    }
-
-    async function connectWallet(requestPermission = false) {
-      const injected = getInjectedProvider();
-      if (!injected) {
-        updateWalletUi(null, false);
-        return;
-      }
-      try {
-        let accounts = await injected.request({ method: "eth_accounts" });
-        if ((!accounts || accounts.length === 0) && !requestPermission && (injected.isTrust || injected.isTrustWallet)) {
-          try {
-            accounts = await injected.request({ method: "eth_requestAccounts" });
-          } catch (e) {}
-        }
-        if ((!accounts || accounts.length === 0) && requestPermission) {
-          accounts = await injected.request({ method: "eth_requestAccounts" });
-        }
-        if (accounts && accounts.length > 0) {
-          updateWalletUi(accounts[0], requestPermission);
-        } else {
-          updateWalletUi(null, false);
-        }
-      } catch (err) {
-        updateWalletUi(null, false);
-      }
-    }
-
-    async function fetchInrRateBackground() {
+    async function fetchInrRate() {
       const sources = [
         async () => {
           const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
@@ -383,65 +342,112 @@
           if (r && !Number.isNaN(r) && r > 50 && r < 200) {
             usdtInr = r;
             localStorage.setItem(INDEX_INR_CACHE_KEY, String(r));
-            renderBalanceCard();
             break;
           }
         } catch (e) {}
       }
+      renderBalanceCard();
     }
 
-    async function loadTokenPriceBackground() {
-      if (!window.ethers) return;
+    async function getReadProvider() {
       for (const url of RPC_URLS) {
         try {
           const rp = new ethers.JsonRpcProvider(url);
-          const contract = new ethers.Contract(CONTRACT_ADDRESS, PRICE_ABI, rp);
-          try {
-            const [, sellP] = await contract.buySellPrices();
-            const s = Number(ethers.formatUnits(sellP, 18));
-            if (s > 0) {
-              tokenPriceUsdt = s;
-              renderBalanceCard();
-              return;
-            }
-          } catch (e) {
-            const spot = await contract.spotPrice();
-            const sp = Number(ethers.formatUnits(spot, 18));
-            if (sp > 0) {
-              tokenPriceUsdt = sp;
-              renderBalanceCard();
-              return;
-            }
-          }
+          await rp.getBlockNumber();
+          return rp;
         } catch (e) {}
       }
+      return provider || null;
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    async function loadTokenPriceOnly() {
+      const readProvider = await getReadProvider();
+      if (!readProvider || !window.ethers) {
+        renderBalanceCard();
+        return;
+      }
+
+      try {
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, PRICE_ABI, readProvider);
+        try {
+          const [, sellP] = await contract.buySellPrices();
+          const s = Number(ethers.formatUnits(sellP, 18));
+          if (s > 0) tokenPriceUsdt = s;
+        } catch (e) {
+          try {
+            const spot = await contract.spotPrice();
+            const sp = Number(ethers.formatUnits(spot, 18));
+            if (sp > 0) tokenPriceUsdt = sp;
+          } catch (e2) {}
+        }
+      } catch (err) {}
+
       renderBalanceCard();
-      connectWallet(false);
-      setTimeout(() => {
-        fetchInrRateBackground();
-        loadTokenPriceBackground();
-      }, 150);
-      setInterval(fetchInrRateBackground, 5 * 60 * 1000);
+    }
+
+    async function connectWallet(requestPermission = false) {
+      const injected = getInjectedProvider();
+      try {
+        if (!injected || !window.ethers) {
+          userAddress = null;
+          document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+          document.getElementById("walletDot").style.background = "#64748b";
+          document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
+          renderBalanceCard();
+          return;
+        }
+
+        provider = new ethers.BrowserProvider(injected);
+        let accounts = await injected.request({ method: "eth_accounts" });
+
+        if ((!accounts || accounts.length === 0) && requestPermission) {
+          accounts = await injected.request({ method: "eth_requestAccounts" });
+        }
+
+        if (accounts && accounts.length > 0) {
+          signer = await provider.getSigner();
+          userAddress = await signer.getAddress();
+        } else {
+          userAddress = null;
+        }
+
+        if (userAddress) {
+          const shortAddr = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
+          document.getElementById("walletText").textContent = shortAddr;
+          document.getElementById("walletDot").style.background = "var(--green)";
+          document.getElementById("connectedWalletDisplay").textContent = shortAddr;
+          document.getElementById("walletStatusText").textContent = `कनेक्टेड वॉलेट: ${shortAddr}`;
+          if (requestPermission) toast("वॉलेट कनेक्ट हो गया ✓");
+        } else {
+          document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+          document.getElementById("walletDot").style.background = "#64748b";
+          document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
+          document.getElementById("walletStatusText").textContent = "SIGMA बैलेंस: 0.9948 SIG6 और उसकी INR वैल्यू";
+        }
+      } catch (err) {
+        userAddress = null;
+        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+        document.getElementById("walletDot").style.background = "#64748b";
+        document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
+      }
+
+      renderBalanceCard();
+    }
+
+    window.addEventListener("load", async () => {
+      renderBalanceCard();
+      await connectWallet(false);
+      await loadTokenPriceOnly();
+      fetchInrRate();
+      setInterval(fetchInrRate, 5 * 60 * 1000);
 
       const injected = getInjectedProvider();
       if (injected && injected.on) {
-        injected.on("accountsChanged", (accs) => {
-          updateWalletUi(accs && accs[0] ? accs[0] : null, false);
+        injected.on("accountsChanged", async () => {
+          await connectWallet(false);
         });
         injected.on("chainChanged", () => location.reload());
       }
-
-      window.addEventListener("focus", () => {
-        if (!userAddress) connectWallet(false);
-      });
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && !userAddress) {
-          connectWallet(false);
-        }
-      });
     });
   </script>
 </body>
