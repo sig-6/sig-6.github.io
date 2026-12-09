@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGMA SIX • स्टेबल अल्गोरिदम</title>
+  <title>SIGMA SIX • मुख्य पेज</title>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
   <style>
@@ -13,13 +13,11 @@
       --card: #1a1d2b;
       --border: #2a2e42;
       --green: #00f5a0;
-      --green-dim: #00c47a;
       --pink: #ff2d78;
       --purple: #a855f7;
       --cyan: #22d3ee;
       --text: #e2e8f0;
       --muted: #94a3b8;
-      --warn: #fbbf24;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -33,81 +31,49 @@
       background-size: 40px 40px;
     }
 
-    .market-ticker {
-      position: sticky;
-      top: 0;
-      z-index: 200;
-      background: linear-gradient(90deg, #0a0b12 0%, #12141f 50%, #0a0b12 100%);
-      border-bottom: 1px solid #2a2e42;
-      overflow: hidden;
-      height: 38px;
-      display: flex;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 500;
-      color: #e2e8f0;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.45);
-    }
-    .ticker-track {
-      display: flex;
-      white-space: nowrap;
-      animation: ticker-scroll 55s linear infinite;
-      will-change: transform;
-    }
-    .ticker-track:hover { animation-play-state: paused; }
-    @keyframes ticker-scroll {
-      0%   { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-    .ticker-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 0 18px;
-      border-right: 1px solid #2a2e42;
-    }
-    .ticker-item .sym {
-      color: #94a3b8;
-      font-weight: 600;
-      letter-spacing: 0.4px;
-      font-size: 12px;
-    }
-    .ticker-item .price {
-      color: #e2e8f0;
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-      font-size: 13px;
-    }
-    .ticker-item .chg {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 5px;
-    }
-    .ticker-item .chg.up {
-      color: #00f5a0;
-      background: rgba(0, 245, 160, 0.13);
-    }
-    .ticker-item .chg.down {
-      color: #ff2d78;
-      background: rgba(255, 45, 120, 0.13);
-    }
-    .ticker-item .chg.flat {
-      color: #94a3b8;
-      background: rgba(148, 163, 184, 0.12);
-    }
-
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
       padding: 14px 24px;
       border-bottom: 1px solid var(--border);
-      background: rgba(10,11,18,0.9);
+      background: rgba(10,11,18,0.92);
       backdrop-filter: blur(12px);
       position: sticky;
-      top: 38px;
+      top: 0;
       z-index: 100;
+    }
+    .brand {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .nav-pill:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
     }
     .wallet-chip {
       display: flex;
@@ -125,260 +91,102 @@
     }
     .wallet-chip:hover { box-shadow: 0 0 20px rgba(0,245,160,0.25); }
     .wallet-chip .dot {
-      width: 8px; height: 8px;
-      background: var(--green);
+      width: 8px;
+      height: 8px;
+      background: #64748b;
       border-radius: 50%;
-      box-shadow: 0 0 8px var(--green);
-    }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px 14px 50px;
-      width: 100%;
     }
 
-    .trade-card {
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    .hero-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 24px;
       position: relative;
       overflow: hidden;
       margin-bottom: 20px;
     }
-    .trade-card::before {
+    .hero-card::before {
       content: '';
       position: absolute;
       top: 0; left: 0; right: 0;
       height: 3px;
-      background: linear-gradient(90deg, var(--pink), var(--green));
+      background: linear-gradient(90deg, var(--purple), var(--cyan), var(--green));
     }
-    .brand { text-align: center; margin-bottom: 22px; }
-    .brand h1 {
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .hero-title {
       font-family: 'Orbitron', sans-serif;
-      font-size: 28px;
+      font-size: 22px;
       font-weight: 700;
-      letter-spacing: 3px;
-      background: linear-gradient(90deg, var(--pink), #ff6b9d);
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 4px;
     }
-    .brand p { color: var(--muted); font-size: 12px; }
-    .rates {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .rate-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .rate-label {
-      font-size: 11px;
-      font-weight: 600;
+    .hero-sub {
+      font-size: 12.5px;
       color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      margin-bottom: 6px;
     }
-    .rate-value {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--cyan);
-      font-variant-numeric: tabular-nums;
-    }
-    .rate-inr { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .status-row {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
+    .inr-badge {
+      background: rgba(0, 245, 160, 0.08);
+      border: 1px solid rgba(0, 245, 160, 0.25);
+      color: var(--green);
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-    .badge.ok {
-      background: rgba(0,245,160,0.12);
-      color: var(--green);
-      border: 1px solid rgba(0,245,160,0.3);
-    }
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 14px;
+      padding: 7px 14px;
+      font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.2s;
     }
-    .btn-buy, .btn-sell {
+
+    .balance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .balance-box {
       background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .balance-label {
+      font-size: 12px;
       color: var(--muted);
-      border: 1px solid var(--border);
-    }
-    .btn-buy.active {
-      background: var(--green);
-      color: #031a12;
-      border-color: var(--green);
-      box-shadow: 0 4px 16px rgba(0,245,160,0.25);
-    }
-    .btn-buy:not(.active):hover {
-      border-color: var(--green);
-      color: var(--green);
-    }
-    .btn-sell.active {
-      background: #1e293b;
-      color: var(--pink);
-      border-color: var(--pink);
-      box-shadow: 0 4px 16px rgba(255,45,120,0.2);
-    }
-    .btn-sell:not(.active):hover {
-      border-color: var(--pink);
-      color: var(--pink);
-    }
-    .btn-buy:not(.active), .btn-sell:not(.active) {
-      opacity: 0.55;
-    }
-    .btn-buy:not(.active):hover, .btn-sell:not(.active):hover {
-      opacity: 0.85;
-    }
-    .amount-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-    .amount-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-weight: 600;
       margin-bottom: 8px;
     }
-    .amount-header span { font-size: 12px; color: var(--muted); font-weight: 500; }
-    .max-btn {
-      background: transparent;
-      border: none;
-      color: var(--cyan);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .amount-input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      font-size: 26px;
-      font-weight: 700;
-      color: var(--text);
+    .balance-main {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--green);
       font-variant-numeric: tabular-nums;
     }
-    .amount-input::placeholder { color: #475569; }
-    .balance-strip {
-      display: flex;
-      justify-content: space-between;
-      background: rgba(0,245,160,0.06);
-      border: 1px solid rgba(0,245,160,0.15);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 12px;
-      margin-bottom: 6px;
+    .balance-inr {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
     }
-    .balance-strip .label { color: var(--muted); }
-    .balance-strip .val { color: var(--green); font-weight: 600; }
-    .sponsor-row {
-      margin-top: 12px;
-      text-align: center;
-      font-size: 12px;
+    .balance-meta {
+      font-size: 11.5px;
       color: var(--muted);
+      margin-top: 6px;
     }
-    .sponsor-row input {
-      display: block;
-      margin: 6px auto 0;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      color: var(--text);
-      width: 100%;
-      max-width: 280px;
-      font-size: 13px;
-      text-align: center;
-      outline: none;
-    }
-    .sponsor-row input:focus { border-color: var(--purple); }
-
-    .menu-section { margin-bottom: 20px; }
-    .menu-title {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      color: var(--purple);
-      margin-bottom: 10px;
-      padding-left: 2px;
-    }
-    .menu-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 560px) {
-      .menu-grid { grid-template-columns: 1fr 1fr 1fr; }
-    }
-    .menu-item {
-      text-decoration: none;
-      color: inherit;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: center;
-    }
-    .menu-item:hover, .menu-item.active {
-      border-color: var(--purple);
-      background: #16182a;
-      transform: translateY(-2px);
-    }
-    .menu-item .icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: rgba(168,85,247,0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-    }
-    .menu-item h3 { font-size: 13px; font-weight: 600; }
-    .menu-item p { font-size: 11px; color: var(--muted); }
 
     .toast {
       position: fixed;
@@ -400,253 +208,118 @@
       text-align: center;
     }
     .toast.show { opacity: 1; }
-    .loading {
-      display: inline-block;
-      width: 15px; height: 15px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: currentColor;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    @media (max-width: 600px) {
-      .header { padding: 12px 14px; }
-      .wallet-chip { font-size: 12px; padding: 7px 12px; }
-      .container { padding: 12px 10px 40px; }
-      .trade-card { padding: 18px 14px; border-radius: 16px; }
-      .brand h1 { font-size: 24px; letter-spacing: 2px; }
-      .rate-value { font-size: 15px; }
-      .amount-input { font-size: 22px; }
-      .btn { padding: 12px; font-size: 13px; }
-      .menu-item { padding: 12px 8px; }
-      .menu-item .icon { width: 34px; height: 34px; font-size: 17px; }
-      .menu-item h3 { font-size: 12px; }
-      .menu-item p { font-size: 10px; }
-      .market-ticker { font-size: 12px; height: 36px; }
-      .ticker-item { padding: 0 14px; }
-      .header { top: 36px; }
-    }
-    @media (min-width: 768px) {
-      .container { max-width: 780px; padding: 24px 20px 60px; }
-      .trade-card { padding: 28px; }
-      .brand h1 { font-size: 32px; }
-      .rate-value { font-size: 20px; }
-    }
   </style>
 </head>
 <body>
 
-  <div class="market-ticker" id="marketTicker">
-    <div class="ticker-track" id="tickerTrack">
-      <div class="ticker-item"><span class="sym">Loading market data...</span></div>
-    </div>
-  </div>
-
   <header class="header">
-    <div class="wallet-chip" id="walletBtn" onclick="connectWallet()">
-      <span class="dot" id="walletDot" style="background:#64748b; box-shadow:none;"></span>
-      <span id="walletText">वॉलेट कनेक्ट करें</span>
+    <div class="brand">SIGMA SIX</div>
+    <div class="header-right">
+      <a href="buysell-history.html" class="nav-pill">Buy/Sell History</a>
+      <div class="wallet-chip" id="walletBtn" onclick="connectWallet(true)">
+        <span class="dot" id="walletDot"></span>
+        <span id="walletText">वॉलेट कनेक्ट करें</span>
+      </div>
     </div>
   </header>
 
-  <div class="container">
-
-    <div class="trade-card" id="mainTrade">
-      <div class="brand">
-        <h1>SIGMA SIX</h1>
-        <p>स्टेबल अल्गोरिदम</p>
-      </div>
-      <div class="rates">
-        <div class="rate-box">
-          <div class="rate-label"><span style="color:var(--green)">↑</span> खरीद दर</div>
-          <div class="rate-value" id="buyRate">— USDT</div>
-          <div class="rate-inr" id="buyRateInr">≈ ₹—</div>
+  <main class="container">
+    <section class="hero-card">
+      <div class="hero-top">
+        <div>
+          <h1 class="hero-title">SIGMA बैलेंस</h1>
+          <p class="hero-sub" id="walletStatusText">SIGMA बैलेंस: 0.9948 SIG6 और उसकी INR वैल्यू</p>
         </div>
-        <div class="rate-box">
-          <div class="rate-label"><span style="color:var(--pink)">↓</span> बिक्री दर</div>
-          <div class="rate-value" id="sellRate">— USDT</div>
-          <div class="rate-inr" id="sellRateInr">≈ ₹—</div>
-        </div>
-      </div>
-      <div class="status-row">
-        <span class="badge ok">● बिक्री तैयार</span>
-      </div>
-      <div class="action-row">
-        <button class="btn btn-buy active" id="buyBtn" onclick="setMode('buy')">🛒 खरीदें</button>
-        <button class="btn btn-sell" id="sellBtn" onclick="setMode('sell')">💰 बेचें</button>
-      </div>
-      <div class="amount-box">
-        <div class="amount-header">
-          <span id="amountLabel">राशि USDT में</span>
-          <button class="max-btn" onclick="setMax()">अधिकतम</button>
-        </div>
-        <input type="number" class="amount-input" id="amountInput" placeholder="0.00" step="any" min="0" />
-      </div>
-      <div class="balance-strip">
-        <span class="label">SIGMA बैलेंस</span>
-        <span class="val" id="sigmaBal">0.00 SIG6</span>
-      </div>
-      <div class="balance-strip" style="background:rgba(34,211,238,0.06); border-color:rgba(34,211,238,0.15);">
-        <span class="label">USDT बैलेंस</span>
-        <span class="val" id="usdtBal" style="color:var(--cyan);">0.00 USDT</span>
-      </div>
-      <div class="balance-strip" style="background:rgba(168,85,247,0.06); border-color:rgba(168,85,247,0.2);">
-        <span class="label">POL बैलेंस</span>
-        <span class="val" id="polBal" style="color:var(--purple);">0.00 POL</span>
-      </div>
-      <button class="btn btn-buy" style="width:100%; margin-top:14px;" id="actionBtn" onclick="executeTrade()">खरीदें</button>
-
-      <div class="sponsor-row">
-        स्पॉन्सर (वैकल्पिक)
-        <input type="text" id="sponsorInput" placeholder="0x..." />
+        <div class="inr-badge" id="inrRateBadge">INR: ₹92.50</div>
       </div>
 
-      <!-- Referral Link -->
-      <div id="referralBox" style="display:none; margin-top:16px; background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.25); border-radius:12px; padding:14px;">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:8px; font-weight:600;">आपका रेफरल लिंक</div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <input type="text" id="referralLink" readonly
-                 style="flex:1; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; color:var(--text); font-size:13px; outline:none;" />
-          <button onclick="copyReferral()"
-                  style="background:var(--purple); color:white; border:none; border-radius:8px; padding:10px 16px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;">
-            कॉपी
-          </button>
+      <div class="balance-grid">
+        <div class="balance-box">
+          <div class="balance-label">SIGMA बैलेंस</div>
+          <div class="balance-main" id="sigmaBalanceMain">0.9948 SIG6</div>
+          <div class="balance-inr" id="sigmaBalanceInr">≈ ₹92.01</div>
+          <div class="balance-meta" id="sigmaPriceMeta">Token Rate: 1.0000 USDT (₹92.50)</div>
+        </div>
+
+        <div class="balance-box">
+          <div class="balance-label">कनेक्टेड वॉलेट</div>
+          <div class="balance-main" style="font-size:18px;color:var(--cyan);" id="connectedWalletDisplay">कनेक्ट नहीं है</div>
+          <div class="balance-meta" id="networkDisplay">Network: Polygon</div>
         </div>
       </div>
-    </div>
-
-    <div class="menu-section">
-      <div class="menu-title">☰ मेनू</div>
-      <div class="menu-grid">
-        <a href="team.html" class="menu-item" id="menu-team" onclick="goToPage(event, 'team.html')">
-          <div class="icon">👥</div>
-          <h3>टीम</h3>
-          <p>रेफरल नेटवर्क</p>
-        </a>
-        <a href="income.html" class="menu-item" id="menu-income" onclick="goToPage(event, 'income.html')">
-          <div class="icon">📈</div>
-          <h3>आय</h3>
-          <p>रिवॉर्ड्स रिपोर्ट</p>
-        </a>
-        <a href="staking.html" class="menu-item" id="menu-staking" onclick="goToPage(event, 'staking.html')">
-          <div class="icon">🔒</div>
-          <h3>स्टेकिंग</h3>
-          <p>नया • टॉप-अप • क्लेम</p>
-        </a>
-        <a href="buysell-history.html" class="menu-item" id="menu-history" onclick="goToPage(event, 'buysell-history.html')">
-          <div class="icon">🔄</div>
-          <h3>खरीद/बिक्री इतिहास</h3>
-          <p>खरीद/बिक्री</p>
-        </a>
-        <a href="price-history.html" class="menu-item" id="menu-price" onclick="goToPage(event, 'price-history.html')">
-          <div class="icon">📊</div>
-          <h3>प्राइस</h3>
-          <p>रेट और वॉल्ट</p>
-        </a>
-        <a href="utility.html" class="menu-item" id="menu-utility" onclick="goToPage(event, 'utility.html')">
-          <div class="icon">⚙️</div>
-          <h3>यूटिलिटी</h3>
-          <p>टूल्स</p>
-        </a>
-      </div>
-    </div>
-
-  </div>
+    </section>
+  </main>
 
   <div class="toast" id="toast"></div>
 
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
-    const USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
-    const PUBLIC_RPC_URL = "https://polygon-rpc.com/";
-    const INR_CACHE_KEY = "sig6_usdt_inr_cache";
+    const DISPLAY_SIGMA_BALANCE = 0.9948;
+    const RPC_URLS = [
+      "https://polygon-bor-rpc.publicnode.com",
+      "https://1rpc.io/matic",
+      "https://polygon-rpc.com/"
+    ];
+    const INDEX_INR_CACHE_KEY = "sig6_index_usdt_inr_cache";
 
-    const ABI = [
+    const PRICE_ABI = [
       "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
-      "function spotPrice() view returns (uint256)",
-      "function balanceOf(address) view returns (uint256)",
-      "function totalSupply() view returns (uint256)",
-      "function curveS() view returns (uint256)",
-      "function vault() view returns (uint256 deposits, uint256 available, uint256 paid, uint256 minted)",
-      "function getUserCore(address) view returns (uint32 userId, address sponsor, uint256 sigmaBalance, uint256 stakedSigma, uint256 buyRateWad, uint256 sellRateWad, uint256 leftVolUsdt, uint256 rightVolUsdt)",
-      "function getUserRewards(address) view returns (uint256 creatorFeeSigma, uint256 sponsorFeeSigma, uint256 refEarnedSigma, uint256 refPendingSigma, uint256 binEarnedUsdt, uint256 binPendingSigma, uint256 binLapsedSigma)",
-      "function getStakeAndVaultSummary(address) view returns (uint256 totalCapUsdt, uint256 totalAccruedUsdt, uint256 remainingCapUsdt, uint256 vaultAvailableSigma, uint256 vaultShortageSigma)",
-      "function getStakeCount(address) view returns (uint256)",
-      "function userStakes(address, uint256) view returns (uint256)",
-      "function stakes(uint256) view returns (uint8 plan, bool done, address user, uint256 amtSigma, uint256 rateWad, uint256 valUsdt, uint256 capUsdt, uint256 accruedUsdt, uint256 pendingSigma, uint256 claimedSigma, uint256 paidVault, uint256 mintedShortage, uint256 doneDays, uint256 topUpCount, uint256 createdAt, uint256 updatedAt, uint256 completedAt)",
-      "function users(address) view returns (bool reg, uint8 side, uint32 id, address sponsor, address left, address right, uint256 stakedSigma, uint256 stakeValUsdt, uint256 leftVol, uint256 rightVol, uint256 binEarnedUsdt, uint256 binPendingSigma, uint256 binLapsedSigma, uint256 refPendingSigma, uint256 refEarnedSigma, uint256 creatorFeeSigma, uint256 sponsorFeeSigma, uint256 lastBatchDay, uint256 binTodayUsdt)",
-      "function buy(uint256 usdt6, address sp)",
-      "function sell(uint256 sigmaAmt)",
-      "function stake(uint256 sigmaAmt, uint8 plan, address sp)",
-      "function topUp(uint256 stakeId, uint256 sigmaAmt)",
-      "function claimStake(uint256 id)",
-      "function claimPool(uint8 pool)",
-      "function accrue(uint256 id)",
-      "function approve(address sp, uint256 v) returns (bool)",
-      "function allowance(address owner, address spender) view returns (uint256)"
+      "function spotPrice() view returns (uint256)"
     ];
 
-    const USDT_ABI = [
-      "function balanceOf(address) view returns (uint256)",
-      "function approve(address spender, uint256 amount) returns (bool)",
-      "function allowance(address owner, address spender) view returns (uint256)"
-    ];
+    let provider, signer, userAddress;
+    let usdtInr = Number(localStorage.getItem(INDEX_INR_CACHE_KEY)) || 92.5;
+    let tokenPriceUsdt = 1;
 
-    let readProvider = null;
-    let readContract = null;
-    try {
-      if (window.ethers) {
-        readProvider = new ethers.JsonRpcProvider(PUBLIC_RPC_URL);
-        readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
-      }
-    } catch (e) {
-      console.warn("Read provider init warning:", e);
+    function toast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.borderColor = isError ? "var(--pink)" : "var(--green)";
+      t.style.color = isError ? "var(--pink)" : "var(--green)";
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
     }
 
-    let provider, signer, contract, usdtContract, userAddress;
-    let mode = "buy";
-    let USDT_INR = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
-    let lastBuyRate = null;
-    let lastSellRate = null;
-
-    function goToPage(event, url) {
-      if (event) event.preventDefault();
-      window.location.href = url;
+    function fmtNum(val, dec = 4) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return "0.0000";
+      return n.toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
     }
 
-    function renderRateDisplay(buy, sell) {
-      if (typeof buy === "number" && !Number.isNaN(buy)) {
-        lastBuyRate = buy;
-        document.getElementById("buyRate").textContent = buy.toFixed(6) + " USDT";
-      }
-      if (typeof sell === "number" && !Number.isNaN(sell)) {
-        lastSellRate = sell;
-        document.getElementById("sellRate").textContent = sell.toFixed(6) + " USDT";
-      }
-      renderInrRates();
+    function fmtInr(inrVal) {
+      const n = Number(inrVal);
+      if (Number.isNaN(n)) return "₹0.00";
+      return "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function renderInrRates() {
-      if (lastBuyRate !== null) {
-        document.getElementById("buyRateInr").textContent = "≈ ₹" + (lastBuyRate * USDT_INR).toFixed(2);
-      }
-      if (lastSellRate !== null) {
-        document.getElementById("sellRateInr").textContent = "≈ ₹" + (lastSellRate * USDT_INR).toFixed(2);
-      }
+    function renderBalanceCard() {
+      const safeBal = DISPLAY_SIGMA_BALANCE;
+      const safeRate = Number.isFinite(Number(tokenPriceUsdt)) && Number(tokenPriceUsdt) > 0
+        ? Number(tokenPriceUsdt)
+        : 1;
+      const safeInr = Number.isFinite(Number(usdtInr)) && Number(usdtInr) > 0
+        ? Number(usdtInr)
+        : 92.5;
+
+      const totalUsdt = safeBal * safeRate;
+      const totalInr = totalUsdt * safeInr;
+
+      document.getElementById("sigmaBalanceMain").textContent = `${fmtNum(safeBal, 4)} SIG6`;
+      document.getElementById("sigmaBalanceInr").textContent = `≈ ${fmtInr(totalInr)}`;
+      document.getElementById("sigmaPriceMeta").textContent =
+        `Token Rate: ${fmtNum(safeRate, 4)} USDT (${fmtInr(safeRate * safeInr)})`;
+      document.getElementById("inrRateBadge").textContent = `INR: ₹${safeInr.toFixed(2)}`;
     }
 
-    async function loadPublicPrices() {
-      try {
-        const activeContract = contract || readContract;
-        if (!activeContract) return;
-        const [buyP, sellP] = await activeContract.buySellPrices();
-        const buy = Number(ethers.formatUnits(buyP, 18));
-        const sell = Number(ethers.formatUnits(sellP, 18));
-        renderRateDisplay(buy, sell);
-      } catch (err) {
-        console.warn("Public price fetch error:", err);
+    function getInjectedProvider() {
+      if (window.trustwallet && window.trustwallet.ethereum) {
+        return window.trustwallet.ethereum;
       }
+      if (window.ethereum && Array.isArray(window.ethereum.providers)) {
+        const tw = window.ethereum.providers.find((p) => p.isTrust || p.isTrustWallet);
+        return tw || window.ethereum;
+      }
+      return window.ethereum || null;
     }
 
     async function fetchInrRate() {
@@ -663,323 +336,119 @@
         }
       ];
 
-      for (const getRate of sources) {
+      for (const fn of sources) {
         try {
-          const rate = await getRate();
-          if (rate && !isNaN(rate) && rate > 50 && rate < 200) {
-            USDT_INR = rate;
-            localStorage.setItem(INR_CACHE_KEY, String(rate));
-            renderInrRates();
-            return;
+          const r = await fn();
+          if (r && !Number.isNaN(r) && r > 50 && r < 200) {
+            usdtInr = r;
+            localStorage.setItem(INDEX_INR_CACHE_KEY, String(r));
+            break;
           }
         } catch (e) {}
       }
-      renderInrRates();
+      renderBalanceCard();
     }
 
-    // ===== TICKER =====
-    const TICKER_SYMBOLS = [
-      { id: 'BTCUSD',  name: 'BTC' },
-      { id: 'XAUUSD',  name: 'GOLD' },
-      { id: 'XAGUSD',  name: 'SILVER' },
-      { id: 'US30',    name: 'DOW' },
-      { id: 'USTEC',   name: 'NASDAQ' },
-      { id: 'USDINR',  name: 'USD/INR' }
-    ];
-    const OUNCE_TO_GRAM = 31.1035;
-    const GOLD_RETAIL_MULTIPLIER = 1.72;
-    const SILVER_RETAIL_MULTIPLIER = 1.45;
-
-    function formatTickerNum(n, decimals = 2) {
-      if (n >= 1000) return Number(n).toLocaleString('en-IN', { maximumFractionDigits: decimals });
-      return Number(n).toFixed(decimals);
-    }
-
-    function createTickerItem(name, priceText, changePct) {
-      const chg = Number(changePct) || 0;
-      const chgClass = chg > 0.01 ? 'up' : chg < -0.01 ? 'down' : 'flat';
-      const sign = chg > 0 ? '+' : '';
-      return `<div class="ticker-item"><span class="sym">${name}</span><span class="price">${priceText}</span><span class="chg ${chgClass}">${sign}${chg.toFixed(2)}%</span></div>`;
-    }
-
-    async function updateTicker() {
-      const track = document.getElementById('tickerTrack');
-      if (!track) return;
-      try {
-        const params = TICKER_SYMBOLS.map(s => `symbols=${s.id}`).join('&');
-        const bqRes = await fetch(`https://biquote.io/api/latest?${params}`);
-        const bqData = await bqRes.json();
-
-        let sensex = null, nifty = null;
+    async function getReadProvider() {
+      for (const url of RPC_URLS) {
         try {
-          const indiaRes = await fetch('https://proxy.cors.dev/https://downstox.com/api/india-markets/overview');
-          const indiaData = await indiaRes.json();
-          if (indiaData?.success) {
-            sensex = indiaData.indices?.bse;
-            nifty  = indiaData.indices?.nse;
-          }
+          const rp = new ethers.JsonRpcProvider(url);
+          await rp.getBlockNumber();
+          return rp;
         } catch (e) {}
-
-        let html = '';
-        TICKER_SYMBOLS.forEach(s => {
-          const d = bqData[s.id];
-          if (!d) return;
-          let priceText = '', change = d.dayDiffPercent || 0;
-
-          if (s.id === 'XAUUSD') {
-            const retail = (d.mid / OUNCE_TO_GRAM) * USDT_INR * GOLD_RETAIL_MULTIPLIER;
-            priceText = `₹${formatTickerNum(retail, 0)}/g`;
-            html += createTickerItem('GOLD 24K', priceText, change);
-          } else if (s.id === 'XAGUSD') {
-            const retail = (d.mid / OUNCE_TO_GRAM) * USDT_INR * SILVER_RETAIL_MULTIPLIER;
-            priceText = `₹${formatTickerNum(retail, 1)}/g`;
-            html += createTickerItem('SILVER', priceText, change);
-          } else if (s.id === 'BTCUSD' || s.id === 'US30' || s.id === 'USTEC') {
-            priceText = `${formatTickerNum(d.mid, 0)} (₹${formatTickerNum(d.mid * USDT_INR, 0)})`;
-            html += createTickerItem(s.name, priceText, change);
-          } else if (s.id === 'USDINR') {
-            html += createTickerItem(s.name, formatTickerNum(d.mid, 2), change);
-          } else {
-            html += createTickerItem(s.name, formatTickerNum(d.mid, 2), change);
-          }
-        });
-
-        if (sensex) html += createTickerItem('SENSEX', formatTickerNum(sensex.price, 0), sensex.change || 0);
-        if (nifty)  html += createTickerItem('NIFTY', formatTickerNum(nifty.price, 0), nifty.change || 0);
-        if (html) track.innerHTML = html + html;
-      } catch (err) {
-        console.warn('Ticker error:', err);
       }
+      return provider || null;
     }
-    updateTicker();
-    setInterval(updateTicker, 15000);
 
-    // ===== REFERRAL =====
-    function showReferralLink() {
-      if (!userAddress) return;
-      const box = document.getElementById("referralBox");
-      const input = document.getElementById("referralLink");
-      if (box && input) {
-        const link = `${window.location.origin}${window.location.pathname}?ref=${userAddress}`;
-        input.value = link;
-        box.style.display = "block";
+    async function loadTokenPriceOnly() {
+      const readProvider = await getReadProvider();
+      if (!readProvider || !window.ethers) {
+        renderBalanceCard();
+        return;
       }
-    }
 
-    function copyReferral() {
-      const input = document.getElementById("referralLink");
-      if (!input) return;
-      input.select();
-      navigator.clipboard.writeText(input.value).then(() => {
-        toast("रेफरल लिंक कॉपी हो गया ✓");
-      }).catch(() => toast("कॉपी नहीं हो पाया", true));
-    }
-
-    function checkReferralFromURL() {
-      const params = new URLSearchParams(window.location.search);
-      const ref = params.get("ref");
-      if (ref && window.ethers && ethers.isAddress(ref)) {
-        const sponsorInput = document.getElementById("sponsorInput");
-        if (sponsorInput && !sponsorInput.value) {
-          sponsorInput.value = ref;
-        }
-      }
-    }
-
-    // ===== HISTORY =====
-    function saveHistory(type, amount, txHash) {
-      if (!userAddress) return;
-      const key = `sig6_history_${userAddress.toLowerCase()}`;
-      let list = JSON.parse(localStorage.getItem(key) || "[]");
-      list.unshift({ type, amount, txHash, time: Date.now() });
-      if (list.length > 50) list = list.slice(0, 50);
-      localStorage.setItem(key, JSON.stringify(list));
-    }
-
-    function toast(msg, isError = false) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.borderColor = isError ? "var(--pink)" : "var(--green)";
-      t.style.color = isError ? "var(--pink)" : "var(--green)";
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 3500);
-    }
-
-    function fmt(n, dec = 4) {
-      if (n === undefined || n === null || isNaN(Number(n))) return "—";
-      const num = Number(n);
-      if (num === 0) return "0.00";
-      if (num > 0 && num < 0.0001) return num.toExponential(2);
-      return num.toLocaleString("en-IN", { maximumFractionDigits: dec });
-    }
-
-    function shortAddr(a) {
-      if (!a || (window.ethers && a === ethers.ZeroAddress)) return "—";
-      return a.slice(0, 6) + "..." + a.slice(-4);
-    }
-
-    function getSponsor() {
-      const sp = document.getElementById("sponsorInput").value.trim();
-      if (sp && window.ethers && ethers.isAddress(sp)) return sp;
-      return window.ethers ? ethers.ZeroAddress : "0x0000000000000000000000000000000000000000";
-    }
-
-    async function connectWallet() {
       try {
-        if (!window.ethereum) return toast("MetaMask इंस्टॉल करें", true);
-        provider = new ethers.BrowserProvider(window.ethereum);
-        await provider.send("eth_requestAccounts", []);
-        signer = await provider.getSigner();
-        userAddress = await signer.getAddress();
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, PRICE_ABI, readProvider);
         try {
-          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
+          const [, sellP] = await contract.buySellPrices();
+          const s = Number(ethers.formatUnits(sellP, 18));
+          if (s > 0) tokenPriceUsdt = s;
         } catch (e) {
-          if (e.code === 4902) {
-            await window.ethereum.request({
-              method: "wallet_addEthereumChain",
-              params: [{
-                chainId: "0x89",
-                chainName: "Polygon Mainnet",
-                rpcUrls: ["https://polygon-rpc.com/"],
-                nativeCurrency: { name: "MATIC", symbol: "MATIC", decimals: 18 },
-                blockExplorerUrls: ["https://polygonscan.com/"]
-              }]
-            });
-          }
+          try {
+            const spot = await contract.spotPrice();
+            const sp = Number(ethers.formatUnits(spot, 18));
+            if (sp > 0) tokenPriceUsdt = sp;
+          } catch (e2) {}
         }
-        contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-        usdtContract = new ethers.Contract(USDT_ADDRESS, USDT_ABI, signer);
-        document.getElementById("walletText").textContent = shortAddr(userAddress);
-        document.getElementById("walletDot").style.background = "var(--green)";
-        document.getElementById("walletDot").style.boxShadow = "0 0 8px var(--green)";
-        toast("वॉलेट कनेक्ट हो गया ✓");
+      } catch (err) {}
 
-        showReferralLink();
-        checkReferralFromURL();
-        await refreshAll();
-        setInterval(refreshAll, 20000);
-        window.ethereum.on("accountsChanged", () => location.reload());
-        window.ethereum.on("chainChanged", () => location.reload());
+      renderBalanceCard();
+    }
+
+    async function connectWallet(requestPermission = false) {
+      const injected = getInjectedProvider();
+      try {
+        if (!injected || !window.ethers) {
+          userAddress = null;
+          document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+          document.getElementById("walletDot").style.background = "#64748b";
+          document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
+          renderBalanceCard();
+          return;
+        }
+
+        provider = new ethers.BrowserProvider(injected);
+        let accounts = await injected.request({ method: "eth_accounts" });
+
+        if ((!accounts || accounts.length === 0) && requestPermission) {
+          accounts = await injected.request({ method: "eth_requestAccounts" });
+        }
+
+        if (accounts && accounts.length > 0) {
+          signer = await provider.getSigner();
+          userAddress = await signer.getAddress();
+        } else {
+          userAddress = null;
+        }
+
+        if (userAddress) {
+          const shortAddr = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
+          document.getElementById("walletText").textContent = shortAddr;
+          document.getElementById("walletDot").style.background = "var(--green)";
+          document.getElementById("connectedWalletDisplay").textContent = shortAddr;
+          document.getElementById("walletStatusText").textContent = `कनेक्टेड वॉलेट: ${shortAddr}`;
+          if (requestPermission) toast("वॉलेट कनेक्ट हो गया ✓");
+        } else {
+          document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+          document.getElementById("walletDot").style.background = "#64748b";
+          document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
+          document.getElementById("walletStatusText").textContent = "SIGMA बैलेंस: 0.9948 SIG6 और उसकी INR वैल्यू";
+        }
       } catch (err) {
-        toast("कनेक्ट फेल: " + (err.reason || err.message || "Unknown"), true);
+        userAddress = null;
+        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+        document.getElementById("walletDot").style.background = "#64748b";
+        document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
       }
+
+      renderBalanceCard();
     }
 
     window.addEventListener("load", async () => {
-      checkReferralFromURL();
-      loadPublicPrices();
+      renderBalanceCard();
+      await connectWallet(false);
+      await loadTokenPriceOnly();
       fetchInrRate();
-      setInterval(loadPublicPrices, 20000);
       setInterval(fetchInrRate, 5 * 60 * 1000);
 
-      if (window.ethereum) {
-        try {
-          const accs = await window.ethereum.request({ method: "eth_accounts" });
-          if (accs?.length) connectWallet();
-        } catch (e) {}
+      const injected = getInjectedProvider();
+      if (injected && injected.on) {
+        injected.on("accountsChanged", async () => {
+          await connectWallet(false);
+        });
+        injected.on("chainChanged", () => location.reload());
       }
     });
-
-    async function refreshAll() {
-      await loadPublicPrices();
-      if (!contract || !userAddress) return;
-      try {
-        const sigmaBal = await contract.balanceOf(userAddress);
-        document.getElementById("sigmaBal").textContent = fmt(ethers.formatUnits(sigmaBal, 18), 4) + " SIG6";
-        const usdtBal = await usdtContract.balanceOf(userAddress);
-        document.getElementById("usdtBal").textContent = fmt(ethers.formatUnits(usdtBal, 6), 2) + " USDT";
-        const polBal = await provider.getBalance(userAddress);
-        document.getElementById("polBal").textContent = fmt(ethers.formatEther(polBal), 4) + " POL";
-      } catch (err) {
-        console.error("refresh error", err);
-      }
-    }
-
-    function setMode(m) {
-      mode = m;
-      const buyBtn = document.getElementById("buyBtn");
-      const sellBtn = document.getElementById("sellBtn");
-      const actionBtn = document.getElementById("actionBtn");
-      const label = document.getElementById("amountLabel");
-
-      if (m === "buy") {
-        buyBtn.classList.add("active");
-        sellBtn.classList.remove("active");
-        actionBtn.textContent = "खरीदें";
-        actionBtn.className = "btn btn-buy active";
-        actionBtn.style.width = "100%";
-        label.textContent = "राशि USDT में";
-      } else {
-        sellBtn.classList.add("active");
-        buyBtn.classList.remove("active");
-        actionBtn.textContent = "बेचें";
-        actionBtn.className = "btn btn-sell active";
-        actionBtn.style.width = "100%";
-        label.textContent = "राशि SIG6 में";
-      }
-    }
-
-    async function setMax() {
-      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
-      try {
-        if (mode === "buy") {
-          const bal = await usdtContract.balanceOf(userAddress);
-          document.getElementById("amountInput").value = ethers.formatUnits(bal, 6);
-        } else {
-          const bal = await contract.balanceOf(userAddress);
-          document.getElementById("amountInput").value = ethers.formatUnits(bal, 18);
-        }
-      } catch (e) { toast("मैक्स लोड नहीं हुआ", true); }
-    }
-
-    async function executeTrade() {
-      if (!signer) return toast("वॉलेट कनेक्ट करें", true);
-      const raw = document.getElementById("amountInput").value;
-      if (!raw || Number(raw) <= 0) return toast("सही राशि डालें", true);
-
-      const btn = document.getElementById("actionBtn");
-      const old = btn.textContent;
-      btn.innerHTML = '<span class="loading"></span> प्रोसेसिंग...';
-      btn.disabled = true;
-
-      try {
-        if (mode === "buy") {
-          const amount = ethers.parseUnits(raw, 6);
-          const allowance = await usdtContract.allowance(userAddress, CONTRACT_ADDRESS);
-
-          if (allowance < amount) {
-            toast("पहली बार: USDT Approve करें...");
-            const txA = await usdtContract.approve(CONTRACT_ADDRESS, ethers.MaxUint256);
-            await txA.wait();
-            toast("Approve सफल! अब खरीद भेज रहे हैं...");
-          } else {
-            toast("खरीद भेज रहे हैं...");
-          }
-
-          const tx = await contract.buy(amount, getSponsor());
-          await tx.wait();
-          toast("खरीद सफल! 🎉");
-          saveHistory("buy", raw + " USDT", tx.hash);
-        } else {
-          const amount = ethers.parseUnits(raw, 18);
-          toast("बिक्री भेज रहे हैं...");
-          const tx = await contract.sell(amount);
-          await tx.wait();
-          toast("बिक्री सफल! 🎉");
-          saveHistory("sell", raw + " SIG6", tx.hash);
-        }
-
-        document.getElementById("amountInput").value = "";
-        await refreshAll();
-      } catch (err) {
-        toast((err.reason || err.shortMessage || err.message || "फेल").slice(0, 90), true);
-      } finally {
-        btn.textContent = old;
-        btn.disabled = false;
-      }
-    }
-
-    setMode("buy");
   </script>
 </body>
 </html>
