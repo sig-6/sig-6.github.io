@@ -1069,7 +1069,7 @@
                 chainId: "0x89",
                 chainName: "Polygon Mainnet",
                 rpcUrls: ["https://polygon-rpc.com/"],
-                nativeCurrency: { name: "MATIC", symbol: "MATIC", decimals: 18 },
+                nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
                 blockExplorerUrls: ["https://polygonscan.com/"]
               }]
             });
@@ -1178,7 +1178,8 @@
           tx = await signer.sendTransaction({to: recipient, value: amount});
         }
         toast("ट्रांसफर सबमिट हुआ; पुष्टि की प्रतीक्षा करें...");
-        await tx.wait();
+        const receipt = await tx.wait();
+        if (!receipt || receipt.status !== 1) throw new Error("Transfer transaction confirm नहीं हुआ");
         toast(selectedTransferAsset + " सफलतापूर्वक भेज दिया गया ✓");
         document.getElementById("transferAmount").value = "";
         await refreshAll();
@@ -1289,13 +1290,15 @@
           }
 
           const tx = await contract.buy(amount, getSponsor());
-          await tx.wait();
+          const receipt = await tx.wait();
+          if (!receipt || receipt.status !== 1) throw new Error("Buy transaction confirm नहीं हुआ");
           toast("खरीद सफल! 🎉");
         } else {
           const amount = ethers.parseUnits(raw, 18);
           toast("बिक्री भेज रहे हैं...");
           const tx = await contract.sell(amount);
-          await tx.wait();
+          const receipt = await tx.wait();
+          if (!receipt || receipt.status !== 1) throw new Error("Sell transaction confirm नहीं हुआ");
           toast("बिक्री सफल! 🎉");
         }
 
