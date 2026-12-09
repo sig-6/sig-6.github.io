@@ -65,12 +65,11 @@
       border-radius: 50%;
       box-shadow: 0 0 8px var(--green);
     }
-    .header-right { font-size: 12px; color: var(--muted); }
-    .header-right a { color: var(--cyan); text-decoration: none; }
     .container {
       max-width: 720px;
       margin: 0 auto;
-      padding: 20px 16px 60px;
+      padding: 16px 14px 50px;
+      width: 100%;
     }
 
     /* BUY SELL TOP */
@@ -486,6 +485,33 @@
     }
     .stake-actions button:hover { border-color: var(--purple); color: var(--purple); }
     .stake-actions .claim-btn { border-color: var(--green); color: var(--green); }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 600px) {
+      .header { padding: 12px 14px; }
+      .wallet-chip { font-size: 12px; padding: 7px 12px; }
+      .container { padding: 12px 10px 40px; }
+      .trade-card { padding: 18px 14px; border-radius: 16px; }
+      .brand h1 { font-size: 24px; letter-spacing: 2px; }
+      .rate-value { font-size: 15px; }
+      .amount-input { font-size: 22px; }
+      .btn { padding: 12px; font-size: 13px; }
+      .menu-item { padding: 12px 8px; }
+      .menu-item .icon { width: 34px; height: 34px; font-size: 17px; }
+      .menu-item h3 { font-size: 12px; }
+      .menu-item p { font-size: 10px; }
+      .content-card { padding: 16px 12px; border-radius: 16px; }
+      .info-grid { gap: 8px; }
+      .info-card { padding: 10px; }
+      .info-card .val { font-size: 13px; }
+      .stake-stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 768px) {
+      .container { max-width: 780px; padding: 24px 20px 60px; }
+      .trade-card { padding: 28px; }
+      .brand h1 { font-size: 32px; }
+      .rate-value { font-size: 20px; }
+    }
   </style>
 </head>
 <body>
@@ -493,9 +519,6 @@
     <div class="wallet-chip" id="walletBtn" onclick="connectWallet()">
       <span class="dot" id="walletDot" style="background:#64748b; box-shadow:none;"></span>
       <span id="walletText">वॉलेट कनेक्ट करें</span>
-    </div>
-    <div class="header-right">
-      <a href="https://polygonscan.com/address/0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28" target="_blank">PolygonScan</a>
     </div>
   </header>
 
@@ -540,6 +563,10 @@
       <div class="balance-strip" style="background:rgba(34,211,238,0.06); border-color:rgba(34,211,238,0.15);">
         <span class="label">USDT बैलेंस</span>
         <span class="val" id="usdtBal" style="color:var(--cyan);">0.00 USDT</span>
+      </div>
+      <div class="balance-strip" style="background:rgba(168,85,247,0.06); border-color:rgba(168,85,247,0.2);">
+        <span class="label">POL बैलेंस</span>
+        <span class="val" id="polBal" style="color:var(--purple);">0.00 POL</span>
       </div>
       <button class="btn btn-buy" style="width:100%; margin-top:14px;" id="actionBtn" onclick="executeTrade()">खरीदें</button>
       <div class="sponsor-row">
@@ -670,9 +697,6 @@
       <h2>🔄 खरीद/बिक्री इतिहास</h2>
       <div class="empty-state">
         <p>ट्रांजैक्शन इतिहास ब्लॉकचेन से आएगा</p>
-        <p style="font-size:12px;margin-top:6px;">
-          <a href="https://polygonscan.com/address/0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28" target="_blank" style="color:var(--cyan);">PolygonScan पर देखें</a>
-        </p>
       </div>
     </div>
 
@@ -741,7 +765,22 @@
 
     let provider, signer, contract, usdtContract, userAddress;
     let mode = "buy";
-    const USDT_INR = 84.5;
+    let USDT_INR = 90; // fallback, will update from live rate
+
+    // Live USDT → INR rate
+    async function fetchInrRate() {
+      try {
+        const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
+        const data = await res.json();
+        if (data?.tether?.inr) {
+          USDT_INR = Number(data.tether.inr);
+        }
+      } catch (e) {
+        // keep fallback
+      }
+    }
+    fetchInrRate();
+    setInterval(fetchInrRate, 5 * 60 * 1000); // every 5 min
 
     function toast(msg, isError = false) {
       const t = document.getElementById("toast");
@@ -830,6 +869,9 @@
         document.getElementById("sigmaBal").textContent = fmt(ethers.formatUnits(sigmaBal, 18), 4) + " SIG6";
         const usdtBal = await usdtContract.balanceOf(userAddress);
         document.getElementById("usdtBal").textContent = fmt(ethers.formatUnits(usdtBal, 6), 2) + " USDT";
+        // POL (native) balance
+        const polBal = await provider.getBalance(userAddress);
+        document.getElementById("polBal").textContent = fmt(ethers.formatEther(polBal), 4) + " POL";
 
         const core = await contract.getUserCore(userAddress);
         document.getElementById("userId").textContent = core.userId.toString();
