@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGMA SIX • मुख्य पेज</title>
+  <title>SIGMA SIX • खरीद / बिक्री इतिहास</title>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
   <style>
@@ -45,35 +45,23 @@
       top: 0;
       z-index: 100;
     }
-    .brand {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      background: linear-gradient(90deg, var(--cyan), var(--green));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .header-right {
-      display: flex;
+    .back-link {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .nav-pill {
+      gap: 8px;
       text-decoration: none;
+      color: var(--text);
       background: var(--card);
       border: 1px solid var(--border);
-      color: var(--text);
       border-radius: 999px;
       padding: 8px 14px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       transition: all 0.2s;
     }
-    .nav-pill:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
+    .back-link:hover {
+      border-color: var(--purple);
+      color: var(--purple);
     }
     .wallet-chip {
       display: flex;
@@ -98,21 +86,21 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 24px 16px 56px;
+      padding: 20px 14px 56px;
     }
 
-    .hero-card {
+    .top-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
+      border-radius: 20px;
+      padding: 22px;
       position: relative;
       overflow: hidden;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-    .hero-card::before {
+    .top-card::before {
       content: '';
       position: absolute;
       top: 0; left: 0; right: 0;
@@ -120,72 +108,284 @@
       background: linear-gradient(90deg, var(--purple), var(--cyan), var(--green));
     }
 
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    .hero-title {
+    .page-title {
       font-family: 'Orbitron', sans-serif;
       font-size: 22px;
       font-weight: 700;
-      letter-spacing: 1px;
+      letter-spacing: 1.5px;
       background: linear-gradient(90deg, var(--cyan), var(--green));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 4px;
     }
-    .hero-sub {
+    .page-sub {
       font-size: 12.5px;
       color: var(--muted);
+      margin-bottom: 16px;
     }
-    .inr-badge {
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), #7c3aed);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.12); }
+    .btn-export {
+      background: rgba(0, 245, 160, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(0, 245, 160, 0.35);
+    }
+    .btn-export:hover {
+      background: rgba(0, 245, 160, 0.2);
+    }
+
+    .meta-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .info-pill {
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      color: var(--cyan);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .inr-pill {
       background: rgba(0, 245, 160, 0.08);
       border: 1px solid rgba(0, 245, 160, 0.25);
       color: var(--green);
       border-radius: 999px;
       padding: 7px 14px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
     }
 
-    .balance-grid {
+    .section-heading {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .summary-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
     }
-    .balance-box {
+    .stat-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
     }
-    .balance-label {
+    .stat-label {
       font-size: 12px;
       color: var(--muted);
-      font-weight: 600;
       margin-bottom: 8px;
+      font-weight: 600;
     }
-    .balance-main {
-      font-size: 24px;
+    .stat-main {
+      font-size: 20px;
       font-weight: 800;
-      color: var(--green);
+      color: var(--cyan);
       font-variant-numeric: tabular-nums;
     }
-    .balance-inr {
-      font-size: 14px;
+    .stat-main.green { color: var(--green); }
+    .stat-main.pink { color: var(--pink); }
+    .stat-main.purple { color: var(--purple); }
+    .stat-inr {
+      font-size: 13px;
+      color: var(--green);
       font-weight: 700;
-      color: var(--cyan);
       margin-top: 6px;
       font-variant-numeric: tabular-nums;
     }
-    .balance-meta {
+    .stat-note {
       font-size: 11.5px;
       color: var(--muted);
       margin-top: 6px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .type-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-pill {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-pill.active.all {
+      background: rgba(34, 211, 238, 0.15);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+    .filter-pill.active.buy {
+      background: rgba(0, 245, 160, 0.15);
+      color: var(--green);
+      border-color: var(--green);
+    }
+    .filter-pill.active.sell {
+      background: rgba(255, 45, 120, 0.15);
+      color: var(--pink);
+      border-color: var(--pink);
+    }
+
+    .panel-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #141724;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .type-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-right: 5px;
+    }
+    .type-buy {
+      background: rgba(0, 245, 160, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(0, 245, 160, 0.3);
+    }
+    .type-sell {
+      background: rgba(255, 45, 120, 0.14);
+      color: var(--pink);
+      border: 1px solid rgba(255, 45, 120, 0.3);
+    }
+    .sub-inr {
+      display: block;
+      font-size: 11px;
+      color: var(--green);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .muted-small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .pnl-profit {
+      color: var(--green);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .pnl-loss {
+      color: var(--pink);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .pnl-sub-profit {
+      display: block;
+      font-size: 11px;
+      color: var(--green);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .pnl-sub-loss {
+      display: block;
+      font-size: 11px;
+      color: var(--pink);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--muted);
+      font-size: 13.5px;
     }
 
     .toast {
@@ -213,39 +413,97 @@
 <body>
 
   <header class="header">
-    <div class="brand">SIGMA SIX</div>
-    <div class="header-right">
-      <a href="buysell-history.html" class="nav-pill">Buy/Sell History</a>
-      <div class="wallet-chip" id="walletBtn" onclick="connectWallet(true)">
-        <span class="dot" id="walletDot"></span>
-        <span id="walletText">वॉलेट कनेक्ट करें</span>
-      </div>
+    <a href="index.html" class="back-link">← मुख्य पेज</a>
+    <div class="wallet-chip" id="walletBtn" onclick="connectWallet(true)">
+      <span class="dot" id="walletDot"></span>
+      <span id="walletText">वॉलेट कनेक्ट करें</span>
     </div>
   </header>
 
   <main class="container">
-    <section class="hero-card">
-      <div class="hero-top">
-        <div>
-          <h1 class="hero-title">SIGMA बैलेंस</h1>
-          <p class="hero-sub" id="walletStatusText">वॉलेट कनेक्ट होने पर लाइव बैलेंस और INR वैल्यू दिखेगी।</p>
+    <section class="top-card">
+      <h1 class="page-title">खरीद / बिक्री इतिहास</h1>
+      <p class="page-sub" id="activeWalletDesc">कनेक्टेड वॉलेट का ब्लॉक <strong>#98719490</strong> के बाद का खरीद/बिक्री रिकॉर्ड।</p>
+
+      <div class="action-bar">
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="loadHistoryData()">🔍 डेटा लोड करें</button>
+          <button class="btn btn-export" onclick="exportToCsv()">📥 CSV डाउनलोड</button>
         </div>
-        <div class="inr-badge" id="inrRateBadge">INR: ₹92.50</div>
+        <div class="meta-pills">
+          <div class="info-pill" id="sellRateBadge">Sell Price: 0.00 USDT</div>
+          <div class="info-pill">Z → A</div>
+          <div class="inr-pill" id="inrRateBadge">INR: ₹92.50</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-box">
+      <div class="section-heading">
+        <span>📊 कुल सारांश (Total &amp; Difference)</span>
+      </div>
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-label">कुल ट्रेड (Total Trade)</div>
+          <div class="stat-main purple" id="sumTotalTradeUsdt">0.00 USDT</div>
+          <div class="stat-inr" id="sumTotalTradeInr">≈ ₹0.00</div>
+          <div class="stat-note" id="sumTradeCount">कुल ट्रांज़ैक्शन: 0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">कुल खरीद (Total Buy)</div>
+          <div class="stat-main green" id="sumTotalBuyUsdt">0.00 USDT</div>
+          <div class="stat-inr" id="sumTotalBuyInr">≈ ₹0.00</div>
+          <div class="stat-note" id="sumBuyQty">कुल खरीद मात्रा: 0.00 SIG6</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">कुल बिक्री (Total Sell)</div>
+          <div class="stat-main pink" id="sumTotalSellUsdt">0.00 USDT</div>
+          <div class="stat-inr" id="sumTotalSellInr">≈ ₹0.00</div>
+          <div class="stat-note" id="sumSellQty">कुल बिक्री मात्रा: 0.00 SIG6</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">अंतर (Difference: Buy − Sell)</div>
+          <div class="stat-main" id="sumDiffUsdt">0.00 USDT</div>
+          <div class="stat-inr" id="sumDiffInr">≈ ₹0.00</div>
+          <div class="stat-note" id="sumQtyDiff">मात्रा अंतर: 0.00 SIG6</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="toolbar-row">
+      <div class="section-heading" style="margin-bottom:0;">
+        <span>📋 इतिहास तालिका (Z → A)</span>
       </div>
 
-      <div class="balance-grid">
-        <div class="balance-box">
-          <div class="balance-label">SIGMA बैलेंस</div>
-          <div class="balance-main" id="sigmaBalanceMain">0.9948 SIG6</div>
-          <div class="balance-inr" id="sigmaBalanceInr">≈ ₹0.00</div>
-          <div class="balance-meta" id="sigmaPriceMeta">Token Rate: 1.0000 USDT</div>
-        </div>
+      <div class="type-filters" role="group" aria-label="Buy Sell Filter">
+        <button class="filter-pill active all" id="filterAllBtn" onclick="setTypeFilter('all')">All</button>
+        <button class="filter-pill buy" id="filterBuyBtn" onclick="setTypeFilter('buy')">🟢 Buy</button>
+        <button class="filter-pill sell" id="filterSellBtn" onclick="setTypeFilter('sell')">🔴 Sell</button>
+      </div>
+    </div>
 
-        <div class="balance-box">
-          <div class="balance-label">कनेक्टेड वॉलेट</div>
-          <div class="balance-main" style="font-size:18px;color:var(--cyan);" id="connectedWalletDisplay">कनेक्ट नहीं है</div>
-          <div class="balance-meta" id="networkDisplay">Network: Polygon</div>
-        </div>
+    <section class="panel-box">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sl.No</th>
+              <th>Date</th>
+              <th>Buy Price</th>
+              <th>Qty</th>
+              <th>Total Value</th>
+              <th>P&amp;L</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="6" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
   </main>
@@ -254,24 +512,27 @@
 
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
-    const DEFAULT_SIGMA_BALANCE = 0.9948;
+    const START_BLOCK = 98719490;
+    const DEFAULT_POLYGONSCAN_API_KEY = "";
     const RPC_URLS = [
       "https://polygon-bor-rpc.publicnode.com",
       "https://1rpc.io/matic",
       "https://polygon-rpc.com/"
     ];
     const INR_CACHE_KEY = "sig6_usdt_inr_cache";
+    const API_KEY_STORAGE = "sig6_polygonscan_api_key";
 
-    const ERC20_ABI = [
-      "function balanceOf(address account) view returns (uint256)",
+    const CONTRACT_ABI = [
       "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
-      "function spotPrice() view returns (uint256)"
+      "function spotPrice() view returns (uint256)",
+      "event Transfer(address indexed from, address indexed to, uint256 value)"
     ];
 
     let provider, signer, userAddress;
     let usdtInr = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
-    let sigmaBalance = DEFAULT_SIGMA_BALANCE;
-    let tokenPriceUsdt = 1;
+    let liveSellPrice = 1;
+    let currentRecords = [];
+    let activeTypeFilter = "all";
 
     function toast(msg, isError = false) {
       const t = document.getElementById("toast");
@@ -279,41 +540,143 @@
       t.style.borderColor = isError ? "var(--pink)" : "var(--green)";
       t.style.color = isError ? "var(--pink)" : "var(--green)";
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 3200);
+      setTimeout(() => t.classList.remove("show"), 3500);
+    }
+
+    function getBackgroundApiKey() {
+      return (localStorage.getItem(API_KEY_STORAGE) || DEFAULT_POLYGONSCAN_API_KEY || "").trim();
     }
 
     function fmtNum(val, dec = 4) {
       const n = Number(val);
       if (Number.isNaN(n)) return "0.00";
-      return n.toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      if (n === 0) return "0.00";
+      if (Math.abs(n) > 0 && Math.abs(n) < 0.0001) return n.toExponential(2);
+      return n.toLocaleString("en-IN", { maximumFractionDigits: dec });
     }
 
-    function fmtInr(inrVal) {
-      const n = Number(inrVal);
+    function fmtInr(usdtAmount) {
+      const n = Number(usdtAmount) * usdtInr;
       if (Number.isNaN(n)) return "₹0.00";
       return "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function renderBalanceCard() {
-      const totalUsdt = Number(sigmaBalance || 0) * Number(tokenPriceUsdt || 1);
-      const totalInr = totalUsdt * Number(usdtInr || 92.5);
-
-      document.getElementById("sigmaBalanceMain").textContent = `${fmtNum(sigmaBalance, 4)} SIG6`;
-      document.getElementById("sigmaBalanceInr").textContent = `≈ ${fmtInr(totalInr)}`;
-      document.getElementById("sigmaPriceMeta").textContent =
-        `Token Rate: ${fmtNum(tokenPriceUsdt, 4)} USDT (${fmtInr(tokenPriceUsdt * usdtInr)})`;
-      document.getElementById("inrRateBadge").textContent = `INR: ₹${Number(usdtInr).toFixed(2)}`;
+    function formatDate(timestamp) {
+      const d = new Date(Number(timestamp) || Date.now());
+      return d.toLocaleString("hi-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
     }
 
-    function getInjectedProvider() {
-      if (window.trustwallet && window.trustwallet.ethereum) {
-        return window.trustwallet.ethereum;
+    function calculatePnL(rec) {
+      const buyPrice = Number(rec.priceUsdt || 0);
+      const qty = Number(rec.qty || 0);
+      const perUnitDiff = Number(liveSellPrice || 0) - buyPrice;
+      const totalPnlUsdt = perUnitDiff * qty;
+      return {
+        perUnitDiff,
+        totalPnlUsdt
+      };
+    }
+
+    function sortZToA(records) {
+      return [...records].sort((a, b) => {
+        const blockDiff = Number(b.blockNumber || 0) - Number(a.blockNumber || 0);
+        if (blockDiff !== 0) return blockDiff;
+        const timeDiff = Number(b.time || 0) - Number(a.time || 0);
+        if (timeDiff !== 0) return timeDiff;
+        return String(b.id || "").localeCompare(String(a.id || ""));
+      });
+    }
+
+    function getFilteredRecords() {
+      const sorted = sortZToA(currentRecords);
+      if (activeTypeFilter === "all") return sorted;
+      return sorted.filter((rec) => rec.type === activeTypeFilter);
+    }
+
+    function setTypeFilter(type) {
+      activeTypeFilter = type;
+      document.getElementById("filterAllBtn").classList.toggle("active", type === "all");
+      document.getElementById("filterBuyBtn").classList.toggle("active", type === "buy");
+      document.getElementById("filterSellBtn").classList.toggle("active", type === "sell");
+      renderTableAndSummary(currentRecords);
+    }
+
+    function escapeCsvCell(value) {
+      const str = String(value ?? "");
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    function exportToCsv() {
+      if (!userAddress) {
+        return toast("पहले अपना वॉलेट कनेक्ट करें", true);
       }
-      if (window.ethereum && Array.isArray(window.ethereum.providers)) {
-        const tw = window.ethereum.providers.find((p) => p.isTrust || p.isTrustWallet);
-        return tw || window.ethereum;
+      const rowsToExport = getFilteredRecords();
+      if (!rowsToExport.length) {
+        return toast("एक्सपोर्ट करने के लिए कोई रिकॉर्ड उपलब्ध नहीं है", true);
       }
-      return window.ethereum || null;
+
+      const headers = [
+        "Sl.No",
+        "Wallet",
+        "Date",
+        "Type",
+        "Buy Price (USDT)",
+        "Buy Price (INR)",
+        "Qty (SIG6)",
+        "Total Value (USDT)",
+        "Total Value (INR)",
+        "Current Sell Price (USDT)",
+        "P&L (USDT)",
+        "P&L (INR)"
+      ];
+
+      const lines = [headers.map(escapeCsvCell).join(",")];
+
+      rowsToExport.forEach((rec, idx) => {
+        const priceUsdt = Number(rec.priceUsdt || 0);
+        const qty = Number(rec.qty || 0);
+        const totalUsdt = Number(rec.totalUsdt || 0);
+        const priceInr = priceUsdt * usdtInr;
+        const totalInr = totalUsdt * usdtInr;
+        const { totalPnlUsdt } = calculatePnL(rec);
+        const pnlInr = totalPnlUsdt * usdtInr;
+
+        const row = [
+          idx + 1,
+          userAddress,
+          formatDate(rec.time),
+          rec.type === "sell" ? "SELL" : "BUY",
+          priceUsdt.toFixed(6),
+          priceInr.toFixed(2),
+          qty.toFixed(4),
+          totalUsdt.toFixed(4),
+          totalInr.toFixed(2),
+          Number(liveSellPrice || 0).toFixed(6),
+          totalPnlUsdt.toFixed(4),
+          pnlInr.toFixed(2)
+        ];
+        lines.push(row.map(escapeCsvCell).join(","));
+      });
+
+      const csvContent = "\uFEFF" + lines.join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `buysell-history-${userAddress.slice(0, 8)}-ZtoA-${activeTypeFilter}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      toast("CSV फ़ाइल डाउनलोड हो गई ✓");
     }
 
     async function fetchInrRate() {
@@ -340,10 +703,11 @@
           }
         } catch (e) {}
       }
-      renderBalanceCard();
+      document.getElementById("inrRateBadge").textContent = `INR: ₹${usdtInr.toFixed(2)}`;
+      renderTableAndSummary(currentRecords);
     }
 
-    async function getReadProvider() {
+    async function getWorkingReadProvider() {
       for (const url of RPC_URLS) {
         try {
           const rp = new ethers.JsonRpcProvider(url);
@@ -354,122 +718,479 @@
       return provider || null;
     }
 
-    async function loadSigmaBalanceAndPrice() {
-      const readProvider = await getReadProvider();
-      if (!readProvider || !window.ethers) {
-        renderBalanceCard();
+    async function fetchTokenPricePair(readProvider) {
+      let currentBuyPrice = 1;
+      let currentSellPrice = 1;
+      if (!readProvider || !window.ethers) return { currentBuyPrice, currentSellPrice };
+      try {
+        const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
+        const [buyP, sellP] = await tokenContract.buySellPrices();
+        const b = Number(ethers.formatUnits(buyP, 18));
+        const s = Number(ethers.formatUnits(sellP, 18));
+        if (b > 0) currentBuyPrice = b;
+        if (s > 0) currentSellPrice = s;
+      } catch (e) {
+        try {
+          const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
+          const spot = await tokenContract.spotPrice();
+          const sp = Number(ethers.formatUnits(spot, 18));
+          if (sp > 0) {
+            currentBuyPrice = sp;
+            currentSellPrice = sp;
+          }
+        } catch (e2) {}
+      }
+      liveSellPrice = currentSellPrice;
+      document.getElementById("sellRateBadge").textContent = `Sell: ${fmtNum(liveSellPrice, 4)} USDT`;
+      return { currentBuyPrice, currentSellPrice };
+    }
+
+    function normalizeRecordAmounts({ type, qty, totalUsdt, priceUsdt, fallbackPrice }) {
+      const safePrice =
+        Number(priceUsdt) > 0
+          ? Number(priceUsdt)
+          : Number(fallbackPrice) > 0
+            ? Number(fallbackPrice)
+            : 1;
+
+      let finalQty = Number(qty) > 0 ? Number(qty) : 0;
+      let finalTotalUsdt = Number(totalUsdt) > 0 ? Number(totalUsdt) : 0;
+
+      if (finalQty > 0 && finalTotalUsdt <= 0) {
+        finalTotalUsdt = finalQty * safePrice;
+      } else if (finalTotalUsdt > 0 && finalQty <= 0) {
+        finalQty = finalTotalUsdt / safePrice;
+      }
+
+      const finalPriceUsdt =
+        Number(priceUsdt) > 0
+          ? Number(priceUsdt)
+          : finalQty > 0 && finalTotalUsdt > 0
+            ? finalTotalUsdt / finalQty
+            : safePrice;
+
+      return {
+        type,
+        priceUsdt: finalPriceUsdt,
+        qty: finalQty,
+        totalUsdt: finalTotalUsdt
+      };
+    }
+
+    async function fetchPolygonscanApiRecords(walletAddr, prices) {
+      const apiKey = getBackgroundApiKey();
+      if (!apiKey) return [];
+
+      try {
+        const url =
+          `https://api.etherscan.io/v2/api?chainid=137&module=account&action=tokentx` +
+          `&contractaddress=${CONTRACT_ADDRESS}` +
+          `&address=${walletAddr}` +
+          `&startblock=${START_BLOCK}` +
+          `&endblock=99999999` +
+          `&sort=desc` +
+          `&apikey=${encodeURIComponent(apiKey)}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!Array.isArray(data?.result)) return [];
+
+        const wLower = walletAddr.toLowerCase();
+        return data.result
+          .filter((tx) => Number(tx.blockNumber || 0) >= START_BLOCK)
+          .map((tx) => {
+            const decimals = Number(tx.tokenDecimal || 18);
+            const rawQty = Number(ethers.formatUnits(tx.value || "0", decimals));
+            const isSell = String(tx.from || "").toLowerCase() === wLower && String(tx.to || "").toLowerCase() !== wLower;
+            const type = isSell ? "sell" : "buy";
+            const basePrice = isSell ? prices.currentSellPrice : prices.currentBuyPrice;
+            const norm = normalizeRecordAmounts({
+              type,
+              qty: rawQty,
+              totalUsdt: 0,
+              priceUsdt: basePrice,
+              fallbackPrice: basePrice
+            });
+
+            return {
+              id: `${String(tx.hash || "").toLowerCase()}_${type}_${tx.logIndex || ""}`,
+              ...norm,
+              blockNumber: Number(tx.blockNumber || START_BLOCK),
+              time: Number(tx.timeStamp || 0) * 1000 || Date.now(),
+              txHash: tx.hash || "",
+              source: "polygonscan-api"
+            };
+          })
+          .filter((r) => r.qty > 0);
+      } catch (err) {
+        console.warn("Polygonscan API fetch warning:", err);
+        return [];
+      }
+    }
+
+    function parseSavedLocalRecords(walletAddr, prices) {
+      const key = `sig6_history_${walletAddr.toLowerCase()}`;
+      const rawList = JSON.parse(localStorage.getItem(key) || "[]");
+      if (!Array.isArray(rawList)) return [];
+
+      return rawList
+        .filter((item) => {
+          const blk = Number(item.blockNumber || START_BLOCK);
+          return blk >= START_BLOCK;
+        })
+        .map((item, idx) => {
+          const type = item.type === "sell" ? "sell" : "buy";
+          const fallbackPrice = type === "sell" ? prices.currentSellPrice : prices.currentBuyPrice;
+
+          let qty = Number(item.qty || item.quantity || 0);
+          let totalUsdt = Number(item.totalUsdt || item.usdtAmount || 0);
+          let priceUsdt = Number(item.priceUsdt || item.rateUsdt || 0);
+
+          if (!qty && !totalUsdt) {
+            const amtText = String(item.amount || "");
+            const numericMatch = amtText.match(/[\d.]+/);
+            const rawNum = numericMatch ? Number(numericMatch[0]) : 0;
+            if (amtText.toUpperCase().includes("USDT")) {
+              totalUsdt = rawNum;
+            } else {
+              qty = rawNum;
+            }
+          }
+
+          const norm = normalizeRecordAmounts({
+            type,
+            qty,
+            totalUsdt,
+            priceUsdt,
+            fallbackPrice
+          });
+
+          return {
+            id: item.txHash ? `${item.txHash.toLowerCase()}_${type}` : `local_${idx}_${item.time || idx}`,
+            ...norm,
+            blockNumber: Number(item.blockNumber || START_BLOCK),
+            time: item.time || Date.now(),
+            txHash: item.txHash || "",
+            source: "local"
+          };
+        })
+        .filter((r) => r.qty > 0);
+    }
+
+    async function fetchLogsInChunks(tokenContract, filter, startBlock, endBlock, chunkSize = 4000) {
+      const allLogs = [];
+      if (endBlock < startBlock) return allLogs;
+      let currentEnd = endBlock;
+      while (currentEnd >= startBlock && allLogs.length < 200) {
+        const currentStart = Math.max(startBlock, currentEnd - chunkSize + 1);
+        try {
+          const part = await tokenContract.queryFilter(filter, currentStart, currentEnd);
+          if (Array.isArray(part) && part.length) {
+            allLogs.push(...part);
+          }
+        } catch (e) {
+          const mid = Math.floor((currentStart + currentEnd) / 2);
+          try {
+            const p1 = await tokenContract.queryFilter(filter, mid + 1, currentEnd);
+            const p2 = await tokenContract.queryFilter(filter, currentStart, mid);
+            allLogs.push(...(p1 || []), ...(p2 || []));
+          } catch (e2) {}
+        }
+        currentEnd = currentStart - 1;
+      }
+      return allLogs;
+    }
+
+    async function fetchChainTransferRecords(walletAddr, readProvider, prices) {
+      if (!window.ethers || !readProvider) return [];
+      try {
+        const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
+        const latestBlock = await readProvider.getBlockNumber();
+        const effectiveStartBlock = Math.max(START_BLOCK, latestBlock - 32000);
+
+        if (latestBlock < START_BLOCK) {
+          return [];
+        }
+
+        const incomingFilter = tokenContract.filters.Transfer(null, walletAddr);
+        const outgoingFilter = tokenContract.filters.Transfer(walletAddr, null);
+
+        const [incomingLogs, outgoingLogs] = await Promise.all([
+          fetchLogsInChunks(tokenContract, incomingFilter, effectiveStartBlock, latestBlock, 4000),
+          fetchLogsInChunks(tokenContract, outgoingFilter, effectiveStartBlock, latestBlock, 4000)
+        ]);
+
+        const blockTimestampCache = new Map();
+        async function getBlockTime(blockNum) {
+          if (blockTimestampCache.has(blockNum)) return blockTimestampCache.get(blockNum);
+          try {
+            const blk = await readProvider.getBlock(blockNum);
+            const ts = blk ? Number(blk.timestamp) * 1000 : Date.now();
+            blockTimestampCache.set(blockNum, ts);
+            return ts;
+          } catch (e) {
+            return Date.now();
+          }
+        }
+
+        const records = [];
+
+        for (const ev of incomingLogs) {
+          if (Number(ev.blockNumber) < START_BLOCK) continue;
+          const rawQty = Number(ethers.formatUnits(ev.args?.value || 0n, 18));
+          if (rawQty <= 0) continue;
+          const norm = normalizeRecordAmounts({
+            type: "buy",
+            qty: rawQty,
+            totalUsdt: 0,
+            priceUsdt: prices.currentBuyPrice,
+            fallbackPrice: prices.currentBuyPrice
+          });
+          const ts = await getBlockTime(ev.blockNumber);
+          records.push({
+            id: `${ev.transactionHash.toLowerCase()}_buy_${ev.index ?? ""}`,
+            ...norm,
+            blockNumber: Number(ev.blockNumber),
+            time: ts,
+            txHash: ev.transactionHash,
+            source: "chain-in"
+          });
+        }
+
+        for (const ev of outgoingLogs) {
+          if (Number(ev.blockNumber) < START_BLOCK) continue;
+          const rawQty = Number(ethers.formatUnits(ev.args?.value || 0n, 18));
+          if (rawQty <= 0) continue;
+          const norm = normalizeRecordAmounts({
+            type: "sell",
+            qty: rawQty,
+            totalUsdt: 0,
+            priceUsdt: prices.currentSellPrice,
+            fallbackPrice: prices.currentSellPrice
+          });
+          const ts = await getBlockTime(ev.blockNumber);
+          records.push({
+            id: `${ev.transactionHash.toLowerCase()}_sell_${ev.index ?? ""}`,
+            ...norm,
+            blockNumber: Number(ev.blockNumber),
+            time: ts,
+            txHash: ev.transactionHash,
+            source: "chain-out"
+          });
+        }
+
+        return records;
+      } catch (err) {
+        console.warn("Chain event fetch warning:", err);
+        return [];
+      }
+    }
+
+    function mergeAndSortRecords(apiList, localList, chainList) {
+      const map = new Map();
+      for (const r of localList) {
+        map.set(r.id, r);
+      }
+      for (const r of chainList) {
+        map.set(r.id, r);
+      }
+      for (const r of apiList) {
+        map.set(r.id, r);
+      }
+      return sortZToA(
+        Array.from(map.values()).filter((r) => Number(r.blockNumber || START_BLOCK) >= START_BLOCK)
+      );
+    }
+
+    function renderTableAndSummary(records) {
+      const tbody = document.getElementById("historyTableBody");
+
+      let totalBuyUsdt = 0;
+      let totalSellUsdt = 0;
+      let totalBuyQty = 0;
+      let totalSellQty = 0;
+
+      records.forEach((rec) => {
+        if (rec.type === "sell") {
+          totalSellUsdt += Number(rec.totalUsdt || 0);
+          totalSellQty += Number(rec.qty || 0);
+        } else {
+          totalBuyUsdt += Number(rec.totalUsdt || 0);
+          totalBuyQty += Number(rec.qty || 0);
+        }
+      });
+
+      const totalTradeUsdt = totalBuyUsdt + totalSellUsdt;
+      const diffUsdt = totalBuyUsdt - totalSellUsdt;
+      const qtyDiff = totalBuyQty - totalSellQty;
+
+      document.getElementById("sumTotalTradeUsdt").textContent = `${fmtNum(totalTradeUsdt, 2)} USDT`;
+      document.getElementById("sumTotalTradeInr").textContent = `≈ ${fmtInr(totalTradeUsdt)}`;
+      document.getElementById("sumTradeCount").textContent = `कुल ट्रांज़ैक्शन: ${records.length}`;
+
+      document.getElementById("sumTotalBuyUsdt").textContent = `${fmtNum(totalBuyUsdt, 2)} USDT`;
+      document.getElementById("sumTotalBuyInr").textContent = `≈ ${fmtInr(totalBuyUsdt)}`;
+      document.getElementById("sumBuyQty").textContent = `कुल खरीद मात्रा: ${fmtNum(totalBuyQty, 4)} SIG6`;
+
+      document.getElementById("sumTotalSellUsdt").textContent = `${fmtNum(totalSellUsdt, 2)} USDT`;
+      document.getElementById("sumTotalSellInr").textContent = `≈ ${fmtInr(totalSellUsdt)}`;
+      document.getElementById("sumSellQty").textContent = `कुल बिक्री मात्रा: ${fmtNum(totalSellQty, 4)} SIG6`;
+
+      const diffEl = document.getElementById("sumDiffUsdt");
+      const sign = diffUsdt > 0 ? "+" : "";
+      diffEl.textContent = `${sign}${fmtNum(diffUsdt, 2)} USDT`;
+      diffEl.className = `stat-main ${diffUsdt > 0 ? "green" : diffUsdt < 0 ? "pink" : ""}`;
+      document.getElementById("sumDiffInr").textContent = `≈ ${diffUsdt < 0 ? "-" : ""}${fmtInr(Math.abs(diffUsdt))}`;
+      document.getElementById("sumQtyDiff").textContent = `मात्रा अंतर: ${qtyDiff > 0 ? "+" : ""}${fmtNum(qtyDiff, 4)} SIG6`;
+
+      if (!userAddress) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">
+              अपना खरीद/बिक्री इतिहास देखने के लिए कृपया ऊपर से अपना वॉलेट कनेक्ट करें।
+            </td>
+          </tr>
+        `;
         return;
       }
 
-      try {
-        const contract = new ethers.Contract(CONTRACT_ADDRESS, ERC20_ABI, readProvider);
+      const filteredRecords = getFilteredRecords();
 
-        try {
-          const [, sellP] = await contract.buySellPrices();
-          const s = Number(ethers.formatUnits(sellP, 18));
-          if (s > 0) tokenPriceUsdt = s;
-        } catch (e) {
-          try {
-            const spot = await contract.spotPrice();
-            const sp = Number(ethers.formatUnits(spot, 18));
-            if (sp > 0) tokenPriceUsdt = sp;
-          } catch (e2) {}
-        }
-
-        if (userAddress && ethers.isAddress(userAddress)) {
-          const rawBal = await contract.balanceOf(userAddress);
-          sigmaBalance = Number(ethers.formatUnits(rawBal, 18));
-        } else {
-          sigmaBalance = DEFAULT_SIGMA_BALANCE;
-        }
-      } catch (err) {
-        if (!userAddress) sigmaBalance = DEFAULT_SIGMA_BALANCE;
+      if (!filteredRecords.length) {
+        const filterLabel =
+          activeTypeFilter === "buy" ? "Buy" : activeTypeFilter === "sell" ? "Sell" : "";
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">
+              कनेक्टेड वॉलेट (${userAddress.slice(0, 6)}...${userAddress.slice(-4)}) के लिए कोई ${filterLabel} रिकॉर्ड नहीं मिला।
+            </td>
+          </tr>
+        `;
+        return;
       }
 
-      renderBalanceCard();
+      tbody.innerHTML = filteredRecords.map((rec, index) => {
+        const isSell = rec.type === "sell";
+        const badgeHtml = `<span class="type-badge ${isSell ? "type-sell" : "type-buy"}">${isSell ? "SELL" : "BUY"}</span>`;
+
+        const { totalPnlUsdt } = calculatePnL(rec);
+        const isProfit = totalPnlUsdt >= 0;
+        const arrow = isProfit ? "▲" : "▼";
+        const pnlSign = isProfit ? "+" : "-";
+        const absPnlUsdt = Math.abs(totalPnlUsdt);
+        const pnlClass = isProfit ? "pnl-profit" : "pnl-loss";
+        const pnlSubClass = isProfit ? "pnl-sub-profit" : "pnl-sub-loss";
+
+        return `
+          <tr>
+            <td><strong>#${index + 1}</strong></td>
+            <td><div>${formatDate(rec.time)}</div></td>
+            <td>
+              <div>${badgeHtml}<strong>${fmtNum(rec.priceUsdt, 6)} USDT</strong></div>
+              <span class="sub-inr">${fmtInr(rec.priceUsdt)}</span>
+            </td>
+            <td>
+              <div><strong>${fmtNum(rec.qty, 4)} SIG6</strong></div>
+              <span class="muted-small">${isSell ? "Sell" : "Buy"}</span>
+            </td>
+            <td>
+              <div><strong>${fmtNum(rec.totalUsdt, 4)} USDT</strong></div>
+              <span class="sub-inr">${fmtInr(rec.totalUsdt)}</span>
+            </td>
+            <td>
+              <div class="${pnlClass}">${arrow} ${pnlSign}${fmtNum(absPnlUsdt, 4)} USDT</div>
+              <span class="${pnlSubClass}">${pnlSign}${fmtInr(absPnlUsdt)}</span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadHistoryData() {
+      if (!userAddress || !window.ethers || !ethers.isAddress(userAddress)) {
+        currentRecords = [];
+        renderTableAndSummary(currentRecords);
+        return;
+      }
+
+      document.getElementById("activeWalletDesc").innerHTML =
+        `कनेक्टेड वॉलेट <strong>${userAddress.slice(0, 6)}...${userAddress.slice(-4)}</strong> का खरीद/बिक्री रिकॉर्ड।`;
+
+      document.getElementById("historyTableBody").innerHTML = `
+        <tr><td colspan="6" class="empty-state">कनेक्टेड वॉलेट का डेटा लोड हो रहा है...</td></tr>
+      `;
+
+      const readProvider = await getWorkingReadProvider();
+      const prices = await fetchTokenPricePair(readProvider);
+
+      const [apiRecs, localRecs, chainRecs] = await Promise.all([
+        fetchPolygonscanApiRecords(userAddress, prices),
+        Promise.resolve(parseSavedLocalRecords(userAddress, prices)),
+        fetchChainTransferRecords(userAddress, readProvider, prices)
+      ]);
+
+      currentRecords = mergeAndSortRecords(apiRecs, localRecs, chainRecs);
+      renderTableAndSummary(currentRecords);
     }
 
     async function connectWallet(requestPermission = false) {
-      const injected = getInjectedProvider();
       try {
-        if (!injected || !window.ethers) {
+        if (!window.ethereum || !window.ethers) {
           userAddress = null;
-          document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+          document.getElementById("walletText").textContent = "MetaMask आवश्यक";
           document.getElementById("walletDot").style.background = "#64748b";
-          document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
-          await loadSigmaBalanceAndPrice();
+          renderTableAndSummary([]);
           return;
         }
+        provider = new ethers.BrowserProvider(window.ethereum);
+        const existingAccounts = await window.ethereum.request({ method: "eth_accounts" });
 
-        provider = new ethers.BrowserProvider(injected);
-        let accounts = await injected.request({ method: "eth_accounts" });
-
-        // Trust Wallet में यदि eth_accounts खाली है तो auto-connect प्रयास करें
-        if ((!accounts || accounts.length === 0) && !requestPermission && (injected.isTrust || injected.isTrustWallet)) {
-          try {
-            accounts = await injected.request({ method: "eth_requestAccounts" });
-          } catch (e) {}
-        }
-
-        if (accounts && accounts.length > 0) {
+        if (existingAccounts && existingAccounts.length > 0) {
           signer = await provider.getSigner();
           userAddress = await signer.getAddress();
         } else if (requestPermission) {
-          accounts = await injected.request({ method: "eth_requestAccounts" });
-          if (accounts && accounts.length > 0) {
-            signer = await provider.getSigner();
-            userAddress = await signer.getAddress();
-          }
+          await provider.send("eth_requestAccounts", []);
+          signer = await provider.getSigner();
+          userAddress = await signer.getAddress();
         } else {
           userAddress = null;
         }
 
         if (userAddress) {
-          const shortAddr = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
-          document.getElementById("walletText").textContent = shortAddr;
+          document.getElementById("walletText").textContent =
+            userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
           document.getElementById("walletDot").style.background = "var(--green)";
-          document.getElementById("connectedWalletDisplay").textContent = shortAddr;
-          document.getElementById("walletStatusText").textContent = `कनेक्टेड वॉलेट: ${shortAddr}`;
-          if (requestPermission) toast("वॉलेट कनेक्ट हो गया ✓");
+          if (requestPermission) {
+            toast("वॉलेट कनेक्ट हो गया ✓");
+          }
         } else {
           document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
           document.getElementById("walletDot").style.background = "#64748b";
-          document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
-          document.getElementById("walletStatusText").textContent =
-            "लाइव वॉलेट बैलेंस के लिए वॉलेट कनेक्ट करें (डिफ़ॉल्ट 0.9948 SIG6 का INR अनुमान दिखाया जा रहा है)।";
+          document.getElementById("activeWalletDesc").innerHTML =
+            `अपना खरीद/बिक्री इतिहास देखने के लिए वॉलेट कनेक्ट करें।`;
         }
       } catch (err) {
         userAddress = null;
         document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
         document.getElementById("walletDot").style.background = "#64748b";
-        document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
       }
-
-      await loadSigmaBalanceAndPrice();
     }
 
     window.addEventListener("load", async () => {
-      renderBalanceCard();
+      document.getElementById("inrRateBadge").textContent = `INR: ₹${usdtInr.toFixed(2)}`;
       await connectWallet(false);
+      await loadHistoryData();
       fetchInrRate();
       setInterval(fetchInrRate, 5 * 60 * 1000);
 
-      const injected = getInjectedProvider();
-      if (injected && injected.on) {
-        injected.on("accountsChanged", async () => {
+      if (window.ethereum) {
+        window.ethereum.on("accountsChanged", async () => {
+          currentRecords = [];
           await connectWallet(false);
+          await loadHistoryData();
         });
-        injected.on("chainChanged", () => location.reload());
+        window.ethereum.on("chainChanged", () => location.reload());
       }
-
-      window.addEventListener("focus", () => {
-        if (!userAddress) connectWallet(false);
-      });
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && !userAddress) {
-          connectWallet(false);
-        }
-      });
     });
   </script>
 </body>
