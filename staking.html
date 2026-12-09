@@ -403,9 +403,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 0.82rem;
       color: var(--text-secondary);
       margin-bottom: 6px;
+    }
+
+    .sponsor-status-tag {
+      font-size: 0.74rem;
+      color: #34d399;
+      font-weight: 600;
     }
 
     .input-wrap {
@@ -731,9 +738,11 @@
         <div class="form-group">
           <div class="form-label-row">
             <label for="sponsorInput">स्पॉन्सर पता (वैकल्पिक)</label>
+            <span id="sponsorAutoStatus" class="sponsor-status-tag">index.html से ऑटो-सिंक</span>
           </div>
           <div class="input-wrap">
             <input id="sponsorInput" type="text" placeholder="0x0000000000000000000000000000000000000000" />
+            <button id="syncSponsorBtn" type="button" class="btn btn-sm">ऑटो-कनेक्ट</button>
           </div>
         </div>
 
@@ -858,7 +867,6 @@
       function draw() {
         ctx.clearRect(0, 0, width, height);
 
-        // सूक्ष्म डिजिटल ग्रिड
         ctx.strokeStyle = "rgba(56, 189, 248, 0.035)";
         ctx.lineWidth = 1;
         const step = 64;
@@ -875,7 +883,6 @@
           ctx.stroke();
         }
 
-        // ब्लॉकचेन नोड्स और कनेक्शन
         for (let i = 0; i < nodes.length; i++) {
           const a = nodes[i];
           a.x += a.vx;
@@ -912,11 +919,8 @@
     // स्मार्ट कॉन्ट्रैक्ट कॉन्फ़िगरेशन
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
     const INR_PER_USDT = 84;
-    const WAD = 10n ** 18n;
 
     const CONTRACT_ABI = [
-      "function spotPrice() view returns (uint256)",
-      "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
       "function getUserCore(address acct) view returns (uint32 userId, address sponsor, uint256 sigmaBalance, uint256 stakedSigma, uint256 buyRateWad, uint256 sellRateWad, uint256 leftVolUsdt, uint256 rightVolUsdt)",
       "function getStakeAndVaultSummary(address acct) view returns (uint256 totalCapUsdt, uint256 totalAccruedUsdt, uint256 remainingCapUsdt, uint256 vaultAvailableSigma, uint256 vaultShortageSigma)",
       "function getStakeCount(address acct) view returns (uint256)",
@@ -931,6 +935,7 @@
     const state = {
       walletConnected: false,
       walletAddress: "0x7a39F28d1044b62C88E10942d5e8012b4a691c4",
+      defaultSponsor: "0x3b81C09e2745D18a9021f44b7c219083a424e10",
       provider: null,
       signer: null,
       contract: null,
@@ -992,6 +997,55 @@
         minimumFractionDigits: dec,
         maximumFractionDigits: dec
       });
+    }
+
+    // index.html (URL query, localStorage, या वॉलेट/कॉन्ट्रैक्ट) से स्पॉन्सर पता ऑटो-कनेक्ट
+    function resolveSponsorFromIndex(contractSponsor = "") {
+      const params = new URLSearchParams(window.location.search);
+      const urlRef = (params.get("ref") || params.get("sponsor") || "").trim();
+      const storageKeys = [
+        "sponsor",
+        "sponsorAddress",
+        "ref",
+        "referrer",
+        "sigma_sponsor",
+        "sigma6_sponsor",
+        "connectedSponsor"
+      ];
+
+      let storedSponsor = "";
+      for (const key of storageKeys) {
+        const val = (localStorage.getItem(key) || sessionStorage.getItem(key) || "").trim();
+        if (typeof ethers !== "undefined" && ethers.isAddress(val)) {
+          storedSponsor = ethers.getAddress(val);
+          break;
+        }
+      }
+
+      if (typeof ethers !== "undefined" && ethers.isAddress(urlRef)) {
+        return { address: ethers.getAddress(urlRef), source: "रेफरल लिंक से ऑटो-कनेक्ट" };
+      }
+      if (typeof ethers !== "undefined" && ethers.isAddress(contractSponsor) && contractSponsor !== ethers.ZeroAddress) {
+        return { address: ethers.getAddress(contractSponsor), source: "index वॉलेट स्पॉन्सर से ऑटो-कनेक्ट" };
+      }
+      if (storedSponsor) {
+        return { address: storedSponsor, source: "index.html से ऑटो-कनेक्ट" };
+      }
+      return { address: state.defaultSponsor, source: "डिफ़ॉल्ट स्पॉन्सर कनेक्टेड" };
+    }
+
+    function applyAutoSponsor(contractSponsor = "", notify = false) {
+      const resolved = resolveSponsorFromIndex(contractSponsor);
+      const inputEl = document.getElementById("sponsorInput");
+      const statusEl = document.getElementById("sponsorAutoStatus");
+      inputEl.value = resolved.address;
+      statusEl.textContent = resolved.source;
+      try {
+        localStorage.setItem("sponsorAddress", resolved.address);
+      } catch (e) {}
+      if (notify) {
+        showToast(`स्पॉन्सर पता (${shortAddr(resolved.address)}) ऑटो-कनेक्ट हो गया।`, "success");
+      }
     }
 
     function updatePreviews() {
@@ -1058,7 +1112,6 @@
       document.getElementById("totalPendingUsdt").textContent = `≈ $${fmtNum(totalPending * state.spotPrice)} USDT`;
       document.getElementById("vaultAvailableDisplay").textContent = `${fmtNum(state.vaultAvailable, 0)} WEB3`;
 
-      // टॉप-अप ड्रॉपडाउन अपडेट
       const select = document.getElementById("topUpStakeSelect");
       const prevVal = select.value;
       const activeStakes = state.stakes.filter((s) => !s.done);
@@ -1078,7 +1131,6 @@
         document.getElementById("submitTopUpBtn").disabled = false;
       }
 
-      // स्टेक तालिका रेंडर करें
       const tbody = document.getElementById("stakesTableBody");
       if (!state.stakes.length) {
         tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:24px;">अभी कोई स्टेक रिकॉर्ड नहीं है। ऊपर से नया स्टेक शुरू करें।</td></tr>`;
@@ -1118,7 +1170,6 @@
       updatePreviews();
     }
 
-    // प्लान चयन बटन
     document.querySelectorAll(".plan-card").forEach((card) => {
       card.addEventListener("click", () => {
         document.querySelectorAll(".plan-card").forEach((c) => c.classList.remove("active"));
@@ -1126,6 +1177,20 @@
         state.selectedPlan = Number(card.dataset.plan);
         updatePreviews();
       });
+    });
+
+    document.getElementById("syncSponsorBtn").addEventListener("click", () => {
+      applyAutoSponsor("", true);
+    });
+
+    document.getElementById("sponsorInput").addEventListener("change", (e) => {
+      const val = e.target.value.trim();
+      if (typeof ethers !== "undefined" && ethers.isAddress(val)) {
+        try {
+          localStorage.setItem("sponsorAddress", ethers.getAddress(val));
+        } catch (err) {}
+        document.getElementById("sponsorAutoStatus").textContent = "कस्टम स्पॉन्सर सेव";
+      }
     });
 
     document.getElementById("stakeAmountInput").addEventListener("input", updatePreviews);
@@ -1142,7 +1207,6 @@
       updatePreviews();
     });
 
-    // नया स्टेक सबमिट
     document.getElementById("submitStakeBtn").addEventListener("click", async () => {
       const amt = parseFloat(document.getElementById("stakeAmountInput").value);
       if (!amt || amt <= 0) {
@@ -1171,7 +1235,6 @@
         }
       }
 
-      // ऑफ़लाइन फ़ॉलबैक सिमुलेशन
       const valUsdt = amt * state.spotPrice;
       const capUsdt = valUsdt * (state.selectedPlan === 0 ? 2.0 : 2.5);
       const nextId = state.stakes.length ? Math.max(...state.stakes.map((s) => s.id)) + 1 : 1;
@@ -1195,7 +1258,6 @@
       renderUI();
     });
 
-    // टॉप-अप सबमिट
     document.getElementById("submitTopUpBtn").addEventListener("click", async () => {
       const stakeId = Number(document.getElementById("topUpStakeSelect").value);
       const amt = parseFloat(document.getElementById("topUpAmountInput").value);
@@ -1239,7 +1301,6 @@
       renderUI();
     });
 
-    // Accrue और Claim हैंडलर
     window.handleAccrue = async function (stakeId) {
       if (state.walletConnected && state.contract) {
         try {
@@ -1297,7 +1358,6 @@
       renderUI();
     };
 
-    // वॉलेट ऑटो-कनेक्ट और डेटा लोड
     async function connectWallet(isAuto = false) {
       if (!window.ethereum || typeof ethers === "undefined") {
         if (!isAuto) showToast("कृपया MetaMask या कोई Web3 वॉलेट खोलें।", "warn");
@@ -1321,6 +1381,9 @@
         state.signer = signer;
         state.contract = contract;
         state.walletAddress = accounts[0];
+        try {
+          localStorage.setItem("connectedWallet", state.walletAddress);
+        } catch (e) {}
 
         if (!isAuto) showToast("वॉलेट कनेक्ट हो गया।", "success");
         await loadContractData();
@@ -1349,6 +1412,8 @@
         state.spotPrice = (state.buyPrice + state.sellPrice) / 2 || 1.25;
         state.vaultAvailable = Number(ethers.formatUnits(summary.vaultAvailableSigma, 18));
 
+        applyAutoSponsor(core.sponsor, false);
+
         const count = Number(countBig);
         const loadedStakes = [];
         for (let i = 0; i < count; i++) {
@@ -1375,11 +1440,6 @@
     }
 
     document.getElementById("connectWalletBtn").addEventListener("click", () => connectWallet(false));
-    document.getElementById("refreshStakesBtn").addEventListener("click", async () => {
-      if (state.walletConnected) await loadContractData();
-      else renderUI();
-      showToast("स्टेकिंग डेटा रीफ़्रेश किया गया।", "info");
-    });
 
     if (window.ethereum) {
       window.ethereum.on("accountsChanged", (accounts) => {
@@ -1397,6 +1457,7 @@
       });
     }
 
+    applyAutoSponsor("", false);
     renderUI();
     window.addEventListener("load", () => {
       connectWallet(true);
