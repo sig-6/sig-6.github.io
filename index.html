@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIGMA SIX • मुख्य पेज</title>
-  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -187,6 +187,18 @@
       color: var(--muted);
       margin-top: 6px;
     }
+    .switch-btn {
+      display: none;
+      margin-top: 10px;
+      background: rgba(255, 45, 120, 0.14);
+      border: 1px solid var(--pink);
+      color: var(--pink);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
     .toast {
       position: fixed;
@@ -228,7 +240,7 @@
       <div class="hero-top">
         <div>
           <h1 class="hero-title">SIGMA बैलेंस</h1>
-          <p class="hero-sub" id="walletStatusText">SIGMA बैलेंस: 0.9948 SIG6 और उसकी INR वैल्यू</p>
+          <p class="hero-sub" id="walletStatusText">वॉलेट कनेक्ट करके अपना लाइव SIG6 बैलेंस और INR वैल्यू देखें</p>
         </div>
         <div class="inr-badge" id="inrRateBadge">INR: ₹92.50</div>
       </div>
@@ -236,15 +248,16 @@
       <div class="balance-grid">
         <div class="balance-box">
           <div class="balance-label">SIGMA बैलेंस</div>
-          <div class="balance-main" id="sigmaBalanceMain">0.9948 SIG6</div>
-          <div class="balance-inr" id="sigmaBalanceInr">≈ ₹92.01</div>
-          <div class="balance-meta" id="sigmaPriceMeta">Token Rate: 1.0000 USDT (₹92.50)</div>
+          <div class="balance-main" id="sigmaBalanceMain">0.0000 SIG6</div>
+          <div class="balance-inr" id="sigmaBalanceInr">≈ ₹0.00</div>
+          <div class="balance-meta" id="sigmaPriceMeta">Token Rate: लोड हो रहा है...</div>
         </div>
 
         <div class="balance-box">
           <div class="balance-label">कनेक्टेड वॉलेट</div>
           <div class="balance-main" style="font-size:18px;color:var(--cyan);" id="connectedWalletDisplay">कनेक्ट नहीं है</div>
-          <div class="balance-meta" id="networkDisplay">Network: Polygon</div>
+          <div class="balance-meta" id="networkDisplay">Network: Polygon Mainnet (137)</div>
+          <button class="switch-btn" id="switchNetworkBtn" onclick="switchToPolygon()">Polygon पर स्विच करें</button>
         </div>
       </div>
     </section>
@@ -254,7 +267,7 @@
 
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
-    const DISPLAY_SIGMA_BALANCE = 0.9948;
+    const POLYGON_CHAIN_ID_HEX = "0x89"; // 137
     const RPC_URLS = [
       "https://polygon-bor-rpc.publicnode.com",
       "https://1rpc.io/matic",
@@ -262,12 +275,16 @@
     ];
     const INDEX_INR_CACHE_KEY = "sig6_index_usdt_inr_cache";
 
-    const PRICE_ABI = [
+    const CONTRACT_ABI = [
       "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
-      "function spotPrice() view returns (uint256)"
+      "function spotPrice() view returns (uint256)",
+      "function balanceOf(address account) view returns (uint256)",
+      "function decimals() view returns (uint8)"
     ];
 
     let userAddress = null;
+    let userSigmaBalance = 0;
+    let tokenDecimals = 18;
     let usdtInr = Number(localStorage.getItem(INDEX_INR_CACHE_KEY)) || 92.5;
     let tokenPriceUsdt = 1;
 
@@ -282,18 +299,18 @@
 
     function fmtNum(val, dec = 4) {
       const n = Number(val);
-      if (Number.isNaN(n)) return "0.0000";
+      if (!Number.isFinite(n)) return "0.0000";
       return n.toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
     }
 
     function fmtInr(inrVal) {
       const n = Number(inrVal);
-      if (Number.isNaN(n)) return "₹0.00";
+      if (!Number.isFinite(n)) return "₹0.00";
       return "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function renderBalanceCard() {
-      const safeBal = DISPLAY_SIGMA_BALANCE;
+      const safeBal = Number.isFinite(Number(userSigmaBalance)) ? Number(userSigmaBalance) : 0;
       const safeRate = Number.isFinite(Number(tokenPriceUsdt)) && Number(tokenPriceUsdt) > 0
         ? Number(tokenPriceUsdt)
         : 1;
@@ -322,7 +339,70 @@
       return window.ethereum || null;
     }
 
-    function updateWalletUi(addr, showToast = false) {
+    async function getWorkingRpcProvider() {
+      if (!window.ethers) return null;
+      for (const url of RPC_URLS) {
+        try {
+          const rp = new ethers.JsonRpcProvider(url);
+          await rp.getBlockNumber();
+          return rp;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function checkNetworkStatus() {
+      const injected = getInjectedProvider();
+      const netDisplay = document.getElementById("networkDisplay");
+      const switchBtn = document.getElementById("switchNetworkBtn");
+      if (!injected) return;
+
+      try {
+        const chainId = await injected.request({ method: "eth_chainId" });
+        if (chainId && chainId.toLowerCase() === POLYGON_CHAIN_ID_HEX) {
+          netDisplay.textContent = "Network: Polygon Mainnet ✓";
+          netDisplay.style.color = "var(--green)";
+          switchBtn.style.display = "none";
+        } else {
+          netDisplay.textContent = `गलत नेटवर्क (${chainId}) — Polygon चुनें`;
+          netDisplay.style.color = "var(--pink)";
+          switchBtn.style.display = "inline-block";
+        }
+      } catch (e) {}
+    }
+
+    async function switchToPolygon() {
+      const injected = getInjectedProvider();
+      if (!injected) return;
+      try {
+        await injected.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: POLYGON_CHAIN_ID_HEX }]
+        });
+        await checkNetworkStatus();
+      } catch (switchError) {
+        if (switchError.code === 4902) {
+          try {
+            await injected.request({
+              method: "wallet_addEthereumChain",
+              params: [{
+                chainId: POLYGON_CHAIN_ID_HEX,
+                chainName: "Polygon Mainnet",
+                nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+                rpcUrls: ["https://polygon-rpc.com/"],
+                blockExplorerUrls: ["https://polygonscan.com/"]
+              }]
+            });
+          } catch (addError) {
+            toast("Polygon नेटवर्क जोड़ने में समस्या आई", true);
+          }
+        } else {
+          toast("नेटवर्क बदलने की अनुमति नहीं मिली", true);
+        }
+      }
+    }
+
+    async function updateWalletUi(addr, showToast = false) {
       if (addr) {
         userAddress = addr;
         const shortAddr = `${addr.slice(0, 6)}...${addr.slice(-4)}`;
@@ -331,38 +411,44 @@
         document.getElementById("connectedWalletDisplay").textContent = shortAddr;
         document.getElementById("walletStatusText").textContent = `कनेक्टेड वॉलेट: ${shortAddr}`;
         if (showToast) toast("वॉलेट कनेक्ट हो गया ✓");
+        await checkNetworkStatus();
+        await loadContractData();
       } else {
         userAddress = null;
+        userSigmaBalance = 0;
         document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
         document.getElementById("walletDot").style.background = "#64748b";
         document.getElementById("connectedWalletDisplay").textContent = "कनेक्ट नहीं है";
-        document.getElementById("walletStatusText").textContent = "SIGMA बैलेंस: 0.9948 SIG6 और उसकी INR वैल्यू";
+        document.getElementById("walletStatusText").textContent = "वॉलेट कनेक्ट करके अपना लाइव SIG6 बैलेंस और INR वैल्यू देखें";
+        document.getElementById("switchNetworkBtn").style.display = "none";
+        renderBalanceCard();
       }
     }
 
     async function connectWallet(requestPermission = false) {
       const injected = getInjectedProvider();
       if (!injected) {
-        updateWalletUi(null, false);
+        if (requestPermission) {
+          toast("कृपया MetaMask, Trust Wallet या Bitget Wallet में खोलें", true);
+        }
+        await updateWalletUi(null, false);
         return;
       }
       try {
         let accounts = await injected.request({ method: "eth_accounts" });
-        if ((!accounts || accounts.length === 0) && !requestPermission && (injected.isTrust || injected.isTrustWallet)) {
-          try {
-            accounts = await injected.request({ method: "eth_requestAccounts" });
-          } catch (e) {}
-        }
         if ((!accounts || accounts.length === 0) && requestPermission) {
           accounts = await injected.request({ method: "eth_requestAccounts" });
         }
         if (accounts && accounts.length > 0) {
-          updateWalletUi(accounts[0], requestPermission);
+          await updateWalletUi(accounts[0], requestPermission);
         } else {
-          updateWalletUi(null, false);
+          await updateWalletUi(null, false);
         }
       } catch (err) {
-        updateWalletUi(null, false);
+        if (requestPermission) {
+          toast("वॉलेट कनेक्शन रद्द किया गया", true);
+        }
+        await updateWalletUi(null, false);
       }
     }
 
@@ -383,7 +469,7 @@
       for (const fn of sources) {
         try {
           const r = await fn();
-          if (r && !Number.isNaN(r) && r > 50 && r < 200) {
+          if (r && Number.isFinite(r) && r > 50 && r < 200) {
             usdtInr = r;
             localStorage.setItem(INDEX_INR_CACHE_KEY, String(r));
             renderBalanceCard();
@@ -393,56 +479,74 @@
       }
     }
 
-    async function loadTokenPriceOnly() {
-      if (!window.ethers) return;
-      for (const url of RPC_URLS) {
+    async function loadContractData() {
+      const rp = await getWorkingRpcProvider();
+      if (!rp) return;
+
+      try {
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, rp);
+
         try {
-          const rp = new ethers.JsonRpcProvider(url);
-          const contract = new ethers.Contract(CONTRACT_ADDRESS, PRICE_ABI, rp);
-          try {
-            const [, sellP] = await contract.buySellPrices();
-            const s = Number(ethers.formatUnits(sellP, 18));
-            if (s > 0) {
-              tokenPriceUsdt = s;
-              renderBalanceCard();
-              return;
-            }
-          } catch (e) {
-            try {
-              const spot = await contract.spotPrice();
-              const sp = Number(ethers.formatUnits(spot, 18));
-              if (sp > 0) {
-                tokenPriceUsdt = sp;
-                renderBalanceCard();
-                return;
-              }
-            } catch (e2) {}
-          }
+          const dec = await contract.decimals();
+          tokenDecimals = Number(dec) || 18;
         } catch (e) {}
+
+        // 1. Fetch Token Price
+        try {
+          const [, sellP] = await contract.buySellPrices();
+          const s = Number(ethers.formatUnits(sellP, 18));
+          if (s > 0) tokenPriceUsdt = s;
+        } catch (e) {
+          try {
+            const spot = await contract.spotPrice();
+            const sp = Number(ethers.formatUnits(spot, 18));
+            if (sp > 0) tokenPriceUsdt = sp;
+          } catch (e2) {}
+        }
+
+        // 2. Fetch Connected User's Live SIG6 Balance
+        if (userAddress) {
+          try {
+            const rawBal = await contract.balanceOf(userAddress);
+            userSigmaBalance = Number(ethers.formatUnits(rawBal, tokenDecimals));
+          } catch (e) {
+            console.error("Balance fetch error:", e);
+          }
+        }
+
+        renderBalanceCard();
+      } catch (e) {
+        console.error("Contract read error:", e);
       }
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
+    window.addEventListener("load", async () => {
       renderBalanceCard();
       await connectWallet(false);
-      await loadTokenPriceOnly();
+      await loadContractData();
       fetchInrRate();
       setInterval(fetchInrRate, 5 * 60 * 1000);
+      setInterval(loadContractData, 30 * 1000);
 
       const injected = getInjectedProvider();
       if (injected && injected.on) {
-        injected.on("accountsChanged", (accs) => {
-          updateWalletUi(accs && accs[0] ? accs[0] : null, false);
+        injected.on("accountsChanged", async (accs) => {
+          await updateWalletUi(accs && accs[0] ? accs[0] : null, false);
         });
-        injected.on("chainChanged", () => location.reload());
+        injected.on("chainChanged", async () => {
+          await checkNetworkStatus();
+          await loadContractData();
+        });
       }
 
       window.addEventListener("focus", () => {
         if (!userAddress) connectWallet(false);
+        else loadContractData();
       });
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && !userAddress) {
-          connectWallet(false);
+        if (document.visibilityState === "visible") {
+          if (!userAddress) connectWallet(false);
+          else loadContractData();
         }
       });
     });
