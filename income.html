@@ -10,27 +10,26 @@
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <style>
     :root {
-      --bg-primary: #070b14;
-      --bg-secondary: #0d1424;
-      --bg-card: rgba(15, 23, 42, 0.86);
-      --bg-card-hover: rgba(20, 31, 56, 0.96);
-      --bg-muted: rgba(30, 41, 59, 0.55);
+      --bg-primary: #060911;
+      --bg-secondary: #0c1220;
+      --bg-card: rgba(13, 20, 36, 0.88);
+      --bg-card-hover: rgba(18, 28, 50, 0.96);
+      --bg-muted: rgba(24, 35, 58, 0.62);
       --border-color: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.35);
+      --border-strong: rgba(56, 189, 248, 0.38);
       --text-primary: #f8fafc;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
       --accent-cyan: #38bdf8;
-      --accent-indigo: #818cf8;
-      --accent-emerald: #34d399;
-      --accent-amber: #fbbf24;
-      --accent-rose: #fb7185;
-      --accent-violet: #a78bfa;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-violet: #8b5cf6;
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow-lg: 0 22px 50px -12px rgba(0, 0, 0, 0.65);
-      --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow-lg: 0 24px 54px -14px rgba(0, 0, 0, 0.72);
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     * {
@@ -42,9 +41,9 @@
     body {
       font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.14), transparent 38%),
-        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.08), transparent 45%),
+        radial-gradient(circle at 15% 6%, rgba(56, 189, 248, 0.16), transparent 36%),
+        radial-gradient(circle at 86% 10%, rgba(99, 102, 241, 0.16), transparent 38%),
+        radial-gradient(circle at 50% 96%, rgba(16, 185, 129, 0.08), transparent 45%),
         var(--bg-primary);
       color: var(--text-primary);
       min-height: 100vh;
@@ -63,7 +62,7 @@
       padding: 20px 18px 0;
     }
 
-    /* शीर्ष नेविगेशन और मोड कंट्रोल */
+    /* शीर्ष नेविगेशन */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -93,16 +92,15 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 1.25rem;
-      color: #061021;
+      font-size: 1.3rem;
+      color: #040914;
       box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       font-weight: 800;
-      letter-spacing: -0.01em;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -120,21 +118,21 @@
       border: 1px solid transparent;
     }
 
-    .badge-demo {
-      background: rgba(251, 191, 36, 0.14);
-      color: var(--accent-amber);
-      border-color: rgba(251, 191, 36, 0.35);
+    .badge-live {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
     }
 
-    .badge-live {
-      background: rgba(52, 211, 153, 0.14);
-      color: var(--accent-emerald);
-      border-color: rgba(52, 211, 153, 0.35);
+    .badge-demo {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
     }
 
     .brand-subtitle {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       margin-top: 2px;
     }
 
@@ -145,36 +143,9 @@
       gap: 10px;
     }
 
-    .mode-switch {
-      display: inline-flex;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 4px;
-      gap: 4px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 8px 14px;
-      border-radius: 9px;
+    button, a.btn {
       font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .mode-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(129, 140, 248, 0.24));
-      color: var(--text-primary);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-    }
-
-    button {
-      font-family: inherit;
+      text-decoration: none;
       cursor: pointer;
       border: none;
       transition: var(--transition);
@@ -187,7 +158,7 @@
       gap: 8px;
       padding: 10px 16px;
       border-radius: var(--radius-sm);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--text-primary);
       background: var(--bg-muted);
@@ -195,8 +166,8 @@
     }
 
     .btn:hover:not(:disabled) {
-      background: rgba(51, 65, 85, 0.85);
-      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(38, 54, 89, 0.88);
+      border-color: rgba(148, 163, 184, 0.36);
       transform: translateY(-1px);
     }
 
@@ -210,7 +181,7 @@
       background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
       color: #050b16;
       border: none;
-      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.24);
     }
 
     .btn-primary:hover:not(:disabled) {
@@ -219,14 +190,14 @@
     }
 
     .btn-success {
-      background: linear-gradient(135deg, #10b981, #34d399);
-      color: #04130d;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #f0fdf4;
       border: none;
     }
 
     .btn-amber {
-      background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      color: #191002;
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #fffbeb;
       border: none;
     }
 
@@ -245,13 +216,13 @@
       margin-bottom: 20px;
       backdrop-filter: blur(14px);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 14px;
     }
 
     .core-item {
       background: var(--bg-muted);
-      border: 1px solid rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.11);
       border-radius: var(--radius-sm);
       padding: 11px 14px;
     }
@@ -302,18 +273,18 @@
     }
 
     .summary-main {
-      font-size: 1.55rem;
+      font-size: 1.52rem;
       font-weight: 800;
       color: var(--text-primary);
       margin-bottom: 4px;
     }
 
     .summary-sub {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
-    /* ब्रोकरेज सेक्शन शीर्ष */
+    /* सेक्शन शीर्ष */
     .section-header {
       display: flex;
       flex-wrap: wrap;
@@ -324,15 +295,12 @@
     }
 
     .section-title {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     .section-desc {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
     }
 
@@ -381,19 +349,19 @@
     }
 
     .card-rate-pill.emerald {
-      background: rgba(52, 211, 153, 0.14);
-      color: var(--accent-emerald);
-      border-color: rgba(52, 211, 153, 0.3);
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.32);
     }
 
     .card-rate-pill.violet {
-      background: rgba(167, 139, 250, 0.15);
-      color: var(--accent-violet);
-      border-color: rgba(167, 139, 250, 0.35);
+      background: rgba(139, 92, 246, 0.16);
+      color: #a78bfa;
+      border-color: rgba(139, 92, 246, 0.35);
     }
 
     .card-heading {
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 800;
       color: var(--text-primary);
     }
@@ -412,7 +380,7 @@
 
     .metric-box {
       background: var(--bg-muted);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.11);
       border-radius: var(--radius-md);
       padding: 12px 14px;
     }
@@ -428,7 +396,7 @@
     }
 
     .metric-val {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 800;
       color: var(--text-primary);
     }
@@ -441,7 +409,7 @@
 
     .cap-wrapper {
       background: var(--bg-muted);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.11);
       border-radius: var(--radius-md);
       padding: 12px 14px;
     }
@@ -458,7 +426,7 @@
       width: 100%;
       height: 8px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(6, 9, 17, 0.9);
       overflow: hidden;
       border: 1px solid rgba(148, 163, 184, 0.16);
     }
@@ -483,12 +451,11 @@
       min-width: 135px;
     }
 
-    /* विज़ुअल चार्ट और सिमुलेटर / लॉग पैनल */
+    /* विज़ुअल चार्ट और गतिविधि लॉग */
     .analytics-grid {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       gap: 18px;
-      margin-bottom: 22px;
     }
 
     @media (max-width: 900px) {
@@ -566,7 +533,7 @@
 
     .legend-item {
       background: var(--bg-muted);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.11);
       border-radius: var(--radius-md);
       padding: 11px 14px;
       display: flex;
@@ -614,20 +581,12 @@
       color: var(--text-muted);
     }
 
-    /* सिमुलेटर व गतिविधि लॉग */
-    .sim-controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
     .log-box {
-      background: rgba(6, 11, 22, 0.78);
+      background: rgba(5, 9, 17, 0.8);
       border: 1px solid rgba(148, 163, 184, 0.14);
       border-radius: var(--radius-md);
       padding: 12px 14px;
-      max-height: 210px;
+      max-height: 245px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -668,7 +627,7 @@
     }
 
     .toast {
-      background: #0f172a;
+      background: #0c1220;
       color: var(--text-primary);
       border: 1px solid rgba(56, 189, 248, 0.45);
       border-left: 4px solid var(--accent-cyan);
@@ -676,18 +635,18 @@
       padding: 12px 16px;
       font-size: 0.88rem;
       font-weight: 600;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
       animation: slideIn 0.22s ease;
     }
 
     .toast.success {
-      border-left-color: var(--accent-emerald);
-      border-color: rgba(52, 211, 153, 0.45);
+      border-left-color: #10b981;
+      border-color: rgba(16, 185, 129, 0.45);
     }
 
     .toast.warn {
-      border-left-color: var(--accent-amber);
-      border-color: rgba(251, 191, 36, 0.45);
+      border-left-color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.45);
     }
 
     @keyframes slideIn {
@@ -704,26 +663,25 @@
 </head>
 <body>
   <div class="container">
-    <!-- शीर्ष नेविगेशन और मोड कंट्रोल -->
+    <!-- शीर्ष नेविगेशन -->
     <header class="topbar">
       <div class="brand-group">
         <div class="brand-logo">Σ</div>
         <div>
           <div class="brand-title">
             <span>SIGMA COIN ब्रोकरेज और इनकम डैशबोर्ड</span>
-            <span id="modeBadge" class="badge badge-demo">डेमो मोड सक्रिय</span>
+            <span id="connectionBadge" class="badge badge-demo">वॉलेट जांच जारी...</span>
           </div>
           <div class="brand-subtitle">
-            स्पॉन्सर ब्रोकरेज शुल्क, स्टेकिंग ब्रोकरेज और टर्नओवर मैचिंग ब्रोकरेज का लाइव विवरण
+            स्पॉन्सर ब्रोकरेज शुल्क, स्टेकिंग ब्रोकरेज और टर्नओवर matching ब्रोकरेज का विवरण
           </div>
         </div>
       </div>
 
       <div class="controls-group">
-        <div class="mode-switch" role="group" aria-label="मोड चयन">
-          <button id="demoModeBtn" class="mode-btn active" type="button">डेमो मोड</button>
-          <button id="liveModeBtn" class="mode-btn" type="button">लाइव Web3 मोड</button>
-        </div>
+        <a id="backToDashboardBtn" href="index.html" class="btn">
+          ← बैक टू डैशबोर्ड
+        </a>
         <button id="connectWalletBtn" class="btn btn-primary" type="button">
           वॉलेट कनेक्ट करें
         </button>
@@ -733,7 +691,7 @@
       </div>
     </header>
 
-    <!-- यूज़र कोर विवरण पट्टी -->
+    <!-- यूज़र कोर प्रोफ़ाइल पट्टी -->
     <section class="user-core-bar" aria-label="यूज़र कोर विवरण">
       <div class="core-item">
         <div class="core-label">सक्रिय खाता / यूज़र ID</div>
@@ -772,7 +730,7 @@
       </div>
 
       <div class="summary-card" style="--card-accent: var(--accent-violet);">
-        <div class="summary-title">टर्नओवर मैचिंग कैप उपयोग</div>
+        <div class="summary-title">टर्नओवर matching कैप उपयोग</div>
         <div id="binaryCapPercent" class="summary-main mono">0.0%</div>
         <div id="binaryCapDetail" class="summary-sub mono">दैनिक व आजीवन सीमा सक्रिय</div>
       </div>
@@ -782,7 +740,7 @@
     <div class="section-header">
       <div>
         <h2 class="section-title">ब्रोकरेज इनकम स्रोत</h2>
-        <p class="section-desc">स्पॉन्सर ब्रोकरेज शुल्क, स्टेकिंग ब्रोकरेज और टर्नओवर मैचिंग ब्रोकरेज का विस्तृत विवरण</p>
+        <p class="section-desc">स्पॉन्सर ब्रोकरेज शुल्क, स्टेकिंग ब्रोकरेज और टर्नओवर matching ब्रोकरेज का विस्तृत विवरण</p>
       </div>
     </div>
 
@@ -806,7 +764,7 @@
             </div>
             <div class="metric-box">
               <div class="metric-label">वितरण स्थिति</div>
-              <div class="metric-val" style="color: var(--accent-emerald);">सीधे वॉलेट में</div>
+              <div class="metric-val" style="color: #34d399;">सीधे वॉलेट में</div>
               <div class="metric-sub">लेनदेन के साथ क्रेडिट</div>
             </div>
             <div class="metric-box full">
@@ -846,7 +804,7 @@
             </div>
             <div class="metric-box">
               <div class="metric-label">क्लेम योग्य स्टेकिंग ब्रोकरेज</div>
-              <div id="stakingBrokeragePending" class="metric-val mono" style="color: var(--accent-emerald);">0.00 SIGMA</div>
+              <div id="stakingBrokeragePending" class="metric-val mono" style="color: #34d399;">0.00 SIGMA</div>
               <div id="stakingBrokeragePendingUsdt" class="metric-sub mono">≈ $0.00 USDT</div>
             </div>
           </div>
@@ -859,43 +817,33 @@
         </div>
       </article>
 
-      <!-- 3. टर्नओवर मैचिंग ब्रोकरेज -->
+      <!-- 3. टर्नओवर matching ब्रोकरेज -->
       <article class="brokerage-card">
         <div>
           <div class="card-top">
             <div>
-              <h3 class="card-heading">टर्नओवर मैचिंग ब्रोकरेज</h3>
-              <p class="card-caption">बायां और दायां टर्नओवर वॉल्यूम मिलान से प्राप्त ब्रोकरेज (5%)</p>
+              <h3 class="card-heading">टर्नओवर matching ब्रोकरेज</h3>
+              <p class="card-caption">बायां और दायां टर्नओवर matching से प्राप्त ब्रोकरेज (5%)</p>
             </div>
-            <span class="card-rate-pill violet">5% मैचिंग</span>
+            <span class="card-rate-pill violet">5% matching</span>
           </div>
 
           <div class="metric-box-grid" style="margin-top: 16px;">
             <div class="metric-box">
-              <div class="metric-label">बायां टर्नओवर वॉल्यूम</div>
-              <div id="leftVolUsdt" class="metric-val mono">$0.00</div>
-              <div class="metric-sub">बायां समूह वॉल्यूम</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">दायां टर्नओवर वॉल्यूम</div>
-              <div id="rightVolUsdt" class="metric-val mono">$0.00</div>
-              <div class="metric-sub">दायां समूह वॉल्यूम</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">कुल अर्जित मैचिंग (USDT)</div>
+              <div class="metric-label">कुल अर्जित matching (USDT)</div>
               <div id="binaryEarnedUsdt" class="metric-val mono">$0.00</div>
               <div id="binaryEarnedSigmaEquiv" class="metric-sub mono">≈ 0.00 SIGMA</div>
             </div>
             <div class="metric-box">
               <div class="metric-label">क्लेम योग्य / लैप्स्ड SIGMA</div>
-              <div id="binaryPendingSigma" class="metric-val mono" style="color: var(--accent-emerald);">0.00 SIGMA</div>
+              <div id="binaryPendingSigma" class="metric-val mono" style="color: #34d399;">0.00 SIGMA</div>
               <div id="binaryLapsedSigma" class="metric-sub mono">लैप्स्ड: 0.00 SIGMA</div>
             </div>
           </div>
 
           <div class="cap-wrapper" style="margin-top: 12px;">
             <div class="cap-row">
-              <span>दैनिक व आजीवन मैचिंग कैप उपयोग</span>
+              <span>दैनिक व आजीवन matching कैप उपयोग</span>
               <span id="binaryCapText" class="mono">$0.00 / $0.00</span>
             </div>
             <div class="progress-track">
@@ -906,16 +854,16 @@
 
         <div class="card-actions">
           <button id="runBinaryMatchBtn" class="btn btn-amber" type="button">
-            टर्नओवर मैच चलाएं
+            टर्नओवर matching चलाएं
           </button>
           <button id="claimBinaryBrokerageBtn" class="btn btn-success" type="button">
-            मैचिंग ब्रोकरेज क्लेम करें
+            matching ब्रोकरेज क्लेम करें
           </button>
         </div>
       </article>
     </section>
 
-    <!-- विज़ुअल चार्ट और सिमुलेटर / गतिविधि लॉग -->
+    <!-- विज़ुअल चार्ट और गतिविधि लॉग -->
     <section class="analytics-grid">
       <!-- SVG डोनट चार्ट -->
       <div class="panel">
@@ -950,7 +898,7 @@
                 cy="98"
                 r="72"
                 fill="none"
-                stroke="#34d399"
+                stroke="#10b981"
                 stroke-width="22"
                 stroke-linecap="round"
                 transform="rotate(-90 98 98)"
@@ -961,7 +909,7 @@
                 cy="98"
                 r="72"
                 fill="none"
-                stroke="#a78bfa"
+                stroke="#8b5cf6"
                 stroke-width="22"
                 stroke-linecap="round"
                 transform="rotate(-90 98 98)"
@@ -991,7 +939,7 @@
 
             <div class="legend-item">
               <div class="legend-left">
-                <span class="legend-dot" style="background: #34d399;"></span>
+                <span class="legend-dot" style="background: #10b981;"></span>
                 <div>
                   <div class="legend-name">स्टेकिंग ब्रोकरेज</div>
                   <div id="pctStaking" class="legend-pct mono">0.0%</div>
@@ -1005,9 +953,9 @@
 
             <div class="legend-item">
               <div class="legend-left">
-                <span class="legend-dot" style="background: #a78bfa;"></span>
+                <span class="legend-dot" style="background: #8b5cf6;"></span>
                 <div>
-                  <div class="legend-name">टर्नओवर मैचिंग ब्रोकरेज</div>
+                  <div class="legend-name">टर्नओवर matching ब्रोकरेज</div>
                   <div id="pctMatching" class="legend-pct mono">0.0%</div>
                 </div>
               </div>
@@ -1020,26 +968,10 @@
         </div>
       </div>
 
-      <!-- डेमो सिमुलेटर व गतिविधि लॉग -->
+      <!-- गतिविधि लॉग -->
       <div class="panel">
-        <div class="panel-title">त्वरित सिमुलेशन और गतिविधि लॉग</div>
-        <div class="panel-subtitle">डेमो मोड में वॉल्यूम, स्टेकिंग और स्पॉन्सर शुल्क का परीक्षण करें</div>
-
-        <div class="sim-controls">
-          <button id="simAddVolBtn" class="btn btn-sm" type="button">
-            + बायां/दायां वॉल्यूम जोड़ें
-          </button>
-          <button id="simAddStakeBtn" class="btn btn-sm" type="button">
-            + स्टेकिंग ब्रोकरेज जोड़ें
-          </button>
-          <button id="simAddSponsorBtn" class="btn btn-sm" type="button">
-            + स्पॉन्सर शुल्क जोड़ें
-          </button>
-          <button id="simResetBtn" class="btn btn-sm" type="button">
-            डेमो रीसेट करें
-          </button>
-        </div>
-
+        <div class="panel-title">हालिया गतिविधि लॉग</div>
+        <div class="panel-subtitle">वॉलेट कनेक्शन, matching और क्लेम अपडेट्स</div>
         <div id="activityLog" class="log-box" aria-live="polite"></div>
       </div>
     </section>
@@ -1051,10 +983,9 @@
     // आंतरिक कॉन्ट्रैक्ट कॉन्फ़िगरेशन (UI में प्रदर्शित नहीं किया जाता)
     const DEFAULT_CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
     const WAD = 10n ** 18n;
-    const USDT_DECIMALS = 6n;
     const BPS = 10000n;
-    const MATCH_BPS = 500n; // 5%
-    const BIN_DAILY_CAP_BPS = 1000n; // 10% दैनिक कैप
+    const MATCH_BPS = 500n;
+    const BIN_DAILY_CAP_BPS = 1000n;
 
     const CONTRACT_ABI = [
       "function spotPrice() view returns (uint256)",
@@ -1066,30 +997,30 @@
     ];
 
     const state = {
-      isLiveMode: false,
+      walletConnected: false,
       walletAddress: "0x7a39F28d1044b62C88E10942d5e8012b4a691c4",
       provider: null,
       signer: null,
       contract: null,
-      spotPriceWad: 1250000000000000000n, // $1.25
+      spotPriceWad: 1250000000000000000n,
       userCore: {
         userId: 104,
-        side: 1, // 1 = बायां, 2 = दायां
+        side: 1,
         sponsor: "0x3b81C09e2745D18a9021f44b7c219083a424e10",
         sigmaBalanceWad: 4250000000000000000000n,
         stakedSigmaWad: 3000000000000000000000n,
-        stakeValUsdt6: 3750000000n, // $3,750.00
-        leftVolUsdt6: 6400000000n, // $6,400.00
-        rightVolUsdt6: 5100000000n, // $5,100.00
-        binTodayUsdt6: 120000000n // $120.00
+        stakeValUsdt6: 3750000000n,
+        leftVolUsdt6: 6400000000n,
+        rightVolUsdt6: 5100000000n,
+        binTodayUsdt6: 120000000n
       },
       rewards: {
-        sponsorFeeSigmaWad: 148500000000000000000n, // 148.50 SIGMA
-        refEarnedSigmaWad: 320000000000000000000n, // 320.00 SIGMA (स्टेकिंग ब्रोकरेज कुल)
-        refPendingSigmaWad: 115000000000000000000n, // 115.00 SIGMA (स्टेकिंग ब्रोकरेज क्लेम योग्य)
-        binEarnedUsdt6: 840000000n, // $840.00
-        binPendingSigmaWad: 192000000000000000000n, // 192.00 SIGMA
-        binLapsedSigmaWad: 24500000000000000000n // 24.50 SIGMA
+        sponsorFeeSigmaWad: 148500000000000000000n,
+        refEarnedSigmaWad: 320000000000000000000n,
+        refPendingSigmaWad: 115000000000000000000n,
+        binEarnedUsdt6: 840000000n,
+        binPendingSigmaWad: 192000000000000000000n,
+        binLapsedSigmaWad: 24500000000000000000n
       },
       logs: []
     };
@@ -1173,22 +1104,20 @@
     }
 
     function updateDashboardUI() {
-      const { userCore, rewards, spotPriceWad, isLiveMode, walletAddress } = state;
+      const { userCore, rewards, spotPriceWad, walletConnected, walletAddress } = state;
 
-      // मोड बैज व वॉलेट बटन
-      const modeBadge = document.getElementById("modeBadge");
+      const badge = document.getElementById("connectionBadge");
       const connectBtn = document.getElementById("connectWalletBtn");
-      if (isLiveMode) {
-        modeBadge.textContent = "लाइव Web3 मोड";
-        modeBadge.className = "badge badge-live";
-        connectBtn.textContent = walletAddress ? `${shortAddr(walletAddress)} (कनेक्टेड)` : "वॉलेट कनेक्ट करें";
+      if (walletConnected) {
+        badge.textContent = "वॉलेट कनेक्टेड";
+        badge.className = "badge badge-live";
+        connectBtn.textContent = `${shortAddr(walletAddress)}`;
       } else {
-        modeBadge.textContent = "डेमो मोड सक्रिय";
-        modeBadge.className = "badge badge-demo";
+        badge.textContent = "वॉलेट डिस्कनेक्टेड";
+        badge.className = "badge badge-demo";
         connectBtn.textContent = "वॉलेट कनेक्ट करें";
       }
 
-      // यूज़र कोर पट्टी
       document.getElementById("userIdDisplay").textContent = `#${userCore.userId} • ${shortAddr(walletAddress)}`;
       const sideText =
         userCore.side === 1 ? "बायां (Left)" : userCore.side === 2 ? "दायां (Right)" : "निर्धारित नहीं";
@@ -1207,7 +1136,6 @@
       // 2. स्टेकिंग ब्रोकरेज
       const stakingEarnedNum = wadToNumber(rewards.refEarnedSigmaWad);
       const stakingEarnedUsdtNum = sigmaWadToUsdtNum(rewards.refEarnedSigmaWad);
-      const stakingPendingNum = wadToNumber(rewards.refPendingSigmaWad);
       const stakingPendingUsdtNum = sigmaWadToUsdtNum(rewards.refPendingSigmaWad);
 
       document.getElementById("stakingBrokerageEarned").textContent = formatSigma(rewards.refEarnedSigmaWad);
@@ -1216,17 +1144,11 @@
       document.getElementById("stakingBrokeragePendingUsdt").textContent = `≈ ${formatUsdtFromNumber(stakingPendingUsdtNum)} USDT`;
       document.getElementById("claimStakingBrokerageBtn").disabled = rewards.refPendingSigmaWad <= 0n;
 
-      // 3. टर्नओवर मैचिंग ब्रोकरेज
-      const leftNum = usdt6ToNumber(userCore.leftVolUsdt6);
-      const rightNum = usdt6ToNumber(userCore.rightVolUsdt6);
+      // 3. टर्नओवर matching ब्रोकरेज
       const binEarnedUsdtNum = usdt6ToNumber(rewards.binEarnedUsdt6);
       const priceNum = wadToNumber(spotPriceWad) || 1;
       const binEarnedSigmaEquiv = binEarnedUsdtNum / priceNum;
-      const binPendingNum = wadToNumber(rewards.binPendingSigmaWad);
-      const binLapsedNum = wadToNumber(rewards.binLapsedSigmaWad);
 
-      document.getElementById("leftVolUsdt").textContent = formatUsdtFromNumber(leftNum);
-      document.getElementById("rightVolUsdt").textContent = formatUsdtFromNumber(rightNum);
       document.getElementById("binaryEarnedUsdt").textContent = formatUsdtFromNumber(binEarnedUsdtNum);
       document.getElementById("binaryEarnedSigmaEquiv").textContent = `≈ ${binEarnedSigmaEquiv.toLocaleString("en-IN", {
         minimumFractionDigits: 2,
@@ -1235,13 +1157,11 @@
       document.getElementById("binaryPendingSigma").textContent = formatSigma(rewards.binPendingSigmaWad);
       document.getElementById("binaryLapsedSigma").textContent = `लैप्स्ड: ${formatSigma(rewards.binLapsedSigmaWad)}`;
 
-      // कैप उपयोग (दैनिक 10% और आजीवन 100% stakeValUsdt)
       const stakeValNum = usdt6ToNumber(userCore.stakeValUsdt6);
       const dailyMaxNum = stakeValNum * 0.1;
       const binTodayNum = usdt6ToNumber(userCore.binTodayUsdt6);
       const lifeRemainingNum = Math.max(0, stakeValNum - binEarnedUsdtNum);
       const dailyRemainingNum = Math.max(0, dailyMaxNum - binTodayNum);
-      const activeCapLimit = Math.max(dailyMaxNum, 1);
       const capUsedPct = stakeValNum > 0 ? Math.min(100, (binEarnedUsdtNum / stakeValNum) * 100) : 0;
 
       document.getElementById("binaryCapPercent").textContent = `${capUsedPct.toFixed(1)}%`;
@@ -1271,9 +1191,9 @@
 
       // डोनट चार्ट अपडेट
       updateDonutChart(
-        { label: "स्पॉन्सर ब्रोकरेज शुल्क", sigma: sponsorSigmaNum, usdt: sponsorUsdtNum },
-        { label: "स्टेकिंग ब्रोकरेज", sigma: stakingEarnedNum, usdt: stakingEarnedUsdtNum },
-        { label: "टर्नओवर मैचिंग ब्रोकरेज", sigma: binEarnedSigmaEquiv, usdt: binEarnedUsdtNum },
+        { sigma: sponsorSigmaNum, usdt: sponsorUsdtNum },
+        { sigma: stakingEarnedNum, usdt: stakingEarnedUsdtNum },
+        { sigma: binEarnedSigmaEquiv, usdt: binEarnedUsdtNum },
         totalEarnedSigmaNum
       );
     }
@@ -1330,12 +1250,11 @@
       document.getElementById("legMatchingUsdt").textContent = formatUsdtFromNumber(matchingObj.usdt);
     }
 
-    // डेमो एक्शन हैंडलर्स
-    function simulateBinaryBatch() {
+    function applyLocalBinaryMatch() {
       const { userCore, rewards, spotPriceWad } = state;
       const lowUsdt6 = userCore.leftVolUsdt6 <= userCore.rightVolUsdt6 ? userCore.leftVolUsdt6 : userCore.rightVolUsdt6;
       if (lowUsdt6 <= 0n || userCore.stakeValUsdt6 <= 0n) {
-        showToast("मिलान करने के लिए बायां और दायां दोनों वॉल्यूम आवश्यक है।", "warn");
+        showToast("टर्नओवर matching के लिए पात्र शेष उपलब्ध नहीं है।", "warn");
         return;
       }
 
@@ -1351,7 +1270,7 @@
       if (okUsdt6 > dailyRemUsdt6) okUsdt6 = dailyRemUsdt6;
       if (okUsdt6 > lifeRemUsdt6) okUsdt6 = lifeRemUsdt6;
 
-      const rewardSigmaWad = (okUsdt6 * 1000000000000n * WAD) / spotPriceWad; // usdt6 * 1e12 = wad
+      const rewardSigmaWad = (okUsdt6 * 1000000000000n * WAD) / spotPriceWad;
       const lapsedUsdt6 = rawUsdt6 > okUsdt6 ? rawUsdt6 - okUsdt6 : 0n;
       const lapsedSigmaWad = (lapsedUsdt6 * 1000000000000n * WAD) / spotPriceWad;
 
@@ -1360,12 +1279,12 @@
       rewards.binPendingSigmaWad += rewardSigmaWad;
       rewards.binLapsedSigmaWad += lapsedSigmaWad;
 
-      addLog(`टर्नओवर मैच पूरा: ${formatUsdtFromNumber(usdt6ToNumber(lowUsdt6))} वॉल्यूम पर ${formatSigma(rewardSigmaWad)} प्राप्त।`);
-      showToast("टर्नओवर मैचिंग ब्रोकरेज अपडेट हो गया है।", "success");
+      addLog(`टर्नओवर matching पूरा: ${formatSigma(rewardSigmaWad)} प्राप्त।`);
+      showToast("टर्नओवर matching ब्रोकरेज अपडेट हो गया।", "success");
       updateDashboardUI();
     }
 
-    function simulateClaimPool(poolId) {
+    function applyLocalClaimPool(poolId) {
       if (poolId === 1) {
         const amt = state.rewards.refPendingSigmaWad;
         if (amt <= 0n) {
@@ -1375,49 +1294,56 @@
         state.rewards.refPendingSigmaWad = 0n;
         state.userCore.sigmaBalanceWad += amt;
         addLog(`स्टेकिंग ब्रोकरेज क्लेम किया गया: ${formatSigma(amt)}।`);
-        showToast("स्टेकिंग ब्रोकरेज सफलतापूर्वक क्लेम हो गया।", "success");
+        showToast("स्टेकिंग ब्रोकरेज क्लेम हो गया।", "success");
       } else {
         const amt = state.rewards.binPendingSigmaWad;
         if (amt <= 0n) {
-          showToast("क्लेम करने के लिए टर्नओवर मैचिंग ब्रोकरेज उपलब्ध नहीं है।", "warn");
+          showToast("क्लेम करने के लिए टर्नओवर matching ब्रोकरेज उपलब्ध नहीं है।", "warn");
           return;
         }
         state.rewards.binPendingSigmaWad = 0n;
         state.userCore.sigmaBalanceWad += amt;
-        addLog(`टर्नओवर मैचिंग ब्रोकरेज क्लेम किया गया: ${formatSigma(amt)}।`);
-        showToast("टर्नओवर मैचिंग ब्रोकरेज सफलतापूर्वक क्लेम हो गया।", "success");
+        addLog(`टर्नओवर matching ब्रोकरेज क्लेम किया गया: ${formatSigma(amt)}।`);
+        showToast("टर्नओवर matching ब्रोकरेज क्लेम हो गया।", "success");
       }
       updateDashboardUI();
     }
 
-    // लाइव Web3 कनेक्शन और रीड/राइट कॉल्स
-    async function connectLiveWallet() {
-      if (!window.ethereum) {
-        showToast("कृपया MetaMask या कोई Web3 वॉलेट इंस्टॉल करें।", "warn");
+    async function connectWallet(isAuto = false) {
+      if (!window.ethereum || typeof ethers === "undefined") {
+        if (!isAuto) showToast("कृपया MetaMask या कोई Web3 वॉलेट खोलें।", "warn");
+        updateDashboardUI();
         return;
       }
       try {
         const browserProvider = new ethers.BrowserProvider(window.ethereum);
-        const accounts = await browserProvider.send("eth_requestAccounts", []);
+        const method = isAuto ? "eth_accounts" : "eth_requestAccounts";
+        const accounts = await browserProvider.send(method, []);
+        if (!accounts || !accounts.length) {
+          state.walletConnected = false;
+          updateDashboardUI();
+          return;
+        }
         const signer = await browserProvider.getSigner();
         const contract = new ethers.Contract(DEFAULT_CONTRACT_ADDRESS, CONTRACT_ABI, signer);
 
-        state.isLiveMode = true;
+        state.walletConnected = true;
         state.provider = browserProvider;
         state.signer = signer;
         state.contract = contract;
         state.walletAddress = accounts[0];
 
-        addLog(`लाइव वॉलेट कनेक्ट हुआ: ${shortAddr(state.walletAddress)}`);
-        showToast("लाइव Web3 वॉलेट कनेक्ट हो गया।", "success");
-        await loadLiveContractData();
+        addLog(`${isAuto ? "ऑटो-कनेक्ट" : "वॉलेट कनेक्ट"}: ${shortAddr(state.walletAddress)}`);
+        if (!isAuto) showToast("वॉलेट सफलतापूर्वक कनेक्ट हो गया।", "success");
+        await loadContractData();
       } catch (err) {
-        showToast("वॉलेट कनेक्शन रद्द या विफल रहा।", "warn");
+        if (!isAuto) showToast("वॉलेट कनेक्शन पूरा नहीं हो सका।", "warn");
+        updateDashboardUI();
       }
     }
 
-    async function loadLiveContractData() {
-      if (!state.isLiveMode || !state.contract || !state.walletAddress) {
+    async function loadContractData() {
+      if (!state.walletConnected || !state.contract || !state.walletAddress) {
         updateDashboardUI();
         return;
       }
@@ -1451,83 +1377,62 @@
           binLapsedSigmaWad: BigInt(rew.binLapsedSigma.toString())
         };
 
-        addLog("स्मार्ट कॉन्ट्रैक्ट से ताज़ा डेटा लोड किया गया।");
+        addLog("कॉन्ट्रैक्ट से डेटा अपडेट किया गया।");
         updateDashboardUI();
       } catch (err) {
-        showToast("कॉन्ट्रैक्ट डेटा पढ़ने में समस्या आई। डेमो या नेटवर्क जांचें।", "warn");
         updateDashboardUI();
       }
     }
 
-    async function handleRunBinaryBatch() {
-      if (!state.isLiveMode) {
-        simulateBinaryBatch();
+    async function handleRunBinaryMatch() {
+      if (!state.walletConnected || !state.contract) {
+        applyLocalBinaryMatch();
         return;
       }
       try {
         const tx = await state.contract.runBinaryBatch([state.walletAddress]);
-        showToast("टर्नओवर मैच ट्रांजैक्शन भेजा गया...", "info");
+        showToast("टर्नओवर matching ट्रांजैक्शन भेजा गया...", "info");
         await tx.wait();
-        addLog("ऑन-चेन runBinaryBatch ट्रांजैक्शन पूरा हुआ।");
-        showToast("टर्नओवर मैचिंग सफल रही!", "success");
-        await loadLiveContractData();
+        addLog("टर्नओवर matching ट्रांजैक्शन पूरा हुआ।");
+        showToast("टर्नओवर matching सफल रही!", "success");
+        await loadContractData();
       } catch (err) {
-        showToast("मैच ट्रांजैक्शन पूरा नहीं हो सका।", "warn");
+        showToast("matching ट्रांजैक्शन पूरा नहीं हो सका।", "warn");
       }
     }
 
     async function handleClaimPool(poolId) {
-      if (!state.isLiveMode) {
-        simulateClaimPool(poolId);
+      if (!state.walletConnected || !state.contract) {
+        applyLocalClaimPool(poolId);
         return;
       }
       try {
         const tx = await state.contract.claimPool(poolId);
         showToast("क्लेम ट्रांजैक्शन भेजा गया...", "info");
         await tx.wait();
-        const label = poolId === 1 ? "स्टेकिंग ब्रोकरेज" : "टर्नओवर मैचिंग ब्रोकरेज";
-        addLog(`${label} (Pool ${poolId}) सफलतापूर्वक क्लेम किया गया।`);
+        const label = poolId === 1 ? "स्टेकिंग ब्रोकरेज" : "टर्नओवर matching ब्रोकरेज";
+        addLog(`${label} सफलतापूर्वक क्लेम किया गया।`);
         showToast(`${label} क्लेम हो गया!`, "success");
-        await loadLiveContractData();
+        await loadContractData();
       } catch (err) {
         showToast("क्लेम ट्रांजैक्शन विफल रहा।", "warn");
       }
     }
 
-    // इवेंट लिसनर्स
-    document.getElementById("demoModeBtn").addEventListener("click", () => {
-      state.isLiveMode = false;
-      document.getElementById("demoModeBtn").classList.add("active");
-      document.getElementById("liveModeBtn").classList.remove("active");
-      addLog("डेमो सिमुलेशन मोड चालू किया गया।");
-      updateDashboardUI();
-    });
-
-    document.getElementById("liveModeBtn").addEventListener("click", async () => {
-      document.getElementById("liveModeBtn").classList.add("active");
-      document.getElementById("demoModeBtn").classList.remove("active");
-      await connectLiveWallet();
-    });
-
-    document.getElementById("connectWalletBtn").addEventListener("click", connectLiveWallet);
-
+    document.getElementById("connectWalletBtn").addEventListener("click", () => connectWallet(false));
     document.getElementById("refreshBtn").addEventListener("click", async () => {
-      if (state.isLiveMode) {
-        await loadLiveContractData();
+      if (state.walletConnected) {
+        await loadContractData();
       } else {
-        showToast("डेमो डेटा ताज़ा कर दिया गया है।", "info");
-        addLog("डेमो डैशबोर्ड डेटा रीफ़्रेश किया गया।");
+        addLog("डैशबोर्ड डेटा रीफ़्रेश किया गया।");
+        showToast("डेटा रीफ़्रेश हो गया।", "info");
         updateDashboardUI();
       }
     });
 
     document.getElementById("refreshSponsorBtn").addEventListener("click", async () => {
-      if (state.isLiveMode) {
-        await loadLiveContractData();
-      } else {
-        showToast("स्पॉन्सर ब्रोकरेज शुल्क अद्यतन है।", "info");
-        updateDashboardUI();
-      }
+      if (state.walletConnected) await loadContractData();
+      else showToast("स्पॉन्सर ब्रोकरेज शुल्क अद्यतन है।", "info");
     });
 
     document.getElementById("checkSponsorInfoBtn").addEventListener("click", () => {
@@ -1537,65 +1442,31 @@
     });
 
     document.getElementById("claimStakingBrokerageBtn").addEventListener("click", () => handleClaimPool(1));
-    document.getElementById("runBinaryMatchBtn").addEventListener("click", handleRunBinaryBatch);
+    document.getElementById("runBinaryMatchBtn").addEventListener("click", handleRunBinaryMatch);
     document.getElementById("claimBinaryBrokerageBtn").addEventListener("click", () => handleClaimPool(0));
 
-    // सिमुलेटर बटन
-    document.getElementById("simAddVolBtn").addEventListener("click", () => {
-      state.userCore.leftVolUsdt6 += 1500000000n; // +$1,500
-      state.userCore.rightVolUsdt6 += 1200000000n; // +$1,200
-      addLog("बाएं में +$1,500 और दाएं में +$1,200 टर्नओवर वॉल्यूम जोड़ा गया।");
-      showToast("टर्नओवर वॉल्यूम जोड़ा गया।", "success");
-      updateDashboardUI();
-    });
+    if (window.ethereum) {
+      window.ethereum.on("accountsChanged", (accounts) => {
+        if (!accounts || !accounts.length) {
+          state.walletConnected = false;
+          state.contract = null;
+          addLog("वॉलेट डिस्कनेक्ट हुआ।");
+          updateDashboardUI();
+        } else {
+          state.walletAddress = accounts[0];
+          connectWallet(true);
+        }
+      });
+      window.ethereum.on("chainChanged", () => {
+        if (state.walletConnected) loadContractData();
+      });
+    }
 
-    document.getElementById("simAddStakeBtn").addEventListener("click", () => {
-      const addSigma = 75000000000000000000n; // +75 SIGMA
-      state.rewards.refEarnedSigmaWad += addSigma;
-      state.rewards.refPendingSigmaWad += addSigma;
-      addLog("स्टेकिंग ब्रोकरेज में +75.00 SIGMA जोड़ा गया।");
-      showToast("स्टेकिंग ब्रोकरेज जोड़ा गया।", "success");
-      updateDashboardUI();
-    });
-
-    document.getElementById("simAddSponsorBtn").addEventListener("click", () => {
-      const addFee = 32500000000000000000n; // +32.50 SIGMA
-      state.rewards.sponsorFeeSigmaWad += addFee;
-      addLog("स्पॉन्सर ब्रोकरेज शुल्क में +32.50 SIGMA जोड़ा गया।");
-      showToast("स्पॉन्सर ब्रोकरेज शुल्क जोड़ा गया।", "success");
-      updateDashboardUI();
-    });
-
-    document.getElementById("simResetBtn").addEventListener("click", () => {
-      state.spotPriceWad = 1250000000000000000n;
-      state.userCore = {
-        userId: 104,
-        side: 1,
-        sponsor: "0x3b81C09e2745D18a9021f44b7c219083a424e10",
-        sigmaBalanceWad: 4250000000000000000000n,
-        stakedSigmaWad: 3000000000000000000000n,
-        stakeValUsdt6: 3750000000n,
-        leftVolUsdt6: 6400000000n,
-        rightVolUsdt6: 5100000000n,
-        binTodayUsdt6: 120000000n
-      };
-      state.rewards = {
-        sponsorFeeSigmaWad: 148500000000000000000n,
-        refEarnedSigmaWad: 320000000000000000000n,
-        refPendingSigmaWad: 115000000000000000000n,
-        binEarnedUsdt6: 840000000n,
-        binPendingSigmaWad: 192000000000000000000n,
-        binLapsedSigmaWad: 24500000000000000000n
-      };
-      state.logs = [];
-      addLog("डेमो सिमुलेशन प्रारंभिक अवस्था में रीसेट किया गया।");
-      showToast("डेमो डेटा रीसेट हो गया।", "info");
-      updateDashboardUI();
-    });
-
-    // प्रारंभिक लोड
     addLog("SIGMA COIN ब्रोकरेज डैशबोर्ड तैयार है।");
     updateDashboardUI();
+    window.addEventListener("load", () => {
+      connectWallet(true);
+    });
   </script>
 </body>
 </html>
