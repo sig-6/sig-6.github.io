@@ -451,6 +451,32 @@
       .brand h1 { font-size: 32px; }
       .rate-value { font-size: 20px; }
     }
+
+    /* Wallet transfer panel */
+    .transfer-card{margin-top:18px;padding:22px 18px;border:1px solid rgba(45,226,190,.65);border-radius:22px;background:linear-gradient(145deg,#151820,#11141c);box-shadow:0 0 22px rgba(0,255,204,.05)}
+    .transfer-title{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:#18e8c0;font-size:19px;font-weight:800;letter-spacing:.35px}
+    .transfer-title .transfer-icon{font-size:25px;line-height:1}
+    .transfer-assets{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}
+    .transfer-asset{border-radius:32px;padding:11px 7px;font-size:15px;font-weight:650;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+    .transfer-asset:active{transform:scale(.98)}
+    .transfer-asset[data-asset="SIG6"]{background:rgba(0,220,180,.10);border:1px solid rgba(0,220,180,.48);color:#35e8c5}
+    .transfer-asset[data-asset="USDT"]{background:rgba(45,135,255,.11);border:1px solid rgba(65,145,255,.5);color:#79b6ff}
+    .transfer-asset[data-asset="POL"]{background:rgba(160,115,255,.12);border:1px solid rgba(160,115,255,.5);color:#c2a5ff}
+    .transfer-asset[data-asset="SIG6"].active{background:#08dcb4;border-color:#08dcb4;color:#071b18;font-weight:800}
+    .transfer-asset[data-asset="USDT"].active{background:#347fe8;border-color:#347fe8;color:#fff;font-weight:800}
+    .transfer-asset[data-asset="POL"].active{background:#8055d9;border-color:#8055d9;color:#fff;font-weight:800}
+    .transfer-field{display:flex;align-items:center;gap:10px;background:#090b11;border-radius:36px;padding:12px 16px;margin:12px 0}
+    .transfer-field input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#f8fafc;font-size:15px}
+    .transfer-field input::placeholder{color:#777d89}
+    .transfer-copy{border:0;background:transparent;color:#12e8c2;font-size:21px;cursor:pointer}
+    .transfer-balance{display:flex;justify-content:space-between;align-items:center;background:#090b11;border-radius:36px;padding:11px 17px;color:#c5c8d0;margin:12px 0 15px;font-size:14px}
+    .transfer-max{border:0;background:transparent;color:#12e8c2;font-weight:800;font-size:15px;cursor:pointer}
+    .transfer-amount{width:100%;padding:10px 0;background:transparent;border:0;outline:0;color:#f4f6f8;font-size:28px;font-weight:700}
+    .transfer-submit{width:100%;margin-top:12px;padding:14px;border:0;border-radius:16px;background:linear-gradient(100deg,#08e8a1,#00c96b);color:#06130d;font-size:16px;font-weight:850;cursor:pointer}
+    .transfer-submit:disabled{opacity:.55;cursor:not-allowed}
+    .transfer-note{font-size:10px;line-height:1.5;color:#858b98;margin:10px 4px 0}
+    @media(max-width:600px){.transfer-card{padding:18px 14px;border-radius:19px}.transfer-title{font-size:18px}.transfer-asset{font-size:14px;padding:10px 5px}.transfer-field{padding:11px 14px}.transfer-amount{font-size:26px}.transfer-submit{font-size:15px}}
+
   </style>
 </head>
 <body>
@@ -540,6 +566,8 @@
       </div>
     </div>
 
+
+
     <div class="menu-section">
       <div class="menu-grid">
         <a href="team.html" class="menu-item" id="menu-team" onclick="goToPage(event, 'team.html')">
@@ -575,6 +603,26 @@
       </div>
     </div>
 
+
+    <section class="transfer-card" id="walletTransferCard">
+      <h2 class="transfer-title"><span class="transfer-icon">⇄</span> WALLET TRANSFER</h2>
+      <div class="transfer-assets" role="group" aria-label="Select asset">
+        <button type="button" class="transfer-asset active" data-asset="SIG6" onclick="selectTransferAsset('SIG6')">SIG6</button>
+        <button type="button" class="transfer-asset" data-asset="USDT" onclick="selectTransferAsset('USDT')">USDT</button>
+        <button type="button" class="transfer-asset" data-asset="POL" onclick="selectTransferAsset('POL')">POL</button>
+      </div>
+      <div class="transfer-field">
+        <input id="transferRecipient" type="text" placeholder="0x... recipient wallet" autocomplete="off" spellcheck="false" aria-label="Recipient wallet address">
+        <button type="button" class="transfer-copy" onclick="pasteTransferRecipient()" title="Paste address" aria-label="Paste address">▣</button>
+      </div>
+      <div class="transfer-balance">
+        <span>Balance: <strong id="transferBalance">--</strong></span>
+        <button type="button" class="transfer-max" onclick="setTransferMax()">MAX</button>
+      </div>
+      <input class="transfer-amount" id="transferAmount" type="number" min="0" step="any" placeholder="0.00" aria-label="Transfer amount">
+      <button type="button" class="transfer-submit" id="transferSubmit" onclick="sendWalletTransfer()">➤ TRANSFER</button>
+      <p class="transfer-note">केवल Polygon नेटवर्क पर ट्रांसफर होगा। भेजने से पहले Recipient Address और Amount जाँच लें। ट्रांसफर ब्लॉकचेन पर पुष्टि होने के बाद वापस नहीं लिया जा सकता। POL गैस फीस अलग लगेगी।</p>
+    </section>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -595,6 +643,7 @@
       "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
       "function spotPrice() view returns (uint256)",
       "function balanceOf(address) view returns (uint256)",
+      "function transfer(address to, uint256 amount) returns (bool)",
       "function totalSupply() view returns (uint256)",
       "function curveS() view returns (uint256)",
       "function vault() view returns (uint256 deposits, uint256 available, uint256 paid, uint256 minted)",
@@ -618,6 +667,7 @@
 
     const USDT_ABI = [
       "function balanceOf(address) view returns (uint256)",
+      "function transfer(address to, uint256 amount) returns (bool)",
       "function approve(address spender, uint256 amount) returns (bool)",
       "function allowance(address owner, address spender) view returns (uint256)"
     ];
@@ -992,6 +1042,100 @@
       }
     }
 
+
+    // Wallet-to-wallet transfer (SIG6 / USDT / native POL)
+    let selectedTransferAsset = "SIG6";
+    let transferBusy = false;
+
+    function selectTransferAsset(asset) {
+      selectedTransferAsset = asset;
+      document.querySelectorAll(".transfer-asset").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.asset === asset);
+      });
+      document.getElementById("transferAmount").value = "";
+      updateTransferBalance();
+    }
+
+    async function updateTransferBalance() {
+      const out = document.getElementById("transferBalance");
+      if (!out) return;
+      if (!userAddress || !provider || !contract || !usdtContract) { out.textContent = "Connect wallet"; return; }
+      try {
+        let raw, decimals;
+        if (selectedTransferAsset === "SIG6") { raw = await contract.balanceOf(userAddress); decimals = 18; }
+        else if (selectedTransferAsset === "USDT") { raw = await usdtContract.balanceOf(userAddress); decimals = 6; }
+        else { raw = await provider.getBalance(userAddress); decimals = 18; }
+        out.textContent = Number(ethers.formatUnits(raw, decimals)).toLocaleString("en-US", {maximumFractionDigits: 6}) + " " + selectedTransferAsset;
+      } catch (e) { out.textContent = "Balance unavailable"; }
+    }
+
+    async function setTransferMax() {
+      if (!userAddress || !provider) return toast("पहले वॉलेट कनेक्ट करें", true);
+      try {
+        let raw, decimals;
+        if (selectedTransferAsset === "SIG6") { raw = await contract.balanceOf(userAddress); decimals = 18; }
+        else if (selectedTransferAsset === "USDT") { raw = await usdtContract.balanceOf(userAddress); decimals = 6; }
+        else {
+          raw = await provider.getBalance(userAddress);
+          // Keep a small POL reserve for Polygon transaction gas.
+          const reserve = ethers.parseEther("0.02");
+          raw = raw > reserve ? raw - reserve : 0n;
+          decimals = 18;
+        }
+        document.getElementById("transferAmount").value = ethers.formatUnits(raw, decimals);
+      } catch (e) { toast("Balance नहीं पढ़ पाया", true); }
+    }
+
+    async function pasteTransferRecipient() {
+      try {
+        const value = await navigator.clipboard.readText();
+        if (!value) return toast("Clipboard खाली है", true);
+        document.getElementById("transferRecipient").value = value.trim();
+      } catch (e) { toast("Paste की अनुमति नहीं मिली; Address manually डालें", true); }
+    }
+
+    async function sendWalletTransfer() {
+      if (transferBusy) return;
+      if (!window.ethereum || !signer || !userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
+      const recipient = document.getElementById("transferRecipient").value.trim();
+      const amountText = document.getElementById("transferAmount").value.trim();
+      if (!ethers.isAddress(recipient)) return toast("सही Recipient Wallet Address डालें", true);
+      if (recipient.toLowerCase() === userAddress.toLowerCase()) return toast("अपने ही वॉलेट पर भेजने की जरूरत नहीं", true);
+      if (!amountText || !Number.isFinite(Number(amountText)) || Number(amountText) <= 0) return toast("सही Amount डालें", true);
+      try {
+        const network = await provider.getNetwork();
+        if (network.chainId !== 137n) return toast("Polygon Mainnet पर स्विच करें", true);
+        const decimals = selectedTransferAsset === "USDT" ? 6 : 18;
+        const amount = ethers.parseUnits(amountText, decimals);
+        transferBusy = true;
+        const button = document.getElementById("transferSubmit");
+        button.disabled = true;
+        button.textContent = "कृपया पुष्टि करें...";
+        let tx;
+        if (selectedTransferAsset === "SIG6") {
+          tx = await contract.transfer(recipient, amount);
+        } else if (selectedTransferAsset === "USDT") {
+          tx = await usdtContract.transfer(recipient, amount);
+        } else {
+          tx = await signer.sendTransaction({to: recipient, value: amount});
+        }
+        toast("ट्रांसफर सबमिट हुआ; पुष्टि की प्रतीक्षा करें...");
+        await tx.wait();
+        toast(selectedTransferAsset + " सफलतापूर्वक भेज दिया गया ✓");
+        document.getElementById("transferAmount").value = "";
+        await refreshAll();
+        await updateTransferBalance();
+      } catch (err) {
+        console.error("Wallet transfer failed:", err);
+        toast("ट्रांसफर फेल: " + (err.shortMessage || err.reason || err.message || "Transaction failed"), true);
+      } finally {
+        transferBusy = false;
+        const button = document.getElementById("transferSubmit");
+        if (button) { button.disabled = false; button.textContent = "➤ TRANSFER"; }
+      }
+    }
+
+
     window.addEventListener("load", async () => {
       checkReferralFromURL();
       loadPublicPrices();
@@ -1009,7 +1153,7 @@
 
     async function refreshAll() {
       await loadPublicPrices();
-      if (!contract || !userAddress) return;
+      if (!contract || !userAddress) { updateTransferBalance(); return; }
       try {
         const sigmaBal = await contract.balanceOf(userAddress);
         lastSigmaBalance = Number(ethers.formatUnits(sigmaBal, 18));
@@ -1019,6 +1163,7 @@
         document.getElementById("usdtBal").textContent = fmt(ethers.formatUnits(usdtBal, 6), 2) + " USDT";
         const polBal = await provider.getBalance(userAddress);
         document.getElementById("polBal").textContent = fmt(ethers.formatEther(polBal), 4) + " POL";
+        await updateTransferBalance();
       } catch (err) {
         console.error("refresh error", err);
       }
