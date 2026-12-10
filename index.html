@@ -314,6 +314,8 @@
       font-variant-numeric: tabular-nums;
     }
     .amount-input::placeholder { color: #475569; }
+    .estimate-inline { margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); font-size:11px; line-height:1.45; color:var(--muted); }
+    .estimate-inline strong { color:var(--green); font-weight:750; }
     .balance-strip {
       display: flex;
       justify-content: space-between;
@@ -523,7 +525,9 @@
           <button class="max-btn" onclick="setMax()">अधिकतम</button>
         </div>
         <input type="number" class="amount-input" id="amountInput" placeholder="0.00" step="any" min="0" />
+        <div class="estimate-inline" id="estimateInline">अनुमानित SIGMA: <strong>— SIGMA</strong></div>
       </div>
+
       <div class="balance-strip sigma-balance-strip">
         <span class="label">SIGMA बैलेंस</span>
         <span class="rate-inr" id="sigmaBalInr">₹—</span>
@@ -710,6 +714,7 @@
         document.getElementById("sellRate").textContent = sell.toFixed(6) + " USDT";
       }
       renderInrRates();
+      updateEstimateCalculator();
     }
 
     function renderInrRates() {
@@ -1250,6 +1255,28 @@
         actionBtn.style.width = "100%";
         label.textContent = "राशि SIG6 में";
       }
+      updateEstimateCalculator();
+    }
+
+    function updateEstimateCalculator() {
+      const input = document.getElementById("amountInput");
+      const output = document.getElementById("estimateInline");
+      if (!input || !output) return;
+      const amount = Number(input.value);
+      const rate = mode === "buy" ? lastBuyRate : lastSellRate;
+      if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(rate) || rate <= 0) {
+        output.innerHTML = mode === "buy"
+          ? 'अनुमानित SIGMA मिलेगा: <strong>— SIGMA</strong>'
+          : 'अनुमानित USDT मिलेगा: <strong>— USDT</strong>';
+        return;
+      }
+      if (mode === "buy") {
+        const sigmaEstimate = amount / rate;
+        output.innerHTML = 'अनुमानित SIGMA मिलेगा: <strong>' + sigmaEstimate.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + ' SIGMA</strong>';
+      } else {
+        const usdtEstimate = amount * rate;
+        output.innerHTML = 'अनुमानित USDT मिलेगा: <strong>' + usdtEstimate.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + ' USDT</strong>';
+      }
     }
 
     async function setMax() {
@@ -1312,6 +1339,7 @@
       }
     }
 
+    document.getElementById("amountInput").addEventListener("input", updateEstimateCalculator);
     setMode("buy");
   </script>
 </body>
