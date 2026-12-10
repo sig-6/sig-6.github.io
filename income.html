@@ -784,6 +784,95 @@
       box-shadow: 0 12px 32px rgba(56, 189, 248, 0.12);
     }
 
+
+
+    /* Index Page inspired neon theme: Green / Sky Blue / Purple */
+    .brokerage-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border-width: 1px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+    }
+    .brokerage-card::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+      inset: 0 0 auto;
+      height: 4px;
+      background: var(--theme-color);
+      box-shadow: 0 0 18px var(--theme-glow);
+    }
+    .brokerage-card::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      width: 190px;
+      height: 190px;
+      right: -90px;
+      top: -105px;
+      border-radius: 50%;
+      background: var(--theme-glow);
+      filter: blur(48px);
+      opacity: .42;
+      pointer-events: none;
+    }
+    .brokerage-card > div { position: relative; z-index: 1; }
+    .brokerage-card.sponsor-theme {
+      --theme-color: #22c55e;
+      --theme-glow: rgba(34, 197, 94, .30);
+      border-color: rgba(34, 197, 94, .38);
+      background: linear-gradient(145deg, rgba(7, 36, 30, .96), rgba(10, 20, 34, .96) 58%, rgba(8, 25, 26, .96));
+    }
+    .brokerage-card.staking-theme {
+      --theme-color: #38bdf8;
+      --theme-glow: rgba(56, 189, 248, .30);
+      border-color: rgba(56, 189, 248, .40);
+      background: linear-gradient(145deg, rgba(7, 34, 54, .96), rgba(10, 20, 34, .96) 58%, rgba(8, 29, 43, .96));
+    }
+    .brokerage-card.turnover-theme {
+      --theme-color: #a78bfa;
+      --theme-glow: rgba(139, 92, 246, .34);
+      border-color: rgba(139, 92, 246, .42);
+      background: linear-gradient(145deg, rgba(34, 20, 62, .96), rgba(10, 20, 34, .96) 58%, rgba(27, 19, 48, .96));
+    }
+    .brokerage-card.sponsor-theme:hover { border-color: rgba(34, 197, 94, .78); box-shadow: 0 14px 34px rgba(34, 197, 94, .13); }
+    .brokerage-card.staking-theme:hover { border-color: rgba(56, 189, 248, .78); box-shadow: 0 14px 34px rgba(56, 189, 248, .14); }
+    .brokerage-card.turnover-theme:hover { border-color: rgba(167, 139, 250, .80); box-shadow: 0 14px 34px rgba(139, 92, 246, .15); }
+    .brokerage-card .card-heading { color: #fff; }
+    .brokerage-card .metric-box {
+      background: rgba(3, 9, 20, .48);
+      border-color: color-mix(in srgb, var(--theme-color) 24%, transparent);
+    }
+    .brokerage-card .metric-label { color: #cbd5e1; }
+    .brokerage-card .metric-val { color: #f8fafc; }
+    .brokerage-card .card-rate-pill {
+      color: var(--theme-color);
+      background: color-mix(in srgb, var(--theme-color) 13%, transparent);
+      border-color: color-mix(in srgb, var(--theme-color) 42%, transparent);
+    }
+    .brokerage-card .btn-primary,
+    .brokerage-card .btn-success,
+    .brokerage-card .btn-amber {
+      background: var(--theme-color);
+      color: #06111b;
+      border: 1px solid var(--theme-color);
+      box-shadow: 0 7px 18px var(--theme-glow);
+    }
+    .brokerage-card .btn-primary:hover:not(:disabled),
+    .brokerage-card .btn-success:hover:not(:disabled),
+    .brokerage-card .btn-amber:hover:not(:disabled) {
+      filter: brightness(1.12);
+      box-shadow: 0 10px 24px var(--theme-glow);
+    }
+    .brokerage-card .btn:not(.btn-primary):not(.btn-success):not(.btn-amber) {
+      border-color: color-mix(in srgb, var(--theme-color) 42%, transparent);
+      background: color-mix(in srgb, var(--theme-color) 10%, rgba(12, 18, 32, .9));
+    }
+    .brokerage-card .btn:not(:disabled) { transition: var(--transition); }
+    .turnover-theme .progress-fill { background: linear-gradient(90deg, #7c3aed, #c4b5fd); }
+
   </style>
 </head>
 <body>
@@ -871,7 +960,7 @@
 
     <section class="brokerage-grid" aria-label="ब्रोकरेज कार्ड्स">
       <!-- 1. स्पॉन्सर ब्रोकरेज शुल्क -->
-      <article class="brokerage-card">
+      <article class="brokerage-card sponsor-theme">
         <div>
           <div class="card-top">
             <div>
@@ -911,7 +1000,7 @@
       </article>
 
       <!-- 2. स्टेकिंग ब्रोकरेज -->
-      <article class="brokerage-card">
+      <article class="brokerage-card staking-theme">
         <div>
           <div class="card-top">
             <div>
@@ -943,7 +1032,7 @@
       </article>
 
       <!-- 3. टर्नओवर matching ब्रोकरेज -->
-      <article class="brokerage-card">
+      <article class="brokerage-card turnover-theme">
         <div>
           <div class="card-top">
             <div>
@@ -1125,6 +1214,7 @@
       walletConnected: false,
       walletAddress: "",
       provider: null,
+      ethereumEventsProvider: null,
       signer: null,
       contract: null,
       spotPriceWad: 0n,
@@ -1196,7 +1286,6 @@
     function shortAddr(addr) {
       if (!addr || typeof addr !== "string" || addr.length < 10) return "—";
       return addr.slice(0, 6) + "..." + addr.slice(-4);
-    }...${addr.slice(-4)}`;
     }
 
     function formatSigma(wad) {
@@ -1435,49 +1524,99 @@
       updateDashboardUI();
     }
 
+    function getMetaMaskProvider() {
+      const injected = window.ethereum;
+      if (!injected) return null;
+      // Multiple wallet extensions may expose a provider collection.
+      if (Array.isArray(injected.providers)) {
+        return injected.providers.find((provider) => provider && provider.isMetaMask) || injected.providers[0] || null;
+      }
+      return injected;
+    }
+
+    function explainWalletError(err) {
+      const code = Number(err && err.code);
+      if (code === 4001) return "MetaMask में कनेक्शन अनुरोध अस्वीकार किया गया।";
+      if (code === -32002) return "MetaMask में पहले से एक अनुरोध खुला है। MetaMask खोलकर उसे पूरा करें।";
+      if (code === 4900 || code === 4901) return "MetaMask नेटवर्क से कनेक्ट नहीं है। MetaMask अनलॉक करके दोबारा प्रयास करें।";
+      if (err && (err.code === "NETWORK_ERROR" || /network|fetch/i.test(err.message || ""))) {
+        return "नेटवर्क/RPC से संपर्क नहीं हो पा रहा। इंटरनेट कनेक्शन जाँचें और फिर प्रयास करें।";
+      }
+      return (err && (err.shortMessage || err.message)) || "अज्ञात त्रुटि। MetaMask अनलॉक करके फिर प्रयास करें।";
+    }
+
+    function attachMetaMaskListeners(injected) {
+      if (!injected || typeof injected.on !== "function" || state.ethereumEventsProvider === injected) return;
+      state.ethereumEventsProvider = injected;
+      injected.on("accountsChanged", (accounts) => {
+        if (!accounts || !accounts.length) {
+          state.walletConnected = false;
+          state.walletAddress = "";
+          state.signer = null;
+          state.contract = null;
+          addLog("MetaMask वॉलेट डिस्कनेक्ट हुआ।");
+          updateDashboardUI();
+        } else {
+          connectWallet(true);
+        }
+      });
+      injected.on("chainChanged", () => {
+        if (state.walletConnected) connectWallet(true);
+      });
+    }
+
     async function connectWallet(isAuto = false) {
-      if (!window.ethereum || typeof ethers === "undefined") {
-        if (!isAuto) showToast("कृपया MetaMask या कोई Web3 वॉलेट खोलें।", "warn");
+      const injected = getMetaMaskProvider();
+      if (!injected) {
+        if (!isAuto) showToast("MetaMask नहीं मिला। Chrome में MetaMask Extension इंस्टॉल/अनलॉक करें और पेज रीफ़्रेश करें।", "warn");
         updateDashboardUI();
         return;
       }
+      if (typeof ethers === "undefined") {
+        if (!isAuto) showToast("ethers लाइब्रेरी लोड नहीं हुई। इंटरनेट कनेक्शन जाँचकर पेज रीफ़्रेश करें।", "warn");
+        return;
+      }
+
       try {
-        const browserProvider = new ethers.BrowserProvider(window.ethereum);
+        if (!isAuto) showToast("MetaMask कनेक्शन अनुरोध खोल रहा है...", "info");
         const method = isAuto ? "eth_accounts" : "eth_requestAccounts";
-        const accounts = await browserProvider.send(method, []);
+        const accounts = await injected.request({ method });
         if (!accounts || !accounts.length) {
           state.walletConnected = false;
           updateDashboardUI();
+          if (!isAuto) showToast("MetaMask में इस वेबसाइट को Connect करने की अनुमति दें।", "warn");
           return;
         }
-        // Ensure Polygon Mainnet (137)
-        try {
-          const net = await browserProvider.getNetwork();
-          if (Number(net.chainId) !== 137) {
-            try {
-              await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
-            } catch (swErr) {
-              if (swErr.code === 4902) {
-                await window.ethereum.request({
-                  method: "wallet_addEthereumChain",
-                  params: [{
-                    chainId: "0x89",
-                    chainName: "Polygon Mainnet",
-                    rpcUrls: ["https://polygon-rpc.com/"],
-                    nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
-                    blockExplorerUrls: ["https://polygonscan.com/"]
-                  }]
-                });
-              } else {
-                throw swErr;
-              }
+
+        // Switch to Polygon Mainnet and verify the selected network.
+        let chainId = await injected.request({ method: "eth_chainId" });
+        if (String(chainId).toLowerCase() !== "0x89") {
+          try {
+            await injected.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
+          } catch (switchError) {
+            if (switchError.code === 4902) {
+              await injected.request({
+                method: "wallet_addEthereumChain",
+                params: [{
+                  chainId: "0x89",
+                  chainName: "Polygon Mainnet",
+                  rpcUrls: ["https://polygon-rpc.com/"],
+                  nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+                  blockExplorerUrls: ["https://polygonscan.com/"]
+                }]
+              });
+            } else {
+              throw switchError;
             }
           }
-        } catch (chainErr) {
-          if (!isAuto) showToast("Polygon Mainnet पर स्विच करें।", "warn");
+          chainId = await injected.request({ method: "eth_chainId" });
+          if (String(chainId).toLowerCase() !== "0x89") {
+            throw new Error("MetaMask में Polygon Mainnet (Chain ID 137) चुनें।");
+          }
         }
 
-        const signer = await browserProvider.getSigner();
+        const browserProvider = new ethers.BrowserProvider(injected);
+        const signer = await browserProvider.getSigner(accounts[0]);
         const contract = new ethers.Contract(DEFAULT_CONTRACT_ADDRESS, CONTRACT_ABI, signer);
 
         state.walletConnected = true;
@@ -1485,12 +1624,19 @@
         state.signer = signer;
         state.contract = contract;
         state.walletAddress = accounts[0];
+        attachMetaMaskListeners(injected);
 
         addLog(`${isAuto ? "ऑटो-कनेक्ट" : "वॉलेट कनेक्ट"}: ${shortAddr(state.walletAddress)}`);
-        if (!isAuto) showToast("वॉलेट सफलतापूर्वक कनेक्ट हो गया।", "success");
+        if (!isAuto) showToast("MetaMask सफलतापूर्वक कनेक्ट हो गया।", "success");
         await loadContractData();
       } catch (err) {
-        if (!isAuto) showToast("वॉलेट कनेक्शन पूरा नहीं हो सका।", "warn");
+        const message = explainWalletError(err);
+        console.error("MetaMask connection error:", err);
+        addLog("MetaMask कनेक्शन त्रुटि: " + message);
+        showToast(message, "warn");
+        state.walletConnected = false;
+        state.signer = null;
+        state.contract = null;
         updateDashboardUI();
       }
     }
@@ -1601,22 +1747,12 @@
     document.getElementById("runBinaryMatchBtn").addEventListener("click", handleRunBinaryMatch);
     document.getElementById("claimBinaryBrokerageBtn").addEventListener("click", () => handleClaimPool(0));
 
-    if (window.ethereum) {
-      window.ethereum.on("accountsChanged", (accounts) => {
-        if (!accounts || !accounts.length) {
-          state.walletConnected = false;
-          state.contract = null;
-          addLog("वॉलेट डिस्कनेक्ट हुआ।");
-          updateDashboardUI();
-        } else {
-          state.walletAddress = accounts[0];
-          connectWallet(true);
-        }
-      });
-      window.ethereum.on("chainChanged", () => {
-        if (state.walletConnected) loadContractData();
-      });
-    }
+    // MetaMask may inject its provider slightly after page scripts initialize.
+    attachMetaMaskListeners(getMetaMaskProvider());
+    window.addEventListener("ethereum#initialized", () => {
+      attachMetaMaskListeners(getMetaMaskProvider());
+      connectWallet(true);
+    }, { once: true });
 
     addLog("SIGMA COIN ब्रोकरेज डैशबोर्ड तैयार है।");
     updateDashboardUI();
