@@ -896,18 +896,6 @@
         <h1>SIGMA SIX</h1>
         <p>Stable Algorithm Web3 Ecosystem</p>
       </div>
-      <div class="rates">
-        <div class="rate-box">
-          <div class="rate-label"><span style="color:var(--green)">↑</span> खरीद दर</div>
-          <div class="rate-value" id="buyRate">— USDT</div>
-          <div class="rate-inr" id="buyRateInr">≈ ₹—</div>
-        </div>
-        <div class="rate-box">
-          <div class="rate-label"><span style="color:var(--pink)">↓</span> बिक्री दर</div>
-          <div class="rate-value" id="sellRate">— USDT</div>
-          <div class="rate-inr" id="sellRateInr">≈ ₹—</div>
-        </div>
-      </div>
       <div class="action-row">
         <button class="btn btn-buy active" id="buyBtn" onclick="setMode('buy')">🛒 खरीदें</button>
         <button class="btn btn-sell" id="sellBtn" onclick="setMode('sell')">💰 बेचें</button>
@@ -1093,11 +1081,13 @@
     function renderRateDisplay(buy, sell) {
       if (typeof buy === "number" && !Number.isNaN(buy)) {
         lastBuyRate = buy;
-        document.getElementById("buyRate").textContent = buy.toFixed(6) + " USDT";
+        const elBuy = document.getElementById("buyRate");
+        if (elBuy) elBuy.textContent = buy.toFixed(6) + " USDT";
       }
       if (typeof sell === "number" && !Number.isNaN(sell)) {
         lastSellRate = sell;
-        document.getElementById("sellRate").textContent = sell.toFixed(6) + " USDT";
+        const elSell = document.getElementById("sellRate");
+        if (elSell) elSell.textContent = sell.toFixed(6) + " USDT";
       }
       renderInrRates();
       updateEstimateCalculator();
@@ -1105,10 +1095,12 @@
 
     function renderInrRates() {
       if (lastBuyRate !== null) {
-        document.getElementById("buyRateInr").textContent = "≈ ₹" + (lastBuyRate * USDT_INR).toFixed(2);
+        const elBuyInr = document.getElementById("buyRateInr");
+        if (elBuyInr) elBuyInr.textContent = "≈ ₹" + (lastBuyRate * USDT_INR).toFixed(2);
       }
       if (lastSellRate !== null) {
-        document.getElementById("sellRateInr").textContent = "≈ ₹" + (lastSellRate * USDT_INR).toFixed(2);
+        const elSellInr = document.getElementById("sellRateInr");
+        if (elSellInr) elSellInr.textContent = "≈ ₹" + (lastSellRate * USDT_INR).toFixed(2);
       }
       renderSigmaBalanceInr();
     }
