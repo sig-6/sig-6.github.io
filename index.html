@@ -938,8 +938,39 @@
           }
         });
 
-        if (sensex) html += createTickerItem('SENSEX', formatTickerNum(sensex.price, 0), Number(sensex.change), Number.isFinite(Number(sensex.changePercent)) ? Number(sensex.changePercent) : NaN, '', 0);
-        if (nifty)  html += createTickerItem('NIFTY', formatTickerNum(nifty.price, 0), Number(nifty.change), Number.isFinite(Number(nifty.changePercent)) ? Number(nifty.changePercent) : NaN, '', 0);
+        // Calculate Indian index movement from the previous close whenever the
+        // feed provides it. Some feed versions expose different field names.
+        function getIndexTickerChange(index) {
+          if (!index) return { amount: NaN, pct: NaN };
+          const current = Number(index.price ?? index.last ?? index.ltp ?? index.value);
+          const previousCloseCandidates = [
+            index.previousClose, index.prevClose, index.prev_close,
+            index.previous_close, index.prevclose, index.close,
+            index.ohlc?.close, index.day?.previousClose
+          ];
+          const previousClose = previousCloseCandidates
+            .map(value => Number(value))
+            .find(value => Number.isFinite(value) && value > 0);
+          if (Number.isFinite(current) && current > 0 && Number.isFinite(previousClose)) {
+            const amount = current - previousClose;
+            return { amount, pct: (amount / previousClose) * 100 };
+          }
+          // Use explicit feed change fields only when they contain a meaningful value.
+          const amount = Number(index.change ?? index.netChange ?? index.net_change);
+          const pct = Number(index.changePercent ?? index.percentChange ?? index.percChange ?? index.percent_change);
+          return {
+            amount: Number.isFinite(amount) && amount !== 0 ? amount : NaN,
+            pct: Number.isFinite(pct) && pct !== 0 ? pct : NaN
+          };
+        }
+        if (sensex) {
+          const movement = getIndexTickerChange(sensex);
+          html += createTickerItem('SENSEX', formatTickerNum(sensex.price ?? sensex.last ?? sensex.ltp, 0), movement.amount, movement.pct, '', 0);
+        }
+        if (nifty) {
+          const movement = getIndexTickerChange(nifty);
+          html += createTickerItem('NIFTY', formatTickerNum(nifty.price ?? nifty.last ?? nifty.ltp, 0), movement.amount, movement.pct, '', 0);
+        }
         // Keep the existing market ticker items unchanged; append contract SIGMA and crypto prices.
         html += await updateSigmaTicker();
         html += await updateCryptoTicker();
