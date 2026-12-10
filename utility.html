@@ -4,700 +4,552 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#070b16">
-<title>SIGMA SIX | All-in-One Staking & Income Calculator</title>
+<title>SIGMA SIX | Stable Algorithm Web3 Ecosystem</title>
+<meta name="description" content="SIGMA SIX Web3 Ecosystem को समझें: Buy-Sell, Staking और Brokerage के छह मॉडल।">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SIGMA SIX – Stable Algorithm Web3 Ecosystem">
+<meta property="og:description" content="Buy • Hold • Sell • Stake • Understand the SIGMA SIX ecosystem.">
+<meta property="og:image" content="https://sig-6.github.io/sigma-banner.jpg">
+<meta property="og:url" content="https://sig-6.github.io/utility.html#about">
 <style>
-:root {
-  --bg: #070b16;
-  --panel: #101a2b;
-  --panel2: #17243a;
-  --purple: #9d4edd;
-  --violet: #6f35d5;
-  --cyan: #00ffcc;
-  --gold: #ffd166;
-  --blue: #4cc9f0;
-  --pink: #f72585;
-  --text: #f3f7ff;
-  --muted: #aebbd0;
-  --line: rgba(0, 255, 204, 0.2);
+:root{
+  --bg:#070b16;--panel:#101a2b;--panel2:#17243a;
+  --purple:#9d4edd;--violet:#6f35d5;--gold:#00ffcc;
+  --cyan:#00ffcc;--text:#f3f7ff;--muted:#aebbd0;
+  --line:rgba(0,255,204,.18)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% -10%,#172b46 0%,#0b1221 43%,#070b16 80%);
+  color:var(--text);
+  font-family:Inter,"Noto Sans Devanagari","Segoe UI",Arial,sans-serif;
+  line-height:1.65
+}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,92%);margin:auto}
+header{
+  padding:22px 0;border-bottom:1px solid var(--line);
+  background:rgba(7,11,22,.78);backdrop-filter:blur(14px);
+  position:sticky;top:0;z-index:10
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1.5px}
+.mark{
+  width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#00ffcc,#6f35d5);
+  box-shadow:0 0 24px #00ffcc55;color:white;font-size:22px;font-weight:900
+}
+.brand small{display:block;font-size:10px;letter-spacing:1.8px;color:var(--gold);font-weight:700}
+.navlinks{display:flex;gap:22px;color:var(--muted);font-size:13px}
+.navlinks a:hover{color:white}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;
+  border-radius:12px;background:linear-gradient(110deg,#00bfa5,#6f35d5);
+  font-weight:800;box-shadow:0 8px 28px #00ffcc2b;border:1px solid #00ffcc66;cursor:pointer;color:#fff
+}
+.hero{padding:84px 0 66px;text-align:center;position:relative;overflow:hidden}
+.orb{
+  position:absolute;width:360px;height:360px;border-radius:50%;filter:blur(70px);
+  opacity:.17;background:#00ffcc;left:calc(50% - 180px);top:25px;pointer-events:none
+}
+.eyebrow{
+  display:inline-block;border:1px solid #00ffcc55;background:#00ffcc12;color:#9effed;
+  border-radius:30px;padding:7px 14px;font-size:12px;font-weight:800;letter-spacing:1.4px
+}
+h1{font-size:clamp(38px,7vw,72px);line-height:1.08;margin:22px 0 14px;letter-spacing:-2px}
+.gradient{
+  background:linear-gradient(90deg,#ffffff 8%,#00ffcc 48%,#c78aff 90%);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.sub{font-size:clamp(16px,2vw,20px);color:var(--muted);max-width:760px;margin:0 auto 26px}
+.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.ghost{padding:12px 20px;border:1px solid var(--line);border-radius:12px;color:#e7dcff;font-weight:700}
+.pills{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:34px}
+.pills span{padding:7px 13px;border-radius:30px;background:#ffffff09;border:1px solid var(--line);font-size:12px;color:#ddd1f2}
+section{padding:54px 0}
+.section-head{text-align:center;max-width:760px;margin:0 auto 30px}
+.kicker{color:var(--gold);font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.section-head h2{font-size:clamp(27px,4vw,40px);margin:8px 0}
+.section-head p{color:var(--muted);margin:0}
+.about-banner{
+  width:100%;margin:0 auto 28px;overflow:hidden;border-radius:20px;
+  border:1px solid rgba(0,255,204,.35);
+  box-shadow:0 0 26px rgba(0,255,204,.13),0 14px 40px rgba(0,0,0,.28);
+  background:#080b19
+}
+.about-banner img{display:block;width:100%;height:auto;object-fit:contain}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.feature{
+  background:linear-gradient(145deg,#14233a,#0e1525);
+  border:1px solid var(--line);border-radius:20px;padding:24px
+}
+.feature h3{margin:0 0 8px;font-size:20px}
+.feature p{color:var(--muted);margin:0}
+.num{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:#9d4edd22;border:1px solid #9d4edd66;color:#d8b4ff;
+  font-weight:900;margin-bottom:14px
+}
+.allocation{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.alloc{padding:22px;border-radius:18px;background:#101a2b;border:1px solid var(--line)}
+.alloc .symbol{font-size:26px}
+.alloc h3{margin:8px 0 4px}
+.alloc p{color:var(--muted);margin:0;font-size:14px}
+.income-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.income{
+  position:relative;padding:22px;border-radius:18px;
+  background:linear-gradient(155deg,#17243a,#0c1422);
+  border:1px solid var(--line);min-height:190px;overflow:hidden
+}
+.income:after{
+  content:"";position:absolute;width:100px;height:100px;border-radius:50%;
+  right:-38px;top:-38px;background:#00ffcc18;filter:blur(3px)
+}
+.income .n{font-size:12px;color:var(--gold);font-weight:900;letter-spacing:1.5px}
+.income h3{font-size:19px;margin:9px 0}
+.income p{font-size:14px;color:var(--muted);margin:0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{padding:18px;border:1px solid var(--line);border-radius:16px;background:#ffffff06}
+.step b{display:block;color:var(--cyan);margin-bottom:6px}
+.step span{font-size:14px;color:var(--muted)}
+.callout{
+  padding:32px;border-radius:22px;
+  background:linear-gradient(115deg,#123344,#121a30 65%,#281746);
+  border:1px solid #00ffcc55;text-align:center
+}
+.callout h2{margin:0 0 8px;font-size:clamp(25px,4vw,36px)}
+.callout p{color:var(--muted);max-width:700px;margin:0 auto 20px}
+.notice{
+  font-size:12px;color:#a99fbd;background:#ffffff06;border:1px solid #ffffff12;
+  border-radius:14px;padding:17px;margin-top:25px
 }
 
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: radial-gradient(ellipse at 50% -10%, #172b46 0%, #0b1221 45%, #070b16 85%);
-  color: var(--text);
-  font-family: Inter, "Noto Sans Devanagari", "Segoe UI", Arial, sans-serif;
-  line-height: 1.6;
-  padding-bottom: 50px;
+/* Calculator Section Styles */
+.calc-card{
+  background:linear-gradient(155deg,#132138,#0c1424);
+  border:1px solid rgba(0,255,204,.3);
+  border-radius:24px;padding:26px;
+  box-shadow:0 18px 45px rgba(0,0,0,.4)
 }
-
-.wrap {
-  width: min(1080px, 93%);
-  margin: auto;
+.input-header{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:12px;margin-bottom:14px
 }
-
-/* Header */
-header {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
-  background: rgba(7, 11, 22, 0.85);
-  backdrop-filter: blur(12px);
-  position: sticky;
-  top: 0;
-  z-index: 20;
+.input-header label{font-size:16px;font-weight:800;color:#fff}
+.rate-pill{
+  background:rgba(157,78,221,.2);border:1px solid rgba(157,78,221,.6);
+  color:#e4c6ff;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700
 }
-
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+.sigma-input-wrap{
+  display:flex;align-items:center;background:#080d1a;
+  border:1.5px solid rgba(0,255,204,.45);border-radius:16px;
+  padding:6px 16px;margin-bottom:16px
 }
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 900;
-  letter-spacing: 1.2px;
-  text-decoration: none;
-  color: var(--text);
+.sigma-input-wrap input{
+  width:100%;background:transparent;border:none;outline:none;
+  color:var(--cyan);font-size:clamp(24px,4vw,34px);font-weight:900;font-family:inherit
 }
-
-.mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(145deg, #00ffcc, #6f35d5);
-  box-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
-  color: #fff;
-  font-size: 20px;
-  font-weight: 900;
+.sigma-unit{
+  font-size:16px;font-weight:900;color:var(--muted);
+  letter-spacing:1px;padding-left:10px
 }
-
-.brand small {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 1.6px;
-  color: var(--cyan);
-  font-weight: 700;
+input[type="range"].calc-range{
+  -webkit-appearance:none;width:100%;height:8px;border-radius:10px;
+  background:#1d2d4a;outline:none;margin:8px 0 16px
 }
-
-.badge-fixed {
-  padding: 7px 14px;
-  border-radius: 30px;
-  background: rgba(0, 255, 204, 0.12);
-  border: 1px solid rgba(0, 255, 204, 0.45);
-  color: #9effed;
-  font-size: 12px;
-  font-weight: 800;
+input[type="range"].calc-range::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:linear-gradient(135deg,#00ffcc,#6f35d5);border:2px solid #fff;
+  cursor:pointer;box-shadow:0 0 12px rgba(0,255,204,.7)
 }
-
-/* Hero Title */
-.hero-title {
-  text-align: center;
-  padding: 34px 0 24px;
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.preset-btn{
+  background:rgba(255,255,255,.06);border:1px solid var(--line);
+  color:#dff8f3;padding:7px 14px;border-radius:10px;
+  font-size:13px;font-weight:700;cursor:pointer;transition:.2s
 }
-
-.hero-title h1 {
-  font-size: clamp(26px, 4.5vw, 42px);
-  margin: 0 0 8px;
-  background: linear-gradient(90deg, #ffffff 10%, #00ffcc 50%, #c78aff 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.preset-btn:hover,.preset-btn.active{
+  background:linear-gradient(110deg,#00bfa5,#6f35d5);
+  border-color:#00ffcc;color:#fff
 }
-
-.hero-title p {
-  color: var(--muted);
-  margin: 0;
-  font-size: 15px;
+.settings-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  padding-top:18px;border-top:1px solid var(--line)
 }
-
-/* Calculator Box */
-.calc-card {
-  background: linear-gradient(155deg, #132138, #0c1424);
-  border: 1px solid rgba(0, 255, 204, 0.3);
-  border-radius: 24px;
-  padding: 26px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+.setting-box{
+  background:rgba(7,11,22,.65);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:10px 14px
 }
-
-.input-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 14px;
+.setting-box label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.setting-input-row{display:flex;align-items:center;justify-content:space-between}
+.setting-input-row input{
+  width:75px;background:#132036;border:1px solid var(--line);
+  border-radius:8px;color:#fff;font-weight:800;font-size:14px;padding:5px 8px;outline:none
 }
-
-.input-header label {
-  font-size: 16px;
-  font-weight: 800;
-  color: #fff;
+.setting-input-row span{font-size:12px;color:var(--cyan);font-weight:700}
+.calc-section-label{
+  font-size:13px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--cyan);margin:28px 0 12px;display:flex;align-items:center;gap:8px
 }
-
-.rate-pill {
-  background: rgba(157, 78, 221, 0.2);
-  border: 1px solid rgba(157, 78, 221, 0.6);
-  color: #e4c6ff;
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 700;
+.calc-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.res-card{
+  background:linear-gradient(155deg,#16243b,#0e1626);
+  border:1px solid var(--line);border-radius:18px;padding:18px
 }
-
-.sigma-input-wrap {
-  display: flex;
-  align-items: center;
-  background: #080d1a;
-  border: 1.5px solid rgba(0, 255, 204, 0.45);
-  border-radius: 16px;
-  padding: 6px 16px;
-  margin-bottom: 16px;
+.res-card .tag{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.res-card h3{margin:6px 0 10px;font-size:16px;color:#fff}
+.res-val{font-size:clamp(20px,2.5vw,26px);font-weight:900;color:var(--cyan);line-height:1.2}
+.res-sub{font-size:12px;color:var(--muted);margin-top:6px}
+.card-purple .res-val{color:#d59bff}
+.card-gold .res-val{color:#ffd166}
+.card-blue .res-val{color:#4cc9f0}
+.total-box{
+  margin-top:24px;padding:26px;border-radius:22px;
+  background:linear-gradient(120deg,#103546,#181c3a 55%,#2f164d);
+  border:1.5px solid rgba(0,255,204,.55);
+  box-shadow:0 12px 35px rgba(0,255,204,.14)
 }
-
-.sigma-input-wrap input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: var(--cyan);
-  font-size: clamp(24px, 4vw, 34px);
-  font-weight: 900;
-  font-family: inherit;
+.total-title{font-size:14px;font-weight:800;color:#9effed;letter-spacing:1px;text-transform:uppercase}
+.total-main{font-size:clamp(28px,5vw,44px);font-weight:900;color:#fff;margin:4px 0}
+.total-main span{color:var(--cyan)}
+.total-desc{font-size:13px;color:#cbd7eb}
+.bar-wrap{margin-top:18px}
+.bar-track{height:12px;width:100%;background:#090e1c;border-radius:10px;overflow:hidden;display:flex}
+.bar-seg{height:100%;transition:width .3s ease}
+.seg-staking{background:#00ffcc}
+.seg-brok{background:#c78aff}
+.seg-sbrok{background:#ffd166}
+.seg-match{background:#4cc9f0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.table-box{
+  margin-top:24px;background:#0e1626;border:1px solid var(--line);
+  border-radius:18px;overflow:hidden
 }
-
-.sigma-unit {
-  font-size: 16px;
-  font-weight: 900;
-  color: var(--muted);
-  letter-spacing: 1px;
-  padding-left: 10px;
+.table-box table{width:100%;border-collapse:collapse;font-size:14px}
+.table-box th,.table-box td{
+  padding:13px 16px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)
 }
-
-/* Slider */
-input[type="range"] {
-  -webkit-appearance: none;
-  width: 100%;
-  height: 8px;
-  border-radius: 10px;
-  background: #1d2d4a;
-  outline: none;
-  margin: 8px 0 16px;
+.table-box th{
+  background:rgba(0,255,204,.08);color:var(--cyan);font-size:12px;
+  text-transform:uppercase;letter-spacing:1px
 }
-
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #00ffcc, #6f35d5);
-  border: 2px solid #fff;
-  cursor: pointer;
-  box-shadow: 0 0 12px rgba(0, 255, 204, 0.7);
+.table-box td:last-child,.table-box th:last-child{text-align:right;font-weight:800}
+.table-box tr:last-child td{
+  border-bottom:none;background:rgba(0,255,204,.07);color:#fff;font-size:15px
 }
+.actions-row{margin-top:20px;display:flex;justify-content:flex-end}
 
-/* Quick Preset Buttons */
-.presets {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 22px;
+footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:12px;text-align:center}
+@media(max-width:760px){
+  .navlinks{display:none}.hero{padding:65px 0 48px}
+  .intro,.calc-grid-3,.settings-grid{grid-template-columns:1fr}
+  .allocation,.income-grid{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  section{padding:40px 0}
+  .about-banner{border-radius:14px;margin-bottom:22px}
+  .calc-card{padding:18px}
 }
-
-.preset-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--line);
-  color: #dff8f3;
-  padding: 7px 14px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.preset-btn:hover, .preset-btn.active {
-  background: linear-gradient(110deg, #00bfa5, #6f35d5);
-  border-color: #00ffcc;
-  color: #fff;
-}
-
-/* Editable Brokerage % Settings */
-.settings-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-}
-
-.setting-box {
-  background: rgba(7, 11, 22, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 10px 14px;
-}
-
-.setting-box label {
-  display: block;
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 4px;
-}
-
-.setting-input-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.setting-input-row input {
-  width: 75px;
-  background: #132036;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: #fff;
-  font-weight: 800;
-  font-size: 14px;
-  padding: 5px 8px;
-  outline: none;
-}
-
-.setting-input-row span {
-  font-size: 12px;
-  color: var(--cyan);
-  font-weight: 700;
-}
-
-/* Section Headers */
-.section-label {
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--cyan);
-  margin: 28px 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Results Grid */
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-
-.res-card {
-  background: linear-gradient(155deg, #16243b, #0e1626);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 18px;
-  position: relative;
-  overflow: hidden;
-}
-
-.res-card .tag {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-
-.res-card h3 {
-  margin: 6px 0 10px;
-  font-size: 16px;
-  color: #fff;
-}
-
-.res-val {
-  font-size: clamp(20px, 2.5vw, 26px);
-  font-weight: 900;
-  color: var(--cyan);
-  line-height: 1.2;
-}
-
-.res-sub {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 6px;
-}
-
-.card-purple .res-val { color: #d59bff; }
-.card-gold .res-val { color: var(--gold); }
-.card-blue .res-val { color: var(--blue); }
-
-/* Grand Total Box */
-.total-box {
-  margin-top: 24px;
-  padding: 26px;
-  border-radius: 22px;
-  background: linear-gradient(120deg, #103546, #181c3a 55%, #2f164d);
-  border: 1.5px solid rgba(0, 255, 204, 0.55);
-  box-shadow: 0 12px 35px rgba(0, 255, 204, 0.14);
-}
-
-.total-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.total-title {
-  font-size: 14px;
-  font-weight: 800;
-  color: #9effed;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-.total-main {
-  font-size: clamp(28px, 5vw, 44px);
-  font-weight: 900;
-  color: #ffffff;
-  margin: 4px 0;
-}
-
-.total-main span {
-  color: var(--cyan);
-}
-
-.total-desc {
-  font-size: 13px;
-  color: #cbd7eb;
-}
-
-/* Visual Share Bar */
-.bar-wrap {
-  margin-top: 18px;
-}
-
-.bar-track {
-  height: 12px;
-  width: 100%;
-  background: #090e1c;
-  border-radius: 10px;
-  overflow: hidden;
-  display: flex;
-}
-
-.bar-seg { height: 100%; transition: width 0.3s ease; }
-.seg-staking { background: #00ffcc; }
-.seg-brok { background: #c78aff; }
-.seg-sbrok { background: #ffd166; }
-.seg-match { background: #4cc9f0; }
-
-.legend {
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-/* Summary Table */
-.table-box {
-  margin-top: 24px;
-  background: #0e1626;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  overflow: hidden;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-th, td {
-  padding: 13px 16px;
-  text-align: left;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-th {
-  background: rgba(0, 255, 204, 0.08);
-  color: var(--cyan);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-td:last-child, th:last-child {
-  text-align: right;
-  font-weight: 800;
-}
-
-tr:last-child td {
-  border-bottom: none;
-  background: rgba(0, 255, 204, 0.07);
-  color: #fff;
-  font-size: 15px;
-}
-
-/* Copy Button */
-.actions-row {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.copy-btn {
-  padding: 13px 22px;
-  border-radius: 12px;
-  background: linear-gradient(110deg, #00bfa5, #6f35d5);
-  border: 1px solid #00ffcc88;
-  color: #fff;
-  font-weight: 800;
-  font-size: 14px;
-  cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 255, 204, 0.25);
-}
-
-.copy-btn:active { transform: scale(0.98); }
-
-.disclaimer {
-  margin-top: 24px;
-  font-size: 12px;
-  color: #9aa7bd;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 14px;
-}
-
-@media (max-width: 768px) {
-  .grid-3, .settings-grid {
-    grid-template-columns: 1fr;
-  }
-  .calc-card { padding: 18px; }
+@media(max-width:420px){
+  .steps{grid-template-columns:1fr}
+  .btn,.ghost{width:100%}
+  .hero-actions{flex-direction:column}
 }
 </style>
 </head>
 <body>
-
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#">
-      <span class="mark">Σ6</span>
-      <span>SIGMA SIX<small>STAKING &amp; INCOME CALCULATOR</small></span>
-    </a>
-    <span class="badge-fixed">FIXED RATE: 0.50% / DAY</span>
+    <a class="brand" href="#"><span class="mark">Σ6</span><span>SIGMA SIX<small>STABLE ALGORITHM WEB3 ECOSYSTEM</small></span></a>
+    <nav class="navlinks">
+      <a href="#about">परिचय</a><a href="#allocation">Allocation</a>
+      <a href="#income">6 Income Models</a><a href="#start">कैसे शुरू करें</a>
+      <a href="#calculator">Calculator</a>
+    </nav>
+    <a class="btn" href="#calculator">Calculator</a>
   </div>
 </header>
-
-<main class="wrap">
-  <div class="hero-title">
-    <h1>SIGMA SIX Income Calculator</h1>
-    <p>1 से 1,00,000 SIGMA तक स्टेक पर 0.50% डेली रेट और सभी ब्रोकरेज इनकम का पूरा हिसाब</p>
-  </div>
-
-  <div class="calc-card">
-    <div class="input-header">
-      <label for="sigmaInput">अपनी SIGMA मात्रा दर्ज करें (1 – 1,00,000)</label>
-      <span class="rate-pill">⚡ Daily Staking Rate: 0.50% Fixed</span>
+<main>
+<section class="hero">
+  <div class="orb"></div>
+  <div class="wrap">
+    <span class="eyebrow">POWERED BY POLYGON NETWORK</span>
+    <h1><span class="gradient">SIGMA SIX</span><br>Web3 Ecosystem</h1>
+    <p class="sub">Buy • Hold • Sell • Stake</p>
+    <p class="sub">SIGMA Token को समझें, अपनी डिजिटल एसेट्स को सोच-समझकर Allocate करें और Ecosystem के अलग-अलग भागों में अपनी रणनीति के अनुसार भाग लें।</p>
+    <div class="hero-actions">
+      <a class="btn" href="#income">6 Income Models समझें</a>
+      <a class="ghost" href="#allocation">Allocation जानें</a>
     </div>
-
-    <div class="sigma-input-wrap">
-      <input type="number" id="sigmaInput" min="1" max="100000" value="10000" step="1">
-      <span class="sigma-unit">SIGMA</span>
-    </div>
-
-    <input type="range" id="sigmaSlider" min="1" max="100000" value="10000" step="1">
-
-    <div class="presets">
-      <button type="button" class="preset-btn" data-val="100">100 SIGMA</button>
-      <button type="button" class="preset-btn" data-val="1000">1,000 SIGMA</button>
-      <button type="button" class="preset-btn active" data-val="10000">10,000 SIGMA</button>
-      <button type="button" class="preset-btn" data-val="50000">50,000 SIGMA</button>
-      <button type="button" class="preset-btn" data-val="100000">1,00,000 SIGMA</button>
-    </div>
-
-    <!-- Brokerage Rates Customization -->
-    <div class="settings-grid">
-      <div class="setting-box">
-        <label for="buyBrokRate">Buy Brokerage (%)</label>
-        <div class="setting-input-row">
-          <input type="number" id="buyBrokRate" value="5" min="0" max="100" step="0.5">
-          <span>One-Time</span>
-        </div>
-      </div>
-      <div class="setting-box">
-        <label for="stakeBrokRate">Staking Brokerage (%)</label>
-        <div class="setting-input-row">
-          <input type="number" id="stakeBrokRate" value="10" min="0" max="100" step="0.5">
-          <span>On Staking</span>
-        </div>
-      </div>
-      <div class="setting-box">
-        <label for="matchRate">Turnover Matching (%)</label>
-        <div class="setting-input-row">
-          <input type="number" id="matchRate" value="8" min="0" max="100" step="0.5">
-          <span>Matching</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Section 1: Staking Income -->
-    <div class="section-label">☀️ Staking Returns (0.50% Daily Rate)</div>
-    <div class="grid-3">
-      <div class="res-card">
-        <div class="tag">DAILY (1 दिन)</div>
-        <h3>Daily Income</h3>
-        <div class="res-val" id="dailyOut">50.00 SIGMA</div>
-        <div class="res-sub">0.50% प्रतिदिन के हिसाब से</div>
-      </div>
-
-      <div class="res-card">
-        <div class="tag">WEEKLY (7 दिन)</div>
-        <h3>Weekly Income</h3>
-        <div class="res-val" id="weeklyOut">350.00 SIGMA</div>
-        <div class="res-sub">7 दिनों का कुल स्टेक रिटर्न (3.50%)</div>
-      </div>
-
-      <div class="res-card">
-        <div class="tag">MONTHLY (30 दिन)</div>
-        <h3>Monthly Income</h3>
-        <div class="res-val" id="monthlyOut">1,500.00 SIGMA</div>
-        <div class="res-sub">30 दिनों का कुल स्टेक रिटर्न (15.00%)</div>
-      </div>
-    </div>
-
-    <!-- Section 2: Brokerage & Matching Income -->
-    <div class="section-label">🤝 Brokerage &amp; Matching Income</div>
-    <div class="grid-3">
-      <div class="res-card card-purple">
-        <div class="tag">MODEL 04 • BUY BROKERAGE</div>
-        <h3>Brokerage Income</h3>
-        <div class="res-val" id="buyBrokOut">500.00 SIGMA</div>
-        <div class="res-sub" id="buyBrokSub">5% दर से अनुमानित आय</div>
-      </div>
-
-      <div class="res-card card-gold">
-        <div class="tag">MODEL 05 • STAKING BROKERAGE</div>
-        <h3>Staking Brokerage</h3>
-        <div class="res-val" id="stakeBrokOut">150.00 SIGMA</div>
-        <div class="res-sub" id="stakeBrokSub">मासिक स्टेक पर 10% ब्रोकरेज</div>
-      </div>
-
-      <div class="res-card card-blue">
-        <div class="tag">MODEL 06 • MATCHING</div>
-        <h3>Turnover Matching</h3>
-        <div class="res-val" id="matchOut">800.00 SIGMA</div>
-        <div class="res-sub" id="matchSub">8% टर्नओवर मैचिंग के हिसाब से</div>
-      </div>
-    </div>
-
-    <!-- Grand Total Income -->
-    <div class="total-box">
-      <div class="total-top">
-        <div>
-          <div class="total-title">🏆 Total Estimated Income (30 Days + Brokerage)</div>
-          <div class="total-main"><span id="totalIncomeOut">2,950.00</span> SIGMA</div>
-          <div class="total-desc" id="totalSummaryLine">10,000 SIGMA पर मासिक स्टेक + सभी ब्रोकरेज मिलाकर कुल आय</div>
-        </div>
-      </div>
-
-      <div class="bar-wrap">
-        <div class="bar-track">
-          <div class="bar-seg seg-staking" id="barStaking" style="width: 51%"></div>
-          <div class="bar-seg seg-brok" id="barBrok" style="width: 17%"></div>
-          <div class="bar-seg seg-sbrok" id="barSbrok" style="width: 5%"></div>
-          <div class="bar-seg seg-match" id="barMatch" style="width: 27%"></div>
-        </div>
-        <div class="legend">
-          <span><i class="dot" style="background:#00ffcc"></i> Monthly Staking</span>
-          <span><i class="dot" style="background:#c78aff"></i> Buy Brokerage</span>
-          <span><i class="dot" style="background:#ffd166"></i> Staking Brokerage</span>
-          <span><i class="dot" style="background:#4cc9f0"></i> Turnover Matching</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Detailed Summary Table -->
-    <div class="table-box">
-      <table>
-        <thead>
-          <tr>
-            <th>आय का प्रकार (Income Type)</th>
-            <th>आधार / दर (Rate)</th>
-            <th>कुल SIGMA</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Daily Income (दैनिक आय)</td>
-            <td>0.50% / दिन</td>
-            <td id="tblDaily">50.00 SIGMA</td>
-          </tr>
-          <tr>
-            <td>Weekly Income (साप्ताहिक आय - 7 दिन)</td>
-            <td>3.50% / सप्ताह</td>
-            <td id="tblWeekly">350.00 SIGMA</td>
-          </tr>
-          <tr>
-            <td>Monthly Income (मासिक आय - 30 दिन)</td>
-            <td>15.00% / माह</td>
-            <td id="tblMonthly">1,500.00 SIGMA</td>
-          </tr>
-          <tr>
-            <td>Buy Brokerage Income</td>
-            <td id="tblBuyRate">5%</td>
-            <td id="tblBuy">500.00 SIGMA</td>
-          </tr>
-          <tr>
-            <td>Staking Brokerage Income</td>
-            <td id="tblStakeRate">10% (मासिक स्टेक पर)</td>
-            <td id="tblStake">150.00 SIGMA</td>
-          </tr>
-          <tr>
-            <td>Turnover Matching Income</td>
-            <td id="tblMatchRate">8%</td>
-            <td id="tblMatch">800.00 SIGMA</td>
-          </tr>
-          <tr>
-            <td><strong>Total Income (कुल अनुमानित आय)</strong></td>
-            <td><strong>Monthly + Brokerage</strong></td>
-            <td id="tblTotal"><strong>2,950.00 SIGMA</strong></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="actions-row">
-      <button type="button" class="copy-btn" id="copyBtn">📋 पूरी रिपोर्ट कॉपी करें</button>
-    </div>
-
-    <div class="disclaimer">
-      <strong>नोट:</strong> यह कैलकुलेटर केवल शैक्षिक और अनुमानित गणना के लिए है। वास्तविक Staking और Brokerage आय Smart Contract के नियमों, पात्रता और सक्रिय नेटवर्क टर्नओवर पर निर्भर करती है।
+    <div class="pills">
+      <span>Polygon Network</span><span>Wallet Based</span><span>Buy / Sell</span><span>Staking Plans</span>
     </div>
   </div>
+</section>
+<section id="about">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">THE SIGMA JOURNEY</div>
+      <h2>पहले समझें, फिर सोच-समझकर भाग लें</h2>
+      <p>SIGMA SIX में डिजिटल एसेट खरीद-बिक्री, Staking और नेटवर्क गतिविधियों से जुड़े अलग-अलग मॉडल शामिल हैं।</p>
+    </div>
+    <div class="about-banner">
+      <img src="https://sig-6.github.io/sigma-banner.jpg"
+           alt="SIGMA SIX digital token and Web3 ecosystem"
+           loading="lazy" decoding="async">
+    </div>
+    <div class="intro">
+      <article class="feature">
+        <div class="num">01</div>
+        <h3>SIGMA खरीदें, होल्ड करें और ट्रेड करें</h3>
+        <p>SIGMA Token खरीदकर अपने Polygon-compatible wallet में रखें। यदि बाजार कीमत बढ़ती है, तो आप अपनी रणनीति के अनुसार बेचने पर विचार कर सकते हैं। कीमत घटने पर नुकसान भी हो सकता है।</p>
+      </article>
+      <article class="feature">
+        <div class="num">02</div>
+        <h3>अपना नेटवर्क बनाएं</h3>
+        <p>Family, Friends, Colleagues और Community के लोगों को SIGMA Ecosystem के बारे में जानकारी दें। योग्य Buy/Sell गतिविधियों पर लागू नियमों के अनुसार Brokerage मिलने का अवसर हो सकता है।</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section id="allocation">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">SMART ALLOCATION</div>
+      <h2>अपनी SIGMA को तीन हिस्सों में समझें</h2>
+      <p>अपनी जरूरत, बजट और जोखिम क्षमता के अनुसार Allocation की योजना बनाएं।</p>
+    </div>
+    <div class="allocation">
+      <article class="alloc"><div class="symbol">↗️</div><h3>1. Buy-Sell Allocation</h3><p>खरीद-बिक्री और ट्रेडिंग के लिए अलग SIGMA रखें। बाजार की कीमत और लागू Fees को समझकर निर्णय लें।</p></article>
+      <article class="alloc"><div class="symbol">☀️</div><h3>2. Daily Staking</h3><p>Daily Staking Plan में भाग लेने के लिए SIGMA Allocate करें। आय Plan की पात्रता और Contract Rules पर निर्भर है।</p></article>
+      <article class="alloc"><div class="symbol">📅</div><h3>3. Monthly Staking</h3><p>Monthly Staking Plan के लिए अलग SIGMA Allocate करें। लागू अवधि, सीमा और शर्तें पहले जांचें।</p></article>
+    </div>
+  </div>
+</section>
+<section id="income">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">SIX INCOME MODELS</div>
+      <h2>SIGMA SIX के 6 मॉडल</h2>
+      <p>हर मॉडल का आधार और जोखिम अलग है। Brokerage और Staking की शर्तें लागू नियमों से तय होती हैं।</p>
+    </div>
+    <div class="income-grid">
+      <article class="income"><div class="n">MODEL 01</div><h3>Buy-Sell Profit</h3><p>बाजार कीमत में अनुकूल बदलाव होने पर खरीद-बिक्री से संभावित लाभ। कीमत गिरने पर नुकसान संभव है।</p></article>
+      <article class="income"><div class="n">MODEL 02</div><h3>Daily Staking Income</h3><p>Daily Staking Plan के अंतर्गत पात्रता, उपलब्ध पूल और Smart Contract नियमों के अनुसार संभावित आय।</p></article>
+      <article class="income"><div class="n">MODEL 03</div><h3>Monthly Staking Income</h3><p>Monthly Staking Plan के अंतर्गत लागू शर्तों और पात्रता के अनुसार संभावित आय।</p></article>
+      <article class="income"><div class="n">MODEL 04</div><h3>Buy Brokerage</h3><p>योग्य Buy Transactions पर निर्धारित Brokerage नियमों के अनुसार SIGMA Brokerage का अवसर।</p></article>
+      <article class="income"><div class="n">MODEL 05</div><h3>Staking Brokerage</h3><p>योग्य Staking गतिविधियों पर लागू नियमों के अनुसार Brokerage का अवसर।</p></article>
+      <article class="income"><div class="n">MODEL 06</div><h3>Turnover Matching Brokerage</h3><p>नेटवर्क के योग्य Turnover और Matching नियमों के अनुसार संभावित Brokerage।</p></article>
+    </div>
+  </div>
+</section>
+<section id="start">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">GET STARTED</div>
+      <h2>शुरू करने से पहले ये बातें समझें</h2>
+      <p>Wallet और Polygon Network का उपयोग करते समय सावधानी रखें।</p>
+    </div>
+    <div class="steps">
+      <div class="step"><b>STEP 01</b><span>Polygon-compatible wallet तैयार करें और उसकी सुरक्षा स्वयं संभालें।</span></div>
+      <div class="step"><b>STEP 02</b><span>Polygon Network पर आवश्यक USDT और Gas Fee के लिए POL की व्यवस्था समझें।</span></div>
+      <div class="step"><b>STEP 03</b><span>Buy, Sell, Staking और Brokerage की Fees व नियम पढ़ें।</span></div>
+      <div class="step"><b>STEP 04</b><span>केवल उतनी राशि से भाग लें, जिसका जोखिम आप समझते और उठा सकते हैं।</span></div>
+    </div>
+    <div class="callout" style="margin-top:28px">
+      <h2>Understand the Ecosystem. Allocate Wisely.</h2>
+      <p>SIGMA SIX के छह मॉडल जानें और हर निर्णय जानकारी, सावधानी और अपनी जोखिम क्षमता के आधार पर लें।</p>
+      <a class="btn" href="https://sig-6.github.io/" target="_blank" rel="noopener noreferrer">SIGMA SIX Website खोलें ↗</a>
+    </div>
+    <div class="notice">
+      <strong>Risk Disclosure:</strong> SIGMA एक डिजिटल एसेट है। इसकी कीमत में तेज उतार-चढ़ाव हो सकता है और मूल पूंजी का नुकसान संभव है। Buy-Sell Profit, Staking Income या Brokerage की कोई गारंटी नहीं है। Staking और Brokerage वास्तविक गतिविधि, पात्रता, उपलब्ध पूल, Smart Contract तथा लागू शर्तों पर निर्भर हैं। भाग लेने से पहले Contract Code, Fees, Withdrawal Rules और सभी जोखिम स्वतंत्र रूप से जांचें। यह पेज केवल सामान्य जानकारी के लिए है, निवेश सलाह या लाभ का वादा नहीं।
+    </div>
+  </div>
+</section>
+
+<!-- Calculator Section at the Bottom -->
+<section id="calculator">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">INCOME CALCULATOR</div>
+      <h2>SIGMA SIX Income Calculator</h2>
+      <p>1 से 1,00,000 SIGMA तक स्टेक पर 0.50% डेली रेट, 5 दिन वीकली, 20 दिन (4 हफ्ते) मंथली और सभी ब्रोकरेज इनकम का हिसाब</p>
+    </div>
+
+    <div class="calc-card">
+      <div class="input-header">
+        <label for="sigmaInput">अपनी SIGMA मात्रा दर्ज करें (1 – 1,00,000)</label>
+        <span class="rate-pill">⚡ Daily Staking Rate: 0.50%</span>
+      </div>
+
+      <div class="sigma-input-wrap">
+        <input type="number" id="sigmaInput" min="1" max="100000" value="100" step="1">
+        <span class="sigma-unit">SIGMA</span>
+      </div>
+
+      <input type="range" id="sigmaSlider" class="calc-range" min="1" max="100000" value="100" step="1">
+
+      <div class="presets">
+        <button type="button" class="preset-btn active" data-val="100">100 SIGMA</button>
+        <button type="button" class="preset-btn" data-val="1000">1,000 SIGMA</button>
+        <button type="button" class="preset-btn" data-val="10000">10,000 SIGMA</button>
+        <button type="button" class="preset-btn" data-val="50000">50,000 SIGMA</button>
+        <button type="button" class="preset-btn" data-val="100000">1,00,000 SIGMA</button>
+      </div>
+
+      <div class="settings-grid">
+        <div class="setting-box">
+          <label for="buyBrokRate">Buy Brokerage (%)</label>
+          <div class="setting-input-row">
+            <input type="number" id="buyBrokRate" value="5" min="0" max="100" step="0.5">
+            <span>On Stake</span>
+          </div>
+        </div>
+        <div class="setting-box">
+          <label for="stakeBrokRate">Staking Brokerage (%)</label>
+          <div class="setting-input-row">
+            <input type="number" id="stakeBrokRate" value="5" min="0" max="100" step="0.5">
+            <span>On Stake</span>
+          </div>
+        </div>
+        <div class="setting-box">
+          <label for="matchRate">Turnover Matching (%)</label>
+          <div class="setting-input-row">
+            <input type="number" id="matchRate" value="8" min="0" max="100" step="0.5">
+            <span>On Stake</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-section-label">☀️ Staking Returns (0.50% Daily Rate)</div>
+      <div class="calc-grid-3">
+        <div class="res-card">
+          <div class="tag">DAILY (1 दिन)</div>
+          <h3>दैनिक आय</h3>
+          <div class="res-val" id="dailyOut">0.50 SIGMA</div>
+          <div class="res-sub">0.50% प्रतिदिन के हिसाब से</div>
+        </div>
+
+        <div class="res-card">
+          <div class="tag">WEEKLY (5 दिन)</div>
+          <h3>साप्ताहिक आय</h3>
+          <div class="res-val" id="weeklyOut">2.50 SIGMA</div>
+          <div class="res-sub">5 दिनों का स्टेक रिटर्न (2.50%)</div>
+        </div>
+
+        <div class="res-card">
+          <div class="tag">MONTHLY (20 दिन • 4 हफ्ते)</div>
+          <h3>मासिक आय</h3>
+          <div class="res-val" id="monthlyOut">10.00 SIGMA</div>
+          <div class="res-sub">20 दिनों (4 हफ्ते × 5 दिन) का रिटर्न (10.00%)</div>
+        </div>
+      </div>
+
+      <div class="calc-section-label">🤝 Brokerage &amp; Matching Income</div>
+      <div class="calc-grid-3">
+        <div class="res-card card-purple">
+          <div class="tag">MODEL 04 • BUY BROKERAGE</div>
+          <h3>Brokerage Income</h3>
+          <div class="res-val" id="buyBrokOut">5.00 SIGMA</div>
+          <div class="res-sub" id="buyBrokSub">Stake Amount पर 5% ब्रोकरेज</div>
+        </div>
+
+        <div class="res-card card-gold">
+          <div class="tag">MODEL 05 • STAKING BROKERAGE</div>
+          <h3>Staking Brokerage</h3>
+          <div class="res-val" id="stakeBrokOut">5.00 SIGMA</div>
+          <div class="res-sub" id="stakeBrokSub">Stake Amount पर 5% ब्रोकरेज</div>
+        </div>
+
+        <div class="res-card card-blue">
+          <div class="tag">MODEL 06 • MATCHING</div>
+          <h3>Turnover Matching</h3>
+          <div class="res-val" id="matchOut">8.00 SIGMA</div>
+          <div class="res-sub" id="matchSub">Stake Amount पर 8% मैचिंग</div>
+        </div>
+      </div>
+
+      <div class="total-box">
+        <div class="total-title">🏆 Total Estimated Income (मासिक स्टेक 20 दिन + सभी ब्रोकरेज)</div>
+        <div class="total-main"><span id="totalIncomeOut">28.00</span> SIGMA</div>
+        <div class="total-desc" id="totalSummaryLine">100 SIGMA पर मासिक स्टेक (20 दिन) + सभी ब्रोकरेज मिलाकर कुल आय</div>
+
+        <div class="bar-wrap">
+          <div class="bar-track">
+            <div class="bar-seg seg-staking" id="barStaking" style="width: 35.7%"></div>
+            <div class="bar-seg seg-brok" id="barBrok" style="width: 17.85%"></div>
+            <div class="bar-seg seg-sbrok" id="barSbrok" style="width: 17.85%"></div>
+            <div class="bar-seg seg-match" id="barMatch" style="width: 28.6%"></div>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:#00ffcc"></i> Monthly Staking (20d)</span>
+            <span><i class="dot" style="background:#c78aff"></i> Buy Brokerage</span>
+            <span><i class="dot" style="background:#ffd166"></i> Staking Brokerage</span>
+            <span><i class="dot" style="background:#4cc9f0"></i> Turnover Matching</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>आय का प्रकार (Income Type)</th>
+              <th>आधार / दर (Rate)</th>
+              <th>कुल SIGMA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>दैनिक आय (Daily Income - 1 दिन)</td>
+              <td>0.50% / दिन</td>
+              <td id="tblDaily">0.50 SIGMA</td>
+            </tr>
+            <tr>
+              <td>साप्ताहिक आय (Weekly Income - 5 दिन)</td>
+              <td>2.50% (5 दिन)</td>
+              <td id="tblWeekly">2.50 SIGMA</td>
+            </tr>
+            <tr>
+              <td>मासिक आय (Monthly Income - 20 दिन / 4 हफ्ते)</td>
+              <td>10.00% (20 दिन)</td>
+              <td id="tblMonthly">10.00 SIGMA</td>
+            </tr>
+            <tr>
+              <td>Buy Brokerage Income</td>
+              <td id="tblBuyRate">5% (Stake Amount पर)</td>
+              <td id="tblBuy">5.00 SIGMA</td>
+            </tr>
+            <tr>
+              <td>Staking Brokerage Income</td>
+              <td id="tblStakeRate">5% (Stake Amount पर)</td>
+              <td id="tblStake">5.00 SIGMA</td>
+            </tr>
+            <tr>
+              <td>Turnover Matching Income</td>
+              <td id="tblMatchRate">8% (Stake Amount पर)</td>
+              <td id="tblMatch">8.00 SIGMA</td>
+            </tr>
+            <tr>
+              <td><strong>Total Income (कुल अनुमानित आय)</strong></td>
+              <td><strong>Monthly (20d) + Brokerage</strong></td>
+              <td id="tblTotal"><strong>28.00 SIGMA</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn" id="copyBtn">📋 पूरी रिपोर्ट कॉपी करें</button>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
+<footer><div class="wrap">© SIGMA SIX · Stable Algorithm Web3 Ecosystem · Polygon Network</div></footer>
 
 <script>
 const sigmaInput = document.getElementById('sigmaInput');
@@ -708,7 +560,7 @@ const matchRate = document.getElementById('matchRate');
 const presetBtns = document.querySelectorAll('.preset-btn');
 const copyBtn = document.getElementById('copyBtn');
 
-const DAILY_RATE = 0.005; // 0.50% Fixed Daily
+const DAILY_RATE = 0.005; // 0.50% Daily
 
 function fmt(num) {
   return num.toLocaleString('en-IN', {
@@ -724,59 +576,55 @@ function calculate() {
 
   sigmaSlider.value = amount;
 
-  // Highlight matching preset
   presetBtns.forEach(btn => {
     btn.classList.toggle('active', parseFloat(btn.dataset.val) === amount);
   });
 
-  // 1. Staking Calculations (0.50% Daily)
+  // 1. Staking Calculations (0.50% Daily -> 5 Days Weekly -> 20 Days Monthly)
   const daily = amount * DAILY_RATE;
-  const weekly = daily * 7;
-  const monthly = daily * 30;
+  const weekly = daily * 5;
+  const monthly = daily * 20;
 
-  // 2. Brokerage & Matching Calculations
+  // 2. Brokerage & Matching Calculations (From Stake Amount)
   const bRate = Math.max(0, parseFloat(buyBrokRate.value) || 0);
   const sRate = Math.max(0, parseFloat(stakeBrokRate.value) || 0);
   const mRate = Math.max(0, parseFloat(matchRate.value) || 0);
 
   const buyBrokerage = amount * (bRate / 100);
-  const stakingBrokerage = monthly * (sRate / 100);
+  const stakingBrokerage = amount * (sRate / 100);
   const turnoverMatching = amount * (mRate / 100);
 
-  // 3. Total Income (30 Days Staking + All Brokerage)
+  // 3. Total Income (Monthly Staking 20d + All Brokerage)
   const totalIncome = monthly + buyBrokerage + stakingBrokerage + turnoverMatching;
 
-  // Update Cards
   document.getElementById('dailyOut').textContent = `${fmt(daily)} SIGMA`;
   document.getElementById('weeklyOut').textContent = `${fmt(weekly)} SIGMA`;
   document.getElementById('monthlyOut').textContent = `${fmt(monthly)} SIGMA`;
 
   document.getElementById('buyBrokOut').textContent = `${fmt(buyBrokerage)} SIGMA`;
-  document.getElementById('buyBrokSub').textContent = `${bRate}% दर से अनुमानित आय`;
+  document.getElementById('buyBrokSub').textContent = `Stake Amount पर ${bRate}% ब्रोकरेज`;
 
   document.getElementById('stakeBrokOut').textContent = `${fmt(stakingBrokerage)} SIGMA`;
-  document.getElementById('stakeBrokSub').textContent = `मासिक स्टेक पर ${sRate}% ब्रोकरेज`;
+  document.getElementById('stakeBrokSub').textContent = `Stake Amount पर ${sRate}% ब्रोकरेज`;
 
   document.getElementById('matchOut').textContent = `${fmt(turnoverMatching)} SIGMA`;
-  document.getElementById('matchSub').textContent = `${mRate}% टर्नओवर मैचिंग के हिसाब से`;
+  document.getElementById('matchSub').textContent = `Stake Amount पर ${mRate}% मैचिंग`;
 
   document.getElementById('totalIncomeOut').textContent = fmt(totalIncome);
   document.getElementById('totalSummaryLine').textContent =
-    `${amount.toLocaleString('en-IN')} SIGMA पर मासिक स्टेक + सभी ब्रोकरेज मिलाकर कुल आय`;
+    `${amount.toLocaleString('en-IN')} SIGMA पर मासिक स्टेक (20 दिन) + सभी ब्रोकरेज मिलाकर कुल आय`;
 
-  // Update Table
   document.getElementById('tblDaily').textContent = `${fmt(daily)} SIGMA`;
   document.getElementById('tblWeekly').textContent = `${fmt(weekly)} SIGMA`;
   document.getElementById('tblMonthly').textContent = `${fmt(monthly)} SIGMA`;
-  document.getElementById('tblBuyRate').textContent = `${bRate}%`;
+  document.getElementById('tblBuyRate').textContent = `${bRate}% (Stake Amount पर)`;
   document.getElementById('tblBuy').textContent = `${fmt(buyBrokerage)} SIGMA`;
-  document.getElementById('tblStakeRate').textContent = `${sRate}% (मासिक स्टेक पर)`;
+  document.getElementById('tblStakeRate').textContent = `${sRate}% (Stake Amount पर)`;
   document.getElementById('tblStake').textContent = `${fmt(stakingBrokerage)} SIGMA`;
-  document.getElementById('tblMatchRate').textContent = `${mRate}%`;
+  document.getElementById('tblMatchRate').textContent = `${mRate}% (Stake Amount पर)`;
   document.getElementById('tblMatch').textContent = `${fmt(turnoverMatching)} SIGMA`;
   document.getElementById('tblTotal').innerHTML = `<strong>${fmt(totalIncome)} SIGMA</strong>`;
 
-  // Update Visual Bar
   if (totalIncome > 0) {
     document.getElementById('barStaking').style.width = `${(monthly / totalIncome) * 100}%`;
     document.getElementById('barBrok').style.width = `${(buyBrokerage / totalIncome) * 100}%`;
@@ -814,11 +662,11 @@ copyBtn.addEventListener('click', () => {
   const text = `📊 *SIGMA SIX Income Report*
 ━━━━━━━━━━━━━━
 🪙 *Stake Amount:* ${amt.toLocaleString('en-IN')} SIGMA
-⚡ *Rate:* 0.50% Daily Fixed
+⚡ *Daily Rate:* 0.50%
 
-☀️ *Daily Income:* ${document.getElementById('dailyOut').textContent}
-📅 *Weekly Income (7d):* ${document.getElementById('weeklyOut').textContent}
-🗓️ *Monthly Income (30d):* ${document.getElementById('monthlyOut').textContent}
+☀️ *Daily Income (1d):* ${document.getElementById('dailyOut').textContent}
+📅 *Weekly Income (5d):* ${document.getElementById('weeklyOut').textContent}
+🗓️ *Monthly Income (20d):* ${document.getElementById('monthlyOut').textContent}
 
 🤝 *Buy Brokerage:* ${document.getElementById('buyBrokOut').textContent}
 💎 *Staking Brokerage:* ${document.getElementById('stakeBrokOut').textContent}
@@ -833,9 +681,7 @@ copyBtn.addEventListener('click', () => {
   });
 });
 
-// Initial Run
 calculate();
 </script>
-
 </body>
 </html>
