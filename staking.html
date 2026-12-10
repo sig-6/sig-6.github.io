@@ -789,21 +789,6 @@
     <!-- लाइव मार्केट रेट और वॉलेट बैलेंस पट्टी -->
     <section class="ticker-bar" aria-label="मार्केट और बैलेंस विवरण">
       <div class="ticker-item">
-        <div class="ticker-label">सक्रिय वॉलेट / यूज़र ID</div>
-        <div id="userIdDisplay" class="ticker-value mono">#104 • 0x7a3...91c4</div>
-        <div class="ticker-sub">Polygon Mainnet</div>
-      </div>
-      <div class="ticker-item">
-        <div class="ticker-label">स्पॉट रेट (USDT / INR)</div>
-        <div id="spotPriceDisplay" class="ticker-value mono">$1.2500 USDT</div>
-        <div id="spotInrDisplay" class="ticker-sub mono">≈ ₹105.00 INR</div>
-      </div>
-      <div class="ticker-item">
-        <div class="ticker-label">खरीद / बिक्री दर</div>
-        <div id="buySellRateDisplay" class="ticker-value mono">$1.256 / $1.244</div>
-        <div class="ticker-sub">±0.50% स्प्रेड</div>
-      </div>
-      <div class="ticker-item">
         <div class="ticker-label">उपलब्ध WEB3 बैलेंस</div>
         <div id="walletBalanceDisplay" class="ticker-value mono">4,250.00 WEB3</div>
         <div id="walletBalanceUsdt" class="ticker-sub mono">≈ $5,312.50 USDT</div>
@@ -876,12 +861,12 @@
 
         <div class="form-group">
           <div class="form-label-row">
-            <label for="sponsorInput">स्पॉन्सर पता (वैकल्पिक)</label>
-            <span id="sponsorAutoStatus" class="sponsor-status-tag">index.html से ऑटो-सिंक</span>
+            <label for="sponsorInput">स्पॉन्सर</label>
+            <span id="sponsorAutoStatus" class="sponsor-status-tag">Index से ऑटो</span>
           </div>
           <div class="input-wrap">
             <input id="sponsorInput" type="text" placeholder="0x0000000000000000000000000000000000000000" />
-            <button id="syncSponsorBtn" type="button" class="btn btn-sm">ऑटो-कनेक्ट</button>
+            <button id="syncSponsorBtn" type="button" class="btn btn-sm">ऑटो</button>
           </div>
         </div>
 
@@ -1222,11 +1207,6 @@
         connectBtn.textContent = "वॉलेट कनेक्ट करें";
       }
 
-      document.getElementById("userIdDisplay").textContent = `#${state.userId} • ${shortAddr(state.walletAddress)}`;
-      document.getElementById("spotPriceDisplay").textContent = `$${fmtNum(state.spotPrice, 4)} USDT`;
-      document.getElementById("spotInrDisplay").textContent = `≈ ₹${fmtNum(state.spotPrice * INR_PER_USDT, 2)} INR`;
-      document.getElementById("buySellRateDisplay").textContent =
-        `$${fmtNum(state.buyPrice, 3)} / $${fmtNum(state.sellPrice, 3)}`;
 
       document.getElementById("walletBalanceDisplay").textContent = `${fmtNum(state.walletBalance)} WEB3`;
       document.getElementById("walletBalanceUsdt").textContent =
