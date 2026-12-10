@@ -761,27 +761,27 @@
     <!-- शीर्ष नेविगेशन -->
     <header class="topbar">
       <div class="brand-group">
-        <div class="brand-logo">W3</div>
+        <div class="brand-logo">Σ</div>
         <div>
           <div class="brand-title">
             <span>Sigma Web3 स्टेकिंग डैशबोर्ड</span>
             <span id="connectionBadge" class="badge badge-demo">वॉलेट जांच जारी...</span>
           </div>
           <div class="brand-subtitle">
-            नया स्टेक • टॉप-अप • दैनिक और मासिक रिवॉर्ड क्लेम (Polygon नेटवर्क)
+            Polygon • SIGMA स्टेकिंग
           </div>
         </div>
       </div>
 
       <div class="controls-group">
         <a href="index.html" class="btn">
-          ← बैक टू डैशबोर्ड
+          ← डैशबोर्ड
         </a>
         <a href="income.html" class="btn">
-          📈 इनकम रिपोर्ट
+          📈 इनकम
         </a>
         <button id="connectWalletBtn" class="btn btn-primary" type="button">
-          वॉलेट कनेक्ट करें
+          कनेक्ट वॉलेट
         </button>
       </div>
     </header>
@@ -789,14 +789,14 @@
     <!-- लाइव मार्केट रेट और वॉलेट बैलेंस पट्टी -->
     <section class="ticker-bar" aria-label="मार्केट और बैलेंस विवरण">
       <div class="ticker-item">
-        <div class="ticker-label">उपलब्ध WEB3 बैलेंस</div>
-        <div id="walletBalanceDisplay" class="ticker-value mono">4,250.00 WEB3</div>
-        <div id="walletBalanceUsdt" class="ticker-sub mono">≈ $5,312.50 USDT</div>
+        <div class="ticker-label">उपलब्ध SIGMA बैलेंस</div>
+        <div id="walletBalanceDisplay" class="ticker-value mono">— SIGMA</div>
+        <div id="walletBalanceUsdt" class="ticker-sub mono"></div>
       </div>
       <div class="ticker-item">
         <div class="ticker-label">कुल स्टेक किया गया</div>
-        <div id="totalStakedDisplay" class="ticker-value mono">3,000.00 WEB3</div>
-        <div id="activeStakesCount" class="ticker-sub">2 सक्रिय स्टेक</div>
+        <div id="totalStakedDisplay" class="ticker-value mono">— SIGMA</div>
+        <div id="activeStakesCount" class="ticker-sub"></div>
       </div>
     </section>
 
@@ -804,26 +804,26 @@
     <section class="summary-grid" aria-label="स्टेकिंग सारांश">
       <div class="summary-card" style="--card-accent: var(--accent-cyan);">
         <div class="summary-title">कुल रिवॉर्ड कैप (USDT)</div>
-        <div id="totalCapUsdt" class="summary-main mono">$8,250.00</div>
-        <div class="summary-sub">प्लान 0 (200%) व प्लान 1 (250%)</div>
+        <div id="totalCapUsdt" class="summary-main mono">—</div>
+        <div class="summary-sub">डेली 2X • मंथली 2.5X</div>
       </div>
 
       <div class="summary-card" style="--card-accent: var(--accent-emerald);">
-        <div class="summary-title">कुल अर्जित रिवॉर्ड (Accrued)</div>
-        <div id="totalAccruedUsdt" class="summary-main mono">$1,640.00</div>
-        <div id="remainingCapUsdt" class="summary-sub mono">शेष कैप: $6,610.00</div>
+        <div class="summary-title">अर्जित रिवॉर्ड</div>
+        <div id="totalAccruedUsdt" class="summary-main mono">—</div>
+        <div id="remainingCapUsdt" class="summary-sub mono">शेष कैप: —</div>
       </div>
 
       <div class="summary-card" style="--card-accent: var(--accent-violet);">
-        <div class="summary-title">क्लेम योग्य रिवॉर्ड (Pending)</div>
-        <div id="totalPendingSigma" class="summary-main mono">248.40 WEB3</div>
-        <div id="totalPendingUsdt" class="summary-sub mono">≈ $310.50 USDT</div>
+        <div class="summary-title">पेंडिंग रिवॉर्ड</div>
+        <div id="totalPendingSigma" class="summary-main mono">— SIGMA</div>
+        <div id="totalPendingUsdt" class="summary-sub mono"></div>
       </div>
 
       <div class="summary-card" style="--card-accent: var(--accent-amber);">
-        <div class="summary-title">स्टेकिंग वॉल्ट तरलता</div>
-        <div id="vaultAvailableDisplay" class="summary-main mono">1,45,000 WEB3</div>
-        <div class="summary-sub">तुरंत भुगतान के लिए उपलब्ध</div>
+        <div class="summary-title">वॉल्ट बैलेंस</div>
+        <div id="vaultAvailableDisplay" class="summary-main mono">— SIGMA</div>
+        <div class="summary-sub">उपलब्ध</div>
       </div>
     </section>
 
@@ -832,29 +832,29 @@
       <!-- नया स्टेक करें -->
       <div class="panel">
         <h2 class="panel-title">नया SIGMA स्टेक शुरू करें</h2>
-        <p class="panel-subtitle">अपना पसंदीदा स्टेकिंग प्लान चुनें — प्रत्येक कार्यदिवस (सोम–शुक्र) 0.50% दैनिक रिवॉर्ड</p>
+        
 
         <div class="plan-selector" role="radiogroup" aria-label="स्टेकिंग प्लान चयन">
           <button id="plan0Btn" type="button" class="plan-card active" data-plan="0">
             <span class="plan-badge">प्लान 0 • डेली</span>
-            <div class="plan-name">दैनिक क्लेम प्लान (200% कैप)</div>
-            <div class="plan-meta">0.50% प्रति कार्यदिवस • रोज़ाना क्लेम उपलब्ध</div>
+            <div class="plan-name">डेली प्लान • 2X कैप</div>
+            <div class="plan-meta">0.50% रोज़ • दैनिक क्लेम</div>
           </button>
 
           <button id="plan1Btn" type="button" class="plan-card" data-plan="1">
             <span class="plan-badge">प्लान 1 • मंथली</span>
-            <div class="plan-name">मासिक बकेट प्लान (250% कैप)</div>
-            <div class="plan-meta">0.50% प्रति कार्यदिवस • 30-दिन चक्र पर क्लेम</div>
+            <div class="plan-name">मंथली प्लान • 2.5X कैप</div>
+            <div class="plan-meta">0.50% रोज़ • 30-दिन बाद क्लेम</div>
           </button>
         </div>
 
         <div class="form-group">
           <div class="form-label-row">
-            <label for="stakeAmountInput">स्टेक राशि (SIGMA में)</label>
-            <span>उपलब्ध: <strong id="availForStakeLabel" class="mono">4,250.00</strong></span>
+            <label for="stakeAmountInput">स्टेक राशि (SIGMA)</label>
+            <span>उपलब्ध: <strong id="availForStakeLabel" class="mono">—</strong></span>
           </div>
           <div class="input-wrap">
-            <input id="stakeAmountInput" type="number" min="1" step="any" placeholder="उदा. 500" value="500" />
+            <input id="stakeAmountInput" type="number" min="1" step="any" placeholder="राशि दर्ज करें" value="" />
             <button id="maxStakeBtn" type="button" class="btn btn-sm">MAX</button>
           </div>
         </div>
@@ -873,16 +873,16 @@
 
         <div class="preview-box">
           <div>
-            <div class="preview-label">स्टेक मूल्य (USDT)</div>
-            <div id="previewStakeUsdt" class="preview-val mono">$625.00</div>
+            <div class="preview-label">स्टेक वैल्यू</div>
+            <div id="previewStakeUsdt" class="preview-val mono">$—</div>
           </div>
           <div>
-            <div class="preview-label">कुल कैप रिटर्न</div>
-            <div id="previewCapUsdt" class="preview-val mono" style="color: #34d399;">$1,250.00</div>
+            <div class="preview-label">रिवॉर्ड कैप</div>
+            <div id="previewCapUsdt" class="preview-val mono" style="color: #34d399;">$—</div>
           </div>
           <div>
-            <div class="preview-label">दैनिक दर (कार्यदिवस)</div>
-            <div id="previewDailyUsdt" class="preview-val mono">$3.13 / दिन</div>
+            <div class="preview-label">दैनिक रिवॉर्ड</div>
+            <div id="previewDailyUsdt" class="preview-val mono">$— / दिन</div>
           </div>
         </div>
 
@@ -894,7 +894,7 @@
       <!-- मौजूदा स्टेक टॉप-अप करें -->
       <div class="panel">
         <h2 class="panel-title">मौजूदा स्टेक टॉप-अप करें</h2>
-        <p class="panel-subtitle">अपने सक्रिय स्टेक ID में अतिरिक्त WEB3 जोड़कर अपनी कुल कैप बढ़ाएं</p>
+        
 
         <div class="form-group">
           <div class="form-label-row">
@@ -905,23 +905,23 @@
 
         <div class="form-group">
           <div class="form-label-row">
-            <label for="topUpAmountInput">टॉप-अप राशि (WEB3 में)</label>
-            <span>बैलेंस: <strong id="availForTopUpLabel" class="mono">4,250.00</strong></span>
+            <label for="topUpAmountInput">टॉप-अप (SIGMA)</label>
+            <span>बैलेंस: <strong id="availForTopUpLabel" class="mono">—</strong></span>
           </div>
           <div class="input-wrap">
-            <input id="topUpAmountInput" type="number" min="1" step="any" placeholder="उदा. 250" value="250" />
+            <input id="topUpAmountInput" type="number" min="1" step="any" placeholder="राशि दर्ज करें" value="" />
             <button id="maxTopUpBtn" type="button" class="btn btn-sm">MAX</button>
           </div>
         </div>
 
         <div class="preview-box" style="grid-template-columns: repeat(2, 1fr);">
           <div>
-            <div class="preview-label">अतिरिक्त स्टेक मूल्य</div>
-            <div id="previewTopUpUsdt" class="preview-val mono">$312.50</div>
+            <div class="preview-label">नई वैल्यू</div>
+            <div id="previewTopUpUsdt" class="preview-val mono">$—</div>
           </div>
           <div>
-            <div class="preview-label">अतिरिक्त कैप वृद्धि</div>
-            <div id="previewTopUpCap" class="preview-val mono" style="color: #34d399;">+$625.00</div>
+            <div class="preview-label">कैप वृद्धि</div>
+            <div id="previewTopUpCap" class="preview-val mono" style="color: #34d399;">+$—</div>
           </div>
         </div>
 
@@ -935,13 +935,11 @@
     <section class="table-panel" aria-label="मेरे स्टेक्स">
       <div class="table-header">
         <div>
-          <h2 class="panel-title">मेरे स्टेकिंग रिकॉर्ड्स</h2>
-          <p class="panel-subtitle" style="margin-bottom: 0;">
-            प्रत्येक स्टेक के लिए रिवॉर्ड अपडेट (Accrue) और तुरंत क्लेम (Claim) करें
-          </p>
+          <h2 class="panel-title">मेरे स्टेक</h2>
+
         </div>
         <button id="refreshStakesBtn" type="button" class="btn btn-sm">
-          🔄 सूची रीफ़्रेश करें
+          ↻ रीफ़्रेश
         </button>
       </div>
 
@@ -952,11 +950,11 @@
               <th>स्टेक ID</th>
               <th>प्लान</th>
               <th>स्टेक राशि</th>
-              <th>मूल्य (USDT)</th>
-              <th>अर्जित / कुल कैप</th>
-              <th>क्लेम योग्य</th>
-              <th>स्थिति</th>
-              <th>कार्रवाई</th>
+              <th>वैल्यू</th>
+              <th>अर्जित / कैप</th>
+              <th>क्लेम</th>
+              <th>स्टेटस</th>
+              <th>एक्शन</th>
             </tr>
           </thead>
           <tbody id="stakesTableBody"></tbody>
@@ -1059,44 +1057,19 @@
 
     const state = {
       walletConnected: false,
-      walletAddress: "0x7a39F28d1044b62C88E10942d5e8012b4a691c4",
+      walletAddress: "",
       defaultSponsor: "0x3b81C09e2745D18a9021f44b7c219083a424e10",
       provider: null,
       signer: null,
       contract: null,
       selectedPlan: 0,
-      userId: 104,
-      spotPrice: 1.25,
-      buyPrice: 1.25625,
-      sellPrice: 1.24375,
-      walletBalance: 4250.0,
-      vaultAvailable: 145000.0,
-      stakes: [
-        {
-          id: 1,
-          plan: 0,
-          done: false,
-          amtSigma: 2000.0,
-          valUsdt: 2500.0,
-          capUsdt: 5000.0,
-          accruedUsdt: 1125.0,
-          pendingSigma: 168.4,
-          doneDays: 90,
-          topUpCount: 1
-        },
-        {
-          id: 2,
-          plan: 1,
-          done: false,
-          amtSigma: 1000.0,
-          valUsdt: 1300.0,
-          capUsdt: 3250.0,
-          accruedUsdt: 515.0,
-          pendingSigma: 80.0,
-          doneDays: 79,
-          topUpCount: 0
-        }
-      ]
+      userId: 0,
+      spotPrice: 0,
+      buyPrice: 0,
+      sellPrice: 0,
+      walletBalance: 0,
+      vaultAvailable: 0,
+      stakes: []
     };
 
     function showToast(msg, type = "info") {
@@ -1207,11 +1180,11 @@
       } else {
         badge.textContent = "वॉलेट डिस्कनेक्टेड";
         badge.className = "badge badge-demo";
-        connectBtn.textContent = "वॉलेट कनेक्ट करें";
+        connectBtn.textContent = "कनेक्ट वॉलेट";
       }
 
 
-      document.getElementById("walletBalanceDisplay").textContent = `${fmtNum(state.walletBalance)} WEB3`;
+      document.getElementById("walletBalanceDisplay").textContent = `${fmtNum(state.walletBalance)} SIGMA`;
       document.getElementById("walletBalanceUsdt").textContent =
         `≈ $${fmtNum(state.walletBalance * state.spotPrice)} USDT`;
       document.getElementById("availForStakeLabel").textContent = fmtNum(state.walletBalance);
@@ -1224,15 +1197,15 @@
       const remCap = Math.max(0, totalCap - totalAccrued);
       const totalPending = state.stakes.reduce((sum, s) => sum + s.pendingSigma, 0);
 
-      document.getElementById("totalStakedDisplay").textContent = `${fmtNum(totalStaked)} WEB3`;
+      document.getElementById("totalStakedDisplay").textContent = `${fmtNum(totalStaked)} SIGMA`;
       document.getElementById("activeStakesCount").textContent = `${activeCount} सक्रिय स्टेक`;
 
       document.getElementById("totalCapUsdt").textContent = `$${fmtNum(totalCap)}`;
       document.getElementById("totalAccruedUsdt").textContent = `$${fmtNum(totalAccrued)}`;
       document.getElementById("remainingCapUsdt").textContent = `शेष कैप: $${fmtNum(remCap)}`;
-      document.getElementById("totalPendingSigma").textContent = `${fmtNum(totalPending)} WEB3`;
+      document.getElementById("totalPendingSigma").textContent = `${fmtNum(totalPending)} SIGMA`;
       document.getElementById("totalPendingUsdt").textContent = `≈ $${fmtNum(totalPending * state.spotPrice)} USDT`;
-      document.getElementById("vaultAvailableDisplay").textContent = `${fmtNum(state.vaultAvailable, 0)} WEB3`;
+      document.getElementById("vaultAvailableDisplay").textContent = `${fmtNum(state.vaultAvailable, 0)} SIGMA`;
 
       const select = document.getElementById("topUpStakeSelect");
       const prevVal = select.value;
@@ -1244,7 +1217,7 @@
         select.innerHTML = activeStakes
           .map(
             (s) =>
-              `<option value="${s.id}">स्टेक #${s.id} • ${s.plan === 0 ? "डेली (200%)" : "मंथली (250%)"} • ${fmtNum(s.amtSigma)} WEB3</option>`
+              `<option value="${s.id}">स्टेक #${s.id} • ${s.plan === 0 ? "डेली (200%)" : "मंथली (250%)"} • ${fmtNum(s.amtSigma)} SIGMA</option>`
           )
           .join("");
         if (prevVal && activeStakes.some((s) => String(s.id) === prevVal)) {
@@ -1255,31 +1228,31 @@
 
       const tbody = document.getElementById("stakesTableBody");
       if (!state.stakes.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:24px;">अभी कोई स्टेक रिकॉर्ड नहीं है। ऊपर से नया स्टेक शुरू करें।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:24px;">कोई स्टेक रिकॉर्ड नहीं।</td></tr>`;
       } else {
         tbody.innerHTML = state.stakes
           .map((s) => {
             const pct = s.capUsdt > 0 ? Math.min(100, (s.accruedUsdt / s.capUsdt) * 100) : 0;
-            const planLabel = s.plan === 0 ? "प्लान 0 • डेली (200%)" : "प्लान 1 • मंथली (250%)";
+            const planLabel = s.plan === 0 ? "डेली • 2X" : "मंथली • 2.5X";
             const statusHtml = s.done
-              ? `<span class="status-pill status-done">पूर्ण (100%)</span>`
-              : `<span class="status-pill status-active">सक्रिय (${s.doneDays} दिन)</span>`;
+              ? `<span class="status-pill status-done">पूर्ण</span>`
+              : `<span class="status-pill status-active">सक्रिय</span>`;
 
             return `
               <tr>
                 <td class="mono"><strong>#${s.id}</strong></td>
                 <td>${planLabel}</td>
-                <td class="mono">${fmtNum(s.amtSigma)} WEB3</td>
+                <td class="mono">${fmtNum(s.amtSigma)} SIGMA</td>
                 <td class="mono">$${fmtNum(s.valUsdt)}</td>
                 <td>
                   <div class="mono">$${fmtNum(s.accruedUsdt)} / $${fmtNum(s.capUsdt)}</div>
                   <div class="progress-mini"><div class="progress-mini-fill" style="width:${pct.toFixed(1)}%"></div></div>
                 </td>
-                <td class="mono" style="color:#34d399; font-weight:700;">${fmtNum(s.pendingSigma)} WEB3</td>
+                <td class="mono" style="color:#34d399; font-weight:700;">${fmtNum(s.pendingSigma)} SIGMA</td>
                 <td>${statusHtml}</td>
                 <td>
                   <div class="row-actions">
-                    <button type="button" class="btn btn-sm" onclick="handleAccrue(${s.id})" ${s.done ? "disabled" : ""}>Accrue</button>
+                    <button type="button" class="btn btn-sm" onclick="handleAccrue(${s.id})" ${s.done ? "disabled" : ""}>अपडेट</button>
                     <button type="button" class="btn btn-sm btn-success" onclick="handleClaimStake(${s.id})" ${s.pendingSigma <= 0 ? "disabled" : ""}>क्लेम</button>
                   </div>
                 </td>
@@ -1336,152 +1309,88 @@
     document.getElementById("submitStakeBtn").addEventListener("click", async () => {
       const amt = parseFloat(document.getElementById("stakeAmountInput").value);
       if (!amt || amt <= 0) {
-        showToast("कृपया मान्य WEB3 राशि दर्ज करें।", "warn");
+        showToast("मान्य SIGMA राशि दर्ज करें।", "warn");
+        return;
+      }
+      if (!state.walletConnected || !state.contract) {
+        showToast("पहले वॉलेट कनेक्ट करें।", "warn");
         return;
       }
       if (amt > state.walletBalance) {
-        showToast("वॉलेट में पर्याप्त WEB3 बैलेंस नहीं है।", "warn");
+        showToast("SIGMA बैलेंस कम है।", "warn");
         return;
       }
-
-      if (state.walletConnected && state.contract) {
-        try {
-          const spInput = document.getElementById("actualSponsorInput").value.trim();
-          const sponsorAddr = ethers.isAddress(spInput) ? spInput : ethers.ZeroAddress;
-          const weiAmt = ethers.parseUnits(amt.toString(), 18);
-          const tx = await state.contract.stake(weiAmt, state.selectedPlan, sponsorAddr);
-          showToast("स्टेक ट्रांजैक्शन भेजा गया है...", "info");
-          await tx.wait();
-          showToast("नया स्टेक सफलतापूर्वक सक्रिय हो गया!", "success");
-          await loadContractData();
-          return;
-        } catch (err) {
-          showToast("स्टेक ट्रांजैक्शन रद्द या विफल रहा।", "warn");
-          return;
-        }
+      try {
+        const spInput = document.getElementById("actualSponsorInput").value.trim();
+        const sponsorAddr = ethers.isAddress(spInput) ? spInput : ethers.ZeroAddress;
+        const weiAmt = ethers.parseUnits(amt.toString(), 18);
+        const tx = await state.contract.stake(weiAmt, state.selectedPlan, sponsorAddr);
+        showToast("स्टेक ट्रांजैक्शन भेजा गया...", "info");
+        await tx.wait();
+        showToast("स्टेक सफल रहा।", "success");
+        await loadContractData();
+      } catch (err) {
+        showToast("स्टेक ट्रांजैक्शन विफल रहा।", "warn");
       }
-
-      const valUsdt = amt * state.spotPrice;
-      const capUsdt = valUsdt * (state.selectedPlan === 0 ? 2.0 : 2.5);
-      const nextId = state.stakes.length ? Math.max(...state.stakes.map((s) => s.id)) + 1 : 1;
-
-      state.walletBalance -= amt;
-      state.vaultAvailable += amt;
-      state.stakes.unshift({
-        id: nextId,
-        plan: state.selectedPlan,
-        done: false,
-        amtSigma: amt,
-        valUsdt,
-        capUsdt,
-        accruedUsdt: 0,
-        pendingSigma: 0,
-        doneDays: 0,
-        topUpCount: 0
-      });
-
-      showToast(`स्टेक #${nextId} (${fmtNum(amt)} WEB3) सफलतापूर्वक शुरू हो गया।`, "success");
-      renderUI();
     });
 
     document.getElementById("submitTopUpBtn").addEventListener("click", async () => {
       const stakeId = Number(document.getElementById("topUpStakeSelect").value);
       const amt = parseFloat(document.getElementById("topUpAmountInput").value);
+      if (!state.walletConnected || !state.contract) {
+        showToast("पहले वॉलेट कनेक्ट करें।", "warn");
+        return;
+      }
       if (!stakeId) {
-        showToast("कृपया कोई सक्रिय स्टेक चुनें।", "warn");
+        showToast("सक्रिय स्टेक चुनें।", "warn");
         return;
       }
       if (!amt || amt <= 0 || amt > state.walletBalance) {
-        showToast("कृपया मान्य टॉप-अप राशि दर्ज करें।", "warn");
+        showToast("मान्य टॉप-अप राशि दर्ज करें।", "warn");
         return;
       }
-
-      if (state.walletConnected && state.contract) {
-        try {
-          const weiAmt = ethers.parseUnits(amt.toString(), 18);
-          const tx = await state.contract.topUp(stakeId, weiAmt);
-          showToast("टॉप-अप ट्रांजैक्शन भेजा गया...", "info");
-          await tx.wait();
-          showToast("स्टेक टॉप-अप सफल रहा!", "success");
-          await loadContractData();
-          return;
-        } catch (err) {
-          showToast("टॉप-अप ट्रांजैक्शन विफल रहा।", "warn");
-          return;
-        }
+      try {
+        const weiAmt = ethers.parseUnits(amt.toString(), 18);
+        const tx = await state.contract.topUp(stakeId, weiAmt);
+        showToast("टॉप-अप ट्रांजैक्शन भेजा गया...", "info");
+        await tx.wait();
+        showToast("टॉप-अप सफल रहा।", "success");
+        await loadContractData();
+      } catch (err) {
+        showToast("टॉप-अप विफल रहा।", "warn");
       }
-
-      const target = state.stakes.find((s) => s.id === stakeId);
-      if (!target) return;
-      const addedUsdt = amt * state.spotPrice;
-      const addedCap = addedUsdt * (target.plan === 0 ? 2.0 : 2.5);
-
-      state.walletBalance -= amt;
-      state.vaultAvailable += amt;
-      target.amtSigma += amt;
-      target.valUsdt += addedUsdt;
-      target.capUsdt += addedCap;
-      target.topUpCount += 1;
-
-      showToast(`स्टेक #${stakeId} में ${fmtNum(amt)} WEB3 टॉप-अप जोड़ा गया।`, "success");
-      renderUI();
     });
 
     window.handleAccrue = async function (stakeId) {
-      if (state.walletConnected && state.contract) {
-        try {
-          const tx = await state.contract.accrue(stakeId);
-          showToast("रिवॉर्ड गणना (Accrue) भेजी गई...", "info");
-          await tx.wait();
-          showToast("रिवॉर्ड अपडेट हो गया।", "success");
-          await loadContractData();
-          return;
-        } catch (err) {
-          showToast("Accrue ट्रांजैक्शन विफल रहा।", "warn");
-          return;
-        }
+      if (!state.walletConnected || !state.contract) {
+        showToast("पहले वॉलेट कनेक्ट करें।", "warn");
+        return;
       }
-
-      const target = state.stakes.find((s) => s.id === stakeId);
-      if (!target || target.done) return;
-      const dailyUsdt = target.valUsdt * 0.005;
-      const rem = Math.max(0, target.capUsdt - target.accruedUsdt);
-      const addUsdt = Math.min(dailyUsdt, rem);
-      const addSigma = addUsdt / state.spotPrice;
-
-      target.accruedUsdt += addUsdt;
-      target.pendingSigma += addSigma;
-      target.doneDays += 1;
-      if (target.accruedUsdt >= target.capUsdt) target.done = true;
-
-      showToast(`स्टेक #${stakeId}: +${fmtNum(addSigma)} WEB3 रिवॉर्ड जोड़ा गया।`, "success");
-      renderUI();
+      try {
+        const tx = await state.contract.accrue(stakeId);
+        showToast("रिवॉर्ड अपडेट भेजा गया...", "info");
+        await tx.wait();
+        showToast("रिवॉर्ड अपडेट हो गया।", "success");
+        await loadContractData();
+      } catch (err) {
+        showToast("रिवॉर्ड अपडेट विफल रहा।", "warn");
+      }
     };
 
     window.handleClaimStake = async function (stakeId) {
-      if (state.walletConnected && state.contract) {
-        try {
-          const tx = await state.contract.claimStake(stakeId);
-          showToast("क्लेम ट्रांजैक्शन भेजा गया...", "info");
-          await tx.wait();
-          showToast("स्टेकिंग रिवॉर्ड वॉलेट में क्लेम हो गया!", "success");
-          await loadContractData();
-          return;
-        } catch (err) {
-          showToast("क्लेम ट्रांजैक्शन विफल रहा।", "warn");
-          return;
-        }
+      if (!state.walletConnected || !state.contract) {
+        showToast("पहले वॉलेट कनेक्ट करें।", "warn");
+        return;
       }
-
-      const target = state.stakes.find((s) => s.id === stakeId);
-      if (!target || target.pendingSigma <= 0) return;
-      const claimAmt = target.pendingSigma;
-      target.pendingSigma = 0;
-      state.walletBalance += claimAmt;
-      state.vaultAvailable = Math.max(0, state.vaultAvailable - claimAmt);
-
-      showToast(`स्टेक #${stakeId} से ${fmtNum(claimAmt)} WEB3 क्लेम किया गया।`, "success");
-      renderUI();
+      try {
+        const tx = await state.contract.claimStake(stakeId);
+        showToast("क्लेम ट्रांजैक्शन भेजा गया...", "info");
+        await tx.wait();
+        showToast("रिवॉर्ड क्लेम हो गया।", "success");
+        await loadContractData();
+      } catch (err) {
+        showToast("क्लेम विफल रहा।", "warn");
+      }
     };
 
     async function connectWallet(isAuto = false) {
