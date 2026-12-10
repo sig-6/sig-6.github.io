@@ -80,6 +80,25 @@ section{padding:54px 0}
   background:#080b19
 }
 .about-banner img{display:block;width:100%;height:auto;object-fit:contain}
+.intro-showcase{
+  background:linear-gradient(145deg,#122238,#0d1526);
+  border:1px solid rgba(0,255,204,.3);
+  border-radius:22px;padding:28px;margin-bottom:24px;
+  box-shadow:0 12px 35px rgba(0,0,0,.25)
+}
+.intro-showcase-head{text-align:center;max-width:740px;margin:0 auto 22px}
+.intro-showcase-head h3{font-size:clamp(21px,3vw,26px);margin:0 0 10px;color:#ffffff}
+.intro-showcase-head p{color:var(--muted);margin:0;font-size:15.5px}
+.intro-points{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.intro-point{
+  background:#ffffff06;border:1px solid var(--line);border-radius:14px;padding:15px 18px;
+  font-size:14.5px;color:#e6eefc
+}
+.intro-point strong{color:var(--gold)}
+.intro-tagline{
+  text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+  font-weight:800;font-size:15px;color:#9effed;letter-spacing:.4px
+}
 .intro{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .feature{
   background:linear-gradient(145deg,#14233a,#0e1525);
@@ -128,11 +147,12 @@ section{padding:54px 0}
 footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:12px;text-align:center}
 @media(max-width:760px){
   .navlinks{display:none}.hero{padding:65px 0 48px}
-  .intro{grid-template-columns:1fr}
+  .intro,.intro-points{grid-template-columns:1fr}
   .allocation,.income-grid{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr 1fr}
   section{padding:40px 0}
   .about-banner{border-radius:14px;margin-bottom:22px}
+  .intro-showcase{padding:20px}
 }
 @media(max-width:420px){
   .steps{grid-template-columns:1fr}
@@ -159,13 +179,13 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
     <span class="eyebrow">POWERED BY POLYGON NETWORK</span>
     <h1><span class="gradient">SIGMA SIX</span><br>Web3 Ecosystem</h1>
     <p class="sub">Buy • Hold • Sell • Stake</p>
-    <p class="sub">SIGMA Token को समझें, अपनी डिजिटल एसेट्स को सोच-समझकर Allocate करें और Ecosystem के अलग-अलग भागों में अपनी रणनीति के अनुसार भाग लें।</p>
+    <p class="sub"><strong>Polygon Network</strong> और <strong>Blockchain Technology</strong> पर आधारित एक आधुनिक <strong>Web3 Ecosystem</strong> — जो देता है तेज़, पारदर्शी और आसान डिजिटल अनुभव।</p>
     <div class="hero-actions">
       <a class="btn" href="#income">6 Income Models समझें</a>
       <a class="ghost" href="#allocation">Allocation जानें</a>
     </div>
     <div class="pills">
-      <span>Polygon Network</span><span>Wallet Based</span><span>Buy / Sell</span><span>Staking Plans</span>
+      <span>Polygon Network</span><span>Pure Web3 Experience</span><span>आसान Buy &amp; Sell</span><span>MetaMask • Trust Wallet • SafePal</span>
     </div>
   </div>
 </section>
@@ -181,6 +201,22 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
            alt="SIGMA SIX digital token and Web3 ecosystem"
            loading="lazy" decoding="async">
     </div>
+
+    <!-- New Intro Showcase Card -->
+    <div class="intro-showcase">
+      <div class="intro-showcase-head">
+        <h3>SIGMA COIN — Next-Gen Web3 Ecosystem 🌐</h3>
+        <p><strong>Polygon Network</strong> और <strong>Blockchain Technology</strong> पर आधारित एक आधुनिक <strong>Web3 Ecosystem</strong> — जो देता है तेज़, पारदर्शी और आसान डिजिटल अनुभव।</p>
+      </div>
+      <div class="intro-points">
+        <div class="intro-point">⚡ <strong>Polygon Network:</strong> तेज़ ट्रांजैक्शन और बेहद कम गैस फीस।</div>
+        <div class="intro-point">🔗 <strong>Pure Web3 Experience:</strong> डिसेंट्रलाइज्ड और स्मार्ट इकोसिस्टम।</div>
+        <div class="intro-point">🛒 <strong>आसान Buy &amp; Sell:</strong> सीधे अपने वॉलेट से तुरंत खरीदें और बेचें।</div>
+        <div class="intro-point">👛 <strong>Multi-Wallet Support:</strong> <strong>MetaMask, Trust Wallet, TokenPocket, SafePal</strong> और अन्य Web3 वॉलेट्स के साथ कंपैटिबल।</div>
+      </div>
+      <div class="intro-tagline">Sigma Coin के साथ जुड़ें — Simple, Fast &amp; Connected! 🚀</div>
+    </div>
+
     <div class="intro">
       <article class="feature">
         <div class="num">01</div>
@@ -253,6 +289,3 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
 <footer><div class="wrap">© SIGMA SIX · Stable Algorithm Web3 Ecosystem · Polygon Network</div></footer>
 </body>
 </html>
-```[cite: 4]
-
-क्या आप इस कोड में कोई बदलाव (जैसे इमेज पाथ बदलना, नया लिंक जोड़ना, या स्टाइलिंग सुधारना) करना चाहते हैं?
