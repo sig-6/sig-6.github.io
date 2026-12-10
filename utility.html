@@ -87,6 +87,28 @@ section{padding:54px 0}
   background:#080b19
 }
 .about-banner img{display:block;width:100%;height:auto;object-fit:contain}
+
+/* Short Intro Card */
+.intro-showcase{
+  background:linear-gradient(145deg,#122238,#0d1526);
+  border:1px solid rgba(0,255,204,.3);
+  border-radius:22px;padding:26px;margin-bottom:24px;
+  box-shadow:0 12px 35px rgba(0,0,0,.25)
+}
+.intro-showcase-head{text-align:center;max-width:740px;margin:0 auto 20px}
+.intro-showcase-head h3{font-size:clamp(20px,3vw,25px);margin:0 0 8px;color:#ffffff}
+.intro-showcase-head p{color:var(--muted);margin:0;font-size:15px}
+.intro-points{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.intro-point{
+  background:#ffffff06;border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  font-size:14.5px;color:#e6eefc
+}
+.intro-point strong{color:var(--gold)}
+.intro-tagline{
+  text-align:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+  font-weight:800;font-size:15px;color:#9effed;letter-spacing:.4px
+}
+
 .intro{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .feature{
   background:linear-gradient(145deg,#14233a,#0e1525);
@@ -99,11 +121,33 @@ section{padding:54px 0}
   background:#9d4edd22;border:1px solid #9d4edd66;color:#d8b4ff;
   font-weight:900;margin-bottom:14px
 }
+
+/* 3 Allocation Cards - 3 Themes */
 .allocation{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .alloc{padding:22px;border-radius:18px;background:#101a2b;border:1px solid var(--line)}
 .alloc .symbol{font-size:26px}
 .alloc h3{margin:8px 0 4px}
 .alloc p{color:var(--muted);margin:0;font-size:14px}
+
+.alloc-cyan{
+  border-color:rgba(0,255,204,.38);
+  background:linear-gradient(155deg,rgba(0,255,204,.09),#101a2b 65%)
+}
+.alloc-cyan h3{color:#00ffcc}
+
+.alloc-gold{
+  border-color:rgba(255,209,102,.38);
+  background:linear-gradient(155deg,rgba(255,209,102,.09),#101a2b 65%)
+}
+.alloc-gold h3{color:#ffd166}
+
+.alloc-purple{
+  border-color:rgba(199,138,255,.38);
+  background:linear-gradient(155deg,rgba(199,138,255,.10),#101a2b 65%)
+}
+.alloc-purple h3{color:#d59bff}
+
+/* 6 Income Models - 6 Themes */
 .income-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
 .income{
   position:relative;padding:22px;border-radius:18px;
@@ -117,6 +161,37 @@ section{padding:54px 0}
 .income .n{font-size:12px;color:var(--gold);font-weight:900;letter-spacing:1.5px}
 .income h3{font-size:19px;margin:9px 0}
 .income p{font-size:14px;color:var(--muted);margin:0}
+
+.m-cyan{border-color:rgba(0,255,204,.35);background:linear-gradient(155deg,rgba(0,255,204,.09),#0c1422 65%)}
+.m-cyan .n{color:#00ffcc}
+.m-cyan h3{color:#a8fff0}
+.m-cyan:after{background:#00ffcc24}
+
+.m-gold{border-color:rgba(255,209,102,.35);background:linear-gradient(155deg,rgba(255,209,102,.09),#0c1422 65%)}
+.m-gold .n{color:#ffd166}
+.m-gold h3{color:#ffe5a3}
+.m-gold:after{background:#ffd16624}
+
+.m-purple{border-color:rgba(199,138,255,.38);background:linear-gradient(155deg,rgba(199,138,255,.10),#0c1422 65%)}
+.m-purple .n{color:#c78aff}
+.m-purple h3{color:#e6c7ff}
+.m-purple:after{background:#c78aff24}
+
+.m-blue{border-color:rgba(76,201,240,.38);background:linear-gradient(155deg,rgba(76,201,240,.10),#0c1422 65%)}
+.m-blue .n{color:#4cc9f0}
+.m-blue h3{color:#b8eeff}
+.m-blue:after{background:#4cc9f024}
+
+.m-pink{border-color:rgba(247,37,133,.36);background:linear-gradient(155deg,rgba(247,37,133,.09),#0c1422 65%)}
+.m-pink .n{color:#ff6eb0}
+.m-pink h3{color:#ffc2de}
+.m-pink:after{background:#f7258524}
+
+.m-emerald{border-color:rgba(74,222,128,.36);background:linear-gradient(155deg,rgba(74,222,128,.09),#0c1422 65%)}
+.m-emerald .n{color:#4ade80}
+.m-emerald h3{color:#bbf7d0}
+.m-emerald:after{background:#4ade8024}
+
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .step{padding:18px;border:1px solid var(--line);border-radius:16px;background:#ffffff06}
 .step b{display:block;color:var(--cyan);margin-bottom:6px}
@@ -256,12 +331,12 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
 }
 @media(max-width:760px){
   .hero{padding:65px 0 48px}
-  .intro,.calc-grid-3,.settings-grid{grid-template-columns:1fr}
+  .intro,.intro-points,.calc-grid-3,.settings-grid{grid-template-columns:1fr}
   .allocation,.income-grid{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr 1fr}
   section{padding:40px 0}
   .about-banner{border-radius:14px;margin-bottom:22px}
-  .calc-card{padding:18px}
+  .calc-card,.intro-showcase{padding:18px}
 }
 @media(max-width:420px){
   .steps{grid-template-columns:1fr}
@@ -292,13 +367,13 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
     <span class="eyebrow">POWERED BY POLYGON NETWORK</span>
     <h1><span class="gradient">SIGMA SIX</span><br>Web3 Ecosystem</h1>
     <p class="sub">Buy • Hold • Sell • Stake</p>
-    <p class="sub">SIGMA Token को समझें, अपनी डिजिटल एसेट्स को सोच-समझकर Allocate करें और Ecosystem के अलग-अलग भागों में अपनी रणनीति के अनुसार भाग लें।</p>
+    <p class="sub"><strong>Polygon Network</strong> और <strong>Blockchain Technology</strong> पर आधारित एक आधुनिक <strong>Web3 Ecosystem</strong> — जो देता है तेज़, पारदर्शी और आसान डिजिटल अनुभव।</p>
     <div class="hero-actions">
       <a class="btn" href="#income">6 Income Models समझें</a>
       <a class="ghost" href="#allocation">Allocation जानें</a>
     </div>
     <div class="pills">
-      <span>Polygon Network</span><span>Wallet Based</span><span>Buy / Sell</span><span>Daily/Monthly Staking</span>
+      <span>Polygon Network</span><span>Pure Web3 Experience</span><span>आसान Buy &amp; Sell</span><span>MetaMask • Trust Wallet • SafePal</span>
     </div>
   </div>
 </section>
@@ -314,6 +389,21 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
            alt="SIGMA SIX digital token and Web3 ecosystem"
            loading="lazy" decoding="async">
     </div>
+
+    <div class="intro-showcase">
+      <div class="intro-showcase-head">
+        <h3>SIGMA COIN — Next-Gen Web3 Ecosystem 🌐</h3>
+        <p><strong>Polygon Network</strong> और <strong>Blockchain Technology</strong> पर आधारित एक आधुनिक <strong>Web3 Ecosystem</strong> — जो देता है तेज़, पारदर्शी और आसान डिजिटल अनुभव।</p>
+      </div>
+      <div class="intro-points">
+        <div class="intro-point">⚡ <strong>Polygon Network:</strong> तेज़ ट्रांजैक्शन और बेहद कम गैस फीस।</div>
+        <div class="intro-point">🔗 <strong>Pure Web3 Experience:</strong> डिसेंट्रलाइज्ड और स्मार्ट इकोसिस्टम।</div>
+        <div class="intro-point">🛒 <strong>आसान Buy &amp; Sell:</strong> सीधे अपने वॉलेट से तुरंत खरीदें और बेचें।</div>
+        <div class="intro-point">👛 <strong>Multi-Wallet Support:</strong> <strong>MetaMask, Trust Wallet, TokenPocket, SafePal</strong> और अन्य Web3 वॉलेट्स के साथ कंपैटिबल।</div>
+      </div>
+      <div class="intro-tagline">Sigma Coin के साथ जुड़ें — Simple, Fast &amp; Connected! 🚀</div>
+    </div>
+
     <div class="intro">
       <article class="feature">
         <div class="num">01</div>
@@ -336,9 +426,9 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
       <p>अपनी जरूरत, बजट और जोखिम क्षमता के अनुसार Allocation की योजना बनाएं।</p>
     </div>
     <div class="allocation">
-      <article class="alloc"><div class="symbol">↗️</div><h3>1. Buy-Sell Allocation</h3><p>खरीद-बिक्री और ट्रेडिंग के लिए अलग SIGMA रखें। बाजार की कीमत और लागू Fees को समझकर निर्णय लें।</p></article>
-      <article class="alloc"><div class="symbol">☀️</div><h3>2. Daily/Monthly Staking</h3><p>Daily/Monthly Staking Plan में भाग लेने के लिए SIGMA Allocate करें। आय Plan की पात्रता और Contract Rules पर निर्भर है।</p></article>
-      <article class="alloc"><div class="symbol">🔄</div><h3>3. Turnover Matching</h3><p>Turnover Matching के लिए अलग SIGMA या नेटवर्क रणनीति समझें। लागू अवधि, सीमा और शर्तें पहले जांचें।</p></article>
+      <article class="alloc alloc-cyan"><div class="symbol">↗️</div><h3>1. Buy-Sell Allocation</h3><p>खरीद-बिक्री और ट्रेडिंग के लिए अलग SIGMA रखें। बाजार की कीमत और लागू Fees को समझकर निर्णय लें।</p></article>
+      <article class="alloc alloc-gold"><div class="symbol">☀️</div><h3>2. Daily/Monthly Staking</h3><p>Daily/Monthly Staking Plan में भाग लेने के लिए SIGMA Allocate करें। आय Plan की पात्रता और Contract Rules पर निर्भर है।</p></article>
+      <article class="alloc alloc-purple"><div class="symbol">🔄</div><h3>3. Turnover Matching</h3><p>Turnover Matching के लिए अलग SIGMA या नेटवर्क रणनीति समझें। लागू अवधि, सीमा और शर्तें पहले जांचें।</p></article>
     </div>
   </div>
 </section>
@@ -350,12 +440,12 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
       <p>हर मॉडल का आधार और जोखिम अलग है। Brokerage और Daily/Monthly Staking की शर्तें लागू नियमों से तय होती हैं।</p>
     </div>
     <div class="income-grid">
-      <article class="income"><div class="n">MODEL 01</div><h3>Buy-Sell Profit</h3><p>बाजार कीमत में अनुकूल बदलाव होने पर खरीद-बिक्री से संभावित लाभ। कीमत गिरने पर नुकसान संभव है।</p></article>
-      <article class="income"><div class="n">MODEL 02</div><h3>Daily Staking Income</h3><p>Daily Staking Plan के अंतर्गत पात्रता, उपलब्ध पूल और Smart Contract नियमों के अनुसार संभावित आय।</p></article>
-      <article class="income"><div class="n">MODEL 03</div><h3>Monthly Staking Income</h3><p>Monthly Staking Plan के अंतर्गत लागू शर्तों और पात्रता के अनुसार संभावित आय।</p></article>
-      <article class="income"><div class="n">MODEL 04</div><h3>Buy Brokerage</h3><p>योग्य Buy Transactions पर निर्धारित Brokerage नियमों के अनुसार SIGMA Brokerage का अवसर।</p></article>
-      <article class="income"><div class="n">MODEL 05</div><h3>Staking Brokerage</h3><p>योग्य Staking गतिविधियों पर लागू नियमों के अनुसार Brokerage का अवसर।</p></article>
-      <article class="income"><div class="n">MODEL 06</div><h3>Turnover Matching Brokerage</h3><p>नेटवर्क के योग्य Turnover और Matching नियमों के अनुसार संभावित Brokerage।</p></article>
+      <article class="income m-cyan"><div class="n">MODEL 01</div><h3>Buy-Sell Profit</h3><p>बाजार कीमत में अनुकूल बदलाव होने पर खरीद-बिक्री से संभावित लाभ। कीमत गिरने पर नुकसान संभव है।</p></article>
+      <article class="income m-gold"><div class="n">MODEL 02</div><h3>Daily Staking Income</h3><p>Daily Staking Plan के अंतर्गत पात्रता, उपलब्ध पूल और Smart Contract नियमों के अनुसार संभावित आय।</p></article>
+      <article class="income m-purple"><div class="n">MODEL 03</div><h3>Monthly Staking Income</h3><p>Monthly Staking Plan के अंतर्गत लागू शर्तों और पात्रता के अनुसार संभावित आय।</p></article>
+      <article class="income m-blue"><div class="n">MODEL 04</div><h3>Buy Brokerage</h3><p>योग्य Buy Transactions पर निर्धारित Brokerage नियमों के अनुसार SIGMA Brokerage का अवसर।</p></article>
+      <article class="income m-pink"><div class="n">MODEL 05</div><h3>Staking Brokerage</h3><p>योग्य Staking गतिविधियों पर लागू नियमों के अनुसार Brokerage का अवसर।</p></article>
+      <article class="income m-emerald"><div class="n">MODEL 06</div><h3>Turnover Matching Brokerage</h3><p>नेटवर्क के योग्य Turnover और Matching नियमों के अनुसार संभावित Brokerage।</p></article>
     </div>
   </div>
 </section>
@@ -698,4 +788,4 @@ calculate();
 </script>
 </body>
 </html>
-```[cite: 2]
+```[cite: 2, 3, 4]
