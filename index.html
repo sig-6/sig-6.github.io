@@ -818,10 +818,14 @@
         const pol = prices?.['polygon-ecosystem-token'];
         let items = '';
         if (Number.isFinite(Number(usdt?.inr))) {
-          items += createTickerItem('USDT', `₹${formatTickerNum(usdt.inr, 2)}`, usdt.inr_24h_change || 0);
+          const pct = Number(usdt.inr_24h_change) || 0;
+          const amount = Number(usdt.inr) * pct / (100 + pct);
+          items += createTickerItem('USDT', `₹${formatTickerNum(usdt.inr, 2)}`, amount, pct, '₹', 2);
         }
         if (Number.isFinite(Number(pol?.inr))) {
-          items += createTickerItem('POL', `₹${formatTickerNum(pol.inr, 4)}`, pol.inr_24h_change || 0);
+          const pct = Number(pol.inr_24h_change) || 0;
+          const amount = Number(pol.inr) * pct / (100 + pct);
+          items += createTickerItem('POL', `₹${formatTickerNum(pol.inr, 4)}`, amount, pct, '₹', 4);
         }
         if (items) {
           cryptoTickerHtml = items;
@@ -847,9 +851,21 @@
           const sell = Number(ethers.formatUnits(sellRaw, 18));
           if (!Number.isFinite(buy) || buy <= 0) continue;
           const inr = buy * USDT_INR;
-          sigmaTickerHtml = `<div class="ticker-item"><span class="sym">SIGMA</span><span class="price">${formatTickerNum(buy, 6)} USDT (₹${formatTickerNum(inr, 2)})</span><span class="chg flat">BUY</span></div>`;
+          // Contract prices do not expose a 24-hour change, so show the change
+          // since the previous locally observed contract-price refresh.
+          const sigmaChange = (key, current) => {
+            const storageKey = `sigma_ticker_previous_${key}`;
+            let previous = NaN;
+            try { previous = Number(localStorage.getItem(storageKey)); } catch (e) {}
+            try { localStorage.setItem(storageKey, String(current)); } catch (e) {}
+            if (!Number.isFinite(previous) || previous <= 0) return { amount: NaN, pct: NaN };
+            return { amount: current - previous, pct: ((current - previous) / previous) * 100 };
+          };
+          const buyChange = sigmaChange('buy', buy);
+          sigmaTickerHtml = createTickerItem('SIGMA', `${formatTickerNum(buy, 6)} USDT (₹${formatTickerNum(inr, 2)})`, buyChange.amount, buyChange.pct, 'USDT', 6);
           if (Number.isFinite(sell) && sell > 0) {
-            sigmaTickerHtml += `<div class="ticker-item"><span class="sym">SIGMA SELL</span><span class="price">${formatTickerNum(sell, 6)} USDT (₹${formatTickerNum(sell * USDT_INR, 2)})</span></div>`;
+            const sellChange = sigmaChange('sell', sell);
+            sigmaTickerHtml += createTickerItem('SIGMA SELL', `${formatTickerNum(sell, 6)} USDT (₹${formatTickerNum(sell * USDT_INR, 2)})`, sellChange.amount, sellChange.pct, 'USDT', 6);
           }
           lastSigmaTickerFetch = Date.now();
           return sigmaTickerHtml;
@@ -865,11 +881,16 @@
       return Number(n).toFixed(decimals);
     }
 
-    function createTickerItem(name, priceText, changePct) {
-      const chg = Number(changePct) || 0;
-      const chgClass = chg > 0.01 ? 'up' : chg < -0.01 ? 'down' : 'flat';
-      const sign = chg > 0 ? '+' : '';
-      return `<div class="ticker-item"><span class="sym">${name}</span><span class="price">${priceText}</span><span class="chg ${chgClass}">${sign}${chg.toFixed(2)}%</span></div>`;
+    function createTickerItem(name, priceText, changeAmount, changePct, currency = '$', amountDecimals = 2) {
+      const amount = Number(changeAmount);
+      const pct = Number(changePct);
+      const hasAmount = Number.isFinite(amount);
+      const hasPct = Number.isFinite(pct);
+      const direction = hasPct ? pct : (hasAmount ? amount : 0);
+      const chgClass = direction > 0.000001 ? 'up' : direction < -0.000001 ? 'down' : 'flat';
+      const amountText = hasAmount ? `${amount > 0 ? '+' : ''}${currency}${formatTickerNum(amount, amountDecimals)}` : '—';
+      const pctText = hasPct ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : '—%';
+      return `<div class="ticker-item"><span class="sym">${name}</span><span class="price">${priceText}</span><span class="chg ${chgClass}">${amountText} | ${pctText}</span></div>`;
     }
 
     async function updateTicker() {
@@ -894,28 +915,31 @@
         TICKER_SYMBOLS.forEach(s => {
           const d = bqData[s.id];
           if (!d) return;
-          let priceText = '', change = d.dayDiffPercent || 0;
+          let priceText = '', change = Number(d.dayDiffPercent);
+          const rawAmount = Number.isFinite(Number(d.dayDiff)) ? Number(d.dayDiff) : (Number.isFinite(change) && Number.isFinite(Number(d.mid)) ? Number(d.mid) * change / (100 + change) : NaN);
 
           if (s.id === 'XAUUSD') {
             const retail = (d.mid / OUNCE_TO_GRAM) * USDT_INR * GOLD_RETAIL_MULTIPLIER;
             priceText = `₹${formatTickerNum(retail, 0)}/g`;
-            html += createTickerItem('GOLD 24K', priceText, change);
+            const amount = rawAmount / OUNCE_TO_GRAM * USDT_INR * GOLD_RETAIL_MULTIPLIER;
+            html += createTickerItem('GOLD 24K', priceText, amount, change, '₹', 0);
           } else if (s.id === 'XAGUSD') {
             const retail = (d.mid / OUNCE_TO_GRAM) * USDT_INR * SILVER_RETAIL_MULTIPLIER;
             priceText = `₹${formatTickerNum(retail, 1)}/g`;
-            html += createTickerItem('SILVER', priceText, change);
+            const amount = rawAmount / OUNCE_TO_GRAM * USDT_INR * SILVER_RETAIL_MULTIPLIER;
+            html += createTickerItem('SILVER', priceText, amount, change, '₹', 1);
           } else if (s.id === 'BTCUSD' || s.id === 'US30' || s.id === 'USTEC') {
             priceText = `${formatTickerNum(d.mid, 0)} (₹${formatTickerNum(d.mid * USDT_INR, 0)})`;
-            html += createTickerItem(s.name, priceText, change);
+            html += createTickerItem(s.name, priceText, rawAmount, change, '$', 2);
           } else if (s.id === 'USDINR') {
-            html += createTickerItem(s.name, formatTickerNum(d.mid, 2), change);
+            html += createTickerItem(s.name, formatTickerNum(d.mid, 2), rawAmount, change, '₹', 4);
           } else {
-            html += createTickerItem(s.name, formatTickerNum(d.mid, 2), change);
+            html += createTickerItem(s.name, formatTickerNum(d.mid, 2), rawAmount, change, '$', 2);
           }
         });
 
-        if (sensex) html += createTickerItem('SENSEX', formatTickerNum(sensex.price, 0), sensex.change || 0);
-        if (nifty)  html += createTickerItem('NIFTY', formatTickerNum(nifty.price, 0), nifty.change || 0);
+        if (sensex) html += createTickerItem('SENSEX', formatTickerNum(sensex.price, 0), Number(sensex.change), Number.isFinite(Number(sensex.changePercent)) ? Number(sensex.changePercent) : NaN, '', 0);
+        if (nifty)  html += createTickerItem('NIFTY', formatTickerNum(nifty.price, 0), Number(nifty.change), Number.isFinite(Number(nifty.changePercent)) ? Number(nifty.changePercent) : NaN, '', 0);
         // Keep the existing market ticker items unchanged; append contract SIGMA and crypto prices.
         html += await updateSigmaTicker();
         html += await updateCryptoTicker();
