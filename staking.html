@@ -764,7 +764,7 @@
         <div class="brand-logo">W3</div>
         <div>
           <div class="brand-title">
-            <span>WEB3 स्टेकिंग डैशबोर्ड</span>
+            <span>Sigma Web3 स्टेकिंग डैशबोर्ड</span>
             <span id="connectionBadge" class="badge badge-demo">वॉलेट जांच जारी...</span>
           </div>
           <div class="brand-subtitle">
@@ -865,7 +865,8 @@
             <span id="sponsorAutoStatus" class="sponsor-status-tag">Index से ऑटो</span>
           </div>
           <div class="input-wrap">
-            <input id="sponsorInput" type="text" placeholder="0x0000000000000000000000000000000000000000" />
+            <input id="sponsorInput" type="text" placeholder="0x000000...0000" autocomplete="off" />
+            <input id="actualSponsorInput" type="hidden" />
             <button id="syncSponsorBtn" type="button" class="btn btn-sm">ऑटो</button>
           </div>
         </div>
@@ -1113,7 +1114,7 @@
 
     function shortAddr(addr) {
       if (!addr || addr.length < 10) return "0x000...000";
-      return `${addr.slice(0, 5)}...${addr.slice(-4)}`;
+      return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
     }
 
     function fmtNum(val, dec = 2) {
@@ -1162,7 +1163,9 @@
       const resolved = resolveSponsorFromIndex(contractSponsor);
       const inputEl = document.getElementById("sponsorInput");
       const statusEl = document.getElementById("sponsorAutoStatus");
-      inputEl.value = resolved.address;
+      inputEl.value = shortAddr(resolved.address);
+      inputEl.title = resolved.address;
+      document.getElementById("actualSponsorInput").value = resolved.address;
       statusEl.textContent = resolved.source;
       try {
         localStorage.setItem("sponsorAddress", resolved.address);
@@ -1305,8 +1308,12 @@
     document.getElementById("sponsorInput").addEventListener("change", (e) => {
       const val = e.target.value.trim();
       if (typeof ethers !== "undefined" && ethers.isAddress(val)) {
+        const fullAddress = ethers.getAddress(val);
+        document.getElementById("actualSponsorInput").value = fullAddress;
+        e.target.value = shortAddr(fullAddress);
+        e.target.title = fullAddress;
         try {
-          localStorage.setItem("sponsorAddress", ethers.getAddress(val));
+          localStorage.setItem("sponsorAddress", fullAddress);
         } catch (err) {}
         document.getElementById("sponsorAutoStatus").textContent = "कस्टम स्पॉन्सर सेव";
       }
@@ -1339,7 +1346,7 @@
 
       if (state.walletConnected && state.contract) {
         try {
-          const spInput = document.getElementById("sponsorInput").value.trim();
+          const spInput = document.getElementById("actualSponsorInput").value.trim();
           const sponsorAddr = ethers.isAddress(spInput) ? spInput : ethers.ZeroAddress;
           const weiAmt = ethers.parseUnits(amt.toString(), 18);
           const tx = await state.contract.stake(weiAmt, state.selectedPlan, sponsorAddr);
