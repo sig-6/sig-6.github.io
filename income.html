@@ -6,7 +6,7 @@
   <title>SIGMA COIN — ब्रोकरेज और इनकम डैशबोर्ड</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <style>
     :root {
@@ -873,6 +873,26 @@
     .brokerage-card .btn:not(:disabled) { transition: var(--transition); }
     .turnover-theme .progress-fill { background: linear-gradient(90deg, #7c3aed, #c4b5fd); }
 
+
+    /* Unified soft typography: headings, values and body use one clean font */
+    *, *::before, *::after {
+      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    body { font-weight: 400; letter-spacing: 0.005em; }
+    h1, h2, h3, h4, h5, h6,
+    .brand-title, .section-title, .card-heading,
+    .summary-title, .summary-main, .metric-val, .core-value {
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    strong, b, .btn, .badge, .metric-label, .stat-label,
+    .card-rate-pill, .cap-row { font-weight: 400; }
+    .mono { font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif; font-weight: 500; }
+    button, a.btn { font-weight: 500; letter-spacing: 0.005em; }
   </style>
 </head>
 <body>
@@ -887,7 +907,7 @@
             <span id="connectionBadge" class="badge badge-demo">वॉलेट जांच जारी...</span>
           </div>
           <div class="brand-subtitle">
-            स्पॉन्सर ब्रोकरेज शुल्क, स्टेकिंग ब्रोकरेज और टर्नओवर matching ब्रोकरेज का विवरण
+            स्पॉन्सर ब्रोकरेज शुल्क, स्टेकिंग ब्रोकरेज और टर्नओवर Matching ब्रोकरेज का विवरण
           </div>
         </div>
       </div>
@@ -912,7 +932,7 @@
         <div id="userIdDisplay" class="core-value mono">—</div>
       </div>
       <div class="core-item">
-        <div class="core-label">बाइनरी साइड</div>
+        <div class="core-label">मैचिंग साइड</div>
         <div id="userSideDisplay" class="core-value">—</div>
       </div>
       <div class="core-item">
@@ -944,7 +964,7 @@
       </div>
 
       <div class="summary-card" style="--card-accent: var(--accent-violet);">
-        <div class="summary-title">टर्नओवर matching कैप उपयोग</div>
+        <div class="summary-title">टर्नओवर Matching कैप उपयोग</div>
         <div id="binaryCapPercent" class="summary-main mono">0.0%</div>
         <div id="binaryCapDetail" class="summary-sub mono">दैनिक व आजीवन सीमा सक्रिय</div>
       </div>
@@ -954,7 +974,7 @@
     <div class="section-header">
       <div>
         <h2 class="section-title">ब्रोकरेज इनकम स्रोत</h2>
-        <p class="section-desc">स्पॉन्सर ब्रोकरेज शुल्क, स्टेकिंग ब्रोकरेज और टर्नओवर matching ब्रोकरेज का विस्तृत विवरण</p>
+        <p class="section-desc">स्पॉन्सर ब्रोकरेज शुल्क, स्टेकिंग ब्रोकरेज और टर्नओवर Matching ब्रोकरेज का विस्तृत विवरण</p>
       </div>
     </div>
 
@@ -1031,20 +1051,20 @@
         </div>
       </article>
 
-      <!-- 3. टर्नओवर matching ब्रोकरेज -->
+      <!-- 3. टर्नओवर Matching ब्रोकरेज -->
       <article class="brokerage-card turnover-theme">
         <div>
           <div class="card-top">
             <div>
-              <h3 class="card-heading">टर्नओवर matching ब्रोकरेज</h3>
-              <p class="card-caption">बायां और दायां टर्नओवर matching से प्राप्त ब्रोकरेज (5%)</p>
+              <h3 class="card-heading">टर्नओवर Matching ब्रोकरेज</h3>
+              <p class="card-caption">बायां और दायां टर्नओवर Matching से प्राप्त ब्रोकरेज (5%)</p>
             </div>
             <span class="card-rate-pill violet">5% matching</span>
           </div>
 
           <div class="metric-box-grid" style="margin-top: 16px;">
             <div class="metric-box">
-              <div class="metric-label">कुल अर्जित matching (USDT)</div>
+              <div class="metric-label">कुल अर्जित Matching (USDT)</div>
               <div id="binaryEarnedUsdt" class="metric-val mono">$0.00</div>
               <div id="binaryEarnedSigmaEquiv" class="metric-sub mono">≈ 0.00 SIGMA</div>
             </div>
@@ -1057,7 +1077,7 @@
 
           <div class="cap-wrapper" style="margin-top: 12px;">
             <div class="cap-row">
-              <span>दैनिक व आजीवन matching कैप उपयोग</span>
+              <span>दैनिक व आजीवन Matching कैप उपयोग</span>
               <span id="binaryCapText" class="mono">$0.00 / $0.00</span>
             </div>
             <div class="progress-track">
@@ -1068,10 +1088,10 @@
 
         <div class="card-actions">
           <button id="runBinaryMatchBtn" class="btn btn-amber" type="button">
-            टर्नओवर matching चलाएं
+            टर्नओवर Matching चलाएं
           </button>
           <button id="claimBinaryBrokerageBtn" class="btn btn-success" type="button">
-            matching ब्रोकरेज क्लेम करें
+            Matching ब्रोकरेज क्लेम करें
           </button>
         </div>
       </article>
@@ -1169,7 +1189,7 @@
               <div class="legend-left">
                 <span class="legend-dot" style="background: #8b5cf6;"></span>
                 <div>
-                  <div class="legend-name">टर्नओवर matching ब्रोकरेज</div>
+                  <div class="legend-name">टर्नओवर Matching ब्रोकरेज</div>
                   <div id="pctMatching" class="legend-pct mono">0.0%</div>
                 </div>
               </div>
@@ -1185,7 +1205,7 @@
       <!-- गतिविधि लॉग -->
       <div class="panel">
         <div class="panel-title">हालिया गतिविधि लॉग</div>
-        <div class="panel-subtitle">वॉलेट कनेक्शन, matching और क्लेम अपडेट्स</div>
+        <div class="panel-subtitle">वॉलेट कनेक्शन, Matching और क्लेम अपडेट्स</div>
         <div id="activityLog" class="log-box" aria-live="polite"></div>
       </div>
     </section>
@@ -1359,7 +1379,7 @@
       document.getElementById("stakingBrokeragePendingUsdt").textContent = `≈ ${formatUsdtFromNumber(stakingPendingUsdtNum)} USDT`;
       document.getElementById("claimStakingBrokerageBtn").disabled = rewards.refPendingSigmaWad <= 0n;
 
-      // 3. टर्नओवर matching ब्रोकरेज
+      // 3. टर्नओवर Matching ब्रोकरेज
       const binEarnedUsdtNum = usdt6ToNumber(rewards.binEarnedUsdt6);
       const priceNum = wadToNumber(spotPriceWad) || 1;
       const binEarnedSigmaEquiv = binEarnedUsdtNum / priceNum;
@@ -1469,7 +1489,7 @@
       const { userCore, rewards, spotPriceWad } = state;
       const lowUsdt6 = userCore.leftVolUsdt6 <= userCore.rightVolUsdt6 ? userCore.leftVolUsdt6 : userCore.rightVolUsdt6;
       if (lowUsdt6 <= 0n || userCore.stakeValUsdt6 <= 0n) {
-        showToast("टर्नओवर matching के लिए पात्र शेष उपलब्ध नहीं है।", "warn");
+        showToast("टर्नओवर Matching के लिए पात्र शेष उपलब्ध नहीं है।", "warn");
         return;
       }
 
@@ -1494,8 +1514,8 @@
       rewards.binPendingSigmaWad += rewardSigmaWad;
       rewards.binLapsedSigmaWad += lapsedSigmaWad;
 
-      addLog(`टर्नओवर matching पूरा: ${formatSigma(rewardSigmaWad)} प्राप्त।`);
-      showToast("टर्नओवर matching ब्रोकरेज अपडेट हो गया।", "success");
+      addLog(`टर्नओवर Matching पूरा: ${formatSigma(rewardSigmaWad)} प्राप्त।`);
+      showToast("टर्नओवर Matching ब्रोकरेज अपडेट हो गया।", "success");
       updateDashboardUI();
     }
 
@@ -1513,13 +1533,13 @@
       } else {
         const amt = state.rewards.binPendingSigmaWad;
         if (amt <= 0n) {
-          showToast("क्लेम करने के लिए टर्नओवर matching ब्रोकरेज उपलब्ध नहीं है।", "warn");
+          showToast("क्लेम करने के लिए टर्नओवर Matching ब्रोकरेज उपलब्ध नहीं है।", "warn");
           return;
         }
         state.rewards.binPendingSigmaWad = 0n;
         state.userCore.sigmaBalanceWad += amt;
-        addLog(`टर्नओवर matching ब्रोकरेज क्लेम किया गया: ${formatSigma(amt)}।`);
-        showToast("टर्नओवर matching ब्रोकरेज क्लेम हो गया।", "success");
+        addLog(`टर्नओवर Matching ब्रोकरेज क्लेम किया गया: ${formatSigma(amt)}।`);
+        showToast("टर्नओवर Matching ब्रोकरेज क्लेम हो गया।", "success");
       }
       updateDashboardUI();
     }
@@ -1693,13 +1713,13 @@
       }
       try {
         const tx = await state.contract.runBinaryBatch([state.walletAddress]);
-        showToast("टर्नओवर matching ट्रांजैक्शन भेजा गया...", "info");
+        showToast("टर्नओवर Matching ट्रांजैक्शन भेजा गया...", "info");
         await tx.wait();
-        addLog("टर्नओवर matching ट्रांजैक्शन पूरा हुआ।");
-        showToast("टर्नओवर matching सफल रही!", "success");
+        addLog("टर्नओवर Matching ट्रांजैक्शन पूरा हुआ।");
+        showToast("टर्नओवर Matching सफल रही!", "success");
         await loadContractData();
       } catch (err) {
-        showToast("matching ट्रांजैक्शन पूरा नहीं हो सका।", "warn");
+        showToast("Matching ट्रांजैक्शन पूरा नहीं हो सका।", "warn");
       }
     }
 
@@ -1712,7 +1732,7 @@
         const tx = await state.contract.claimPool(poolId);
         showToast("क्लेम ट्रांजैक्शन भेजा गया...", "info");
         await tx.wait();
-        const label = poolId === 1 ? "स्टेकिंग ब्रोकरेज" : "टर्नओवर matching ब्रोकरेज";
+        const label = poolId === 1 ? "स्टेकिंग ब्रोकरेज" : "टर्नओवर Matching ब्रोकरेज";
         addLog(`${label} सफलतापूर्वक क्लेम किया गया।`);
         showToast(`${label} क्लेम हो गया!`, "success");
         await loadContractData();
