@@ -820,11 +820,6 @@
         <div id="totalPendingUsdt" class="summary-sub mono"></div>
       </div>
 
-      <div class="summary-card" style="--card-accent: var(--accent-amber);">
-        <div class="summary-title">वॉल्ट बैलेंस</div>
-        <div id="vaultAvailableDisplay" class="summary-main mono">— SIGMA</div>
-        <div class="summary-sub">उपलब्ध</div>
-      </div>
     </section>
 
     <!-- नया स्टेक और टॉप-अप पैनल -->
@@ -1206,7 +1201,8 @@
       document.getElementById("remainingCapUsdt").textContent = `शेष कैप: $${fmtNum(remCap)}`;
       document.getElementById("totalPendingSigma").textContent = `${fmtNum(totalPending)} SIGMA`;
       document.getElementById("totalPendingUsdt").textContent = `≈ $${fmtNum(totalPending * state.spotPrice)} USDT`;
-      document.getElementById("vaultAvailableDisplay").textContent = `${fmtNum(state.vaultAvailable, 0)} SIGMA`;
+      const vaultDisplay = document.getElementById("vaultAvailableDisplay");
+      if (vaultDisplay) vaultDisplay.textContent = `${fmtNum(state.vaultAvailable, 0)} SIGMA`;
 
       const select = document.getElementById("topUpStakeSelect");
       const prevVal = select.value;
