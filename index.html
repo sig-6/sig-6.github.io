@@ -577,27 +577,27 @@
         <a href="team.html" class="menu-item" id="menu-team" onclick="goToPage(event, 'team.html')">
           <div class="icon">👥</div>
           <h3>टीम</h3>
-          <p>रेफरल नेटवर्क</p>
+          <p><strong>Global Partners</strong></p>
         </a>
         <a href="income.html" class="menu-item" id="menu-income" onclick="goToPage(event, 'income.html')">
           <div class="icon">📈</div>
           <h3>आय</h3>
-          <p>रिवॉर्ड्स रिपोर्ट</p>
+          <p><strong>Brokerage Report</strong></p>
         </a>
         <a href="staking.html" class="menu-item" id="menu-staking" onclick="goToPage(event, 'staking.html')">
           <div class="icon">🔒</div>
           <h3>स्टेकिंग</h3>
-          <p>नया • टॉप-अप • क्लेम</p>
+          <p><strong>Asset Management</strong></p>
         </a>
         <a href="buysell-history.html" class="menu-item" id="menu-history" onclick="goToPage(event, 'buysell-history.html')">
           <div class="icon">🔄</div>
           <h3>खरीद/बिक्री इतिहास</h3>
-          <p>खरीद/बिक्री</p>
+          <p><strong>Asset Ledger</strong></p>
         </a>
         <a href="price-history.html" class="menu-item" id="menu-price" onclick="goToPage(event, 'price-history.html')">
           <div class="icon">📊</div>
           <h3>प्राइस</h3>
-          <p>रेट और वॉल्ट</p>
+          <p><strong>Price History</strong></p>
         </a>
         <a href="utility.html" class="menu-item" id="menu-utility" onclick="goToPage(event, 'utility.html')">
           <div class="icon">⚙️</div>
@@ -1057,6 +1057,38 @@
       }
     }
 
+    // Sponsor becomes permanent after the wallet is registered by its first successful buy.
+    async function syncSponsorLock() {
+      const input = document.getElementById("sponsorInput");
+      if (!input || !contract || !userAddress) return;
+      try {
+        const user = await contract.users(userAddress);
+        const registered = Boolean(user.reg ?? user[0]);
+        const sponsor = user.sponsor || user[3];
+        const hasSponsor = sponsor && sponsor.toLowerCase() !== ethers.ZeroAddress.toLowerCase();
+        // Once the contract marks this wallet as registered (after its first successful buy),
+        // freeze the sponsor field even if the member chose the optional zero-address sponsor.
+        if (registered) {
+          if (hasSponsor) {
+            input.value = shortAddr(sponsor);
+            input.dataset.fullAddress = sponsor;
+          } else {
+            input.value = "";
+            delete input.dataset.fullAddress;
+          }
+          input.readOnly = true;
+          input.setAttribute("aria-readonly", "true");
+          input.style.opacity = "0.75";
+          input.style.cursor = "not-allowed";
+          input.title = hasSponsor
+            ? "पहली सफल खरीद के बाद Sponsor स्थायी रूप से लॉक है: " + sponsor
+            : "पहली सफल खरीद के बाद Sponsor विकल्प लॉक हो चुका है।";
+        }
+      } catch (err) {
+        console.warn("Sponsor lock check failed:", err);
+      }
+    }
+
     async function connectWallet() {
       try {
         if (!window.ethereum) return toast("MetaMask इंस्टॉल करें", true);
@@ -1096,6 +1128,7 @@
 
         showReferralLink();
         checkReferralFromURL();
+        await syncSponsorLock();
         await refreshAll();
         setInterval(refreshAll, 20000);
         window.ethereum.on("accountsChanged", () => location.reload());
@@ -1320,6 +1353,8 @@
           const receipt = await tx.wait();
           if (!receipt || receipt.status !== 1) throw new Error("Buy transaction confirm नहीं हुआ");
           toast("खरीद सफल! 🎉");
+          // Read the sponsor saved by the contract and lock the field for this wallet.
+          await syncSponsorLock();
         } else {
           const amount = ethers.parseUnits(raw, 18);
           toast("बिक्री भेज रहे हैं...");
