@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>SIGMA COIN — ब्रोकरेज और इनकम डैशबोर्ड</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -659,6 +659,131 @@
         transform: translateY(0);
       }
     }
+  
+    /* ===== Enhanced mobile + polish ===== */
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .container {
+      padding: 14px 12px 0;
+      width: 100%;
+    }
+    .topbar {
+      padding: 14px 16px;
+      gap: 12px;
+      border-radius: 16px;
+    }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      font-size: 1.2rem;
+    }
+    .brand-title {
+      font-size: clamp(1rem, 3.5vw, 1.28rem);
+      line-height: 1.3;
+    }
+    .brand-subtitle {
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+    .user-core-bar {
+      padding: 12px 14px;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    .core-item { padding: 10px 12px; }
+    .core-value {
+      font-size: 0.92rem;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .summary-grid {
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    .summary-card { padding: 16px; border-radius: 16px; }
+    .summary-main {
+      font-size: clamp(1.2rem, 4vw, 1.52rem);
+      word-break: break-word;
+    }
+    .brokerage-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .brokerage-grid {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      }
+    }
+    .brokerage-card { padding: 16px; border-radius: 16px; }
+    .card-heading { font-size: 1rem; }
+    .metric-box-grid { gap: 10px; }
+    .metric-box { padding: 10px 12px; }
+    .metric-val {
+      font-size: 0.98rem;
+      word-break: break-word;
+    }
+    .card-actions .btn {
+      min-width: 0;
+      flex: 1 1 140px;
+    }
+    .panel { padding: 16px; border-radius: 16px; }
+    .donut-wrap {
+      width: min(196px, 70vw);
+      height: min(196px, 70vw);
+    }
+    .legend-item {
+      flex-wrap: wrap;
+      padding: 10px 12px;
+    }
+    .legend-right {
+      margin-left: auto;
+    }
+    .log-box {
+      max-height: 220px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .toast-container {
+      left: 12px;
+      right: 12px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      max-width: none;
+      align-items: stretch;
+    }
+    .toast {
+      max-width: 100%;
+      word-break: break-word;
+    }
+    .btn {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .controls-group {
+      width: 100%;
+    }
+    @media (min-width: 640px) {
+      .controls-group { width: auto; }
+    }
+    @media (max-width: 480px) {
+      .topbar { flex-direction: column; align-items: stretch; }
+      .brand-group { align-items: flex-start; }
+      .controls-group { flex-direction: column; }
+      .controls-group .btn, .controls-group a.btn { width: 100%; }
+      .metric-box-grid { grid-template-columns: 1fr; }
+      .user-core-bar { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 360px) {
+      .user-core-bar { grid-template-columns: 1fr; }
+    }
+    /* Match SIGMA accent glow on primary cards */
+    .summary-card:hover,
+    .brokerage-card:hover {
+      box-shadow: 0 12px 32px rgba(56, 189, 248, 0.12);
+    }
+
   </style>
 </head>
 <body>
@@ -695,23 +820,23 @@
     <section class="user-core-bar" aria-label="यूज़र कोर विवरण">
       <div class="core-item">
         <div class="core-label">सक्रिय खाता / यूज़र ID</div>
-        <div id="userIdDisplay" class="core-value mono">#104 • 0x7a3...91c4</div>
+        <div id="userIdDisplay" class="core-value mono">—</div>
       </div>
       <div class="core-item">
         <div class="core-label">बाइनरी साइड</div>
-        <div id="userSideDisplay" class="core-value">बायां (Left)</div>
+        <div id="userSideDisplay" class="core-value">—</div>
       </div>
       <div class="core-item">
         <div class="core-label">स्पॉन्सर पता</div>
-        <div id="sponsorDisplay" class="core-value mono">0x3b8...4e10</div>
+        <div id="sponsorDisplay" class="core-value mono">—</div>
       </div>
       <div class="core-item">
         <div class="core-label">उपलब्ध SIGMA बैलेंस</div>
-        <div id="sigmaBalanceDisplay" class="core-value mono">4,250.00 SIGMA</div>
+        <div id="sigmaBalanceDisplay" class="core-value mono">—</div>
       </div>
       <div class="core-item">
         <div class="core-label">वर्तमान स्पॉट रेट</div>
-        <div id="spotPriceDisplay" class="core-value mono">$1.2500 USDT</div>
+        <div id="spotPriceDisplay" class="core-value mono">—</div>
       </div>
     </section>
 
@@ -998,29 +1123,29 @@
 
     const state = {
       walletConnected: false,
-      walletAddress: "0x7a39F28d1044b62C88E10942d5e8012b4a691c4",
+      walletAddress: "",
       provider: null,
       signer: null,
       contract: null,
-      spotPriceWad: 1250000000000000000n,
+      spotPriceWad: 0n,
       userCore: {
-        userId: 104,
-        side: 1,
-        sponsor: "0x3b81C09e2745D18a9021f44b7c219083a424e10",
-        sigmaBalanceWad: 4250000000000000000000n,
-        stakedSigmaWad: 3000000000000000000000n,
-        stakeValUsdt6: 3750000000n,
-        leftVolUsdt6: 6400000000n,
-        rightVolUsdt6: 5100000000n,
-        binTodayUsdt6: 120000000n
+        userId: 0,
+        side: 0,
+        sponsor: "0x0000000000000000000000000000000000000000",
+        sigmaBalanceWad: 0n,
+        stakedSigmaWad: 0n,
+        stakeValUsdt6: 0n,
+        leftVolUsdt6: 0n,
+        rightVolUsdt6: 0n,
+        binTodayUsdt6: 0n
       },
       rewards: {
-        sponsorFeeSigmaWad: 148500000000000000000n,
-        refEarnedSigmaWad: 320000000000000000000n,
-        refPendingSigmaWad: 115000000000000000000n,
-        binEarnedUsdt6: 840000000n,
-        binPendingSigmaWad: 192000000000000000000n,
-        binLapsedSigmaWad: 24500000000000000000n
+        sponsorFeeSigmaWad: 0n,
+        refEarnedSigmaWad: 0n,
+        refPendingSigmaWad: 0n,
+        binEarnedUsdt6: 0n,
+        binPendingSigmaWad: 0n,
+        binLapsedSigmaWad: 0n
       },
       logs: []
     };
@@ -1069,8 +1194,9 @@
     }
 
     function shortAddr(addr) {
-      if (!addr || addr.length < 10) return "0x000...000";
-      return `${addr.slice(0, 5)}...${addr.slice(-4)}`;
+      if (!addr || typeof addr !== "string" || addr.length < 10) return "—";
+      return addr.slice(0, 6) + "..." + addr.slice(-4);
+    }...${addr.slice(-4)}`;
     }
 
     function formatSigma(wad) {
@@ -1131,7 +1257,7 @@
       const sponsorUsdtNum = sigmaWadToUsdtNum(rewards.sponsorFeeSigmaWad);
       document.getElementById("sponsorFeeSigma").textContent = formatSigma(rewards.sponsorFeeSigmaWad);
       document.getElementById("sponsorFeeUsdt").textContent = `≈ ${formatUsdtFromNumber(sponsorUsdtNum)} USDT`;
-      document.getElementById("sponsorFeeAccount").textContent = `${walletAddress.slice(0, 8)}...${walletAddress.slice(-6)}`;
+      document.getElementById("sponsorFeeAccount").textContent = shortAddr(walletAddress);
 
       // 2. स्टेकिंग ब्रोकरेज
       const stakingEarnedNum = wadToNumber(rewards.refEarnedSigmaWad);
@@ -1324,6 +1450,33 @@
           updateDashboardUI();
           return;
         }
+        // Ensure Polygon Mainnet (137)
+        try {
+          const net = await browserProvider.getNetwork();
+          if (Number(net.chainId) !== 137) {
+            try {
+              await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
+            } catch (swErr) {
+              if (swErr.code === 4902) {
+                await window.ethereum.request({
+                  method: "wallet_addEthereumChain",
+                  params: [{
+                    chainId: "0x89",
+                    chainName: "Polygon Mainnet",
+                    rpcUrls: ["https://polygon-rpc.com/"],
+                    nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+                    blockExplorerUrls: ["https://polygonscan.com/"]
+                  }]
+                });
+              } else {
+                throw swErr;
+              }
+            }
+          }
+        } catch (chainErr) {
+          if (!isAuto) showToast("Polygon Mainnet पर स्विच करें।", "warn");
+        }
+
         const signer = await browserProvider.getSigner();
         const contract = new ethers.Contract(DEFAULT_CONTRACT_ADDRESS, CONTRACT_ABI, signer);
 
@@ -1380,6 +1533,9 @@
         addLog("कॉन्ट्रैक्ट से डेटा अपडेट किया गया।");
         updateDashboardUI();
       } catch (err) {
+        console.error("loadContractData", err);
+        addLog("डेटा लोड त्रुटि: " + (err.shortMessage || err.message || "unknown"));
+        showToast("कॉन्ट्रैक्ट डेटा लोड नहीं हो सका।", "warn");
         updateDashboardUI();
       }
     }
