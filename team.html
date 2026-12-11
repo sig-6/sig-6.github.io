@@ -37,15 +37,33 @@
 
   .wrap { width: min(1100px, 100%); margin: 0 auto; padding: 16px 14px 40px; }
 
-  /* Header */
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
-  .brand { font-family: 'Orbitron', sans-serif; font-weight: 700; letter-spacing: 2px; font-size: clamp(18px, 4vw, 22px); background: linear-gradient(90deg, var(--green), var(--sky), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  /* Header & Nav (Updated) */
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 14px; margin-bottom: 22px;
+  }
+  .brand-container { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--sky), var(--purple));
+    display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+    font-family: 'Orbitron', sans-serif;
+  }
+  .brand-text h1 { font-size: 18px; font-weight: 700; letter-spacing: 1px; background: linear-gradient(90deg, var(--green), var(--sky), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .brand-text p { font-size: 11px; color: var(--muted); margin-top: 2px; }
   
+  .nav-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  a.nav-link { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); transition: .3s; }
+  a.nav-link:hover { color: var(--sky); border-color: var(--sky); background: rgba(0, 229, 255, 0.1); box-shadow: 0 0 15px rgba(0,229,255,0.15); }
   .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.3s; backdrop-filter: blur(10px); text-decoration: none; display: inline-block; }
   .btn:hover { border-color: var(--sky); color: var(--sky); box-shadow: 0 0 15px rgba(0,229,255,0.15); }
   .btn.primary { background: linear-gradient(135deg, var(--sky), var(--purple)); border: 0; color: #fff; box-shadow: 0 4px 15px rgba(176, 92, 255, 0.3); }
   .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(176, 92, 255, 0.5); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 22px; font-size: 11px; font-weight: 600; background: rgba(0, 229, 255, 0.1); color: var(--sky); border: 1px solid rgba(0, 229, 255, 0.3); letter-spacing: .2px; }
+  .badge.green { background: rgba(0, 255, 163, 0.1); color: var(--green); border-color: rgba(0, 255, 163, 0.3); }
 
   /* Hero */
   .hero { background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(176, 92, 255, 0.10)); border: 1px solid var(--border); border-radius: 18px; padding: 20px 16px; margin-bottom: 16px; position: relative; overflow: hidden; backdrop-filter: blur(12px); }
@@ -54,9 +72,8 @@
   .hero h1 { font-size: clamp(22px, 5vw, 28px); margin: 8px 0 6px; font-weight: 800; }
   .sub { color: var(--muted); font-size: 13px; line-height: 1.55; }
   
-  /* Modified Wallet Section */
-  .wallet { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .status-text { font-size: 13px; font-weight: 600; color: var(--green); padding: 10px 12px; background: rgba(0, 255, 163, 0.1); border: 1px solid rgba(0, 255, 163, 0.3); border-radius: 10px; flex: 1; text-align: center; }
+  /* Status Message (Modified) */
+  .status-text { font-size: 14px; font-weight: 700; color: var(--green); margin-top: 14px; display: none; text-shadow: 0 0 10px rgba(0,255,163,0.4); }
 
   /* Metrics grid */
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
@@ -133,9 +150,22 @@
 </head>
 <body>
   <div class="wrap">
-    <header class="top">
-      <div class="brand">SIGMA SIX</div>
-      <a href="./index.html" class="btn">← Dashboard</a>
+    
+    <!-- UPDATED HEADER -->
+    <header>
+      <div class="brand-container">
+        <div class="logo">Σ6</div>
+        <div class="brand-text">
+          <h1>SIGMA SIX</h1>
+          <p>Team Network</p>
+        </div>
+      </div>
+      <div class="nav-right">
+        <a href="./index.html" class="nav-link">← Dashboard</a>
+        <a href="./income.html" class="nav-link">Income</a>
+        <span class="badge" id="netBadge">Not Connected</span>
+        <button class="btn primary" id="headerConnectBtn" onclick="connectWallet()">वॉलेट कनेक्ट करें</button>
+      </div>
     </header>
 
     <section class="hero">
@@ -143,11 +173,8 @@
       <h1>मेरी टीम</h1>
       <div class="sub">Direct, Left, Right और कुल Team के साथ 20 Level का Buy Volume और Staking Summary।</div>
       
-      <!-- Modified Wallet Section: Address removed -->
-      <div class="wallet">
-        <button class="btn primary" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
-        <span class="status-text" id="walletStatus" style="display:none;">Wallet Connected ✓</span>
-      </div>
+      <!-- Updated: Show loading text instead of wallet address -->
+      <div class="status-text" id="loadingStatus">टीम डेटा लोड हो गया ✓</div>
     </section>
 
     <div class="grid">
@@ -159,7 +186,7 @@
       <div class="card"><div class="metric-label">Total Staking</div><div class="metric pink" id="teamStaking">—</div><div class="sub">SIGMA</div></div>
     </div>
 
-    <!-- PROGRESS BOX (Moved Up) -->
+    <!-- PROGRESS BOX -->
     <div class="progressbox">
       <b id="progressTitle">टीम डेटा लोड करने के लिए Wallet Connect करें</b>
       <div class="bar"><i id="progressBar"></i></div>
@@ -299,9 +326,11 @@
       
       walletAddress = await (await p.getSigner()).getAddress();
       
-      // UI Updates: Hide connect button, show Connected status
-      $("connectBtn").style.display = "none";
-      $("walletStatus").style.display = "block";
+      // UI Updates: Header button hide, Badge show, Hero status show
+      $("headerConnectBtn").style.display = "none";
+      $("netBadge").textContent = "Polygon";
+      $("netBadge").className = "badge green";
+      $("loadingStatus").style.display = "block";
       $("refreshBtn").disabled = false;
       
       await loadTeam();
