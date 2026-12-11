@@ -40,7 +40,10 @@
       line-height: 1.5;
     }
 
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
 
     .topbar {
       display: flex;
@@ -55,7 +58,11 @@
       margin-bottom: 18px;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
     .logo {
       width: 44px;
@@ -228,7 +235,6 @@
     .box-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .box-actions .btn { flex: 1; }
 
-    /* Serial No. Details & History Section */
     .history-panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -265,7 +271,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 780px;
+      min-width: 760px;
       font-size: 0.86rem;
     }
 
@@ -372,11 +378,11 @@
         <strong id="uiUser">—</strong>
       </div>
       <div class="info-item">
-        <span>वॉलेट SIGMA बैलेंस</span>
-        <strong id="uiBalance">0.00 SIGMA</strong>
+        <span>Sponsor वॉलेट</span>
+        <strong id="uiSponsor">—</strong>
       </div>
       <div class="info-item">
-        <span>कुल Staked SIGMA</span>
+        <span>कुल Staked SIGMA (आपका)</span>
         <strong id="uiStaked">0.00 SIGMA</strong>
       </div>
       <div class="info-item">
@@ -387,34 +393,34 @@
 
     <section class="hero-totals">
       <div class="total-card">
-        <div class="lbl">कुल इनकम और ब्रोकरेज कमाई</div>
+        <div class="lbl">कुल ब्रोकरेज (Referral + Matching)</div>
         <div id="uiTotalEarned" class="big">0.00 SIGMA</div>
-        <div id="uiTotalEarnedUsdt" class="sub">≈ $0.00 USDT</div>
+        <div id="uiTotalEarnedUsdt" class="sub">≈ $0.00 USDT (खुद के Stake से अलग)</div>
       </div>
       <div class="total-card claim-card">
-        <div class="lbl">कुल क्लेम योग्य बैलेंस (Total Claimable)</div>
+        <div class="lbl">कुल क्लेम योग्य ब्रोकरेज (Pool Claimable)</div>
         <div id="uiTotalClaimable" class="big">0.00 SIGMA</div>
-        <div id="uiTotalClaimableUsdt" class="sub">≈ $0.00 USDT</div>
+        <div id="uiTotalClaimableUsdt" class="sub">≈ $0.00 USDT (Ref Stake + Matching Pool)</div>
       </div>
     </section>
 
     <div class="sec-title">
-      <span>सभी 7 इनकम, ब्रोकरेज और कैप का अलग-अलग विवरण</span>
+      <span>सभी इनकम, ब्रोकरेज और कैप का अलग-अलग विवरण</span>
     </div>
 
     <section class="cards-grid">
-      <!-- 1. Referral Brokerage (1%) -->
+      <!-- 1. Referral Brokerage (Buy/Sell Sponsor Fee) -->
       <article class="box-card" style="--accent: #22c55e;">
         <div>
           <div class="box-head">
-            <h2 class="box-title">1. Referral Brokerage</h2>
-            <span class="box-tag">1% Buy/Sell</span>
+            <h2 class="box-title">1. Referral Buy/Sell Brokerage</h2>
+            <span class="box-tag">Sponsor Fee</span>
           </div>
-          <p class="box-desc">रेफरल की Buy/Sell से मिलने वाला स्पॉन्सर ब्रोकरेज (सीधे वॉलेट में प्राप्त)</p>
+          <p class="box-desc">रेफरल की Buy/Sell से Sponsor को मिलने वाला ब्रोकरेज (अपनी Buy/Sell पर नहीं)</p>
         </div>
         <div class="rows">
           <div class="row-item">
-            <span>कुल Referral Brokerage</span>
+            <span>कुल Referral Buy/Sell Fee</span>
             <strong id="boxRefSigma" class="green">0.00 SIGMA</strong>
           </div>
           <div class="row-item">
@@ -422,54 +428,50 @@
             <strong id="boxRefUsdt">$0.00 USDT</strong>
           </div>
           <div class="row-item">
-            <span>स्थिति</span>
-            <strong class="green">सीधे वॉलेट में क्रेडिट</strong>
+            <span>प्राप्तकर्ता</span>
+            <strong id="boxRefMode" class="green">Sponsor Wallet</strong>
           </div>
         </div>
       </article>
 
-      <!-- 2. Referral Staking Brokerage (5%) -->
+      <!-- 2. Referral Staking Income (5% when referrals stake/topUp) -->
       <article class="box-card" style="--accent: #f472b6;">
         <div>
           <div class="box-head">
-            <h2 class="box-title">2. Referral Staking Brokerage</h2>
-            <span class="box-tag">5% Stake/Top-up</span>
+            <h2 class="box-title">2. Referral Staking Income (5%)</h2>
+            <span class="box-tag">Downline Stake</span>
           </div>
-          <p class="box-desc">रेफरल की Staking और Top-up से मिलने वाला 5% ब्रोकरेज</p>
+          <p class="box-desc">जब आपके Referrals Stake/Top-up करते हैं तब आपको (Sponsor) मिलने वाली 5% Income</p>
         </div>
         <div class="rows">
           <div class="row-item">
-            <span>कुल कमाई (Total Earned)</span>
+            <span>कुल Referral Stake Earned</span>
             <strong id="boxStakeBrokEarned">0.00 SIGMA</strong>
           </div>
           <div class="row-item">
-            <span>पहले क्लेम किया गया (Claimed)</span>
-            <strong id="boxStakeBrokClaimed" class="cyan">0.00 SIGMA</strong>
-          </div>
-          <div class="row-item">
-            <span>क्लेम योग्य (Pending Claimable)</span>
+            <span>क्लेम योग्य Pending (Pool 1)</span>
             <strong id="boxStakeBrokPending" class="green">0.00 SIGMA</strong>
           </div>
           <div class="row-item">
-            <span>Pending USDT वैल्यू</span>
-            <strong id="boxStakeBrokPendingUsdt">$0.00 USDT</strong>
+            <span>नोट</span>
+            <strong id="boxSelfStakeNote" class="amber">खुद के Stake पर Referral Income नहीं</strong>
           </div>
         </div>
         <div class="box-actions">
           <button id="claimStakeBrokBtn" class="btn btn-green" type="button" disabled>
-            Referral Staking क्लेम करें
+            Referral Stake क्लेम करें
           </button>
         </div>
       </article>
 
-      <!-- 3. Turnover Matching Brokerage (5%) -->
+      <!-- 3. Turnover Matching Income (5%) -->
       <article class="box-card" style="--accent: #a78bfa;">
         <div>
           <div class="box-head">
-            <h2 class="box-title">3. Turnover Matching Brokerage</h2>
+            <h2 class="box-title">3. Turnover Matching Income</h2>
             <span class="box-tag">5% Left/Right</span>
           </div>
-          <p class="box-desc">Left और Right टीम के Turnover Matching से मिलने वाला ब्रोकरेज</p>
+          <p class="box-desc">Left और Right टीम वॉल्यूम matching से मिलने वाला reward (Pool 0)</p>
         </div>
         <div class="rows">
           <div class="row-item">
@@ -477,11 +479,11 @@
             <strong id="boxTurnVol">$0.00 / $0.00</strong>
           </div>
           <div class="row-item">
-            <span>कुल कमाई (Total Earned)</span>
+            <span>कुल Matching Earned</span>
             <strong id="boxTurnEarned" class="purple">$0.00 USDT</strong>
           </div>
           <div class="row-item">
-            <span>क्लेम योग्य बैलेंस (Claimable)</span>
+            <span>क्लेम योग्य Pending (Pool 0)</span>
             <strong id="boxTurnPending" class="green">0.00 SIGMA</strong>
           </div>
         </div>
@@ -491,23 +493,19 @@
         </div>
       </article>
 
-      <!-- 4. Daily Stake Income (plan == 0) -->
+      <!-- 4. Daily Stake Income (Plan 0 - Self Stake) -->
       <article class="box-card" style="--accent: #38bdf8;">
         <div>
           <div class="box-head">
-            <h2 class="box-title">4. Daily Stake Income</h2>
-            <span class="box-tag">Plan 0 (0.50%/दिन)</span>
+            <h2 class="box-title">4. Daily Stake Income (Plan 0)</h2>
+            <span class="box-tag">0.50%/Weekday</span>
           </div>
-          <p class="box-desc">केवल Daily Stake की कमाई और ज़रूरत होने पर Claim बटन</p>
+          <p class="box-desc">आपके खुद के Plan 0 Stake से accrue हुआ Pending SIGMA (claimStake)</p>
         </div>
         <div class="rows">
           <div class="row-item">
-            <span>Daily Staked / कुल कमाई</span>
-            <strong id="boxDailyStakeTotal" class="cyan">0.00 SIGMA</strong>
-          </div>
-          <div class="row-item">
-            <span>क्लेम योग्य (Claimable)</span>
-            <strong id="boxDailyStakeClaimable" class="green">0.00 SIGMA</strong>
+            <span>Plan 0 Pending Stake (SIGMA)</span>
+            <strong id="boxDailyStakeSigma" class="cyan">0.00 SIGMA</strong>
           </div>
           <div class="row-item">
             <span>अनुमानित USDT वैल्यू</span>
@@ -516,28 +514,24 @@
         </div>
         <div class="box-actions">
           <button id="claimDailyStakeBtn" class="btn btn-primary" type="button" disabled>
-            Daily Stake Claim करें
+            Plan 0 Stake Claim करें
           </button>
         </div>
       </article>
 
-      <!-- 5. Monthly Stake Income (plan == 1) -->
+      <!-- 5. Monthly Stake Income (Plan 1 - Self Stake) -->
       <article class="box-card" style="--accent: #2dd4bf;">
         <div>
           <div class="box-head">
-            <h2 class="box-title">5. Monthly Stake Income</h2>
-            <span class="box-tag">Plan 1 (30-Day Cycle)</span>
+            <h2 class="box-title">5. Monthly Stake Income (Plan 1)</h2>
+            <span class="box-tag">Monthly Bucket</span>
           </div>
-          <p class="box-desc">केवल Monthly Stake की कमाई (30 दिन पूरे होने पर Claim योग्य)</p>
+          <p class="box-desc">आपके खुद के Plan 1 Stake से unlocked past months का claimable SIGMA</p>
         </div>
         <div class="rows">
           <div class="row-item">
-            <span>Monthly Staked / कुल कमाई</span>
-            <strong id="boxMonthlyStakeTotal" class="cyan">0.00 SIGMA</strong>
-          </div>
-          <div class="row-item">
-            <span>क्लेम योग्य (Matured Claimable)</span>
-            <strong id="boxMonthlyStakeClaimable" class="green">0.00 SIGMA</strong>
+            <span>Plan 1 Unlocked Stake (SIGMA)</span>
+            <strong id="boxMonthlyStakeSigma" class="green">0.00 SIGMA</strong>
           </div>
           <div class="row-item">
             <span>अनुमानित USDT वैल्यू</span>
@@ -546,62 +540,66 @@
         </div>
         <div class="box-actions">
           <button id="claimMonthlyStakeBtn" class="btn btn-teal" type="button" disabled>
-            Monthly Stake Claim करें
+            Plan 1 Stake Claim करें
           </button>
         </div>
       </article>
 
-      <!-- 6. Laps (Laps hone wali value) -->
+      <!-- 6. Lapse Amount -->
       <article class="box-card" style="--accent: #f87171;">
         <div>
           <div class="box-head">
             <h2 class="box-title">6. Laps (लैप्स होने वाली वैल्यू)</h2>
-            <span class="box-tag">Lapsed + Potential</span>
+            <span class="box-tag">Lapsed Value</span>
           </div>
-          <p class="box-desc">Cap पूरी होने पर लैप्स हुई और संभावित लैप्स होने वाली वैल्यू</p>
+          <p class="box-desc">Binary Daily Cap (10%) या Life Cap (100% stakeValUsdt) के कारण lapsed SIGMA</p>
         </div>
         <div class="rows">
           <div class="row-item">
-            <span>कुल Lapsed (SIGMA)</span>
+            <span>Laps वैल्यू (SIGMA)</span>
             <strong id="boxLapseSigma" class="red">0.00 SIGMA</strong>
           </div>
           <div class="row-item">
-            <span>कुल Lapsed (USDT)</span>
+            <span>Laps वैल्यू (USDT)</span>
             <strong id="boxLapseUsdt" class="red">$0.00 USDT</strong>
           </div>
           <div class="row-item">
-            <span>अभी Match पर Laps होने वाली वैल्यू</span>
-            <strong id="boxPotentialLapse" class="amber">$0.00 USDT</strong>
+            <span>कारण</span>
+            <span>Binary Daily / Life Cap</span>
           </div>
         </div>
       </article>
 
-      <!-- 7. Cap Limit (Life Cap & Daily Cap) -->
+      <!-- 7. Cap Limit (Binary Life & Daily Cap) -->
       <article class="box-card" style="--accent: #f59e0b;">
         <div>
           <div class="box-head">
-            <h2 class="box-title">7. Cap Limit (Life &amp; Daily Cap)</h2>
+            <h2 class="box-title">7. Binary Cap Limit (Life &amp; Daily)</h2>
             <span class="box-tag">सीमा विवरण</span>
           </div>
-          <p class="box-desc">आपकी Life Cap और Daily Cap (10%) सीमा तथा बचा हुआ कोटा</p>
+          <p class="box-desc">Binary matching के लिए Life Cap (1x stakeValUsdt) और Daily Cap (10%)</p>
         </div>
         <div class="rows">
           <div class="row-item">
-            <span>Matching Life Cap (कुल / शेष)</span>
-            <strong id="boxLifeCap" class="amber">$0.00 / $0.00</strong>
+            <span>Binary Life Cap (1x Stake Value)</span>
+            <strong id="boxLifeCap" class="amber">$0.00 USDT</strong>
           </div>
           <div class="row-item">
-            <span>Matching Daily Cap 10% (कुल / शेष)</span>
-            <strong id="boxDailyCap" class="green">$0.00 / $0.00</strong>
+            <span>Binary Life Cap शेष</span>
+            <strong id="boxLifeRem" class="green">$0.00 USDT</strong>
           </div>
           <div class="row-item">
-            <span>Stake Return Cap (कुल / शेष)</span>
-            <strong id="boxStakeCap" class="cyan">$0.00 / $0.00</strong>
+            <span>Binary Daily Cap (10%)</span>
+            <strong id="boxDailyCap" class="amber">$0.00 USDT</strong>
+          </div>
+          <div class="row-item">
+            <span>Binary Daily Cap शेष</span>
+            <strong id="boxDailyRem" class="green">$0.00 USDT</strong>
           </div>
         </div>
         <div class="cap-meter">
           <div class="cap-meter-top">
-            <span>Matching Life Cap उपयोग</span>
+            <span>Binary Life Cap उपयोग</span>
             <strong id="boxCapPct">0.0%</strong>
           </div>
           <div class="track">
@@ -614,7 +612,7 @@
     <!-- SERIAL NO. SE DETAILS & HISTORY -->
     <div class="sec-title">
       <span>Serial No. से Details और History</span>
-      <button id="loadHistoryBtn" class="btn btn-sm" type="button">ऑन-चेन हिस्ट्री रीफ़्रेश करें</button>
+      <button id="loadHistoryBtn" class="btn btn-sm" type="button">ब्लॉकचेन हिस्ट्री लोड करें</button>
     </div>
 
     <section class="history-panel">
@@ -623,18 +621,17 @@
           id="srSearchInput"
           class="input-ctrl"
           type="text"
-          placeholder="Serial No. (जैसे 1, 2, 8) या प्रकार / Tx Hash खोजें..."
+          placeholder="Serial No. (जैसे 1, 2) या प्रकार/हैश खोजें..."
         />
         <select id="typeFilterSelect" class="select-ctrl">
           <option value="ALL">सभी प्रकार (All)</option>
-          <option value="REF_BUY_SELL">1. Referral Brokerage (1%)</option>
-          <option value="REF_STAKE">2. Referral Staking Brokerage (5%)</option>
+          <option value="REF_BUY_SELL">1. Referral Buy/Sell Brokerage</option>
+          <option value="REF_STAKE">2. Referral Staking Income (5%)</option>
           <option value="MATCHING">3. Turnover Matching (5%)</option>
-          <option value="DAILY_STAKE">4. Daily Stake Income</option>
-          <option value="MONTHLY_STAKE">5. Monthly Stake Income</option>
+          <option value="DAILY_STAKE">4. Daily Stake Income (Plan 0)</option>
+          <option value="MONTHLY_STAKE">5. Monthly Stake Income (Plan 1)</option>
           <option value="LAPS">6. Laps Value</option>
-          <option value="CAP">7. Cap Limit</option>
-          <option value="ONCHAIN">ऑन-चेन इवेंट हिस्ट्री</option>
+          <option value="CAP">7. Cap Limit Snapshot</option>
         </select>
       </div>
 
@@ -673,27 +670,21 @@
       "function spotPrice() view returns (uint256)",
       "function getUserCore(address acct) view returns (uint32 userId, address sponsor, uint256 sigmaBalance, uint256 stakedSigma, uint256 buyRateWad, uint256 sellRateWad, uint256 leftVolUsdt, uint256 rightVolUsdt)",
       "function getUserRewards(address acct) view returns (uint256 creatorFeeSigma, uint256 sponsorFeeSigma, uint256 refEarnedSigma, uint256 refPendingSigma, uint256 binEarnedUsdt, uint256 binPendingSigma, uint256 binLapsedSigma)",
-      "function getStakeAndVaultSummary(address acct) view returns (uint256 totalCapUsdt, uint256 totalAccruedUsdt, uint256 remainingCapUsdt, uint256 vaultAvailableSigma, uint256 vaultShortageSigma)",
       "function users(address) view returns (bool reg, uint8 side, uint32 id, address sponsor, address left, address right, uint256 stakedSigma, uint256 stakeValUsdt, uint256 leftVol, uint256 rightVol, uint256 binEarnedUsdt, uint256 binPendingSigma, uint256 binLapsedSigma, uint256 refPendingSigma, uint256 refEarnedSigma, uint256 creatorFeeSigma, uint256 sponsorFeeSigma, uint256 lastBatchDay, uint256 binTodayUsdt)",
       "function getStakeCount(address acct) view returns (uint256)",
       "function userStakes(address, uint256) view returns (uint256)",
       "function stakes(uint256) view returns (uint8 plan, bool done, address user, uint256 amtSigma, uint256 rateWad, uint256 valUsdt, uint256 capUsdt, uint256 accruedUsdt, uint256 pendingSigma, uint256 claimedSigma, uint256 paidVault, uint256 mintedShortage, uint256 doneDays, uint256 topUpCount, uint256 createdAt, uint256 updatedAt, uint256 completedAt)",
-      "function stakeMonths(uint256, uint256) view returns (uint256)",
       "function monthBucketSigma(uint256, uint256) view returns (uint256)",
+      "function stakeMonths(uint256, uint256) view returns (uint256)",
       "function runBinaryBatch(address[] calldata list)",
       "function claimPool(uint8 pool)",
-      "function claimStake(uint256 id)",
-      "event Bought(address indexed buyer, address indexed sponsor, uint256 usdt6, uint256 sigmaMinted, uint256 cFee, uint256 sFee)",
-      "event Sold(address indexed seller, address indexed sponsor, uint256 sigmaBurned, uint256 usdt6, uint256 cFee, uint256 sFee)",
-      "event Staked(uint256 indexed stakeId, address indexed user, uint8 plan, uint256 sigmaAmt, uint256 rateWad, uint256 valUsdt)",
-      "event ToppedUp(uint256 indexed stakeId, address indexed user, uint256 sigmaAmt, uint256 addedValUsdt)",
-      "event Claimed(address indexed user, uint256 indexed stakeIdOrPool, uint256 sigmaPaid, uint256 fromVault, uint256 minted)",
-      "event BinaryMatched(uint256 indexed day, address indexed user, uint256 matchedUsdt, uint256 rewardSigma, uint256 lapsedSigma)"
+      "function claimStake(uint256 id)"
     ];
 
     const state = {
       connected: false,
       account: "",
+      sponsor: "",
       contract: null,
       spotPrice: 0,
       userId: 0,
@@ -709,17 +700,10 @@
       binEarnedUsdt: 0,
       binPendingSigma: 0,
       binLapsedSigma: 0,
-      stakeTotalCapUsdt: 0,
-      stakeTotalAccruedUsdt: 0,
-      stakeRemCapUsdt: 0,
-      dailyStakes: [],
-      monthlyStakes: [],
-      dailyTotalEarnedSigma: 0,
-      dailyClaimableSigma: 0,
-      monthlyTotalEarnedSigma: 0,
-      monthlyClaimableSigma: 0,
-      refStakeRecords: [],
-      onchainHistory: []
+      plan0PendingSigma: 0,
+      plan1UnlockedSigma: 0,
+      claimableStakeIds: { daily: [], monthly: [] },
+      historyItems: []
     };
 
     function toast(msg) {
@@ -750,90 +734,74 @@
       })} USDT`;
     }
 
+    function parseUsdtSmart(rawBigInt) {
+      const bi = BigInt(rawBigInt.toString());
+      if (bi === 0n) return 0;
+      if (bi > 10n ** 14n) return Number(bi) / 1e18;
+      return Number(bi) / 1e6;
+    }
+
     function parseWad(rawBigInt) {
       return Number(BigInt(rawBigInt.toString())) / 1e18;
     }
 
-    function estimateUnaccruedWeekdays(createdAt, updatedAt, nowSec) {
-      const DAY = 86400;
-      const startD = Math.floor(createdAt / DAY) + 1;
-      let prevD = updatedAt === createdAt ? Math.floor(createdAt / DAY) : Math.floor(updatedAt / DAY);
-      if (prevD + 1 < startD) prevD = startD - 1;
-      const today = Math.floor(nowSec / DAY);
-      const toDay = Math.min(today, prevD + 180);
-      let daysHit = 0;
-      for (let d = prevD + 1; d <= toDay; d++) {
-        const dow = (d + 4) % 7;
-        if (d >= startD && dow >= 1 && dow <= 5) daysHit++;
-      }
-      return daysHit;
+    function isSelfSponsor() {
+      return Boolean(
+        state.connected &&
+          state.account &&
+          state.sponsor &&
+          state.account.toLowerCase() === state.sponsor.toLowerCase()
+      );
     }
 
-    function calcPotentialLapseUsdt() {
-      const low = Math.min(state.leftVol, state.rightVol);
-      if (low <= 0 || state.stakeValUsdt <= 0) return 0;
-      const rawUsdt = low * 0.05;
-      const dMax = state.stakeValUsdt * 0.10;
-      const dRem = Math.max(0, dMax - state.binTodayUsdt);
-      const lRem = Math.max(0, state.stakeValUsdt - state.binEarnedUsdt);
-      const ok = Math.min(rawUsdt, dRem, lRem);
-      return Math.max(0, rawUsdt - ok);
-    }
-
-    function getVerifiedRefStakingValues() {
-      const hasRefRecords = Array.isArray(state.refStakeRecords) && state.refStakeRecords.length > 0;
-      const rawEarned = Number(state.refEarnedSigma || 0);
-      const rawPending = Number(state.refPendingSigma || 0);
-      const earned = hasRefRecords || rawEarned > 0 ? rawEarned : 0;
-      const pending = hasRefRecords || rawPending > 0 ? rawPending : 0;
-      const claimed = Math.max(0, earned - pending);
-      return { earned, pending, claimed };
-    }
-
-    function buildHistoryRows() {
+    function buildSummaryHistory() {
       const price = state.spotPrice || 0;
       const lifeCap = state.stakeValUsdt;
       const dailyCap = lifeCap * 0.10;
       const dailyRem = Math.max(0, dailyCap - state.binTodayUsdt);
       const lifeRem = Math.max(0, lifeCap - state.binEarnedUsdt);
-      const potLapse = calcPotentialLapseUsdt();
-      const refSt = getVerifiedRefStakingValues();
 
-      const rows = [
+      const baseRows = [
         {
+          srNo: 1,
           type: "REF_BUY_SELL",
-          category: "1. Referral Brokerage (1%)",
+          category: "1. Referral Buy/Sell Brokerage",
           amountText: `${fmtSigma(state.sponsorFeeSigma)} (${fmtUsd(state.sponsorFeeSigma * price)})`,
-          summary: "रेफरल की Buy/Sell से मिलने वाला स्पॉन्सर ब्रोकरेज",
-          statusTime: "सीधे वॉलेट में प्राप्त",
+          summary: "रेफरल Buy/Sell से Sponsor को प्राप्त ब्रोकरेज",
+          statusTime: "Sponsor Fee",
           details: {
-            "श्रेणी": "1. Referral Brokerage (1% Buy/Sell)",
-            "कुल SIGMA": fmtSigma(state.sponsorFeeSigma),
+            "Serial No.": "#1",
+            "श्रेणी": "Referral Buy/Sell Brokerage",
+            "SIGMA वैल्यू": fmtSigma(state.sponsorFeeSigma),
             "USDT वैल्यू": fmtUsd(state.sponsorFeeSigma * price),
-            "वॉलेट": state.account || "कनेक्ट नहीं"
+            "Sponsor": state.sponsor || "—"
           }
         },
         {
+          srNo: 2,
           type: "REF_STAKE",
-          category: "2. Referral Staking Brokerage (5%)",
-          amountText: `Earned: ${fmtSigma(refSt.earned)} | Claimable: ${fmtSigma(refSt.pending)}`,
-          summary: refSt.earned > 0 ? "रेफरल Staking / Top-up 5% ब्रोकरेज" : "कोई रेफरल Staking / Top-up नहीं",
-          statusTime: refSt.pending > 0 ? "Claim योग्य" : "0.00",
+          category: "2. Referral Staking Income (5%)",
+          amountText: `${fmtSigma(state.refEarnedSigma)} | Pending: ${fmtSigma(state.refPendingSigma)}`,
+          summary: "Referrals के Stake/Top-up से Sponsor को 5% Income",
+          statusTime: state.refPendingSigma > 0 ? "Claimable (Pool 1)" : "Up to Date",
           details: {
-            "श्रेणी": "2. Referral Staking Brokerage (5%)",
-            "कुल कमाई": fmtSigma(refSt.earned),
-            "पहले क्लेम": fmtSigma(refSt.claimed),
-            "क्लेम योग्य": fmtSigma(refSt.pending)
+            "Serial No.": "#2",
+            "श्रेणी": "Referral Staking Income (5% Downline Stake)",
+            "कुल कमाई (Earned)": fmtSigma(state.refEarnedSigma),
+            "क्लेम योग्य (Pending)": fmtSigma(state.refPendingSigma),
+            "नोट": "खुद के Stake की income Stake accrual में आती है, Referral pool में नहीं"
           }
         },
         {
+          srNo: 3,
           type: "MATCHING",
-          category: "3. Turnover Matching Brokerage (5%)",
-          amountText: `Earned: ${fmtUsd(state.binEarnedUsdt)} | Claimable: ${fmtSigma(state.binPendingSigma)}`,
-          summary: `Left ${fmtUsd(state.leftVol)} / Right ${fmtUsd(state.rightVol)}`,
-          statusTime: state.binPendingSigma > 0 ? "Claim योग्य" : "Live Status",
+          category: "3. Turnover Matching (5%)",
+          amountText: `${fmtUsd(state.binEarnedUsdt)} | Pending: ${fmtSigma(state.binPendingSigma)}`,
+          summary: `Left $${state.leftVol.toFixed(2)} / Right $${state.rightVol.toFixed(2)}`,
+          statusTime: state.binPendingSigma > 0 ? "Claimable (Pool 0)" : "Live Snapshot",
           details: {
-            "श्रेणी": "3. Turnover Matching Brokerage (5%)",
+            "Serial No.": "#3",
+            "श्रेणी": "Turnover Matching Income (5%)",
             "Left Volume": fmtUsd(state.leftVol),
             "Right Volume": fmtUsd(state.rightVol),
             "कुल Matching Earned": fmtUsd(state.binEarnedUsdt),
@@ -841,93 +809,80 @@
           }
         },
         {
+          srNo: 4,
           type: "DAILY_STAKE",
-          category: "4. Daily Stake Income",
-          amountText: `Total: ${fmtSigma(state.dailyTotalEarnedSigma)} | Claimable: ${fmtSigma(state.dailyClaimableSigma)}`,
-          summary: `कुल Daily Stakes: ${state.dailyStakes.length}`,
-          statusTime: state.dailyClaimableSigma > 0 ? "Claim योग्य" : "Active",
+          category: "4. Daily Stake Income (Plan 0)",
+          amountText: `${fmtSigma(state.plan0PendingSigma)} (${fmtUsd(state.plan0PendingSigma * price)})`,
+          summary: "आपके खुद के Plan 0 Stake का Claimable SIGMA",
+          statusTime: state.claimableStakeIds.daily.length ? "Claimable" : "Accruing",
           details: {
-            "श्रेणी": "4. Daily Stake Income (Plan 0)",
-            "सक्रिय Daily Stakes": String(state.dailyStakes.length),
-            "कुल Daily कमाई": fmtSigma(state.dailyTotalEarnedSigma),
-            "क्लेम योग्य SIGMA": fmtSigma(state.dailyClaimableSigma),
-            "USDT वैल्यू": fmtUsd(state.dailyClaimableSigma * price)
+            "Serial No.": "#4",
+            "श्रेणी": "Daily Stake Income (Plan 0 - Self Stake)",
+            "Staked SIGMA": fmtSigma(state.stakedSigma),
+            "Pending SIGMA": fmtSigma(state.plan0PendingSigma),
+            "अनुमानित USDT": fmtUsd(state.plan0PendingSigma * price)
           }
         },
         {
+          srNo: 5,
           type: "MONTHLY_STAKE",
-          category: "5. Monthly Stake Income",
-          amountText: `Total: ${fmtSigma(state.monthlyTotalEarnedSigma)} | Claimable: ${fmtSigma(state.monthlyClaimableSigma)}`,
-          summary: `कुल Monthly Stakes: ${state.monthlyStakes.length} (30-दिन बकेट)`,
-          statusTime: state.monthlyClaimableSigma > 0 ? "Matured Claim योग्य" : "30-दिन चक्र जारी",
+          category: "5. Monthly Stake Income (Plan 1)",
+          amountText: `${fmtSigma(state.plan1UnlockedSigma)} (${fmtUsd(state.plan1UnlockedSigma * price)})`,
+          summary: "आपके खुद के Plan 1 Stake का Unlocked Monthly SIGMA",
+          statusTime: state.claimableStakeIds.monthly.length ? "Claimable" : "Monthly Bucket",
           details: {
-            "श्रेणी": "5. Monthly Stake Income (Plan 1)",
-            "सक्रिय Monthly Stakes": String(state.monthlyStakes.length),
-            "कुल Monthly कमाई": fmtSigma(state.monthlyTotalEarnedSigma),
-            "Matured क्लेम योग्य": fmtSigma(state.monthlyClaimableSigma),
-            "USDT वैल्यू": fmtUsd(state.monthlyClaimableSigma * price)
+            "Serial No.": "#5",
+            "श्रेणी": "Monthly Stake Income (Plan 1 - Self Stake)",
+            "Staked SIGMA": fmtSigma(state.stakedSigma),
+            "Unlocked SIGMA": fmtSigma(state.plan1UnlockedSigma),
+            "अनुमानित USDT": fmtUsd(state.plan1UnlockedSigma * price)
           }
         },
         {
+          srNo: 6,
           type: "LAPS",
-          category: "6. Laps (लैप्स होने वाली वैल्यू)",
-          amountText: `Lapsed: ${fmtSigma(state.binLapsedSigma)} | संभावित: ${fmtUsd(potLapse)}`,
-          summary: "Daily / Life Cap सीमा के कारण लैप्स वैल्यू",
-          statusTime: "Cap Limit",
+          category: "6. Laps Value",
+          amountText: `${fmtSigma(state.binLapsedSigma)} (${fmtUsd(state.binLapsedSigma * price)})`,
+          summary: "Binary Daily / Life Cap के कारण lapsed SIGMA",
+          statusTime: "Lapsed",
           details: {
-            "श्रेणी": "6. Laps Value",
-            "कुल Lapsed SIGMA": fmtSigma(state.binLapsedSigma),
-            "कुल Lapsed USDT": fmtUsd(state.binLapsedSigma * price),
-            "अगले Match पर संभावित Laps": fmtUsd(potLapse)
+            "Serial No.": "#6",
+            "श्रेणी": "Laps Value",
+            "Laps SIGMA": fmtSigma(state.binLapsedSigma),
+            "Laps USDT": fmtUsd(state.binLapsedSigma * price)
           }
         },
         {
+          srNo: 7,
           type: "CAP",
-          category: "7. Cap Limit (Life & Daily Cap)",
-          amountText: `Life शेष: ${fmtUsd(lifeRem)} | Daily शेष: ${fmtUsd(dailyRem)}`,
-          summary: `Stake Cap शेष: ${fmtUsd(state.stakeRemCapUsdt)}`,
+          category: "7. Binary Cap Limit (Life & Daily)",
+          amountText: `Life: ${fmtUsd(lifeCap)} | Daily: ${fmtUsd(dailyCap)}`,
+          summary: `Life शेष ${fmtUsd(lifeRem)} | Daily शेष ${fmtUsd(dailyRem)}`,
           statusTime: "Cap Status",
           details: {
-            "श्रेणी": "7. Cap Limit",
-            "Matching Life Cap (कुल)": fmtUsd(lifeCap),
-            "Matching Life Cap (शेष)": fmtUsd(lifeRem),
-            "Matching Daily Cap 10% (कुल)": fmtUsd(dailyCap),
-            "Matching Daily Cap 10% (शेष)": fmtUsd(dailyRem),
-            "Stake Return Cap (कुल)": fmtUsd(state.stakeTotalCapUsdt),
-            "Stake Return Cap (शेष)": fmtUsd(state.stakeRemCapUsdt)
+            "Serial No.": "#7",
+            "श्रेणी": "Binary Cap Limit",
+            "Life Cap": fmtUsd(lifeCap),
+            "Life Cap शेष": fmtUsd(lifeRem),
+            "Daily Cap (10%)": fmtUsd(dailyCap),
+            "Daily Cap शेष": fmtUsd(dailyRem)
           }
         }
       ];
 
-      for (const st of [...state.dailyStakes, ...state.monthlyStakes]) {
-        rows.push({
-          type: st.plan === 0 ? "DAILY_STAKE" : "MONTHLY_STAKE",
-          category: `${st.plan === 0 ? "Daily" : "Monthly"} Stake #${st.id}`,
-          amountText: `Staked: ${fmtSigma(st.amtSigma)} | Claimable: ${fmtSigma(st.claimableSigma)}`,
-          summary: `Cap: ${fmtUsd(st.accruedUsdt)} / ${fmtUsd(st.capUsdt)}`,
-          statusTime: st.done ? "Completed" : "Active",
+      let nextSr = baseRows.length + 1;
+      const merged = [...baseRows];
+      for (const ev of state.historyItems) {
+        merged.push({
+          ...ev,
+          srNo: nextSr++,
           details: {
-            "Stake ID": `#${st.id}`,
-            "प्लान": st.plan === 0 ? "Daily Stake (200% Cap)" : "Monthly Stake (250% Cap)",
-            "Staked अमाउंट": fmtSigma(st.amtSigma),
-            "स्टेक वैल्यू": fmtUsd(st.valUsdt),
-            "Accrued / Cap": `${fmtUsd(st.accruedUsdt)} / ${fmtUsd(st.capUsdt)}`,
-            "क्लेम योग्य SIGMA": fmtSigma(st.claimableSigma),
-            "पहले क्लेम किया गया": fmtSigma(st.claimedSigma),
-            "Done Days": String(st.doneDays)
+            "Serial No.": `#${nextSr - 1}`,
+            ...ev.details
           }
         });
       }
-
-      for (const ev of [...state.refStakeRecords, ...state.onchainHistory]) {
-        rows.push(ev);
-      }
-
-      return rows.map((item, idx) => ({
-        ...item,
-        srNo: idx + 1,
-        details: { "Serial No.": `#${idx + 1}`, ...item.details }
-      }));
+      return merged;
     }
 
     function openDetail(item) {
@@ -946,12 +901,12 @@
       const typeVal = document.getElementById("typeFilterSelect").value;
       const tbody = document.getElementById("historyTbody");
 
-      const rows = buildHistoryRows().filter(item => {
+      const rows = buildSummaryHistory().filter(item => {
         const matchType = typeVal === "ALL" || item.type === typeVal;
         if (!matchType) return false;
         if (!q) return true;
         const cleanQ = q.replace(/^#/, "");
-        const hay = `${item.srNo} ${item.category} ${item.amountText} ${item.summary} ${item.statusTime} ${JSON.stringify(item.details)}`.toLowerCase();
+        const hay = `${item.srNo} ${item.category} ${item.amountText} ${item.summary} ${item.statusTime}`.toLowerCase();
         return hay.includes(cleanQ);
       });
 
@@ -998,24 +953,26 @@
       document.getElementById("uiUser").textContent = state.connected
         ? `#${state.userId} (${shortAddr(state.account)})`
         : "—";
-      document.getElementById("uiBalance").textContent = fmtSigma(state.sigmaBalance);
+      document.getElementById("uiSponsor").textContent = state.connected
+        ? `${shortAddr(state.sponsor)}${isSelfSponsor() ? " (Self)" : ""}`
+        : "—";
       document.getElementById("uiStaked").textContent = fmtSigma(state.stakedSigma);
       document.getElementById("uiPrice").textContent = fmtUsd(price);
 
-      // 1. Referral Brokerage (1%)
+      // 1. Referral Buy/Sell Brokerage
       const refUsdt = state.sponsorFeeSigma * price;
       document.getElementById("boxRefSigma").textContent = fmtSigma(state.sponsorFeeSigma);
       document.getElementById("boxRefUsdt").textContent = fmtUsd(refUsdt);
+      document.getElementById("boxRefMode").textContent = isSelfSponsor() ? "Self / Sponsor" : "Sponsor Wallet";
 
-      // 2. Referral Staking Brokerage (5%)
-      const refSt = getVerifiedRefStakingValues();
-      document.getElementById("boxStakeBrokEarned").textContent = fmtSigma(refSt.earned);
-      document.getElementById("boxStakeBrokClaimed").textContent = fmtSigma(refSt.claimed);
-      document.getElementById("boxStakeBrokPending").textContent = fmtSigma(refSt.pending);
-      document.getElementById("boxStakeBrokPendingUsdt").textContent = fmtUsd(refSt.pending * price);
-      document.getElementById("claimStakeBrokBtn").disabled = !(state.connected && refSt.pending > 0);
+      // 2. Referral Staking Income (Downline stake -> sponsor gets 5%)
+      document.getElementById("boxStakeBrokEarned").textContent = fmtSigma(state.refEarnedSigma);
+      document.getElementById("boxStakeBrokPending").textContent = fmtSigma(state.refPendingSigma);
+      document.getElementById("boxSelfStakeNote").textContent =
+        state.stakedSigma > 0 ? "आपका Stake अलग दिख रहा है" : "Referrals के Stake से 5%";
+      document.getElementById("claimStakeBrokBtn").disabled = !(state.connected && state.refPendingSigma > 0);
 
-      // 3. Turnover Matching Brokerage (5%)
+      // 3. Turnover Matching Income
       const turnEarnedSigma = price > 0 ? state.binEarnedUsdt / price : 0;
       document.getElementById("boxTurnVol").textContent =
         `$${state.leftVol.toFixed(2)} / $${state.rightVol.toFixed(2)}`;
@@ -1026,57 +983,47 @@
       );
       document.getElementById("claimTurnBtn").disabled = !(state.connected && state.binPendingSigma > 0);
 
-      // 4. Daily Stake Income (plan == 0)
-      document.getElementById("boxDailyStakeTotal").textContent = fmtSigma(state.dailyTotalEarnedSigma);
-      document.getElementById("boxDailyStakeClaimable").textContent = fmtSigma(state.dailyClaimableSigma);
-      document.getElementById("boxDailyStakeUsdt").textContent = fmtUsd(state.dailyClaimableSigma * price);
-      document.getElementById("claimDailyStakeBtn").disabled = !(state.connected && state.dailyClaimableSigma > 0);
+      // 4 & 5. Self Stake (Plan 0 & Plan 1)
+      document.getElementById("boxDailyStakeSigma").textContent = fmtSigma(state.plan0PendingSigma);
+      document.getElementById("boxDailyStakeUsdt").textContent = fmtUsd(state.plan0PendingSigma * price);
+      document.getElementById("claimDailyStakeBtn").disabled = !(
+        state.connected && state.claimableStakeIds.daily.length > 0
+      );
 
-      // 5. Monthly Stake Income (plan == 1)
-      document.getElementById("boxMonthlyStakeTotal").textContent = fmtSigma(state.monthlyTotalEarnedSigma);
-      document.getElementById("boxMonthlyStakeClaimable").textContent = fmtSigma(state.monthlyClaimableSigma);
-      document.getElementById("boxMonthlyStakeUsdt").textContent = fmtUsd(state.monthlyClaimableSigma * price);
-      document.getElementById("claimMonthlyStakeBtn").disabled = !(state.connected && state.monthlyClaimableSigma > 0);
+      document.getElementById("boxMonthlyStakeSigma").textContent = fmtSigma(state.plan1UnlockedSigma);
+      document.getElementById("boxMonthlyStakeUsdt").textContent = fmtUsd(state.plan1UnlockedSigma * price);
+      document.getElementById("claimMonthlyStakeBtn").disabled = !(
+        state.connected && state.claimableStakeIds.monthly.length > 0
+      );
 
-      // 6. Laps
-      const potLapse = calcPotentialLapseUsdt();
+      // 6. Lapse Value
       document.getElementById("boxLapseSigma").textContent = fmtSigma(state.binLapsedSigma);
       document.getElementById("boxLapseUsdt").textContent = fmtUsd(state.binLapsedSigma * price);
-      document.getElementById("boxPotentialLapse").textContent = fmtUsd(potLapse);
 
-      // 7. Cap Limit
+      // 7. Binary Cap Limit
       const lifeCap = state.stakeValUsdt;
       const dailyCap = lifeCap * 0.10;
       const dailyRem = Math.max(0, dailyCap - state.binTodayUsdt);
       const lifeRem = Math.max(0, lifeCap - state.binEarnedUsdt);
       const capPct = lifeCap > 0 ? Math.min(100, (state.binEarnedUsdt / lifeCap) * 100) : 0;
 
-      document.getElementById("boxLifeCap").textContent = `$${lifeCap.toFixed(2)} / $${lifeRem.toFixed(2)}`;
-      document.getElementById("boxDailyCap").textContent = `$${dailyCap.toFixed(2)} / $${dailyRem.toFixed(2)}`;
-      document.getElementById("boxStakeCap").textContent = `$${state.stakeTotalCapUsdt.toFixed(2)} / $${state.stakeRemCapUsdt.toFixed(2)}`;
+      document.getElementById("boxLifeCap").textContent = fmtUsd(lifeCap);
+      document.getElementById("boxLifeRem").textContent = fmtUsd(lifeRem);
+      document.getElementById("boxDailyCap").textContent = fmtUsd(dailyCap);
+      document.getElementById("boxDailyRem").textContent = fmtUsd(dailyRem);
       document.getElementById("boxCapPct").textContent = `${capPct.toFixed(1)}%`;
       document.getElementById("boxCapFill").style.width = `${capPct.toFixed(1)}%`;
 
-      // Hero Totals
-      const totalEarnedSigma =
-        state.sponsorFeeSigma +
-        refSt.earned +
-        turnEarnedSigma +
-        state.dailyTotalEarnedSigma +
-        state.monthlyTotalEarnedSigma;
-      const totalEarnedUsdt = totalEarnedSigma * price;
+      // Grand Totals (Brokerage + Matching separate from self-stake accrual)
+      const totalBrokerageSigma = state.sponsorFeeSigma + state.refEarnedSigma + turnEarnedSigma;
+      const totalBrokerageUsdt = totalBrokerageSigma * price;
+      const totalClaimablePoolSigma = state.refPendingSigma + state.binPendingSigma;
+      const totalClaimablePoolUsdt = totalClaimablePoolSigma * price;
 
-      const totalClaimableSigma =
-        refSt.pending +
-        state.binPendingSigma +
-        state.dailyClaimableSigma +
-        state.monthlyClaimableSigma;
-      const totalClaimableUsdt = totalClaimableSigma * price;
-
-      document.getElementById("uiTotalEarned").textContent = fmtSigma(totalEarnedSigma);
-      document.getElementById("uiTotalEarnedUsdt").textContent = `≈ ${fmtUsd(totalEarnedUsdt)}`;
-      document.getElementById("uiTotalClaimable").textContent = fmtSigma(totalClaimableSigma);
-      document.getElementById("uiTotalClaimableUsdt").textContent = `≈ ${fmtUsd(totalClaimableUsdt)}`;
+      document.getElementById("uiTotalEarned").textContent = fmtSigma(totalBrokerageSigma);
+      document.getElementById("uiTotalEarnedUsdt").textContent = `≈ ${fmtUsd(totalBrokerageUsdt)} (Referral + Matching)`;
+      document.getElementById("uiTotalClaimable").textContent = fmtSigma(totalClaimablePoolSigma);
+      document.getElementById("uiTotalClaimableUsdt").textContent = `≈ ${fmtUsd(totalClaimablePoolUsdt)} (Pool 0 + Pool 1)`;
 
       renderHistory();
     }
@@ -1122,334 +1069,43 @@
       }
     }
 
-    async function loadUserStakesDetails() {
-      const count = Number(await state.contract.getStakeCount(state.account));
-      const dailyList = [];
-      const monthlyList = [];
-      let dailyEarned = 0;
-      let dailyClaimable = 0;
-      let monthlyEarned = 0;
-      let monthlyClaimable = 0;
+    async function loadUserStakesBreakdown() {
+      state.plan0PendingSigma = 0;
+      state.plan1UnlockedSigma = 0;
+      state.claimableStakeIds = { daily: [], monthly: [] };
 
-      const nowSec = Math.floor(Date.now() / 1000);
-      const curM = Math.floor(nowSec / (30 * 86400));
-      const price = state.spotPrice || 1;
+      const countBig = await state.contract.getStakeCount(state.account);
+      const count = Number(countBig);
+      const curM = Math.floor(Date.now() / 1000 / (30 * 86400));
 
       for (let i = 0; i < count; i++) {
-        const id = Number(await state.contract.userStakes(state.account, i));
-        const st = await state.contract.stakes(id);
+        const stakeId = await state.contract.userStakes(state.account, i);
+        const st = await state.contract.stakes(stakeId);
         const plan = Number(st.plan);
-        const done = Boolean(st.done);
-        const amtSigma = parseWad(st.amtSigma);
-        const valUsdt = parseWad(st.valUsdt);
-        const capUsdt = parseWad(st.capUsdt);
-        const accruedUsdt = parseWad(st.accruedUsdt);
-        const pendingSigma = parseWad(st.pendingSigma);
-        const claimedSigma = parseWad(st.claimedSigma);
-        const doneDays = Number(st.doneDays);
-        const createdAt = Number(st.createdAt);
-        const updatedAt = Number(st.updatedAt);
-
-        let unaccruedSigma = 0;
-        if (!done && valUsdt > 0 && capUsdt > accruedUsdt) {
-          const daysHit = estimateUnaccruedWeekdays(createdAt, updatedAt, nowSec);
-          if (daysHit > 0) {
-            const rawAddUsdt = valUsdt * 0.005 * daysHit;
-            const addUsdt = Math.min(rawAddUsdt, capUsdt - accruedUsdt);
-            unaccruedSigma = addUsdt / price;
-          }
-        }
 
         if (plan === 0) {
-          const claimable = pendingSigma + unaccruedSigma;
-          const totalEarned = claimedSigma + claimable;
-          dailyEarned += totalEarned;
-          dailyClaimable += claimable;
-          dailyList.push({
-            id,
-            plan,
-            done,
-            amtSigma,
-            valUsdt,
-            capUsdt,
-            accruedUsdt,
-            claimableSigma: claimable,
-            claimedSigma,
-            doneDays
-          });
-        } else {
-          let maturedClaimable = 0;
-          let lockedCurrentMonth = 0;
-          for (let mIdx = 0; mIdx < 36; mIdx++) {
+          const pSigma = parseWad(st.pendingSigma);
+          state.plan0PendingSigma += pSigma;
+          if (pSigma > 0) state.claimableStakeIds.daily.push(stakeId);
+        } else if (plan === 1) {
+          let unlocked = 0;
+          let idx = 0;
+          while (true) {
             try {
-              const m = Number(await state.contract.stakeMonths(id, mIdx));
-              const bSigma = parseWad(await state.contract.monthBucketSigma(id, m));
-              if (m < curM) maturedClaimable += bSigma;
-              else lockedCurrentMonth += bSigma;
+              const mVal = await state.contract.stakeMonths(stakeId, idx);
+              const mNum = Number(mVal);
+              if (mNum < curM) {
+                const bSigma = await state.contract.monthBucketSigma(stakeId, mNum);
+                unlocked += parseWad(bSigma);
+              }
+              idx++;
             } catch {
               break;
             }
           }
-          const totalEarned = claimedSigma + maturedClaimable + lockedCurrentMonth + unaccruedSigma;
-          monthlyEarned += totalEarned;
-          monthlyClaimable += maturedClaimable;
-          monthlyList.push({
-            id,
-            plan,
-            done,
-            amtSigma,
-            valUsdt,
-            capUsdt,
-            accruedUsdt,
-            claimableSigma: maturedClaimable,
-            claimedSigma,
-            doneDays
-          });
+          state.plan1UnlockedSigma += unlocked;
+          if (unlocked > 0) state.claimableStakeIds.monthly.push(stakeId);
         }
-      }
-
-      state.dailyStakes = dailyList;
-      state.monthlyStakes = monthlyList;
-      state.dailyTotalEarnedSigma = dailyEarned;
-      state.dailyClaimableSigma = dailyClaimable;
-      state.monthlyTotalEarnedSigma = monthlyEarned;
-      state.monthlyClaimableSigma = monthlyClaimable;
-    }
-
-    async function loadOnchainEvents() {
-      if (!state.connected || !state.contract) return;
-      try {
-        const acct = state.account;
-        const lowerAcct = acct.toLowerCase();
-        const [bought, sold, staked, toppedUp, claimed, matched] = await Promise.all([
-          state.contract.queryFilter(state.contract.filters.Bought(null, acct)),
-          state.contract.queryFilter(state.contract.filters.Sold(null, acct)),
-          state.contract.queryFilter(state.contract.filters.Staked(null, acct)),
-          state.contract.queryFilter(state.contract.filters.ToppedUp(null, acct)),
-          state.contract.queryFilter(state.contract.filters.Claimed(acct)),
-          state.contract.queryFilter(state.contract.filters.BinaryMatched(null, acct))
-        ]);
-
-        const [allStaked, allToppedUp] = await Promise.all([
-          state.contract.queryFilter(state.contract.filters.Staked()),
-          state.contract.queryFilter(state.contract.filters.ToppedUp())
-        ]);
-
-        const sponsorCache = new Map();
-        async function getSponsorOf(addr) {
-          const k = addr.toLowerCase();
-          if (sponsorCache.has(k)) return sponsorCache.get(k);
-          const info = await state.contract.users(addr);
-          const sp = (info.sponsor || "").toLowerCase();
-          sponsorCache.set(k, sp);
-          return sp;
-        }
-
-        const refRows = [];
-        for (const ev of allStaked) {
-          const refUser = ev.args.user;
-          if (!refUser || refUser.toLowerCase() === lowerAcct) continue;
-          if (await getSponsorOf(refUser) === lowerAcct) {
-            const valUsdt = parseWad(ev.args.valUsdt);
-            const rateWad = parseWad(ev.args.rateWad);
-            const brokSigma = rateWad > 0 ? (valUsdt * 0.05) / rateWad : 0;
-            if (brokSigma > 0) {
-              refRows.push({
-                blockNumber: ev.blockNumber,
-                type: "REF_STAKE",
-                category: "2. Referral Staking Brokerage (5% Stake)",
-                amountText: `+${fmtSigma(brokSigma)}`,
-                summary: `Referral: ${shortAddr(refUser)} | Stake #${ev.args.stakeId}`,
-                statusTime: `Block #${ev.blockNumber}`,
-                details: {
-                  "प्रकार": "Referral Stake (5%)",
-                  "Referral वॉलेट": refUser,
-                  "Stake ID": `#${ev.args.stakeId}`,
-                  "Stake वैल्यू": fmtUsd(valUsdt),
-                  "5% Brokerage": fmtSigma(brokSigma),
-                  "Tx Hash": ev.transactionHash
-                }
-              });
-            }
-          }
-        }
-
-        for (const ev of allToppedUp) {
-          const refUser = ev.args.user;
-          if (!refUser || refUser.toLowerCase() === lowerAcct) continue;
-          if (await getSponsorOf(refUser) === lowerAcct) {
-            const addedValUsdt = parseWad(ev.args.addedValUsdt);
-            const curPrice = state.spotPrice || 1;
-            const brokSigma = curPrice > 0 ? (addedValUsdt * 0.05) / curPrice : 0;
-            if (brokSigma > 0) {
-              refRows.push({
-                blockNumber: ev.blockNumber,
-                type: "REF_STAKE",
-                category: "2. Referral Staking Brokerage (5% Top-Up)",
-                amountText: `+${fmtSigma(brokSigma)}`,
-                summary: `Referral: ${shortAddr(refUser)} | TopUp #${ev.args.stakeId}`,
-                statusTime: `Block #${ev.blockNumber}`,
-                details: {
-                  "प्रकार": "Referral Top-Up (5%)",
-                  "Referral वॉलेट": refUser,
-                  "Stake ID": `#${ev.args.stakeId}`,
-                  "Added वैल्यू": fmtUsd(addedValUsdt),
-                  "5% Brokerage": fmtSigma(brokSigma),
-                  "Tx Hash": ev.transactionHash
-                }
-              });
-            }
-          }
-        }
-
-        for (const ev of claimed) {
-          if (Number(ev.args.stakeIdOrPool) === 2000000) {
-            const paidSigma = parseWad(ev.args.sigmaPaid);
-            if (paidSigma > 0) {
-              refRows.push({
-                blockNumber: ev.blockNumber,
-                type: "REF_STAKE",
-                category: "2. Referral Staking Claimed",
-                amountText: `Claimed: ${fmtSigma(paidSigma)}`,
-                summary: "pool = 1 से क्लेम किया गया",
-                statusTime: `Block #${ev.blockNumber}`,
-                details: {
-                  "प्रकार": "Referral Staking Claim",
-                  "Claimed SIGMA": fmtSigma(paidSigma),
-                  "Tx Hash": ev.transactionHash
-                }
-              });
-            }
-          }
-        }
-
-        state.refStakeRecords = refRows.sort((a, b) => b.blockNumber - a.blockNumber);
-
-        const events = [];
-        for (const e of bought) {
-          const sFee = parseWad(e.args.sFee);
-          if (sFee > 0) {
-            events.push({
-              blockNumber: e.blockNumber,
-              type: "ONCHAIN",
-              category: "1% Referral Brokerage (Buy)",
-              amountText: `+${fmtSigma(sFee)}`,
-              summary: `Buyer: ${shortAddr(e.args.buyer)}`,
-              statusTime: `Block #${e.blockNumber}`,
-              details: {
-                "Event": "Bought (Sponsor 1%)",
-                "Buyer": e.args.buyer,
-                "Sponsor Brokerage": fmtSigma(sFee),
-                "Tx Hash": e.transactionHash
-              }
-            });
-          }
-        }
-
-        for (const e of sold) {
-          const sFee = parseWad(e.args.sFee);
-          if (sFee > 0) {
-            events.push({
-              blockNumber: e.blockNumber,
-              type: "ONCHAIN",
-              category: "1% Referral Brokerage (Sell)",
-              amountText: `+${fmtSigma(sFee)}`,
-              summary: `Seller: ${shortAddr(e.args.seller)}`,
-              statusTime: `Block #${e.blockNumber}`,
-              details: {
-                "Event": "Sold (Sponsor 1%)",
-                "Seller": e.args.seller,
-                "Sponsor Brokerage": fmtSigma(sFee),
-                "Tx Hash": e.transactionHash
-              }
-            });
-          }
-        }
-
-        for (const e of staked) {
-          const pName = Number(e.args.plan) === 0 ? "Daily Stake" : "Monthly Stake";
-          events.push({
-            blockNumber: e.blockNumber,
-            type: "ONCHAIN",
-            category: `Staked #${e.args.stakeId} (${pName})`,
-            amountText: `${fmtSigma(parseWad(e.args.sigmaAmt))} (${fmtUsd(parseWad(e.args.valUsdt))})`,
-            summary: pName,
-            statusTime: `Block #${e.blockNumber}`,
-            details: {
-              "Event": "Staked",
-              "Stake ID": `#${e.args.stakeId}`,
-              "Plan": pName,
-              "SIGMA": fmtSigma(parseWad(e.args.sigmaAmt)),
-              "Value USDT": fmtUsd(parseWad(e.args.valUsdt)),
-              "Tx Hash": e.transactionHash
-            }
-          });
-        }
-
-        for (const e of toppedUp) {
-          events.push({
-            blockNumber: e.blockNumber,
-            type: "ONCHAIN",
-            category: `TopUp Stake #${e.args.stakeId}`,
-            amountText: `+${fmtSigma(parseWad(e.args.sigmaAmt))}`,
-            summary: `Added Value: ${fmtUsd(parseWad(e.args.addedValUsdt))}`,
-            statusTime: `Block #${e.blockNumber}`,
-            details: {
-              "Event": "ToppedUp",
-              "Stake ID": `#${e.args.stakeId}`,
-              "Added SIGMA": fmtSigma(parseWad(e.args.sigmaAmt)),
-              "Added USDT": fmtUsd(parseWad(e.args.addedValUsdt)),
-              "Tx Hash": e.transactionHash
-            }
-          });
-        }
-
-        for (const e of claimed) {
-          const idOrPool = Number(e.args.stakeIdOrPool);
-          const label =
-            idOrPool === 1000000
-              ? "Turnover Matching Claim"
-              : idOrPool === 2000000
-              ? "Referral Staking Claim"
-              : `Stake #${idOrPool} Claim`;
-          events.push({
-            blockNumber: e.blockNumber,
-            type: "ONCHAIN",
-            category: label,
-            amountText: fmtSigma(parseWad(e.args.sigmaPaid)),
-            summary: "Claimed Successfully",
-            statusTime: `Block #${e.blockNumber}`,
-            details: {
-              "Event": "Claimed",
-              "Source": label,
-              "Paid SIGMA": fmtSigma(parseWad(e.args.sigmaPaid)),
-              "Tx Hash": e.transactionHash
-            }
-          });
-        }
-
-        for (const e of matched) {
-          events.push({
-            blockNumber: e.blockNumber,
-            type: "ONCHAIN",
-            category: "Turnover Binary Matched",
-            amountText: `Reward: ${fmtSigma(parseWad(e.args.rewardSigma))} | Laps: ${fmtSigma(parseWad(e.args.lapsedSigma))}`,
-            summary: `Matched Vol: ${fmtUsd(parseWad(e.args.matchedUsdt))}`,
-            statusTime: `Block #${e.blockNumber}`,
-            details: {
-              "Event": "BinaryMatched",
-              "Matched Volume": fmtUsd(parseWad(e.args.matchedUsdt)),
-              "Reward SIGMA": fmtSigma(parseWad(e.args.rewardSigma)),
-              "Lapsed SIGMA": fmtSigma(parseWad(e.args.lapsedSigma)),
-              "Tx Hash": e.transactionHash
-            }
-          });
-        }
-
-        events.sort((a, b) => b.blockNumber - a.blockNumber);
-        state.onchainHistory = events;
-      } catch (err) {
-        // Ignore RPC log errors silently
       }
     }
 
@@ -1459,45 +1115,82 @@
         return;
       }
       try {
-        const [price, core, rew, user, stakeSum] = await Promise.all([
+        const [price, core, rew, user] = await Promise.all([
           state.contract.spotPrice(),
           state.contract.getUserCore(state.account),
           state.contract.getUserRewards(state.account),
-          state.contract.users(state.account),
-          state.contract.getStakeAndVaultSummary(state.account)
+          state.contract.users(state.account)
         ]);
 
+        state.sponsor = core.sponsor;
         state.spotPrice = parseWad(price);
         state.userId = Number(core.userId);
         state.sigmaBalance = parseWad(core.sigmaBalance);
         state.stakedSigma = parseWad(core.stakedSigma);
-        state.stakeValUsdt = parseWad(user.stakeValUsdt);
-        state.leftVol = parseWad(core.leftVolUsdt);
-        state.rightVol = parseWad(core.rightVolUsdt);
-        state.binTodayUsdt = parseWad(user.binTodayUsdt);
+        state.stakeValUsdt = parseUsdtSmart(user.stakeValUsdt);
+        state.leftVol = parseUsdtSmart(core.leftVolUsdt);
+        state.rightVol = parseUsdtSmart(core.rightVolUsdt);
+        state.binTodayUsdt = parseUsdtSmart(user.binTodayUsdt);
 
         state.sponsorFeeSigma = parseWad(rew.sponsorFeeSigma);
         state.refEarnedSigma = parseWad(rew.refEarnedSigma);
         state.refPendingSigma = parseWad(rew.refPendingSigma);
-        state.binEarnedUsdt = parseWad(rew.binEarnedUsdt);
+        state.binEarnedUsdt = parseUsdtSmart(rew.binEarnedUsdt);
         state.binPendingSigma = parseWad(rew.binPendingSigma);
         state.binLapsedSigma = parseWad(rew.binLapsedSigma);
 
-        state.stakeTotalCapUsdt = parseWad(stakeSum.totalCapUsdt);
-        state.stakeTotalAccruedUsdt = parseWad(stakeSum.totalAccruedUsdt);
-        state.stakeRemCapUsdt = parseWad(stakeSum.remainingCapUsdt);
-
-        await Promise.all([loadUserStakesDetails(), loadOnchainEvents()]);
+        await loadUserStakesBreakdown();
         render();
       } catch (err) {
         toast("कॉन्ट्रैक्ट डेटा लोड करने में समस्या आई।");
       }
     }
 
+    async function loadBlockchainHistory() {
+      if (!state.connected || !state.contract) {
+        toast("पहले वॉलेट कनेक्ट करें।");
+        return;
+      }
+      try {
+        const provider = state.contract.runner.provider;
+        const latestBlock = await provider.getBlockNumber();
+        const fromBlock = Math.max(0, latestBlock - 20000);
+        const logs = await provider.getLogs({
+          address: CONTRACT_ADDRESS,
+          fromBlock,
+          toBlock: latestBlock
+        });
+
+        const lowerAcct = state.account.toLowerCase();
+        const matchedLogs = logs.filter(l =>
+          (l.topics || []).some(t => t && t.toLowerCase().includes(lowerAcct.slice(2)))
+        );
+
+        state.historyItems = matchedLogs.slice(-25).reverse().map(l => ({
+          type: "ALL",
+          category: "On-Chain Event",
+          amountText: `Block #${l.blockNumber}`,
+          summary: `Tx: ${l.transactionHash.slice(0, 12)}...`,
+          statusTime: `Block ${l.blockNumber}`,
+          details: {
+            "Event Type": "Blockchain Log",
+            "Block Number": String(l.blockNumber),
+            "Tx Hash": l.transactionHash,
+            "Contract": CONTRACT_ADDRESS
+          }
+        }));
+
+        renderHistory();
+        toast(`${state.historyItems.length} ऑन-चेन रिकॉर्ड मिले।`);
+      } catch (err) {
+        toast("हिस्ट्री लोड करने में समस्या आई।");
+      }
+    }
+
     async function claimPool(poolId) {
       if (!state.connected || !state.contract) return;
       try {
-        const label = poolId === 1 ? "Referral Staking Brokerage" : "Turnover Matching Brokerage";
+        const label = poolId === 1 ? "Referral Staking Income" : "Turnover Matching Income";
         const tx = await state.contract.claimPool(poolId);
         toast(`${label} क्लेम ट्रांजैक्शन भेजा गया...`);
         await tx.wait();
@@ -1508,23 +1201,24 @@
       }
     }
 
-    async function claimStakeByPlan(planId) {
+    async function claimStakePlan(kind) {
       if (!state.connected || !state.contract) return;
-      const list = planId === 0 ? state.dailyStakes : state.monthlyStakes;
-      const target = list.find(s => s.claimableSigma > 0);
-      if (!target) {
-        toast(planId === 0 ? "Daily Stake क्लेम के लिए उपलब्ध नहीं है।" : "कोई भी Monthly Stake 30-दिन का चक्र पूरा नहीं हुआ है।");
+      const ids = kind === "daily" ? state.claimableStakeIds.daily : state.claimableStakeIds.monthly;
+      const label = kind === "daily" ? "Plan 0 Stake" : "Plan 1 Stake";
+      if (!ids.length) {
+        toast(`${label} के लिए कोई claimable stake ID नहीं मिला।`);
         return;
       }
       try {
-        const label = planId === 0 ? `Daily Stake #${target.id}` : `Monthly Stake #${target.id}`;
-        const tx = await state.contract.claimStake(target.id);
-        toast(`${label} क्लेम भेजा गया...`);
-        await tx.wait();
+        for (const stakeId of ids) {
+          const tx = await state.contract.claimStake(stakeId);
+          toast(`${label} (#${stakeId}) क्लेम भेजा गया...`);
+          await tx.wait();
+        }
         toast(`${label} क्लेम सफल हो गया!`);
         await loadData();
       } catch (err) {
-        toast("Stake क्लेम विफल रहा।");
+        toast("क्लेम विफल रहा।");
       }
     }
 
@@ -1545,14 +1239,10 @@
     document.getElementById("refreshBtn").addEventListener("click", () => loadData());
     document.getElementById("claimStakeBrokBtn").addEventListener("click", () => claimPool(1));
     document.getElementById("claimTurnBtn").addEventListener("click", () => claimPool(0));
-    document.getElementById("claimDailyStakeBtn").addEventListener("click", () => claimStakeByPlan(0));
-    document.getElementById("claimMonthlyStakeBtn").addEventListener("click", () => claimStakeByPlan(1));
+    document.getElementById("claimDailyStakeBtn").addEventListener("click", () => claimStakePlan("daily"));
+    document.getElementById("claimMonthlyStakeBtn").addEventListener("click", () => claimStakePlan("monthly"));
     document.getElementById("runMatchBtn").addEventListener("click", () => runMatch());
-    document.getElementById("loadHistoryBtn").addEventListener("click", async () => {
-      await loadOnchainEvents();
-      renderHistory();
-      toast("ऑन-चेन हिस्ट्री अपडेट हो गई।");
-    });
+    document.getElementById("loadHistoryBtn").addEventListener("click", () => loadBlockchainHistory());
     document.getElementById("srSearchInput").addEventListener("input", renderHistory);
     document.getElementById("typeFilterSelect").addEventListener("change", renderHistory);
     document.getElementById("closeDetailBtn").addEventListener("click", () => {
