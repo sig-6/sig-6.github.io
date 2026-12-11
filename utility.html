@@ -6,12 +6,20 @@
 <meta name="theme-color" content="#070b16">
 <title>SIGMA SIX | Stable Algorithm Web3 Ecosystem</title>
 <meta name="description" content="SIGMA SIX Web3 Ecosystem को समझें: Buy-Sell, Staking और Brokerage के छह मॉडल।">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#070b16;--panel:#101a2b;--panel2:#17243a;
   --purple:#9d4edd;--violet:#6f35d5;--gold:#00ffcc;
   --cyan:#00ffcc;--text:#f3f7ff;--muted:#aebbd0;
-  --line:rgba(0,255,204,.18)
+  --line:rgba(0,255,204,.18);
+  
+  /* Extra Web3 Colors */
+  --theme-green: #00ffa3;
+  --theme-sky: #00e5ff;
+  --theme-purple: #b05cff;
+  --theme-pink: #ff5cdf;
+  --theme-gold: #ffd166;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -111,22 +119,11 @@ section{padding:54px 0}
 .alloc h3{margin:8px 0 4px}
 .alloc p{color:var(--muted);margin:0;font-size:14px}
 
-.alloc-cyan{
-  border-color:rgba(0,255,204,.38);
-  background:linear-gradient(155deg,rgba(0,255,204,.09),#101a2b 65%)
-}
+.alloc-cyan{border-color:rgba(0,255,204,.38);background:linear-gradient(155deg,rgba(0,255,204,.09),#101a2b 65%)}
 .alloc-cyan h3{color:#00ffcc}
-
-.alloc-gold{
-  border-color:rgba(255,209,102,.38);
-  background:linear-gradient(155deg,rgba(255,209,102,.09),#101a2b 65%)
-}
+.alloc-gold{border-color:rgba(255,209,102,.38);background:linear-gradient(155deg,rgba(255,209,102,.09),#101a2b 65%)}
 .alloc-gold h3{color:#ffd166}
-
-.alloc-purple{
-  border-color:rgba(199,138,255,.38);
-  background:linear-gradient(155deg,rgba(199,138,255,.10),#101a2b 65%)
-}
+.alloc-purple{border-color:rgba(199,138,255,.38);background:linear-gradient(155deg,rgba(199,138,255,.10),#101a2b 65%)}
 .alloc-purple h3{color:#d59bff}
 
 /* 6 Income Models - 6 Themes */
@@ -173,6 +170,119 @@ section{padding:54px 0}
 .m-emerald .n{color:#4ade80}
 .m-emerald h3{color:#bbf7d0}
 .m-emerald:after{background:#4ade8024}
+
+/* --- NEW PLAN CARD CSS --- */
+.plan-container {
+  max-width: 650px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, var(--panel), #0a1020);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 30px;
+  position: relative;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.plan-container::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--theme-green), var(--theme-sky), var(--theme-purple), var(--theme-pink));
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+}
+.main-title {
+  text-align: center;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 25px;
+  background: linear-gradient(90deg, #fff, var(--theme-sky), var(--theme-purple), #fff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 3s linear infinite;
+}
+@keyframes shine { to { background-position: 200% center; } }
+
+.plan-item {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+  transition: .3s;
+}
+.plan-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(0, 229, 255, 0.3);
+  transform: translateX(4px);
+}
+.plan-heading {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.plan-heading .title-text { font-family: 'Orbitron', sans-serif; letter-spacing: 0.5px; }
+.badge {
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+.b-green { background: rgba(0, 255, 163, 0.15); color: var(--theme-green); border: 1px solid var(--theme-green); }
+.b-sky { background: rgba(0, 229, 255, 0.15); color: var(--theme-sky); border: 1px solid var(--theme-sky); }
+.b-purple { background: rgba(176, 92, 255, 0.15); color: var(--theme-purple); border: 1px solid var(--theme-purple); }
+.b-pink { background: rgba(255, 92, 223, 0.15); color: var(--theme-pink); border: 1px solid var(--theme-pink); }
+.b-gold { background: rgba(255, 209, 102, 0.15); color: var(--theme-gold); border: 1px solid var(--theme-gold); }
+.plan-desc { font-size: 14px; color: #cbd5e1; line-height: 1.6; margin-bottom: 10px; }
+.plan-desc strong { color: #fff; }
+.plan-points { list-style: none; padding-left: 0; margin-top: 10px; }
+.plan-points li { font-size: 13px; color: var(--muted); margin-bottom: 6px; display: flex; align-items: flex-start; gap: 8px; }
+.plan-points li::before { content: "✦"; color: var(--theme-sky); font-size: 12px; margin-top: 2px; }
+
+.share-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 24px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #25D366, #128C7E);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  transition: .3s;
+  box-shadow: 0 8px 25px rgba(37, 211, 102, 0.3);
+}
+.share-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 35px rgba(37, 211, 102, 0.5);
+  filter: brightness(1.1);
+}
+.share-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: rgba(18, 24, 38, 0.95); border: 1px solid var(--theme-sky); color: var(--theme-sky);
+  padding: 12px 24px; border-radius: 12px; font-size: 14px; font-weight: 600;
+  opacity: 0; transition: .3s; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 229, 255, 0.2);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* ------------------------- */
 
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .step{padding:18px;border:1px solid var(--line);border-radius:16px;background:#ffffff06}
@@ -317,6 +427,9 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
   section{padding:40px 0}
   .about-banner{border-radius:14px;margin-bottom:22px}
   .calc-card,.intro-showcase{padding:18px}
+  .plan-container { padding: 20px 15px; }
+  .main-title { font-size: 22px; }
+  .plan-heading { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
 @media(max-width:420px){
   .steps{grid-template-columns:1fr}
@@ -445,6 +558,79 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
     </div>
   </div>
 </section>
+
+<!-- INCOME PLAN BOX ADDED HERE -->
+<section id="plan-box">
+  <div class="wrap">
+    <div class="plan-container">
+      <h1 class="main-title">SIGMA SIX – Income Plan</h1>
+
+      <div class="plan-item">
+        <div class="plan-heading">
+          <span class="title-text" style="color: var(--theme-green);">1. Buy-Sell Brokerage</span>
+          <span class="badge b-green">1%</span>
+        </div>
+        <p class="plan-desc">आपके द्वारा Refer किए गए Member की हर Buy और Sell पर आपको 1% Brokerage मिलता है। यह <strong>Lifetime Income</strong> है और इसमें कोई अतिरिक्त शर्त नहीं है।</p>
+      </div>
+
+      <div class="plan-item">
+        <div class="plan-heading">
+          <span class="title-text" style="color: var(--theme-sky);">2. Staking Brokerage</span>
+          <span class="badge b-sky">5%</span>
+        </div>
+        <p class="plan-desc">आपके Direct Referral द्वारा खरीदे गए SIGMA Coins को Stake करने पर आपको उसकी Stake Value का 5% Brokerage मिलता है। यह <strong>Lifetime Earning</strong> है और Claim करके प्राप्त किया जा सकता है।</p>
+      </div>
+
+      <div class="plan-item">
+        <div class="plan-heading">
+          <span class="title-text" style="color: var(--theme-purple);">3. Turnover Matching</span>
+          <span class="badge b-purple">5%</span>
+        </div>
+        <p class="plan-desc">जब आपकी Left और Right Team का Volume Match होता है, तब आपको Matched Volume पर 5% Brokerage मिलता है।</p>
+        <ul class="plan-points">
+          <li><strong>Level:</strong> 20 Levels तक गणना।</li>
+          <li><strong>Lifetime Cap:</strong> आपका कुल Staking Amount।</li>
+          <li><strong>Daily Matching Cap:</strong> आपके Staking Amount का 10% प्रतिदिन।</li>
+          <li><strong>Carry Forward:</strong> Match के बाद बचा हुआ Volume आगे Carry Forward होता है।</li>
+        </ul>
+      </div>
+
+      <div class="plan-item">
+        <div class="plan-heading">
+          <span class="title-text" style="color: var(--theme-pink);">4. Daily Staking Income</span>
+          <span class="badge b-pink">0.50%</span>
+        </div>
+        <p class="plan-desc">आपके Daily Stake Amount पर 0.50% प्रतिदिन Income मिलती है।</p>
+        <ul class="plan-points">
+          <li>सोमवार से शुक्रवार तक Income।</li>
+          <li>शनिवार और रविवार Holiday।</li>
+          <li>Income Claim करके प्राप्त करनी होगी।</li>
+          <li><strong>Maximum Income Limit:</strong> Stake Amount का 2X।</li>
+        </ul>
+      </div>
+
+      <div class="plan-item">
+        <div class="plan-heading">
+          <span class="title-text" style="color: var(--theme-gold);">5. Monthly Staking Income</span>
+          <span class="badge b-gold">0.50%</span>
+        </div>
+        <p class="plan-desc">आपके Monthly Stake Amount पर प्रत्येक योग्य दिन 0.50% Income मिलती है।</p>
+        <ul class="plan-points">
+          <li>सोमवार से शुक्रवार तक Income।</li>
+          <li>शनिवार और रविवार Holiday।</li>
+          <li>हर 30 दिन में एक बार Claim।</li>
+          <li><strong>Maximum Income Limit:</strong> Stake Amount का 2.5X।</li>
+        </ul>
+      </div>
+
+      <button class="share-btn" onclick="shareOnWhatsApp()">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Share on WhatsApp
+      </button>
+    </div>
+  </div>
+</section>
+
 <section id="start">
   <div class="wrap">
     <div class="section-head">
@@ -647,7 +833,52 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
 </main>
 <footer><div class="wrap">© SIGMA SIX · Stable Algorithm Web3 Ecosystem · Polygon Network</div></footer>
 
+<div class="toast" id="toast">✅ प्लान कॉपी हो गया! WhatsApp पर पेस्ट करें।</div>
+
 <script>
+// --- WHATSAPP SHARE SCRIPT ---
+function shareOnWhatsApp() {
+  const text = `*SIGMA SIX – Income Plan* 🚀
+━━━━━━━━━━━━━━━━━━
+*1. Buy-Sell Brokerage – 1%* 🟢
+आपके Referred Member की हर Buy/Sell पर Lifetime 1% Brokerage।
+
+*2. Staking Brokerage – 5%* 🔵
+Direct Referral की Stake Value पर Lifetime 5% Brokerage।
+
+*3. Turnover Matching – 5%* 🟣
+Left-Right Volume Match पर 5% Brokerage।
+• 20 Levels तक गणना
+• Lifetime Cap: आपका Staking Amount
+• Daily Cap: 10%
+
+*4. Daily Staking Income – 0.50%* 🔴
+Daily Stake पर 0.50% प्रतिदिन।
+• Mon-Fri (Weekends Holiday)
+• Limit: Stake Amount का 2X
+
+*5. Monthly Staking Income – 0.50%* 🟡
+Monthly Stake पर 0.50% प्रतिदिन।
+• Mon-Fri (Weekends Holiday)
+• हर 30 दिन में Claim
+• Limit: Stake Amount का 2.5X
+
+अधिक जानकारी के लिए संपर्क करें! 🌐`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+
+    setTimeout(() => {
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+    }, 500);
+  }).catch(err => {
+    alert("कॉपी नहीं हो पाया, कृपया मैन्युअली कॉपी करें।");
+  });
+}
+
+// --- CALCULATOR SCRIPT ---
 const sigmaInput = document.getElementById('sigmaInput');
 const sigmaSlider = document.getElementById('sigmaSlider');
 const buyBrokRate = document.getElementById('buyBrokRate');
