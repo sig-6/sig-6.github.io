@@ -6,11 +6,6 @@
 <meta name="theme-color" content="#070b16">
 <title>SIGMA SIX | Stable Algorithm Web3 Ecosystem</title>
 <meta name="description" content="SIGMA SIX Web3 Ecosystem को समझें: Buy-Sell, Staking और Brokerage के छह मॉडल।">
-<meta property="og:type" content="website">
-<meta property="og:title" content="SIGMA SIX – Stable Algorithm Web3 Ecosystem">
-<meta property="og:description" content="Buy • Hold • Sell • Stake • Understand the SIGMA SIX ecosystem.">
-<meta property="og:image" content="https://sig-6.github.io/sigma-banner.jpg">
-<meta property="og:url" content="https://sig-6.github.io/utility.html#about">
 <style>
 :root{
   --bg:#070b16;--panel:#101a2b;--panel2:#17243a;
@@ -107,19 +102,6 @@ section{padding:54px 0}
 .intro-tagline{
   text-align:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
   font-weight:800;font-size:15px;color:#9effed;letter-spacing:.4px
-}
-
-.intro{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.feature{
-  background:linear-gradient(145deg,#14233a,#0e1525);
-  border:1px solid var(--line);border-radius:20px;padding:24px
-}
-.feature h3{margin:0 0 8px;font-size:20px}
-.feature p{color:var(--muted);margin:0}
-.num{
-  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-  background:#9d4edd22;border:1px solid #9d4edd66;color:#d8b4ff;
-  font-weight:900;margin-bottom:14px
 }
 
 /* 3 Allocation Cards - 3 Themes */
@@ -331,7 +313,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
 }
 @media(max-width:760px){
   .hero{padding:65px 0 48px}
-  .intro,.intro-points,.calc-grid-3,.settings-grid{grid-template-columns:1fr}
+  .intro-points,.calc-grid-3,.settings-grid{grid-template-columns:1fr}
   .allocation,.income-grid{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr 1fr}
   section{padding:40px 0}
@@ -404,18 +386,8 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
       <div class="intro-tagline">Sigma Coin के साथ जुड़ें — Simple, Fast &amp; Connected! 🚀</div>
     </div>
 
-    <div class="intro">
-      <article class="feature">
-        <div class="num">01</div>
-        <h3>SIGMA खरीदें, होल्ड करें और ट्रेड करें</h3>
-        <p>SIGMA Token खरीदकर अपने Polygon-compatible wallet में रखें। यदि बाजार कीमत बढ़ती है, तो आप अपनी रणनीति के अनुसार बेचने पर विचार कर सकते हैं। कीमत घटने पर नुकसान भी हो सकता है।</p>
-      </article>
-      <article class="feature">
-        <div class="num">02</div>
-        <h3>अपना नेटवर्क बनाएं</h3>
-        <p>Family, Friends, Colleagues और Community के लोगों को SIGMA Ecosystem के बारे में जानकारी दें। योग्य Buy/Sell गतिविधियों पर लागू नियमों के अनुसार Brokerage मिलने का अवसर हो सकता है।</p>
-      </article>
-    </div>
+    <!-- Cards hataye gaye hain yahan se -->
+    
   </div>
 </section>
 <section id="allocation">
@@ -508,21 +480,21 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
           <label for="buyBrokRate">Buy Brokerage (%)</label>
           <div class="setting-input-row">
             <input type="number" id="buyBrokRate" value="5" min="0" max="100" step="0.5">
-            <span>On Stake</span>
+            <span>On Volume</span>
           </div>
         </div>
         <div class="setting-box">
           <label for="stakeBrokRate">Staking Brokerage (%)</label>
           <div class="setting-input-row">
             <input type="number" id="stakeBrokRate" value="5" min="0" max="100" step="0.5">
-            <span>On Stake</span>
+            <span>On Volume</span>
           </div>
         </div>
         <div class="setting-box">
           <label for="matchRate">Turnover Matching (%)</label>
           <div class="setting-input-row">
-            <input type="number" id="matchRate" value="8" min="0" max="100" step="0.5">
-            <span>On Stake</span>
+            <input type="number" id="matchRate" value="5" min="0" max="100" step="0.5">
+            <span>On Volume</span>
           </div>
         </div>
       </div>
@@ -551,41 +523,41 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
         </div>
       </div>
 
-      <div class="calc-section-label">🤝 Brokerage &amp; Turnover Matching Income</div>
+      <div class="calc-section-label">🤝 Team Brokerage &amp; Turnover Matching Income</div>
       <div class="calc-grid-3">
         <div class="res-card card-purple">
           <div class="tag">MODEL 04 • BUY BROKERAGE</div>
           <h3>Brokerage Income</h3>
           <div class="res-val" id="buyBrokOut">5.00 SIGMA</div>
-          <div class="res-sub" id="buyBrokSub">Stake Amount पर 5% ब्रोकरेज</div>
+          <div class="res-sub" id="buyBrokSub">Volume पर 5% ब्रोकरेज</div>
         </div>
 
         <div class="res-card card-gold">
           <div class="tag">MODEL 05 • STAKING BROKERAGE</div>
           <h3>Staking Brokerage</h3>
           <div class="res-val" id="stakeBrokOut">5.00 SIGMA</div>
-          <div class="res-sub" id="stakeBrokSub">Stake Amount पर 5% ब्रोकरेज</div>
+          <div class="res-sub" id="stakeBrokSub">Volume पर 5% ब्रोकरेज</div>
         </div>
 
         <div class="res-card card-blue">
           <div class="tag">MODEL 06 • MATCHING</div>
           <h3>Turnover Matching</h3>
-          <div class="res-val" id="matchOut">8.00 SIGMA</div>
-          <div class="res-sub" id="matchSub">Stake Amount पर 8% मैचिंग</div>
+          <div class="res-val" id="matchOut">5.00 SIGMA</div>
+          <div class="res-sub" id="matchSub">Volume पर 5% मैचिंग</div>
         </div>
       </div>
 
       <div class="total-box">
         <div class="total-title">🏆 Total Estimated Income (मासिक स्टेक 20 दिन + सभी ब्रोकरेज)</div>
-        <div class="total-main"><span id="totalIncomeOut">28.00</span> SIGMA</div>
+        <div class="total-main"><span id="totalIncomeOut">25.00</span> SIGMA</div>
         <div class="total-desc" id="totalSummaryLine">100 SIGMA पर मासिक स्टेक (20 दिन) + सभी ब्रोकरेज मिलाकर कुल आय</div>
 
         <div class="bar-wrap">
           <div class="bar-track">
-            <div class="bar-seg seg-staking" id="barStaking" style="width: 35.7%"></div>
-            <div class="bar-seg seg-brok" id="barBrok" style="width: 17.85%"></div>
-            <div class="bar-seg seg-sbrok" id="barSbrok" style="width: 17.85%"></div>
-            <div class="bar-seg seg-match" id="barMatch" style="width: 28.6%"></div>
+            <div class="bar-seg seg-staking" id="barStaking" style="width: 40%"></div>
+            <div class="bar-seg seg-brok" id="barBrok" style="width: 20%"></div>
+            <div class="bar-seg seg-sbrok" id="barSbrok" style="width: 20%"></div>
+            <div class="bar-seg seg-match" id="barMatch" style="width: 20%"></div>
           </div>
           <div class="legend">
             <span><i class="dot" style="background:#00ffcc"></i> Monthly Staking (20d)</span>
@@ -623,23 +595,23 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
             </tr>
             <tr>
               <td>Buy Brokerage Income</td>
-              <td id="tblBuyRate">5% (Stake Amount पर)</td>
+              <td id="tblBuyRate">5% (Volume पर)</td>
               <td id="tblBuy">5.00 SIGMA</td>
             </tr>
             <tr>
               <td>Staking Brokerage Income</td>
-              <td id="tblStakeRate">5% (Stake Amount पर)</td>
+              <td id="tblStakeRate">5% (Volume पर)</td>
               <td id="tblStake">5.00 SIGMA</td>
             </tr>
             <tr>
               <td>Turnover Matching Income</td>
-              <td id="tblMatchRate">8% (Stake Amount पर)</td>
-              <td id="tblMatch">8.00 SIGMA</td>
+              <td id="tblMatchRate">5% (Volume पर)</td>
+              <td id="tblMatch">5.00 SIGMA</td>
             </tr>
             <tr>
               <td><strong>Total Income (कुल अनुमानित आय)</strong></td>
               <td><strong>Monthly (20d) + Brokerage</strong></td>
-              <td id="tblTotal"><strong>28.00 SIGMA</strong></td>
+              <td id="tblTotal"><strong>25.00 SIGMA</strong></td>
             </tr>
           </tbody>
         </table>
@@ -705,13 +677,13 @@ function calculate() {
   document.getElementById('monthlyOut').textContent = `${fmt(monthly)} SIGMA`;
 
   document.getElementById('buyBrokOut').textContent = `${fmt(buyBrokerage)} SIGMA`;
-  document.getElementById('buyBrokSub').textContent = `Stake Amount पर ${bRate}% ब्रोकरेज`;
+  document.getElementById('buyBrokSub').textContent = `Volume पर ${bRate}% ब्रोकरेज`;
 
   document.getElementById('stakeBrokOut').textContent = `${fmt(stakingBrokerage)} SIGMA`;
-  document.getElementById('stakeBrokSub').textContent = `Stake Amount पर ${sRate}% ब्रोकरेज`;
+  document.getElementById('stakeBrokSub').textContent = `Volume पर ${sRate}% ब्रोकरेज`;
 
   document.getElementById('matchOut').textContent = `${fmt(turnoverMatching)} SIGMA`;
-  document.getElementById('matchSub').textContent = `Stake Amount पर ${mRate}% मैचिंग`;
+  document.getElementById('matchSub').textContent = `Volume पर ${mRate}% मैचिंग`;
 
   document.getElementById('totalIncomeOut').textContent = fmt(totalIncome);
   document.getElementById('totalSummaryLine').textContent =
@@ -720,11 +692,11 @@ function calculate() {
   document.getElementById('tblDaily').textContent = `${fmt(daily)} SIGMA`;
   document.getElementById('tblWeekly').textContent = `${fmt(weekly)} SIGMA`;
   document.getElementById('tblMonthly').textContent = `${fmt(monthly)} SIGMA`;
-  document.getElementById('tblBuyRate').textContent = `${bRate}% (Stake Amount पर)`;
+  document.getElementById('tblBuyRate').textContent = `${bRate}% (Volume पर)`;
   document.getElementById('tblBuy').textContent = `${fmt(buyBrokerage)} SIGMA`;
-  document.getElementById('tblStakeRate').textContent = `${sRate}% (Stake Amount पर)`;
+  document.getElementById('tblStakeRate').textContent = `${sRate}% (Volume पर)`;
   document.getElementById('tblStake').textContent = `${fmt(stakingBrokerage)} SIGMA`;
-  document.getElementById('tblMatchRate').textContent = `${mRate}% (Stake Amount पर)`;
+  document.getElementById('tblMatchRate').textContent = `${mRate}% (Volume पर)`;
   document.getElementById('tblMatch').textContent = `${fmt(turnoverMatching)} SIGMA`;
   document.getElementById('tblTotal').innerHTML = `<strong>${fmt(totalIncome)} SIGMA</strong>`;
 
@@ -788,4 +760,3 @@ calculate();
 </script>
 </body>
 </html>
-```[cite: 2, 3, 4]
