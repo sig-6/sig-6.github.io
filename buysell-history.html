@@ -287,7 +287,7 @@
       border: 1px solid var(--border);
       background: rgba(13, 18, 30, 0.8);
     }
-    table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; font-size: 13px; }
     th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(30,39,64,.7); vertical-align: middle; }
     th {
       background: #0f1624;
@@ -355,7 +355,7 @@
           <button class="btn btn-export" onclick="exportToCsv()">📥 CSV डाउनलोड</button>
         </div>
         <div class="meta-pills">
-          <div class="info-pill" id="sellRateBadge">Sell Price: लोड हो रहा है…</div>
+          <div class="info-pill" id="sellRateBadge">Current Price: लोड हो रहा है…</div>
           <div class="info-pill">Newest first</div>
           <div class="inr-pill" id="inrRateBadge">INR: ₹92.50</div>
         </div>
@@ -392,7 +392,6 @@
       </div>
     </section>
 
-    <!-- MAIN HISTORY SECTION -->
     <div class="toolbar-row">
       <div class="section-heading" style="margin-bottom:0;">
         <span>📋 ट्रेड और ट्रांसफर इतिहास</span>
@@ -425,20 +424,20 @@
               <th>Sl.No</th>
               <th>Date</th>
               <th>Action</th>
-              <th>Price</th>
+              <th>Buy Price</th>
+              <th>Current Price</th>
               <th>Qty</th>
               <th>Total Value</th>
               <th>P&amp;L</th>
             </tr>
           </thead>
           <tbody id="historyTableBody">
-            <tr><td colspan="7" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td></tr>
+            <tr><td colspan="8" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- SEPARATE GAS FEE SECTION -->
     <div class="toolbar-row" style="margin-top: 32px;">
       <div class="section-heading" style="margin-bottom:0;">
         <span>⛽ गैस फीस इतिहास</span>
@@ -681,25 +680,36 @@
       const rowsToExport = getFilteredRecords();
       if (!rowsToExport.length) return toast("एक्सपोर्ट करने के लिए कोई रिकॉर्ड उपलब्ध नहीं है", true);
 
-      const headers = ["Sl.No", "Wallet", "Date", "Type", "Action", "Price (USDT)", "Price (INR)", "Qty (SIG6)", "Total (USDT)", "Total (INR)", "P&L (USDT)", "P&L (INR)"];
+      const headers = ["Sl.No", "Wallet", "Date", "Type", "Action", "Buy Price (USDT)", "Current Price (USDT)", "Qty (SIG6)", "Total (USDT)", "Total (INR)", "P&L (USDT)", "P&L (INR)"];
       const lines = [headers.map(escapeCsvCell).join(",")];
 
       rowsToExport.forEach((rec, idx) => {
         const priceUsdt = Number(rec.priceUsdt || 0);
+        const currentPrice = Number(liveSellPrice || 0);
         const qty = Number(rec.qty || 0);
         const totalUsdt = Number(rec.totalUsdt || 0);
-        const priceInr = priceUsdt * usdtInr;
         const totalInr = totalUsdt * usdtInr;
-        const totalPnlUsdt = Number(rec.realizedPnlUsdt || 0);
-        const pnlInr = totalPnlUsdt * usdtInr;
-        const available = rec.realizedPnlUsdt !== null;
-
+        
+        // P&L Calculation for CSV
+        let pnlUsdt = 0;
+        let pnlAvailable = false;
+        if (rec.type === "sell") {
+          if (rec.realizedPnlUsdt !== null) {
+            pnlUsdt = rec.realizedPnlUsdt;
+            pnlAvailable = true;
+          }
+        } else if (rec.type === "buy" && currentPrice > 0) {
+          pnlUsdt = (currentPrice - priceUsdt) * qty;
+          pnlAvailable = true;
+        }
+        
+        const pnlInr = pnlUsdt * usdtInr;
         const action = rec.isTransfer ? (rec.type === 'buy' ? 'Transfer IN' : 'Transfer OUT') : rec.type.toUpperCase();
 
         const row = [
           idx + 1, userAddress, formatDate(rec.time), rec.type.toUpperCase(), action,
-          priceUsdt.toFixed(6), priceInr.toFixed(2), qty.toFixed(4), totalUsdt.toFixed(4), totalInr.toFixed(2),
-          available ? totalPnlUsdt.toFixed(4) : "N/A", available ? pnlInr.toFixed(2) : "N/A"
+          priceUsdt.toFixed(6), currentPrice.toFixed(6), qty.toFixed(4), totalUsdt.toFixed(4), totalInr.toFixed(2),
+          pnlAvailable ? pnlUsdt.toFixed(4) : "N/A", pnlAvailable ? pnlInr.toFixed(2) : "N/A"
         ];
         lines.push(row.map(escapeCsvCell).join(","));
       });
@@ -749,7 +759,7 @@
         currentSellPrice = Number(ethers.formatUnits(sellP, 18));
       } catch (e) {}
       liveSellPrice = currentSellPrice;
-      document.getElementById("sellRateBadge").textContent = currentSellPrice > 0 ? `Sell Price: ${fmtNum(currentSellPrice, 4)} USDT` : "Sell Price: उपलब्ध नहीं";
+      document.getElementById("sellRateBadge").textContent = currentSellPrice > 0 ? `Current Price: ${fmtNum(currentSellPrice, 4)} USDT` : "Current Price: उपलब्ध नहीं";
       return { currentBuyPrice, currentSellPrice };
     }
 
@@ -784,11 +794,11 @@
       document.getElementById("sumQtyDiff").textContent = `मात्रा अंतर: ${qtyDiff > 0 ? "+" : ""}${fmtNum(qtyDiff, 4)} SIG6`;
 
       if (!userAddress) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">इतिहास देखने के लिए Polygon wallet connect करें।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">इतिहास देखने के लिए Polygon wallet connect करें।</td></tr>`;
         return;
       }
       if (!filteredRecords.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">इस श्रेणी में कोई रिकॉर्ड नहीं मिला।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">इस श्रेणी में कोई रिकॉर्ड नहीं मिला।</td></tr>`;
         return;
       }
 
@@ -807,18 +817,29 @@
         }
 
         const valueText = `${fmtNum(rec.totalUsdt, 4)} USDT`;
-        const priceText = rec.priceUsdt > 0 ? `${fmtNum(rec.priceUsdt, 6)} USDT` : "—";
+        const buyPriceText = rec.priceUsdt > 0 ? `${fmtNum(rec.priceUsdt, 6)} USDT` : "—";
+        const currentPriceText = liveSellPrice > 0 ? `${fmtNum(liveSellPrice, 6)} USDT` : "—";
         const qtyText = `${fmtNum(rec.qty, 4)} SIG6`;
-        const pnlText = isSell && Number.isFinite(rec.realizedPnlUsdt)
-          ? `<span class="${rec.realizedPnlUsdt >= 0 ? 'pnl-profit' : 'pnl-loss'}">${rec.realizedPnlUsdt >= 0 ? "+" : ""}${fmtNum(rec.realizedPnlUsdt, 4)} USDT</span>`
-          : isSell ? '<span class="muted-small">FIFO N/A</span>' : "—";
+        
+        // New P&L logic: 
+        // If Sell -> Use FIFO (Realized)
+        // If Buy -> Use Current Price (Unrealized)
+        let pnlText = "—";
+        if (isSell && Number.isFinite(rec.realizedPnlUsdt)) {
+           pnlText = `<span class="${rec.realizedPnlUsdt >= 0 ? 'pnl-profit' : 'pnl-loss'}">${rec.realizedPnlUsdt >= 0 ? "+" : ""}${fmtNum(rec.realizedPnlUsdt, 4)} USDT</span>`;
+        } else if (!isSell && liveSellPrice > 0 && rec.priceUsdt > 0) {
+           const unrealizedPnl = (liveSellPrice - rec.priceUsdt) * rec.qty;
+           pnlText = `<span class="${unrealizedPnl >= 0 ? 'pnl-profit' : 'pnl-loss'}">${unrealizedPnl >= 0 ? "+" : ""}${fmtNum(unrealizedPnl, 4)} USDT</span>`;
+        }
+
         const hashLink = rec.txHash ? `https://polygonscan.com/tx/${rec.txHash}` : "#";
         
         return `<tr>
           <td><strong>#${i + 1}</strong></td>
           <td><div>${formatDate(rec.time)}</div><a class="muted-small" href="${hashLink}" target="_blank" rel="noopener">${rec.txHash ? rec.txHash.slice(0,8)+"…"+rec.txHash.slice(-5) : ""}</a></td>
           <td>${actionBadge}</td>
-          <td><strong>${priceText}</strong></td>
+          <td><strong>${buyPriceText}</strong></td>
+          <td><strong>${currentPriceText}</strong></td>
           <td><strong>${qtyText}</strong></td>
           <td><strong>${valueText}</strong></td>
           <td>${pnlText}</td>
@@ -834,7 +855,7 @@
       }
       const wallet = userAddress.toLowerCase();
       document.getElementById("activeWalletDesc").innerHTML = `Polygon wallet <strong>${wallet.slice(0,6)}...${wallet.slice(-4)}</strong> का blockchain history।`;
-      document.getElementById("historyTableBody").innerHTML = `<tr><td colspan="7" class="empty-state">Blockchain history लोड हो रहा है…</td></tr>`;
+      document.getElementById("historyTableBody").innerHTML = `<tr><td colspan="8" class="empty-state">Blockchain history लोड हो रहा है…</td></tr>`;
       
       try {
         const readProvider = await getWorkingReadProvider();
@@ -845,7 +866,6 @@
         const records = [];
         const tradeCandidates = [];
 
-        // 1. Native Buy/Sell Trades
         for (const tx of txs) {
           const from = addrOf(tx.from), to = addrOf(tx.to);
           const isOutgoing = from === wallet;
@@ -877,7 +897,6 @@
           records.push({ id:`${tx.hash}_${method}`, type:method, qty, totalUsdt:usdtValue, priceUsdt:price, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash, isTransfer: false });
         }
 
-        // 2. Token Transfers (IN = Buy, OUT = Sell)
         const seenTransfers = new Set();
         for (const tr of tokenTransfers) {
           const token = transferTokenAddress(tr);
@@ -921,7 +940,7 @@
         toast("Trade और Transfer इतिहास लोड हो गया ✓");
       } catch (err) {
         console.error("History error:", err);
-        document.getElementById("historyTableBody").innerHTML = `<tr><td colspan="7" class="empty-state">Blockchain data लोड नहीं हो पाया।</td></tr>`;
+        document.getElementById("historyTableBody").innerHTML = `<tr><td colspan="8" class="empty-state">Blockchain data लोड नहीं हो पाया।</td></tr>`;
         toast("Blockchain API उपलब्ध नहीं है।", true);
       }
     }
