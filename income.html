@@ -27,6 +27,7 @@
   }
   .wrap{max-width:1120px;margin:0 auto}
 
+  /* Header & Nav */
   header{
     display:flex;justify-content:space-between;align-items:center;
     flex-wrap:wrap;gap:14px;margin-bottom:22px;
@@ -62,6 +63,7 @@
   .btn-gold{background:var(--gold);color:#2a1d00}
   .btn-sm{padding:8px 14px;font-size:12.5px;border-radius:11px}
 
+  /* Grid & Cards */
   .grid{display:grid;gap:16px}
   .g2{grid-template-columns:repeat(2,1fr)}
   .g3{grid-template-columns:repeat(3,1fr)}
@@ -112,6 +114,7 @@
   .badge.purple{background:rgba(167,139,250,.12);color:var(--purple);border-color:rgba(167,139,250,.28)}
   .badge.red{background:rgba(248,113,113,.12);color:var(--red);border-color:rgba(248,113,113,.28)}
 
+  /* Rows & Progress */
   .row{
     display:flex;justify-content:space-between;align-items:center;
     padding:11px 0;border-bottom:1px solid rgba(30,39,64,.7);font-size:13.5px;
@@ -127,6 +130,10 @@
     padding:1px 6px;border-radius:6px;background:rgba(143,155,184,.1);
   }
 
+  .progress{height:7px;background:#060a17;border-radius:7px;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
+  .progress > div{height:100%;background:linear-gradient(90deg,#6b8cff,#9d7bff);border-radius:7px;transition:width .4s}
+
+  /* Inputs & Actions */
   .input-group{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
   .input-group label{font-size:12.5px;color:var(--muted);font-weight:600}
   input,select{
@@ -141,6 +148,7 @@
   .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
   .empty{color:var(--muted);font-size:13px;text-align:center;padding:28px;font-weight:500}
 
+  /* Warnings & Toasts */
   .warn{
     font-size:12.5px;color:var(--gold);background:rgba(251,191,36,.07);
     border:1px solid rgba(251,191,36,.22);padding:11px 14px;border-radius:12px;
@@ -154,8 +162,6 @@
   .stake-item:hover{border-color:rgba(107,140,255,.35)}
   .stake-item .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
   .stake-item .id{font-weight:700;font-size:15px;letter-spacing:-0.02em;display:flex;align-items:center;gap:8px}
-  .progress{height:7px;background:#060a17;border-radius:7px;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
-  .progress > div{height:100%;background:linear-gradient(90deg,#6b8cff,#9d7bff);border-radius:7px;transition:width .4s}
 
   .toast{
     position:fixed;bottom:26px;right:26px;background:var(--card);
@@ -167,11 +173,6 @@
   .toast.show{transform:translateY(0);opacity:1}
   .toast.ok{border-color:rgba(52,211,153,.4);color:var(--green)}
   .toast.err{border-color:rgba(248,113,113,.4);color:var(--red)}
-
-  .claim-card{border-left:3px solid var(--accent)}
-  .claim-card.green{border-left-color:var(--green)}
-  .claim-card.gold{border-left-color:var(--gold)}
-  .claim-card.purple{border-left-color:var(--purple)}
 </style>
 </head>
 <body>
@@ -193,7 +194,7 @@
     </div>
   </header>
 
-  <!-- 1. INCOME SUMMARY -->
+  <!-- 1. OVERVIEW -->
   <div class="section-title">
     <h2>📊 Income Summary</h2>
     <button class="btn-ghost btn-sm" id="refreshBtn">↻ Refresh</button>
@@ -211,9 +212,9 @@
       <div class="sub">Ready to claim</div>
     </div>
     <div class="card">
-      <h3>SIGMA Balance</h3>
+      <h3>Wallet Balance</h3>
       <div class="stat"><span id="sumBalance">—</span><span class="unit">SIG6</span></div>
-      <div class="sub">Wallet available</div>
+      <div class="sub">Available to use</div>
     </div>
     <div class="card">
       <h3>Staked SIGMA</h3>
@@ -222,35 +223,30 @@
     </div>
   </div>
 
-  <!-- 2. REFERRAL -->
+  <!-- 2. PROFITS & BONUSES -->
   <div class="section-title">
-    <h2>👥 Direct Referral <span class="badge green">5%</span></h2>
+    <h2>💼 Trading & Bonuses</h2>
   </div>
 
   <div class="grid g3">
     <div class="card">
-      <h3>Referral Earned</h3>
+      <h3>Buy/Sell Profit</h3>
+      <div class="stat"><span id="profitBuySell">—</span><span class="unit">SIG6</span></div>
+      <div class="sub">Earned from trading fee split</div>
+    </div>
+    <div class="card">
+      <h3>Brokerage (Creator/Sponsor)</h3>
+      <div class="stat"><span id="brokerCreator">—</span><span class="unit">SIG6</span></div>
+      <div class="sub">Sponsor Fee: <span id="brokerSponsor" style="color:var(--txt)">—</span> SIG6</div>
+    </div>
+    <div class="card">
+      <h3>Direct Referral</h3>
       <div class="stat"><span id="refEarned">—</span><span class="unit">SIG6</span></div>
-      <div class="sub">Total lifetime</div>
-    </div>
-    <div class="card">
-      <h3>Pending Referral</h3>
-      <div class="stat"><span id="refPending">—</span><span class="unit">SIG6</span></div>
-      <div class="sub">Unclaimed</div>
-      <div class="actions">
-        <button class="btn-green btn-sm" id="claimRefBtn" disabled>Claim Referral</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Referral Link</h3>
-      <div class="sub" style="margin-bottom:10px">Share to earn 5% on every stake</div>
-      <div class="actions">
-        <button class="btn-ghost btn-sm" id="copyRefBtn">Copy Link</button>
-      </div>
+      <div class="sub">Pending: <span id="refPending" style="color:var(--txt)">—</span> SIG6</div>
     </div>
   </div>
 
-  <!-- 3. BINARY -->
+  <!-- 3. BINARY MATCHING -->
   <div class="section-title">
     <h2>🌳 Binary Matching <span class="badge purple">5%</span></h2>
   </div>
@@ -269,7 +265,7 @@
     <div class="card">
       <h3>Binary Earned</h3>
       <div class="stat"><span id="binEarned">—</span><span class="unit">USDT</span></div>
-      <div class="sub">Total matched</div>
+      <div class="sub">Matched total</div>
     </div>
     <div class="card">
       <h3>Binary Pending</h3>
@@ -278,14 +274,19 @@
     </div>
   </div>
 
-  <div class="card" style="margin-top:16px">
-    <h3>Binary Details</h3>
-    <div class="row"><span class="lbl">Lapsed (cap exceeded)</span><span class="val"><span id="binLapsed">—</span><span class="unit">SIG6</span></span></div>
-    <div class="row"><span class="lbl">Today matched</span><span class="val"><span id="binToday">—</span><span class="unit">USDT</span></span></div>
-    <div class="actions">
-      <button class="btn-gold" id="claimBinBtn" disabled>Claim Binary</button>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Capping & Lapsed</h3>
+      <div class="row"><span class="lbl">Capping Limit</span><span class="val">10% Daily / 100% Lifetime</span></div>
+      <div class="row"><span class="lbl">Lapsed Value (Over cap)</span><span class="val"><span id="binLapsed">—</span><span class="unit">SIG6</span></span></div>
+      <div class="row"><span class="lbl">Today's Matched</span><span class="val"><span id="binToday">—</span><span class="unit">USDT</span></span></div>
     </div>
-    <div class="warn">Binary reward daily cap: 10% of stake value. Lifetime cap: 100% of stake value.</div>
+    <div class="card">
+      <h3>Binary Action</h3>
+      <div class="sub" style="margin-bottom:12px">Claim your accumulated binary matching rewards.</div>
+      <button class="btn-gold" style="width:100%" id="claimBinBtn" disabled>Claim Binary</button>
+      <div class="warn">Rewards over the daily/lifetime cap are marked as Lapsed and cannot be claimed.</div>
+    </div>
   </div>
 
   <!-- 4. STAKING -->
@@ -297,8 +298,25 @@
   <div class="grid g4">
     <div class="card"><h3>Total Cap</h3><div class="stat"><span id="stCap">—</span><span class="unit">USDT</span></div><div class="sub">Max return</div></div>
     <div class="card"><h3>Accrued</h3><div class="stat"><span id="stAccrued">—</span><span class="unit">USDT</span></div><div class="sub">Earned so far</div></div>
-    <div class="card"><h3>Remaining Cap</h3><div class="stat"><span id="stRemaining">—</span><span class="unit">USDT</span></div><div class="sub">Left</div></div>
+    <div class="card"><h3>Remaining Cap</h3><div class="stat"><span id="stRemaining">—</span><span class="unit">USDT</span></div><div class="sub">Left to earn</div></div>
     <div class="card"><h3>Vault Available</h3><div class="stat"><span id="stVault">—</span><span class="unit">SIG6</span></div><div class="sub">In vault</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Daily Staking (Plan 0)</h3>
+      <div class="row"><span class="lbl">Claimable Now</span><span class="val"><span id="dailyClaim">—</span><span class="unit">SIG6</span></span></div>
+      <div class="row"><span class="lbl">Accrue Rate</span><span class="val">0.5% Daily (Mon-Fri)</span></div>
+      <div class="row"><span class="lbl">Max Cap</span><span class="val">200%</span></div>
+      <button class="btn-primary btn-sm" style="width:100%;margin-top:12px" onclick="claimPlan(0)">Claim Daily Stakes</button>
+    </div>
+    <div class="card">
+      <h3>Monthly Staking (Plan 1)</h3>
+      <div class="row"><span class="lbl">Claimable Now</span><span class="val"><span id="monthlyClaim">—</span><span class="unit">SIG6</span></span></div>
+      <div class="row"><span class="lbl">Accrue Rate</span><span class="val">0.5% Daily (Mon-Fri)</span></div>
+      <div class="row"><span class="lbl">Max Cap</span><span class="val">250%</span></div>
+      <button class="btn-primary btn-sm" style="width:100%;margin-top:12px" onclick="claimPlan(1)">Claim Monthly Stakes</button>
+    </div>
   </div>
 
   <div class="card" style="margin-top:16px">
@@ -311,8 +329,8 @@
       <div class="input-group">
         <label>Plan</label>
         <select id="stakePlan">
-          <option value="0">Plan 0 — Daily (200% cap, claim anytime)</option>
-          <option value="1">Plan 1 — Monthly (250% cap, monthly claim)</option>
+          <option value="0">Plan 0 — Daily</option>
+          <option value="1">Plan 1 — Monthly</option>
         </select>
       </div>
     </div>
@@ -323,41 +341,41 @@
     <div class="actions">
       <button class="btn-primary" id="stakeBtn" disabled>Stake SIGMA</button>
     </div>
-    <div class="warn">Sirf Mon–Fri accrue hota hai. Max 180 din ek saath accrue ho sakte hain. Weekends skip.</div>
+    <div class="warn">Weekends skip hote hain. Max 180 din ek saath accrue hota hai.</div>
   </div>
 
-  <div class="section-title"><h2>Your Stakes</h2></div>
+  <div class="section-title"><h2>Active Stakes</h2></div>
   <div id="stakeList"><div class="empty">Connect wallet to view stakes.</div></div>
 
   <!-- 5. CLAIMS -->
   <div class="section-title">
-    <h2>💰 Claims</h2>
-    <span class="badge gold">All pending rewards</span>
+    <h2>💰 Withdrawals & Claims</h2>
+    <span class="badge gold">All Pending Rewards</span>
   </div>
 
   <div class="grid g3">
-    <div class="card claim-card green">
+    <div class="card">
       <h3>Referral Claim</h3>
       <div class="stat"><span id="claimRefAmt">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Pending</div>
       <div class="actions">
-        <button class="btn-green btn-sm" id="claimRefBtn2" disabled>Claim</button>
+        <button class="btn-green btn-sm" id="claimRefBtn" disabled>Claim Referral</button>
       </div>
     </div>
-    <div class="card claim-card gold">
+    <div class="card">
       <h3>Binary Claim</h3>
       <div class="stat"><span id="claimBinAmt">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Pending</div>
       <div class="actions">
-        <button class="btn-gold btn-sm" id="claimBinBtn2" disabled>Claim</button>
+        <button class="btn-gold btn-sm" id="claimBinBtn2" disabled>Claim Binary</button>
       </div>
     </div>
-    <div class="card claim-card purple">
-      <h3>Stake Claims</h3>
+    <div class="card">
+      <h3>All Stake Claims</h3>
       <div class="stat"><span id="claimStakeAmt">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Total claimable</div>
       <div class="actions">
-        <button class="btn-primary btn-sm" id="claimAllStakesBtn" disabled>Claim All</button>
+        <button class="btn-primary btn-sm" id="claimAllStakesBtn" disabled>Claim All Stakes</button>
       </div>
     </div>
   </div>
@@ -367,9 +385,8 @@
     <div class="grid g3">
       <div><div class="sub">Available</div><div class="stat" style="font-size:20px"><span id="vaultAvail">—</span><span class="unit">SIG6</span></div></div>
       <div><div class="sub">Paid</div><div class="stat" style="font-size:20px"><span id="vaultPaid">—</span><span class="unit">SIG6</span></div></div>
-      <div><div class="sub">Minted (shortage)</div><div class="stat" style="font-size:20px"><span id="vaultMinted">—</span><span class="unit">SIG6</span></div></div>
+      <div><div class="sub">Minted (Shortage)</div><div class="stat" style="font-size:20px"><span id="vaultMinted">—</span><span class="unit">SIG6</span></div></div>
     </div>
-    <div class="warn">Agar vault me SIGMA khatam ho jaye, to shortage mint hota hai (inflation risk).</div>
   </div>
 
 </div>
@@ -382,11 +399,6 @@ const CONTRACT = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
 const CHAIN_ID = 137;
 
 const ABI = [
-  "function totalSupply() view returns (uint256)",
-  "function curveS() view returns (uint256)",
-  "function spotPrice() view returns (uint256)",
-  "function buySellPrices() view returns (uint256,uint256)",
-  "function balanceOf(address) view returns (uint256)",
   "function stakes(uint256) view returns (uint8 plan,bool done,address user,uint256 amtSigma,uint256 rateWad,uint256 valUsdt,uint256 capUsdt,uint256 accruedUsdt,uint256 pendingSigma,uint256 claimedSigma,uint256 paidVault,uint256 mintedShortage,uint256 doneDays,uint256 topUpCount,uint256 createdAt,uint256 updatedAt,uint256 completedAt)",
   "function userStakes(address,uint256) view returns (uint256)",
   "function getStakeCount(address) view returns (uint256)",
@@ -403,6 +415,7 @@ const ABI = [
 
 let provider, signer, account, contract;
 let stakeIds = [];
+let allStakesData = [];
 
 const $ = (id)=>document.getElementById(id);
 const fmt = (wei, dec=18, p=4)=>{
@@ -417,19 +430,15 @@ const toast = (msg, ok=true)=>{
   const t=$("toast"); t.textContent=msg; t.className="toast show "+(ok?"ok":"err");
   setTimeout(()=>t.className="toast", 3500);
 };
-const copy = async (txt)=>{ try{ await navigator.clipboard.writeText(txt); toast("Copied!"); }catch{ toast("Copy failed", false); } };
 
-/* ============ CONNECT ============ */
 async function connect(){
-  if(!window.ethereum){ toast("MetaMask नहीं मिला", false); return; }
+  if(!window.ethereum){ toast("MetaMask not found", false); return; }
   try{
     provider = new ethers.BrowserProvider(window.ethereum);
     await provider.send("eth_requestAccounts", []);
     const net = await provider.getNetwork();
     if(Number(net.chainId) !== CHAIN_ID){
-      try{
-        await window.ethereum.request({ method:"wallet_switchEthereumChain", params:[{chainId:"0x"+CHAIN_ID.toString(16)}] });
-      }catch{ toast("Polygon नेटवर्क पर स्विच करें", false); return; }
+      await window.ethereum.request({ method:"wallet_switchEthereumChain", params:[{chainId:"0x"+CHAIN_ID.toString(16)}] });
     }
     signer = await provider.getSigner();
     account = await signer.getAddress();
@@ -438,12 +447,11 @@ async function connect(){
     $("netBadge").textContent = "Polygon"; $("netBadge").className = "badge green";
     await loadAll();
     toast("Wallet connected!");
-  }catch(e){ console.error(e); toast("कनेक्ट विफल: "+e.message, false); }
+  }catch(e){ console.error(e); toast("Connect failed: "+e.message, false); }
 }
 
-/* ============ LOADERS ============ */
 async function loadAll(){
-  await Promise.all([loadSummary(), loadReferral(), loadBinary(), loadStakes(), loadVault()]);
+  await Promise.all([loadSummary(), loadBonuses(), loadBinary(), loadStakes(), loadVault()]);
 }
 
 async function loadSummary(){
@@ -452,8 +460,10 @@ async function loadSummary(){
       contract.getUserCore(account),
       contract.getUserRewards(account)
     ]);
+    // r: creatorFee, sponsorFee, refEarned, refPending, binEarnedUsdt, binPendingSigma, binLapsedSigma
     const total = r[0] + r[1] + r[2];
     const pending = r[3] + r[5];
+    
     $("sumTotal").textContent = fmt(total,18,2);
     $("sumPending").textContent = fmt(pending,18,2);
     $("sumBalance").textContent = fmt(core[2],18,2);
@@ -461,13 +471,18 @@ async function loadSummary(){
   }catch(e){ console.warn(e); }
 }
 
-async function loadReferral(){
+async function loadBonuses(){
   try{
     const r = await contract.getUserRewards(account);
+    // Buy/Sell Profit / Creator Fee
+    $("profitBuySell").textContent = fmt(r[0],18,2);
+    $("brokerCreator").textContent = fmt(r[0],18,2);
+    $("brokerSponsor").textContent = fmt(r[1],18,2);
+    
+    // Referral
     $("refEarned").textContent = fmt(r[2],18,2);
     $("refPending").textContent = fmt(r[3],18,2);
     $("claimRefBtn").disabled = (r[3] === 0n);
-    $("claimRefBtn2").disabled = (r[3] === 0n);
     $("claimRefAmt").textContent = fmt(r[3],18,2);
   }catch(e){ console.warn(e); }
 }
@@ -485,6 +500,7 @@ async function loadBinary(){
     $("binPending").textContent = fmt(r[5],18,2);
     $("binLapsed").textContent = fmt(r[6],18,2);
     $("binToday").textContent = fmt(u.binTodayUsdt,18,2);
+    
     $("claimBinBtn").disabled = (r[5] === 0n);
     $("claimBinBtn2").disabled = (r[5] === 0n);
     $("claimBinAmt").textContent = fmt(r[5],18,2);
@@ -510,16 +526,40 @@ async function loadStakes(){
     const count = await contract.getStakeCount(account);
     $("stCountBadge").textContent = count.toString()+" stake(s)";
     stakeIds = [];
+    allStakesData = [];
     const list = $("stakeList");
-    if(count === 0n){ list.innerHTML = '<div class="empty">No stakes yet.</div>'; $("claimStakeAmt").textContent="0"; $("claimAllStakesBtn").disabled=true; return; }
-    let html = ""; let totalClaimable = 0n;
+    
+    if(count === 0n){ 
+      list.innerHTML = '<div class="empty">No stakes yet.</div>'; 
+      $("claimStakeAmt").textContent="0"; 
+      $("claimAllStakesBtn").disabled=true; 
+      $("dailyClaim").textContent="0";
+      $("monthlyClaim").textContent="0";
+      return; 
+    }
+
+    let html = ""; 
+    let totalClaimable = 0n;
+    let dailyClaimable = 0n;
+    let monthlyClaimable = 0n;
+
     for(let i=0n; i<count; i++){
       const id = await contract.userStakes(account, i);
       stakeIds.push(id);
       const st = await contract.stakes(id);
+      
+      allStakesData.push({ id, plan: st.plan });
+      
       const pct = st.capUsdt > 0n ? Number((st.accruedUsdt*10000n)/st.capUsdt)/100 : 0;
       const planName = st.plan===0n?"Daily (200%)":"Monthly (250%)";
-      if(st.plan===0n) totalClaimable += st.pendingSigma;
+      
+      if(st.plan===0n) {
+        totalClaimable += st.pendingSigma;
+        dailyClaimable += st.pendingSigma;
+      } else {
+        monthlyClaimable += st.pendingSigma; // approximate for display
+      }
+
       html += `
         <div class="stake-item">
           <div class="top">
@@ -540,46 +580,43 @@ async function loadStakes(){
     list.innerHTML = html;
     $("claimStakeAmt").textContent = fmt(totalClaimable,18,2);
     $("claimAllStakesBtn").disabled = (totalClaimable === 0n);
+    $("dailyClaim").textContent = fmt(dailyClaimable,18,2);
+    $("monthlyClaim").textContent = fmt(monthlyClaimable,18,2);
   }catch(e){ console.warn(e); }
 }
 
 /* ============ ACTIONS ============ */
 async function claimReferral(){
-  try{
-    toast("Claiming referral...");
-    const tx = await contract.claimPool(1);
-    await tx.wait();
-    toast("Referral claimed!");
-    await loadAll();
-  }catch(e){ toast("Claim failed: "+e.message, false); }
+  try{ toast("Claiming..."); const tx = await contract.claimPool(1); await tx.wait(); toast("Claimed!"); await loadAll(); }
+  catch(e){ toast("Failed: "+e.message, false); }
 }
 async function claimBinary(){
-  try{
-    toast("Claiming binary...");
-    const tx = await contract.claimPool(0);
-    await tx.wait();
-    toast("Binary claimed!");
-    await loadAll();
-  }catch(e){ toast("Claim failed: "+e.message, false); }
+  try{ toast("Claiming..."); const tx = await contract.claimPool(0); await tx.wait(); toast("Claimed!"); await loadAll(); }
+  catch(e){ toast("Failed: "+e.message, false); }
 }
 async function claimStake(id){
-  try{
-    toast("Claiming stake #"+id+"...");
-    const tx = await contract.claimStake(id);
-    await tx.wait();
-    toast("Stake claimed!");
-    await loadAll();
-  }catch(e){ toast("Claim failed: "+e.message, false); }
+  try{ toast("Claiming #"+id+"..."); const tx = await contract.claimStake(id); await tx.wait(); toast("Claimed!"); await loadAll(); }
+  catch(e){ toast("Failed: "+e.message, false); }
 }
 async function accrueStake(id){
-  try{
-    toast("Accruing stake #"+id+"...");
-    const tx = await contract.accrue(id);
-    await tx.wait();
-    toast("Accrued!");
-    await loadAll();
-  }catch(e){ toast("Accrue failed: "+e.message, false); }
+  try{ toast("Accruing #"+id+"..."); const tx = await contract.accrue(id); await tx.wait(); toast("Accrued!"); await loadAll(); }
+  catch(e){ toast("Failed: "+e.message, false); }
 }
+
+async function claimPlan(planType){
+  try{
+    toast("Claiming stakes...");
+    for(const st of allStakesData){
+      if(st.plan === planType){
+        try{ const tx = await contract.claimStake(st.id); await tx.wait(); }
+        catch(e){ console.warn("Stake "+st.id+" failed:", e.message); }
+      }
+    }
+    toast("Processed!");
+    await loadAll();
+  }catch(e){ toast("Failed: "+e.message, false); }
+}
+
 async function claimAllStakes(){
   try{
     toast("Claiming all stakes...");
@@ -587,10 +624,11 @@ async function claimAllStakes(){
       try{ const tx = await contract.claimStake(id); await tx.wait(); }
       catch(e){ console.warn("Stake "+id+" failed:", e.message); }
     }
-    toast("All stakes processed!");
+    toast("Processed!");
     await loadAll();
   }catch(e){ toast("Failed: "+e.message, false); }
 }
+
 async function doStake(){
   try{
     const amt = parseFloat($("stakeAmount").value);
@@ -611,16 +649,10 @@ async function doStake(){
 $("connectBtn").onclick = connect;
 $("refreshBtn").onclick = loadAll;
 $("claimRefBtn").onclick = claimReferral;
-$("claimRefBtn2").onclick = claimReferral;
 $("claimBinBtn").onclick = claimBinary;
 $("claimBinBtn2").onclick = claimBinary;
 $("claimAllStakesBtn").onclick = claimAllStakes;
 $("stakeBtn").onclick = doStake;
-$("copyRefBtn").onclick = ()=>{
-  if(!account){ toast("Connect wallet first", false); return; }
-  const base = location.href.split('?')[0].replace('income.html','index.html');
-  copy(base + "?ref=" + account);
-};
 
 window.claimStake = claimStake;
 window.accrueStake = accrueStake;
