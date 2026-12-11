@@ -479,15 +479,15 @@
         <div class="rows">
           <div class="row-item">
             <span>Staked अमाउंट</span>
-            <strong id="boxDailyStake">0.00 SIGMA</strong>
+            <strong id="boxDailyStake">—</strong>
           </div>
           <div class="row-item">
             <span>दैनिक आय (1 दिन - 0.50%)</span>
-            <strong id="boxDailySigma" class="cyan">0.00 SIGMA</strong>
+            <strong id="boxDailySigma" class="cyan">—</strong>
           </div>
           <div class="row-item">
             <span>साप्ताहिक आय (5 दिन - 2.50%)</span>
-            <strong id="boxWeeklySigma">0.00 SIGMA</strong>
+            <strong id="boxWeeklySigma">—</strong>
           </div>
         </div>
       </article>
@@ -508,11 +508,11 @@
           </div>
           <div class="row-item">
             <span>कुल मासिक आय (SIGMA)</span>
-            <strong id="boxMonthlySigma" class="green">0.00 SIGMA</strong>
+            <strong id="boxMonthlySigma" class="green">—</strong>
           </div>
           <div class="row-item">
             <span>अनुमानित USDT वैल्यू</span>
-            <strong id="boxMonthlyUsdt">$0.00 USDT</strong>
+            <strong id="boxMonthlyUsdt">—</strong>
           </div>
         </div>
       </article>
@@ -744,17 +744,28 @@
       document.getElementById("boxRefSigma").textContent = fmtSigma(state.sponsorFeeSigma);
       document.getElementById("boxRefUsdt").textContent = fmtUsd(refUsdt);
 
-      // 2 & 3. Daily & Monthly Income (0.50% daily, 5 days weekly, 20 days monthly)
-      const dailySigma = state.stakedSigma * 0.005;
-      const weeklySigma = dailySigma * 5;
-      const monthlySigma = dailySigma * 20;
-      const monthlyUsdt = monthlySigma * price;
+      // 2 & 3. Daily & Monthly Income (sirf stakedSigma > 0 hone par value dikhegi)
+      const hasStake = state.stakedSigma > 0;
+      const dailySigma = hasStake ? state.stakedSigma * 0.005 : 0;
+      const weeklySigma = hasStake ? dailySigma * 5 : 0;
+      const monthlySigma = hasStake ? dailySigma * 20 : 0;
+      const monthlyUsdt = hasStake ? monthlySigma * price : 0;
 
-      document.getElementById("boxDailyStake").textContent = fmtSigma(state.stakedSigma);
-      document.getElementById("boxDailySigma").textContent = fmtSigma(dailySigma);
-      document.getElementById("boxWeeklySigma").textContent = fmtSigma(weeklySigma);
-      document.getElementById("boxMonthlySigma").textContent = fmtSigma(monthlySigma);
-      document.getElementById("boxMonthlyUsdt").textContent = fmtUsd(monthlyUsdt);
+      document.getElementById("boxDailyStake").textContent = hasStake
+        ? fmtSigma(state.stakedSigma)
+        : "कोई स्टेक नहीं";
+      document.getElementById("boxDailySigma").textContent = hasStake
+        ? fmtSigma(dailySigma)
+        : "—";
+      document.getElementById("boxWeeklySigma").textContent = hasStake
+        ? fmtSigma(weeklySigma)
+        : "—";
+      document.getElementById("boxMonthlySigma").textContent = hasStake
+        ? fmtSigma(monthlySigma)
+        : "—";
+      document.getElementById("boxMonthlyUsdt").textContent = hasStake
+        ? fmtUsd(monthlyUsdt)
+        : "—";
 
       // 4. Referral Staking Brokerage
       document.getElementById("boxStakeBrokEarned").textContent = fmtSigma(state.refEarnedSigma);
@@ -916,4 +927,3 @@
   </script>
 </body>
 </html>
-```[cite: 6]
