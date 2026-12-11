@@ -41,7 +41,7 @@
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
   .brand { font-family: 'Orbitron', sans-serif; font-weight: 700; letter-spacing: 2px; font-size: clamp(18px, 4vw, 22px); background: linear-gradient(90deg, var(--green), var(--sky), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   
-  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.3s; backdrop-filter: blur(10px); }
+  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.3s; backdrop-filter: blur(10px); text-decoration: none; display: inline-block; }
   .btn:hover { border-color: var(--sky); color: var(--sky); box-shadow: 0 0 15px rgba(0,229,255,0.15); }
   .btn.primary { background: linear-gradient(135deg, var(--sky), var(--purple)); border: 0; color: #fff; box-shadow: 0 4px 15px rgba(176, 92, 255, 0.3); }
   .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(176, 92, 255, 0.5); }
@@ -54,8 +54,9 @@
   .hero h1 { font-size: clamp(22px, 5vw, 28px); margin: 8px 0 6px; font-weight: 800; }
   .sub { color: var(--muted); font-size: 13px; line-height: 1.55; }
   
+  /* Modified Wallet Section */
   .wallet { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .addr { font-family: ui-monospace, monospace; background: rgba(0,0,0,0.35); border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; color: #c9d5e8; font-size: 12px; word-break: break-all; flex: 1; min-width: 0; }
+  .status-text { font-size: 13px; font-weight: 600; color: var(--green); padding: 10px 12px; background: rgba(0, 255, 163, 0.1); border: 1px solid rgba(0, 255, 163, 0.3); border-radius: 10px; flex: 1; text-align: center; }
 
   /* Metrics grid */
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
@@ -94,7 +95,7 @@
   .empty { text-align: center !important; color: var(--muted); padding: 28px 12px !important; }
   .error { color: var(--pink) !important; }
 
-  /* Progress */
+  /* Progress Box */
   .progressbox { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin: 18px 0; backdrop-filter: blur(10px); }
   .progressbox b { font-size: 14px; font-weight: 700; }
   .bar { height: 8px; border-radius: 20px; background: #1a2135; overflow: hidden; margin-top: 10px; }
@@ -134,17 +135,18 @@
   <div class="wrap">
     <header class="top">
       <div class="brand">SIGMA SIX</div>
-      <a href="./index.html" class="btn" style="text-decoration:none">← Dashboard</a>
+      <a href="./index.html" class="btn">← Dashboard</a>
     </header>
 
     <section class="hero">
       <div class="eyebrow">Team Overview</div>
       <h1>मेरी टीम</h1>
       <div class="sub">Direct, Left, Right और कुल Team के साथ 20 Level का Buy Volume और Staking Summary।</div>
+      
+      <!-- Modified Wallet Section: Address removed -->
       <div class="wallet">
         <button class="btn primary" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
-        <span class="addr" id="walletAddr">Wallet कनेक्ट नहीं है</span>
-        <button class="btn" id="copyBtn" onclick="copyAddress()" disabled>कॉपी</button>
+        <span class="status-text" id="walletStatus" style="display:none;">Wallet Connected ✓</span>
       </div>
     </section>
 
@@ -155,6 +157,13 @@
       <div class="card"><div class="metric-label">Total Team</div><div class="metric green" id="teamCount">—</div><div class="sub">20 Levels तक</div></div>
       <div class="card"><div class="metric-label">Total Buy Volume</div><div class="metric purple" id="teamVolume">—</div><div class="sub">USDT</div></div>
       <div class="card"><div class="metric-label">Total Staking</div><div class="metric pink" id="teamStaking">—</div><div class="sub">SIGMA</div></div>
+    </div>
+
+    <!-- PROGRESS BOX (Moved Up) -->
+    <div class="progressbox">
+      <b id="progressTitle">टीम डेटा लोड करने के लिए Wallet Connect करें</b>
+      <div class="bar"><i id="progressBar"></i></div>
+      <div class="status" id="status">Polygon Mainnet से Registered, Bought, Staked और ToppedUp Events पढ़े जाएंगे।</div>
     </div>
 
     <!-- TEAM TABLE -->
@@ -188,12 +197,6 @@
       </div>
     </section>
 
-    <div class="progressbox">
-      <b id="progressTitle">टीम डेटा लोड करने के लिए Wallet Connect करें</b>
-      <div class="bar"><i id="progressBar"></i></div>
-      <div class="status" id="status">Polygon Mainnet से Registered, Bought, Staked और ToppedUp Events पढ़े जाएंगे।</div>
-    </div>
-
     <!-- REFERRAL TREE SECTION -->
     <section class="section">
       <div class="section-head">
@@ -214,10 +217,6 @@
       </div>
     </section>
 
-    <div class="foot" style="text-align:center; font-size:11px; color:var(--muted); margin-top:24px; line-height:1.6;">
-      Polygon Mainnet (137) • Contract: <span style="font-family:monospace;">0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28</span><br>
-      <span style="opacity:0.7;">START_BLOCK से पहले के events शामिल नहीं होंगे।</span>
-    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -275,7 +274,6 @@
     throw new Error("Polygon RPC उपलब्ध नहीं है। कृपया बाद में प्रयास करें।");
   }
 
-  // Auto-Connect Logic
   async function autoConnect() {
     if (window.ethereum) {
       try {
@@ -283,9 +281,7 @@
         if (accounts.length > 0) {
           await connectWallet(true);
         }
-      } catch (e) {
-        console.warn("Auto-connect failed", e);
-      }
+      } catch (e) {}
     }
   }
 
@@ -302,10 +298,11 @@
       }
       
       walletAddress = await (await p.getSigner()).getAddress();
-      $("walletAddr").textContent = walletAddress;
-      $("copyBtn").disabled = false;
+      
+      // UI Updates: Hide connect button, show Connected status
+      $("connectBtn").style.display = "none";
+      $("walletStatus").style.display = "block";
       $("refreshBtn").disabled = false;
-      $("connectBtn").textContent = shortAddr(walletAddress);
       
       await loadTeam();
     } catch (e) {
@@ -313,18 +310,12 @@
     }
   }
 
-  async function copyAddress() {
-    if (!walletAddress) return;
-    try { await navigator.clipboard.writeText(walletAddress); toast("Wallet address copied"); } catch (_) { toast("Copy failed"); }
-  }
-
-  // Fast Fetch using parallel range splitting
   async function fetchAllLogs(iface, topics) {
     const latest = await readProvider.getBlockNumber();
     if (latest < START_BLOCK) throw new Error("START_BLOCK latest block से आगे है");
 
     const logsByType = { Registered: [], Bought: [], Staked: [], ToppedUp: [] };
-    const chunk = 5000; // Optimized chunk size
+    const chunk = 5000;
     const ranges = [];
     for (let from = START_BLOCK; from <= latest; from += chunk) {
       ranges.push([from, Math.min(from + chunk - 1, latest)]);
@@ -333,7 +324,6 @@
     let done = 0;
     const total = ranges.length;
 
-    // Fetch all 4 event types in parallel per range
     for (const [from, to] of ranges) {
       const results = await Promise.all(
         Object.entries(topics).map(async ([name, topic]) => {
@@ -341,7 +331,6 @@
             const logs = await readProvider.getLogs({ address: CONTRACT_ADDRESS, fromBlock: from, toBlock: to, topics: [topic] });
             return { name, logs };
           } catch (err) {
-            // Fallback split if range is too large for RPC
             const mid = Math.floor((from + to) / 2);
             const [a, b] = await Promise.all([
               readProvider.getLogs({ address: CONTRACT_ADDRESS, fromBlock: from, toBlock: mid, topics: [topic] }),
@@ -444,7 +433,6 @@
       setProgress(100, "टीम डेटा लोड हो गया ✓", "Latest block " + latest.toLocaleString());
       toast("Team summary updated");
       
-      // Auto-load Tree once data is ready
       loadTree();
 
     } catch (e) {
@@ -544,13 +532,11 @@
     return html;
   }
 
-  // Initialization
   if (window.ethereum) {
     window.ethereum.on?.("accountsChanged", () => location.reload());
     window.ethereum.on?.("chainChanged", () => location.reload());
   }
   
-  // Auto connect on load
   window.addEventListener('load', () => {
     autoConnect();
   });
