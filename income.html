@@ -435,7 +435,7 @@
             <h2 class="box-title">2. Referral Staking Brokerage</h2>
             <span class="box-tag">5% Stake/Top-up</span>
           </div>
-          <p class="box-desc">रेफरल की Staking और Top-up से मिलने वाला ब्रोकरेज</p>
+          <p class="box-desc">रेफरल की Staking और Top-up से मिलने वाला 5% ब्रोकरेज</p>
         </div>
         <div class="rows">
           <div class="row-item">
@@ -443,8 +443,16 @@
             <strong id="boxStakeBrokEarned">0.00 SIGMA</strong>
           </div>
           <div class="row-item">
-            <span>क्लेम योग्य बैलेंस (Claimable)</span>
+            <span>पहले क्लेम किया गया (Claimed)</span>
+            <strong id="boxStakeBrokClaimed" class="cyan">0.00 SIGMA</strong>
+          </div>
+          <div class="row-item">
+            <span>क्लेम योग्य (Pending Claimable)</span>
             <strong id="boxStakeBrokPending" class="green">0.00 SIGMA</strong>
+          </div>
+          <div class="row-item">
+            <span>Pending USDT वैल्यू</span>
+            <strong id="boxStakeBrokPendingUsdt">$0.00 USDT</strong>
           </div>
         </div>
         <div class="box-actions">
@@ -575,7 +583,7 @@
             <h2 class="box-title">7. Cap Limit (Life &amp; Daily Cap)</h2>
             <span class="box-tag">सीमा विवरण</span>
           </div>
-          <p class="box-desc">आपकी Life Cap (100% Matching / 200%-250% Stake) और Daily Cap (10%)</p>
+          <p class="box-desc">आपकी Life Cap और Daily Cap (10%) सीमा तथा बचा हुआ कोटा</p>
         </div>
         <div class="rows">
           <div class="row-item">
@@ -660,9 +668,7 @@
 
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
-    const WAD = 10n ** 18n;
 
-    // Exact ABI matching SigmaCompact contract
     const ABI = [
       "function spotPrice() view returns (uint256)",
       "function getUserCore(address acct) view returns (uint32 userId, address sponsor, uint256 sigmaBalance, uint256 stakedSigma, uint256 buyRateWad, uint256 sellRateWad, uint256 leftVolUsdt, uint256 rightVolUsdt)",
@@ -706,13 +712,13 @@
       stakeTotalCapUsdt: 0,
       stakeTotalAccruedUsdt: 0,
       stakeRemCapUsdt: 0,
-      // Parsed stake pools
       dailyStakes: [],
       monthlyStakes: [],
       dailyTotalEarnedSigma: 0,
       dailyClaimableSigma: 0,
       monthlyTotalEarnedSigma: 0,
       monthlyClaimableSigma: 0,
+      refStakeRecords: [],
       onchainHistory: []
     };
 
@@ -774,6 +780,16 @@
       return Math.max(0, rawUsdt - ok);
     }
 
+    function getVerifiedRefStakingValues() {
+      const hasRefRecords = Array.isArray(state.refStakeRecords) && state.refStakeRecords.length > 0;
+      const rawEarned = Number(state.refEarnedSigma || 0);
+      const rawPending = Number(state.refPendingSigma || 0);
+      const earned = hasRefRecords || rawEarned > 0 ? rawEarned : 0;
+      const pending = hasRefRecords || rawPending > 0 ? rawPending : 0;
+      const claimed = Math.max(0, earned - pending);
+      return { earned, pending, claimed };
+    }
+
     function buildHistoryRows() {
       const price = state.spotPrice || 0;
       const lifeCap = state.stakeValUsdt;
@@ -781,6 +797,7 @@
       const dailyRem = Math.max(0, dailyCap - state.binTodayUsdt);
       const lifeRem = Math.max(0, lifeCap - state.binEarnedUsdt);
       const potLapse = calcPotentialLapseUsdt();
+      const refSt = getVerifiedRefStakingValues();
 
       const rows = [
         {
@@ -799,14 +816,14 @@
         {
           type: "REF_STAKE",
           category: "2. Referral Staking Brokerage (5%)",
-          amountText: `Earned: ${fmtSigma(state.refEarnedSigma)} | Claimable: ${fmtSigma(state.refPendingSigma)}`,
-          summary: "रेफरल की Staking और Top-up से मिलने वाला ब्रोकरेज",
-          statusTime: state.refPendingSigma > 0 ? "Claim योग्य" : "अद्यतन",
+          amountText: `Earned: ${fmtSigma(refSt.earned)} | Claimable: ${fmtSigma(refSt.pending)}`,
+          summary: refSt.earned > 0 ? "रेफरल Staking / Top-up 5% ब्रोकरेज" : "कोई रेफरल Staking / Top-up नहीं",
+          statusTime: refSt.pending > 0 ? "Claim योग्य" : "0.00",
           details: {
             "श्रेणी": "2. Referral Staking Brokerage (5%)",
-            "कुल कमाई": fmtSigma(state.refEarnedSigma),
-            "क्लेम योग्य बैलेंस": fmtSigma(state.refPendingSigma),
-            "USDT वैल्यू": fmtUsd(state.refPendingSigma * price)
+            "कुल कमाई": fmtSigma(refSt.earned),
+            "पहले क्लेम": fmtSigma(refSt.claimed),
+            "क्लेम योग्य": fmtSigma(refSt.pending)
           }
         },
         {
@@ -882,7 +899,6 @@
         }
       ];
 
-      // Individual Stake records
       for (const st of [...state.dailyStakes, ...state.monthlyStakes]) {
         rows.push({
           type: st.plan === 0 ? "DAILY_STAKE" : "MONTHLY_STAKE",
@@ -903,8 +919,7 @@
         });
       }
 
-      // On-chain event logs
-      for (const ev of state.onchainHistory) {
+      for (const ev of [...state.refStakeRecords, ...state.onchainHistory]) {
         rows.push(ev);
       }
 
@@ -993,9 +1008,12 @@
       document.getElementById("boxRefUsdt").textContent = fmtUsd(refUsdt);
 
       // 2. Referral Staking Brokerage (5%)
-      document.getElementById("boxStakeBrokEarned").textContent = fmtSigma(state.refEarnedSigma);
-      document.getElementById("boxStakeBrokPending").textContent = fmtSigma(state.refPendingSigma);
-      document.getElementById("claimStakeBrokBtn").disabled = !(state.connected && state.refPendingSigma > 0);
+      const refSt = getVerifiedRefStakingValues();
+      document.getElementById("boxStakeBrokEarned").textContent = fmtSigma(refSt.earned);
+      document.getElementById("boxStakeBrokClaimed").textContent = fmtSigma(refSt.claimed);
+      document.getElementById("boxStakeBrokPending").textContent = fmtSigma(refSt.pending);
+      document.getElementById("boxStakeBrokPendingUsdt").textContent = fmtUsd(refSt.pending * price);
+      document.getElementById("claimStakeBrokBtn").disabled = !(state.connected && refSt.pending > 0);
 
       // 3. Turnover Matching Brokerage (5%)
       const turnEarnedSigma = price > 0 ? state.binEarnedUsdt / price : 0;
@@ -1042,14 +1060,14 @@
       // Hero Totals
       const totalEarnedSigma =
         state.sponsorFeeSigma +
-        state.refEarnedSigma +
+        refSt.earned +
         turnEarnedSigma +
         state.dailyTotalEarnedSigma +
         state.monthlyTotalEarnedSigma;
       const totalEarnedUsdt = totalEarnedSigma * price;
 
       const totalClaimableSigma =
-        state.refPendingSigma +
+        refSt.pending +
         state.binPendingSigma +
         state.dailyClaimableSigma +
         state.monthlyClaimableSigma;
@@ -1132,7 +1150,6 @@
         const createdAt = Number(st.createdAt);
         const updatedAt = Number(st.updatedAt);
 
-        // Estimate un-accrued weekday reward since updatedAt
         let unaccruedSigma = 0;
         if (!done && valUsdt > 0 && capUsdt > accruedUsdt) {
           const daysHit = estimateUnaccruedWeekdays(createdAt, updatedAt, nowSec);
@@ -1144,7 +1161,6 @@
         }
 
         if (plan === 0) {
-          // Daily Stake
           const claimable = pendingSigma + unaccruedSigma;
           const totalEarned = claimedSigma + claimable;
           dailyEarned += totalEarned;
@@ -1162,7 +1178,6 @@
             doneDays
           });
         } else {
-          // Monthly Stake (only months < curM are claimable right now)
           let maturedClaimable = 0;
           let lockedCurrentMonth = 0;
           for (let mIdx = 0; mIdx < 36; mIdx++) {
@@ -1205,6 +1220,7 @@
       if (!state.connected || !state.contract) return;
       try {
         const acct = state.account;
+        const lowerAcct = acct.toLowerCase();
         const [bought, sold, staked, toppedUp, claimed, matched] = await Promise.all([
           state.contract.queryFilter(state.contract.filters.Bought(null, acct)),
           state.contract.queryFilter(state.contract.filters.Sold(null, acct)),
@@ -1214,8 +1230,102 @@
           state.contract.queryFilter(state.contract.filters.BinaryMatched(null, acct))
         ]);
 
-        const events = [];
+        const [allStaked, allToppedUp] = await Promise.all([
+          state.contract.queryFilter(state.contract.filters.Staked()),
+          state.contract.queryFilter(state.contract.filters.ToppedUp())
+        ]);
 
+        const sponsorCache = new Map();
+        async function getSponsorOf(addr) {
+          const k = addr.toLowerCase();
+          if (sponsorCache.has(k)) return sponsorCache.get(k);
+          const info = await state.contract.users(addr);
+          const sp = (info.sponsor || "").toLowerCase();
+          sponsorCache.set(k, sp);
+          return sp;
+        }
+
+        const refRows = [];
+        for (const ev of allStaked) {
+          const refUser = ev.args.user;
+          if (!refUser || refUser.toLowerCase() === lowerAcct) continue;
+          if (await getSponsorOf(refUser) === lowerAcct) {
+            const valUsdt = parseWad(ev.args.valUsdt);
+            const rateWad = parseWad(ev.args.rateWad);
+            const brokSigma = rateWad > 0 ? (valUsdt * 0.05) / rateWad : 0;
+            if (brokSigma > 0) {
+              refRows.push({
+                blockNumber: ev.blockNumber,
+                type: "REF_STAKE",
+                category: "2. Referral Staking Brokerage (5% Stake)",
+                amountText: `+${fmtSigma(brokSigma)}`,
+                summary: `Referral: ${shortAddr(refUser)} | Stake #${ev.args.stakeId}`,
+                statusTime: `Block #${ev.blockNumber}`,
+                details: {
+                  "प्रकार": "Referral Stake (5%)",
+                  "Referral वॉलेट": refUser,
+                  "Stake ID": `#${ev.args.stakeId}`,
+                  "Stake वैल्यू": fmtUsd(valUsdt),
+                  "5% Brokerage": fmtSigma(brokSigma),
+                  "Tx Hash": ev.transactionHash
+                }
+              });
+            }
+          }
+        }
+
+        for (const ev of allToppedUp) {
+          const refUser = ev.args.user;
+          if (!refUser || refUser.toLowerCase() === lowerAcct) continue;
+          if (await getSponsorOf(refUser) === lowerAcct) {
+            const addedValUsdt = parseWad(ev.args.addedValUsdt);
+            const curPrice = state.spotPrice || 1;
+            const brokSigma = curPrice > 0 ? (addedValUsdt * 0.05) / curPrice : 0;
+            if (brokSigma > 0) {
+              refRows.push({
+                blockNumber: ev.blockNumber,
+                type: "REF_STAKE",
+                category: "2. Referral Staking Brokerage (5% Top-Up)",
+                amountText: `+${fmtSigma(brokSigma)}`,
+                summary: `Referral: ${shortAddr(refUser)} | TopUp #${ev.args.stakeId}`,
+                statusTime: `Block #${ev.blockNumber}`,
+                details: {
+                  "प्रकार": "Referral Top-Up (5%)",
+                  "Referral वॉलेट": refUser,
+                  "Stake ID": `#${ev.args.stakeId}`,
+                  "Added वैल्यू": fmtUsd(addedValUsdt),
+                  "5% Brokerage": fmtSigma(brokSigma),
+                  "Tx Hash": ev.transactionHash
+                }
+              });
+            }
+          }
+        }
+
+        for (const ev of claimed) {
+          if (Number(ev.args.stakeIdOrPool) === 2000000) {
+            const paidSigma = parseWad(ev.args.sigmaPaid);
+            if (paidSigma > 0) {
+              refRows.push({
+                blockNumber: ev.blockNumber,
+                type: "REF_STAKE",
+                category: "2. Referral Staking Claimed",
+                amountText: `Claimed: ${fmtSigma(paidSigma)}`,
+                summary: "pool = 1 से क्लेम किया गया",
+                statusTime: `Block #${ev.blockNumber}`,
+                details: {
+                  "प्रकार": "Referral Staking Claim",
+                  "Claimed SIGMA": fmtSigma(paidSigma),
+                  "Tx Hash": ev.transactionHash
+                }
+              });
+            }
+          }
+        }
+
+        state.refStakeRecords = refRows.sort((a, b) => b.blockNumber - a.blockNumber);
+
+        const events = [];
         for (const e of bought) {
           const sFee = parseWad(e.args.sFee);
           if (sFee > 0) {
@@ -1339,7 +1449,7 @@
         events.sort((a, b) => b.blockNumber - a.blockNumber);
         state.onchainHistory = events;
       } catch (err) {
-        // Ignore RPC log range limit errors silently if public RPC restricts range
+        // Ignore RPC log errors silently
       }
     }
 
