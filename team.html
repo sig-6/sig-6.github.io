@@ -37,7 +37,7 @@
 
   .wrap { width: min(1100px, 100%); margin: 0 auto; padding: 16px 14px 40px; }
 
-  /* Header & Nav (Updated) */
+  /* Header & Nav */
   header {
     display: flex; justify-content: space-between; align-items: center;
     flex-wrap: wrap; gap: 14px; margin-bottom: 22px;
@@ -71,9 +71,6 @@
   .eyebrow { color: var(--sky); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
   .hero h1 { font-size: clamp(22px, 5vw, 28px); margin: 8px 0 6px; font-weight: 800; }
   .sub { color: var(--muted); font-size: 13px; line-height: 1.55; }
-  
-  /* Status Message (Modified) */
-  .status-text { font-size: 14px; font-weight: 700; color: var(--green); margin-top: 14px; display: none; text-shadow: 0 0 10px rgba(0,255,163,0.4); }
 
   /* Metrics grid */
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
@@ -112,7 +109,7 @@
   .empty { text-align: center !important; color: var(--muted); padding: 28px 12px !important; }
   .error { color: var(--pink) !important; }
 
-  /* Progress Box */
+  /* Progress Box (Niche wala) */
   .progressbox { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin: 18px 0; backdrop-filter: blur(10px); }
   .progressbox b { font-size: 14px; font-weight: 700; }
   .bar { height: 8px; border-radius: 20px; background: #1a2135; overflow: hidden; margin-top: 10px; }
@@ -151,7 +148,6 @@
 <body>
   <div class="wrap">
     
-    <!-- UPDATED HEADER -->
     <header>
       <div class="brand-container">
         <div class="logo">Σ6</div>
@@ -172,9 +168,7 @@
       <div class="eyebrow">Team Overview</div>
       <h1>मेरी टीम</h1>
       <div class="sub">Direct, Left, Right और कुल Team के साथ 20 Level का Buy Volume और Staking Summary।</div>
-      
-      <!-- Updated: Show loading text instead of wallet address -->
-      <div class="status-text" id="loadingStatus">टीम डेटा लोड हो गया ✓</div>
+      <!-- Text removed from here completely -->
     </section>
 
     <div class="grid">
@@ -186,14 +180,13 @@
       <div class="card"><div class="metric-label">Total Staking</div><div class="metric pink" id="teamStaking">—</div><div class="sub">SIGMA</div></div>
     </div>
 
-    <!-- PROGRESS BOX -->
+    <!-- PROGRESS BOX (Yahan text rahega) -->
     <div class="progressbox">
       <b id="progressTitle">टीम डेटा लोड करने के लिए Wallet Connect करें</b>
       <div class="bar"><i id="progressBar"></i></div>
       <div class="status" id="status">Polygon Mainnet से Registered, Bought, Staked और ToppedUp Events पढ़े जाएंगे।</div>
     </div>
 
-    <!-- TEAM TABLE -->
     <section class="section">
       <div class="section-head">
         <h2>20 Level Wise Team</h2>
@@ -224,7 +217,6 @@
       </div>
     </section>
 
-    <!-- REFERRAL TREE SECTION -->
     <section class="section">
       <div class="section-head">
         <h2>Referral Tree</h2>
@@ -326,11 +318,10 @@
       
       walletAddress = await (await p.getSigner()).getAddress();
       
-      // UI Updates: Header button hide, Badge show, Hero status show
+      // UI Updates: Header button hide, Badge show
       $("headerConnectBtn").style.display = "none";
       $("netBadge").textContent = "Polygon";
       $("netBadge").className = "badge green";
-      $("loadingStatus").style.display = "block";
       $("refreshBtn").disabled = false;
       
       await loadTeam();
@@ -459,6 +450,7 @@
             <td>${fmt(r.stake)}</td>
           </tr>`).join("");
 
+      // Yahan update hoga Progress box text
       setProgress(100, "टीम डेटा लोड हो गया ✓", "Latest block " + latest.toLocaleString());
       toast("Team summary updated");
       
