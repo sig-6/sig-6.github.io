@@ -223,17 +223,12 @@
     </div>
   </div>
 
-  <!-- 2. PROFITS & BONUSES -->
+  <!-- 2. BONUSES -->
   <div class="section-title">
-    <h2>💼 Trading & Bonuses</h2>
+    <h2>💼 Brokerage & Referrals</h2>
   </div>
 
-  <div class="grid g3">
-    <div class="card">
-      <h3>Buy/Sell Profit</h3>
-      <div class="stat"><span id="profitBuySell">—</span><span class="unit">SIG6</span></div>
-      <div class="sub">Earned from trading fee split</div>
-    </div>
+  <div class="grid g2">
     <div class="card">
       <h3>Brokerage (Creator/Sponsor)</h3>
       <div class="stat"><span id="brokerCreator">—</span><span class="unit">SIG6</span></div>
@@ -474,8 +469,7 @@ async function loadSummary(){
 async function loadBonuses(){
   try{
     const r = await contract.getUserRewards(account);
-    // Buy/Sell Profit / Creator Fee
-    $("profitBuySell").textContent = fmt(r[0],18,2);
+    // r[0] = creatorFee, r[1] = sponsorFee, r[2] = refEarned, r[3] = refPending
     $("brokerCreator").textContent = fmt(r[0],18,2);
     $("brokerSponsor").textContent = fmt(r[1],18,2);
     
@@ -557,7 +551,7 @@ async function loadStakes(){
         totalClaimable += st.pendingSigma;
         dailyClaimable += st.pendingSigma;
       } else {
-        monthlyClaimable += st.pendingSigma; // approximate for display
+        monthlyClaimable += st.pendingSigma; 
       }
 
       html += `
