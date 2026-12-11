@@ -173,18 +173,6 @@
   .progress{height:7px;background:#060a17;border-radius:7px;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
   .progress > div{height:100%;background:linear-gradient(90deg,var(--sky),var(--purple));border-radius:7px;transition:width .4s; box-shadow: 0 0 10px var(--purple);}
 
-  /* Inputs & Actions */
-  .input-group{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
-  .input-group label{font-size:12.5px;color:var(--muted);font-weight:600}
-  input,select{
-    background:#0b1120;border:1px solid var(--line);color:var(--txt);
-    padding:12px 14px;border-radius:13px;font-size:14px;outline:none;
-    font-variant-numeric:tabular-nums;font-family:inherit;width:100%;
-    font-weight:500;transition:.3s;
-  }
-  input:focus,select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(0, 229, 255, 0.15)}
-  input::placeholder{color:#4a5578}
-
   .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
   .empty{color:var(--muted);font-size:13px;text-align:center;padding:28px;font-weight:500}
 
@@ -264,7 +252,7 @@
     </div>
   </div>
 
-  <!-- 2. ALL INCOME CATEGORIES (Names Updated) -->
+  <!-- 2. ALL INCOME CATEGORIES -->
   <div class="section-title">
     <h2>💰 All Income Categories</h2>
   </div>
@@ -297,9 +285,9 @@
     </div>
   </div>
 
-  <!-- 3. BINARY MATCHING -->
+  <!-- 3. TEAM MATCHING BROKERAGE (RENAMED FROM BINARY MATCHING) -->
   <div class="section-title">
-    <h2>🌳 Binary Matching <span class="badge purple">5%</span></h2>
+    <h2>🌳 Team Matching Brokerage <span class="badge purple">5%</span></h2>
   </div>
 
   <div class="grid g4">
@@ -333,13 +321,13 @@
       <div class="warn">Rewards over the daily/lifetime cap are marked as Lapsed and cannot be claimed.</div>
     </div>
     <div class="card">
-      <h3>Binary Action</h3>
-      <div class="sub" style="margin-bottom:12px">Claim your accumulated binary matching rewards.</div>
-      <button class="btn-gold" style="width:100%" id="claimBinBtn" disabled>Claim Binary</button>
+      <h3>Matching Action</h3>
+      <div class="sub" style="margin-bottom:12px">Claim your accumulated team matching rewards.</div>
+      <button class="btn-gold" style="width:100%" id="claimBinBtn" disabled>Claim Matching</button>
     </div>
   </div>
 
-  <!-- 4. STAKING -->
+  <!-- 4. STAKING SUMMARY -->
   <div class="section-title">
     <h2>🔒 Staking Summary</h2>
     <span class="badge" id="stCountBadge">0 stakes</span>
@@ -367,31 +355,6 @@
       <div class="row"><span class="lbl">Max Cap</span><span class="val">250%</span></div>
       <button class="btn-primary btn-sm" style="width:100%;margin-top:12px" onclick="claimPlan(1)">Claim Monthly Stakes</button>
     </div>
-  </div>
-
-  <div class="card" style="margin-top:16px">
-    <h3>New Stake</h3>
-    <div class="grid g2">
-      <div class="input-group">
-        <label>SIGMA Amount</label>
-        <input id="stakeAmount" type="number" placeholder="e.g. 100" step="0.000001" />
-      </div>
-      <div class="input-group">
-        <label>Plan</label>
-        <select id="stakePlan">
-          <option value="0">Plan 0 — Daily</option>
-          <option value="1">Plan 1 — Monthly</option>
-        </select>
-      </div>
-    </div>
-    <div class="input-group">
-      <label>Sponsor Address (optional)</label>
-      <input id="stakeSponsor" placeholder="0x... (empty = creator)" />
-    </div>
-    <div class="actions">
-      <button class="btn-primary" id="stakeBtn" disabled>Stake SIGMA</button>
-    </div>
-    <div class="warn">Weekends skip hote hain. Max 180 din ek saath accrue hota hai.</div>
   </div>
 
   <div class="section-title"><h2>Active Stakes</h2></div>
@@ -510,7 +473,6 @@ async function loadSummary(){
       contract.getUserCore(account),
       contract.getUserRewards(account)
     ]);
-    // r: creatorFee, sponsorFee, refEarned, refPending, binEarnedUsdt, binPendingSigma, binLapsedSigma
     const total = r[0] + r[1] + r[2];
     const pending = r[3] + r[5];
     
@@ -596,7 +558,6 @@ async function loadStakes(){
     let dailyClaimable = 0n;
     let monthlyClaimable = 0n;
     
-    // Lifetime Earnings from stakes
     let dailyEarnedLifetime = 0n;
     let monthlyEarnedLifetime = 0n;
 
@@ -638,13 +599,11 @@ async function loadStakes(){
     }
     list.innerHTML = html;
     
-    // Update Staking UI
     $("claimStakeAmt").textContent = fmt(totalClaimable,18,2);
     $("claimAllStakesBtn").disabled = (totalClaimable === 0n);
     $("dailyClaim").textContent = fmt(dailyClaimable,18,2);
     $("monthlyClaim").textContent = fmt(monthlyClaimable,18,2);
     
-    // Update All Income Categories UI
     $("dailyIncome").textContent = fmt(dailyEarnedLifetime,18,2);
     $("monthlyIncome").textContent = fmt(monthlyEarnedLifetime,18,2);
 
@@ -695,22 +654,6 @@ async function claimAllStakes(){
   }catch(e){ toast("Failed: "+e.message, false); }
 }
 
-async function doStake(){
-  try{
-    const amt = parseFloat($("stakeAmount").value);
-    if(!amt || amt <= 0){ toast("Valid amount daalein", false); return; }
-    const plan = parseInt($("stakePlan").value);
-    const sp = $("stakeSponsor").value.trim() || ethers.ZeroAddress;
-    const amtWei = ethers.parseUnits(amt.toString(), 18);
-    toast("Staking...");
-    const tx = await contract.stake(amtWei, plan, sp);
-    await tx.wait();
-    toast("Staked successfully!");
-    $("stakeAmount").value = "";
-    await loadAll();
-  }catch(e){ toast("Stake failed: "+e.message, false); }
-}
-
 /* ============ BINDINGS ============ */
 $("connectBtn").onclick = connect;
 $("refreshBtn").onclick = loadAll;
@@ -718,7 +661,6 @@ $("claimRefBtn").onclick = claimReferral;
 $("claimBinBtn").onclick = claimBinary;
 $("claimBinBtn2").onclick = claimBinary;
 $("claimAllStakesBtn").onclick = claimAllStakes;
-$("stakeBtn").onclick = doStake;
 
 window.claimStake = claimStake;
 window.accrueStake = accrueStake;
