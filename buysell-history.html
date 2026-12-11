@@ -8,27 +8,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0a0b12;
-      --panel: #12141f;
-      --card: #1a1d2b;
-      --border: #2a2e42;
-      --green: #00f5a0;
-      --pink: #ff2d78;
-      --purple: #a855f7;
-      --cyan: #22d3ee;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
+      --bg: #060914;
+      --panel: #121826;
+      --card: rgba(18, 24, 38, 0.7);
+      --border: rgba(107, 140, 255, 0.2);
+      --green: #00ffa3;
+      --pink: #ff5cdf;
+      --purple: #b05cff;
+      --sky: #00e5ff;
+      --text: #eef2fb;
+      --muted: #8f9bb8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      background-image:
-        linear-gradient(rgba(0,245,160,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,245,160,0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(176, 92, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(0, 255, 163, 0.05) 0%, transparent 40%);
     }
 
     .header {
@@ -39,7 +39,7 @@
       flex-wrap: wrap;
       padding: 14px 24px;
       border-bottom: 1px solid var(--border);
-      background: rgba(10,11,18,0.92);
+      background: rgba(6, 9, 20, 0.92);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
@@ -58,16 +58,14 @@
       font-size: 13px;
       font-weight: 600;
       transition: all 0.2s;
+      backdrop-filter: blur(10px);
     }
-    .back-link:hover {
-      border-color: var(--purple);
-      color: var(--purple);
-    }
+    .back-link:hover { border-color: var(--sky); color: var(--sky); }
     .wallet-chip {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
+      background: linear-gradient(135deg, rgba(18,24,38,0.8), rgba(13,18,30,0.8));
       border: 1px solid var(--green);
       border-radius: 999px;
       padding: 8px 16px;
@@ -76,8 +74,9 @@
       color: var(--green);
       cursor: pointer;
       transition: all 0.2s;
+      backdrop-filter: blur(10px);
     }
-    .wallet-chip:hover { box-shadow: 0 0 20px rgba(0,245,160,0.25); }
+    .wallet-chip:hover { box-shadow: 0 0 20px rgba(0,255,163,0.25); }
     .wallet-chip .dot {
       width: 8px;
       height: 8px;
@@ -85,11 +84,7 @@
       border-radius: 50%;
     }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 20px 14px 56px;
-    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 14px 56px; }
 
     .top-card {
       background: var(--panel);
@@ -99,13 +94,14 @@
       position: relative;
       overflow: hidden;
       margin-bottom: 18px;
+      backdrop-filter: blur(10px);
     }
     .top-card::before {
       content: '';
       position: absolute;
       top: 0; left: 0; right: 0;
       height: 3px;
-      background: linear-gradient(90deg, var(--purple), var(--cyan), var(--green));
+      background: linear-gradient(90deg, var(--purple), var(--sky), var(--green));
     }
 
     .page-title {
@@ -113,16 +109,12 @@
       font-size: 22px;
       font-weight: 700;
       letter-spacing: 1.5px;
-      background: linear-gradient(90deg, var(--cyan), var(--green));
+      background: linear-gradient(90deg, var(--sky), var(--green));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 4px;
     }
-    .page-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 16px;
-    }
+    .page-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
 
     .action-bar {
       display: flex;
@@ -131,11 +123,7 @@
       align-items: center;
       justify-content: space-between;
     }
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn {
       border: none;
       border-radius: 12px;
@@ -147,39 +135,43 @@
       align-items: center;
       gap: 7px;
       transition: all 0.2s;
+      font-family: inherit;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--purple), #7c3aed);
+      background: linear-gradient(135deg, var(--sky), var(--purple));
       color: #fff;
+      box-shadow: 0 4px 15px rgba(176, 92, 255, 0.3);
     }
-    .btn-primary:hover { filter: brightness(1.12); }
-    .btn-export {
-      background: rgba(0, 245, 160, 0.12);
-      color: var(--green);
-      border: 1px solid rgba(0, 245, 160, 0.35);
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(176, 92, 255, 0.5); }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--green), #00b37e);
+      color: #002b1a;
+      box-shadow: 0 4px 15px rgba(0, 255, 163, 0.2);
     }
-    .btn-export:hover {
-      background: rgba(0, 245, 160, 0.2);
-    }
+    .btn-secondary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 255, 163, 0.4); }
 
-    .meta-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
+    .btn-export {
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--sky);
+      border: 1px solid rgba(0, 229, 255, 0.35);
     }
+    .btn-export:hover { background: rgba(0, 229, 255, 0.2); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .meta-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .info-pill {
-      background: rgba(34, 211, 238, 0.08);
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      color: var(--sky);
       border-radius: 999px;
       padding: 7px 13px;
       font-size: 12px;
       font-weight: 600;
     }
     .inr-pill {
-      background: rgba(0, 245, 160, 0.08);
-      border: 1px solid rgba(0, 245, 160, 0.25);
+      background: rgba(0, 255, 163, 0.08);
+      border: 1px solid rgba(0, 255, 163, 0.25);
       color: var(--green);
       border-radius: 999px;
       padding: 7px 14px;
@@ -205,6 +197,7 @@
       border-radius: 20px;
       padding: 18px 20px;
       margin-bottom: 18px;
+      backdrop-filter: blur(10px);
     }
     .summary-grid {
       display: grid;
@@ -212,38 +205,18 @@
       gap: 14px;
     }
     .stat-card {
-      background: var(--card);
+      background: rgba(13, 18, 30, 0.8);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
     }
-    .stat-label {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-    .stat-main {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--cyan);
-      font-variant-numeric: tabular-nums;
-    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+    .stat-main { font-size: 20px; font-weight: 800; color: var(--sky); font-variant-numeric: tabular-nums; }
     .stat-main.green { color: var(--green); }
     .stat-main.pink { color: var(--pink); }
     .stat-main.purple { color: var(--purple); }
-    .stat-inr {
-      font-size: 13px;
-      color: var(--green);
-      font-weight: 700;
-      margin-top: 6px;
-      font-variant-numeric: tabular-nums;
-    }
-    .stat-note {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
+    .stat-inr { font-size: 13px; color: var(--green); font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .stat-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
 
     .toolbar-row {
       display: flex;
@@ -254,12 +227,7 @@
       margin-bottom: 14px;
     }
 
-    .type-filters {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .type-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .filter-pill {
       background: var(--card);
       color: var(--muted);
@@ -270,24 +238,11 @@
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s;
+      backdrop-filter: blur(10px);
     }
-    .filter-pill.active.all {
-      background: rgba(34, 211, 238, 0.15);
-      color: var(--cyan);
-      border-color: var(--cyan);
-    }
-    .filter-pill.active.buy {
-      background: rgba(0, 245, 160, 0.15);
-      color: var(--green);
-      border-color: var(--green);
-    }
-    .filter-pill.active.sell {
-      background: rgba(255, 45, 120, 0.15);
-      color: var(--pink);
-      border-color: var(--pink);
-    }
-    .filter-pill.active.transfer { background: rgba(34,211,238,.15); color: var(--cyan); border-color: var(--cyan); }
-    .filter-pill.active.gas { background: rgba(168,85,247,.15); color: var(--purple); border-color: var(--purple); }
+    .filter-pill.active.all { background: rgba(0, 229, 255, 0.15); color: var(--sky); border-color: var(--sky); }
+    .filter-pill.active.buy { background: rgba(0, 255, 163, 0.15); color: var(--green); border-color: var(--green); }
+    .filter-pill.active.sell { background: rgba(255, 92, 223, 0.15); color: var(--pink); border-color: var(--pink); }
 
     .date-filters {
       display: flex;
@@ -299,6 +254,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
+      backdrop-filter: blur(10px);
     }
     .date-field { display: flex; flex-direction: column; gap: 5px; }
     .date-field label { color: var(--muted); font-size: 11px; font-weight: 700; }
@@ -310,19 +266,17 @@
     .date-reset {
       border: 1px solid var(--border); background: var(--card); color: var(--text);
       border-radius: 9px; padding: 9px 13px; min-height: 38px; cursor: pointer;
-      font-weight: 700; font-size: 12px;
+      font-weight: 700; font-size: 12px; transition: all 0.2s;
     }
-    @media (max-width: 520px) {
-      .date-filters { align-items: stretch; }
-      .date-field { flex: 1 1 135px; min-width: 0; }
-      .date-field input { width: 100%; }
-    }
+    .date-reset:hover { border-color: var(--sky); color: var(--sky); }
 
     .panel-box {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 20px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
     }
 
     .table-wrap {
@@ -330,115 +284,52 @@
       overflow-x: auto;
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: rgba(13, 18, 30, 0.8);
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 760px;
-      font-size: 13px;
-    }
-    th, td {
-      padding: 11px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 13px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(30,39,64,.7); vertical-align: middle; }
     th {
-      background: #141724;
-      color: var(--muted);
+      background: #0f1624;
+      color: var(--sky);
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.8px;
       font-weight: 700;
       white-space: nowrap;
     }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    tr:hover td { background: rgba(0, 229, 255, 0.03); }
 
-    .type-badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 700;
-      margin-right: 5px;
-    }
-    .type-buy {
-      background: rgba(0, 245, 160, 0.14);
-      color: var(--green);
-      border: 1px solid rgba(0, 245, 160, 0.3);
-    }
-    .type-sell {
-      background: rgba(255, 45, 120, 0.14);
-      color: var(--pink);
-      border: 1px solid rgba(255, 45, 120, 0.3);
-    }
-    .sub-inr {
-      display: block;
-      font-size: 11px;
-      color: var(--green);
-      margin-top: 2px;
-      font-weight: 600;
-    }
-    .muted-small {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .pnl-profit {
-      color: var(--green);
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-    .pnl-loss {
-      color: var(--pink);
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-    .pnl-sub-profit {
-      display: block;
-      font-size: 11px;
-      color: var(--green);
-      margin-top: 2px;
-      font-weight: 600;
-    }
-    .pnl-sub-loss {
-      display: block;
-      font-size: 11px;
-      color: var(--pink);
-      margin-top: 2px;
-      font-weight: 600;
-    }
+    .type-badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; margin-right: 5px; }
+    .type-buy { background: rgba(0, 255, 163, 0.14); color: var(--green); border: 1px solid rgba(0, 255, 163, 0.3); }
+    .type-sell { background: rgba(255, 92, 223, 0.14); color: var(--pink); border: 1px solid rgba(255, 92, 223, 0.3); }
+    .type-transfer { background: rgba(0, 229, 255, 0.14); color: var(--sky); border: 1px solid rgba(0, 229, 255, 0.3); }
+    .type-gas { background: rgba(176, 92, 255, 0.14); color: var(--purple); border: 1px solid rgba(176, 92, 255, 0.3); }
 
-    .empty-state {
-      text-align: center;
-      padding: 36px 18px;
-      color: var(--muted);
-      font-size: 13.5px;
-    }
+    .sub-inr { display: block; font-size: 11px; color: var(--green); margin-top: 2px; font-weight: 600; }
+    .muted-small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    
+    .pnl-profit { color: var(--green); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .pnl-loss { color: var(--pink); font-weight: 800; font-variant-numeric: tabular-nums; }
+    
+    .empty-state { text-align: center; padding: 36px 18px; color: var(--muted); font-size: 13.5px; }
 
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      border: 1px solid var(--green);
-      color: var(--green);
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 999;
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-      max-width: 90%;
-      text-align: center;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: rgba(18, 24, 38, 0.95); backdrop-filter: blur(10px);
+      border: 1px solid var(--green); color: var(--green);
+      padding: 12px 22px; border-radius: 12px; font-size: 13px;
+      font-weight: 600; z-index: 999; opacity: 0; transition: opacity 0.3s;
+      pointer-events: none; max-width: 90%; text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
     .toast.show { opacity: 1; }
+
+    @media (max-width: 520px) {
+      .date-filters { align-items: stretch; }
+      .date-field { flex: 1 1 135px; min-width: 0; }
+      .date-field input { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -458,7 +349,7 @@
 
       <div class="action-bar">
         <div class="btn-row">
-          <button class="btn btn-primary" onclick="loadHistoryData()">🔍 डेटा लोड करें</button>
+          <button class="btn btn-primary" onclick="loadTradeHistory()">🔍 ट्रेड डेटा लोड करें</button>
           <button class="btn btn-export" onclick="exportToCsv()">📥 CSV डाउनलोड</button>
         </div>
         <div class="meta-pills">
@@ -470,9 +361,7 @@
     </section>
 
     <section class="summary-box">
-      <div class="section-heading">
-        <span>📊 कुल सारांश (Total &amp; Difference)</span>
-      </div>
+      <div class="section-heading"><span>📊 कुल सारांश (Total &amp; Difference)</span></div>
       <div class="summary-grid">
         <div class="stat-card">
           <div class="stat-label">कुल ट्रेड (Total Trade)</div>
@@ -480,21 +369,18 @@
           <div class="stat-inr" id="sumTotalTradeInr">≈ ₹0.00</div>
           <div class="stat-note" id="sumTradeCount">कुल ट्रांज़ैक्शन: 0</div>
         </div>
-
         <div class="stat-card">
           <div class="stat-label">कुल खरीद (Total Buy)</div>
           <div class="stat-main green" id="sumTotalBuyUsdt">0.00 USDT</div>
           <div class="stat-inr" id="sumTotalBuyInr">≈ ₹0.00</div>
           <div class="stat-note" id="sumBuyQty">कुल खरीद मात्रा: 0.00 SIG6</div>
         </div>
-
         <div class="stat-card">
           <div class="stat-label">कुल बिक्री (Total Sell)</div>
           <div class="stat-main pink" id="sumTotalSellUsdt">0.00 USDT</div>
           <div class="stat-inr" id="sumTotalSellInr">≈ ₹0.00</div>
           <div class="stat-note" id="sumSellQty">कुल बिक्री मात्रा: 0.00 SIG6</div>
         </div>
-
         <div class="stat-card">
           <div class="stat-label">अंतर (Difference: Buy − Sell)</div>
           <div class="stat-main" id="sumDiffUsdt">0.00 USDT</div>
@@ -504,17 +390,15 @@
       </div>
     </section>
 
+    <!-- TRADE HISTORY SECTION -->
     <div class="toolbar-row">
       <div class="section-heading" style="margin-bottom:0;">
-        <span>📋 इतिहास तालिका (Newest first)</span>
+        <span>📋 ट्रेड इतिहास (Buy/Sell)</span>
       </div>
-
       <div class="type-filters" role="group" aria-label="Buy Sell Filter">
         <button class="filter-pill active all" id="filterAllBtn" onclick="setTypeFilter('all')">All</button>
         <button class="filter-pill buy" id="filterBuyBtn" onclick="setTypeFilter('buy')">🟢 Buy</button>
         <button class="filter-pill sell" id="filterSellBtn" onclick="setTypeFilter('sell')">🔴 Sell</button>
-        <button class="filter-pill transfer" id="filterTransferBtn" onclick="setTypeFilter('transfer')">↔ Transfer</button>
-        <button class="filter-pill gas" id="filterGasBtn" onclick="setTypeFilter('gas')">⛽ Gas Fee</button>
       </div>
     </div>
 
@@ -543,10 +427,36 @@
               <th>P&amp;L</th>
             </tr>
           </thead>
-          <tbody id="historyTableBody">
+          <tbody id="tradeTableBody">
+            <tr><td colspan="6" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEPARATE TRANSFER & GAS SECTION -->
+    <div class="toolbar-row" style="margin-top: 32px;">
+      <div class="section-heading" style="margin-bottom:0;">
+        <span>↔ ट्रांसफर और गैस फीस इतिहास</span>
+      </div>
+      <button class="btn btn-secondary" onclick="loadTransferHistory()">⚡ अलग से स्कैन करें</button>
+    </div>
+
+    <section class="panel-box">
+      <div class="table-wrap">
+        <table>
+          <thead>
             <tr>
-              <td colspan="6" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td>
+              <th>Sl.No</th>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Direction</th>
+              <th>Amount</th>
+              <th>Tx Hash</th>
             </tr>
+          </thead>
+          <tbody id="transferTableBody">
+            <tr><td colspan="6" class="empty-state">ट्रांसफर और गैस फीस देखने के लिए "अलग से स्कैन करें" पर क्लिक करें।</td></tr>
           </tbody>
         </table>
       </div>
@@ -557,20 +467,17 @@
 
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
-    const USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58E8F";
+    const USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
     const BLOCKSCOUT_API = "https://polygon.blockscout.com/api/v2";
     const START_BLOCK = 98719490;
-    const DEFAULT_POLYGONSCAN_API_KEY = "";
-    // Alchemy Polygon Mainnet RPC (client-side key: restrict by allowed origins and usage limits in Alchemy Dashboard).
-    const ALCHEMY_POLYGON_RPC = "https://polygon-mainnet.g.alchemy.com/v2/alch_QWSVzYJ5iBvp-6hBHHiLk";
+    
     const RPC_URLS = [
-      ALCHEMY_POLYGON_RPC,
+      "https://polygon-mainnet.g.alchemy.com/v2/alch_QWSVzYJ5iBvp-6hBHHiLk",
       "https://polygon-bor-rpc.publicnode.com",
       "https://1rpc.io/matic",
       "https://polygon-rpc.com/"
     ];
     const INR_CACHE_KEY = "sig6_usdt_inr_cache";
-    const API_KEY_STORAGE = "sig6_polygonscan_api_key";
 
     const CONTRACT_ABI = [
       "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
@@ -581,7 +488,9 @@
     let provider, signer, userAddress;
     let usdtInr = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
     let liveSellPrice = 0;
-    let currentRecords = [];
+    
+    let allTradeRecords = [];
+    let allTransferRecords = [];
     let activeTypeFilter = "all";
 
     function toast(msg, isError = false) {
@@ -591,10 +500,6 @@
       t.style.color = isError ? "var(--pink)" : "var(--green)";
       t.classList.add("show");
       setTimeout(() => t.classList.remove("show"), 3500);
-    }
-
-    function getBackgroundApiKey() {
-      return (localStorage.getItem(API_KEY_STORAGE) || DEFAULT_POLYGONSCAN_API_KEY || "").trim();
     }
 
     function fmtNum(val, dec = 4) {
@@ -613,30 +518,16 @@
 
     function formatDate(timestamp) {
       const d = new Date(Number(timestamp) || Date.now());
-      return d.toLocaleString("hi-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+      return d.toLocaleString("hi-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
     }
 
-    function calculatePnL(rec) {
-      const value = rec.realizedPnlUsdt;
-      return { perUnitDiff: 0, totalPnlUsdt: Number.isFinite(value) ? value : 0, available: Number.isFinite(value) };
-    }
-
-    function sortZToA(records) {
-      return [...records].sort((a, b) => Number(b.blockNumber || 0) - Number(a.blockNumber || 0) || Number(b.time || 0) - Number(a.time || 0));
-    }
-
-    function getFilteredRecords() {
-      const sorted = sortZToA(currentRecords);
+    function getFilteredTradeRecords() {
+      const sorted = [...allTradeRecords].sort((a, b) => Number(b.blockNumber || 0) - Number(a.blockNumber || 0) || Number(b.time || 0) - Number(a.time || 0));
       const fromValue = document.getElementById("dateFrom")?.value || "";
       const toValue = document.getElementById("dateTo")?.value || "";
       const fromTime = fromValue ? new Date(`${fromValue}T00:00:00`).getTime() : null;
       const toTime = toValue ? new Date(`${toValue}T23:59:59.999`).getTime() : null;
+      
       return sorted.filter((rec) => {
         if (activeTypeFilter !== "all" && rec.type !== activeTypeFilter) return false;
         const recordTime = Number(rec.time || 0);
@@ -653,22 +544,22 @@
         toast("From Date, To Date से आगे नहीं हो सकती।", true);
         document.getElementById("dateTo").value = fromValue;
       }
-      renderTableAndSummary(currentRecords);
+      renderTradeSummaryAndTable();
     }
 
     function clearDateFilter() {
       document.getElementById("dateFrom").value = "";
       document.getElementById("dateTo").value = "";
-      renderTableAndSummary(currentRecords);
+      renderTradeSummaryAndTable();
     }
 
     function setTypeFilter(type) {
       activeTypeFilter = type;
-      ["all", "buy", "sell", "transfer", "gas"].forEach((key) => {
+      ["all", "buy", "sell"].forEach((key) => {
         const el = document.getElementById(`filter${key[0].toUpperCase()}${key.slice(1)}Btn`);
         if (el) el.classList.toggle("active", key === type);
       });
-      renderTableAndSummary(currentRecords);
+      renderTradeSummaryAndTable();
     }
 
     function addrOf(v) {
@@ -759,29 +650,11 @@
     }
 
     function exportToCsv() {
-      if (!userAddress) {
-        return toast("पहले अपना वॉलेट कनेक्ट करें", true);
-      }
-      const rowsToExport = getFilteredRecords();
-      if (!rowsToExport.length) {
-        return toast("एक्सपोर्ट करने के लिए कोई रिकॉर्ड उपलब्ध नहीं है", true);
-      }
+      if (!userAddress) return toast("पहले अपना वॉलेट कनेक्ट करें", true);
+      const rowsToExport = getFilteredTradeRecords();
+      if (!rowsToExport.length) return toast("एक्सपोर्ट करने के लिए कोई ट्रेड रिकॉर्ड उपलब्ध नहीं है", true);
 
-      const headers = [
-        "Sl.No",
-        "Wallet",
-        "Date",
-        "Type",
-        "Buy Price (USDT)",
-        "Buy Price (INR)",
-        "Qty (SIG6)",
-        "Total Value (USDT)",
-        "Total Value (INR)",
-        "Current Sell Price (USDT)",
-        "P&L (USDT)",
-        "P&L (INR)"
-      ];
-
+      const headers = ["Sl.No", "Wallet", "Date", "Type", "Price (USDT)", "Price (INR)", "Qty (SIG6)", "Total (USDT)", "Total (INR)", "P&L (USDT)", "P&L (INR)"];
       const lines = [headers.map(escapeCsvCell).join(",")];
 
       rowsToExport.forEach((rec, idx) => {
@@ -790,67 +663,40 @@
         const totalUsdt = Number(rec.totalUsdt || 0);
         const priceInr = priceUsdt * usdtInr;
         const totalInr = totalUsdt * usdtInr;
-        const { totalPnlUsdt, available } = calculatePnL(rec);
+        const totalPnlUsdt = Number(rec.realizedPnlUsdt || 0);
         const pnlInr = totalPnlUsdt * usdtInr;
+        const available = rec.realizedPnlUsdt !== null;
 
         const row = [
-          idx + 1,
-          userAddress,
-          formatDate(rec.time),
-          rec.type.toUpperCase(),
-          priceUsdt.toFixed(6),
-          priceInr.toFixed(2),
-          qty.toFixed(4),
-          totalUsdt.toFixed(4),
-          totalInr.toFixed(2),
-          Number(liveSellPrice || 0).toFixed(6),
-          available ? totalPnlUsdt.toFixed(4) : "N/A",
-          available ? pnlInr.toFixed(2) : "N/A"
+          idx + 1, userAddress, formatDate(rec.time), rec.type.toUpperCase(),
+          priceUsdt.toFixed(6), priceInr.toFixed(2), qty.toFixed(4), totalUsdt.toFixed(4), totalInr.toFixed(2),
+          available ? totalPnlUsdt.toFixed(4) : "N/A", available ? pnlInr.toFixed(2) : "N/A"
         ];
         lines.push(row.map(escapeCsvCell).join(","));
       });
 
-      const csvContent = "\uFEFF" + lines.join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
-      link.href = url;
-      link.download = `buysell-history-${userAddress.slice(0, 8)}-ZtoA-${activeTypeFilter}.csv`;
+      link.href = URL.createObjectURL(blob);
+      link.download = `trade-history-${userAddress.slice(0, 8)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
       toast("CSV फ़ाइल डाउनलोड हो गई ✓");
     }
 
     async function fetchInrRate() {
-      const sources = [
-        async () => {
-          const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
-          const data = await res.json();
-          return Number(data?.tether?.inr);
-        },
-        async () => {
-          const res = await fetch("https://open.er-api.com/v6/latest/USD");
-          const data = await res.json();
-          return Number(data?.rates?.INR);
+      try {
+        const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
+        const data = await res.json();
+        const r = Number(data?.tether?.inr);
+        if (r && !Number.isNaN(r) && r > 50 && r < 200) {
+          usdtInr = r;
+          localStorage.setItem(INR_CACHE_KEY, String(r));
+          document.getElementById("inrRateBadge").textContent = `INR: ₹${usdtInr.toFixed(2)}`;
+          renderTradeSummaryAndTable();
         }
-      ];
-
-      for (const fn of sources) {
-        try {
-          const r = await fn();
-          if (r && !Number.isNaN(r) && r > 50 && r < 200) {
-            usdtInr = r;
-            localStorage.setItem(INR_CACHE_KEY, String(r));
-            break;
-          }
-        } catch (e) {}
-      }
-      document.getElementById("inrRateBadge").textContent = `INR: ₹${usdtInr.toFixed(2)}`;
-      renderTableAndSummary(currentRecords);
+      } catch (e) {}
     }
 
     async function getWorkingReadProvider() {
@@ -865,12 +711,8 @@
     }
 
     async function fetchTokenPricePair(readProvider) {
-      let currentBuyPrice = 0;
-      let currentSellPrice = 0;
-      if (!readProvider || !window.ethers) {
-        document.getElementById("sellRateBadge").textContent = "Sell Price: उपलब्ध नहीं";
-        return { currentBuyPrice, currentSellPrice };
-      }
+      let currentBuyPrice = 0, currentSellPrice = 0;
+      if (!readProvider || !window.ethers) return { currentBuyPrice, currentSellPrice };
       try {
         const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
         const [buyP, sellP] = await tokenContract.buySellPrices();
@@ -878,293 +720,38 @@
         const s = Number(ethers.formatUnits(sellP, 18));
         if (b > 0) currentBuyPrice = b;
         if (s > 0) currentSellPrice = s;
-      } catch (e) {
-        try {
-          const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
-          const spot = await tokenContract.spotPrice();
-          const sp = Number(ethers.formatUnits(spot, 18));
-          if (sp > 0) {
-            currentBuyPrice = sp;
-            currentSellPrice = sp;
-          }
-        } catch (e2) {}
-      }
+      } catch (e) {}
       liveSellPrice = currentSellPrice;
-      document.getElementById("sellRateBadge").textContent = currentSellPrice > 0
-        ? `Sell Price: ${fmtNum(currentSellPrice, 4)} USDT`
-        : "Sell Price: contract method उपलब्ध नहीं";
+      document.getElementById("sellRateBadge").textContent = currentSellPrice > 0 ? `Sell Price: ${fmtNum(currentSellPrice, 4)} USDT` : "Sell Price: उपलब्ध नहीं";
       return { currentBuyPrice, currentSellPrice };
     }
 
     function normalizeRecordAmounts({ type, qty, totalUsdt, priceUsdt, fallbackPrice }) {
-      const safePrice =
-        Number(priceUsdt) > 0
-          ? Number(priceUsdt)
-          : Number(fallbackPrice) > 0
-            ? Number(fallbackPrice)
-            : 1;
-
+      const safePrice = Number(priceUsdt) > 0 ? Number(priceUsdt) : Number(fallbackPrice) > 0 ? Number(fallbackPrice) : 1;
       let finalQty = Number(qty) > 0 ? Number(qty) : 0;
       let finalTotalUsdt = Number(totalUsdt) > 0 ? Number(totalUsdt) : 0;
 
-      if (finalQty > 0 && finalTotalUsdt <= 0) {
-        finalTotalUsdt = finalQty * safePrice;
-      } else if (finalTotalUsdt > 0 && finalQty <= 0) {
-        finalQty = finalTotalUsdt / safePrice;
-      }
+      if (finalQty > 0 && finalTotalUsdt <= 0) finalTotalUsdt = finalQty * safePrice;
+      else if (finalTotalUsdt > 0 && finalQty <= 0) finalQty = finalTotalUsdt / safePrice;
 
-      const finalPriceUsdt =
-        Number(priceUsdt) > 0
-          ? Number(priceUsdt)
-          : finalQty > 0 && finalTotalUsdt > 0
-            ? finalTotalUsdt / finalQty
-            : safePrice;
-
-      return {
-        type,
-        priceUsdt: finalPriceUsdt,
-        qty: finalQty,
-        totalUsdt: finalTotalUsdt
-      };
+      const finalPriceUsdt = Number(priceUsdt) > 0 ? Number(priceUsdt) : finalQty > 0 && finalTotalUsdt > 0 ? finalTotalUsdt / finalQty : safePrice;
+      return { type, priceUsdt: finalPriceUsdt, qty: finalQty, totalUsdt: finalTotalUsdt };
     }
 
-    async function fetchPolygonscanApiRecords(walletAddr, prices) {
-      const apiKey = getBackgroundApiKey();
-      if (!apiKey) return [];
-
-      try {
-        const url =
-          `https://api.etherscan.io/v2/api?chainid=137&module=account&action=tokentx` +
-          `&contractaddress=${CONTRACT_ADDRESS}` +
-          `&address=${walletAddr}` +
-          `&startblock=${START_BLOCK}` +
-          `&endblock=99999999` +
-          `&sort=desc` +
-          `&apikey=${encodeURIComponent(apiKey)}`;
-
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!Array.isArray(data?.result)) return [];
-
-        const wLower = walletAddr.toLowerCase();
-        return data.result
-          .filter((tx) => Number(tx.blockNumber || 0) >= START_BLOCK)
-          .map((tx) => {
-            const decimals = Number(tx.tokenDecimal || 18);
-            const rawQty = Number(ethers.formatUnits(tx.value || "0", decimals));
-            const isSell = String(tx.from || "").toLowerCase() === wLower && String(tx.to || "").toLowerCase() !== wLower;
-            const type = isSell ? "sell" : "buy";
-            const basePrice = isSell ? prices.currentSellPrice : prices.currentBuyPrice;
-            const norm = normalizeRecordAmounts({
-              type,
-              qty: rawQty,
-              totalUsdt: 0,
-              priceUsdt: basePrice,
-              fallbackPrice: basePrice
-            });
-
-            return {
-              id: `${String(tx.hash || "").toLowerCase()}_${type}_${tx.logIndex || ""}`,
-              ...norm,
-              blockNumber: Number(tx.blockNumber || START_BLOCK),
-              time: Number(tx.timeStamp || 0) * 1000 || Date.now(),
-              txHash: tx.hash || "",
-              source: "polygonscan-api"
-            };
-          })
-          .filter((r) => r.qty > 0);
-      } catch (err) {
-        console.warn("Polygonscan API fetch warning:", err);
-        return [];
-      }
-    }
-
-    function parseSavedLocalRecords(walletAddr, prices) {
-      const key = `sig6_history_${walletAddr.toLowerCase()}`;
-      const rawList = JSON.parse(localStorage.getItem(key) || "[]");
-      if (!Array.isArray(rawList)) return [];
-
-      return rawList
-        .filter((item) => {
-          const blk = Number(item.blockNumber || START_BLOCK);
-          return blk >= START_BLOCK;
-        })
-        .map((item, idx) => {
-          const type = item.type === "sell" ? "sell" : "buy";
-          const fallbackPrice = type === "sell" ? prices.currentSellPrice : prices.currentBuyPrice;
-
-          let qty = Number(item.qty || item.quantity || 0);
-          let totalUsdt = Number(item.totalUsdt || item.usdtAmount || 0);
-          let priceUsdt = Number(item.priceUsdt || item.rateUsdt || 0);
-
-          if (!qty && !totalUsdt) {
-            const amtText = String(item.amount || "");
-            const numericMatch = amtText.match(/[\d.]+/);
-            const rawNum = numericMatch ? Number(numericMatch[0]) : 0;
-            if (amtText.toUpperCase().includes("USDT")) {
-              totalUsdt = rawNum;
-            } else {
-              qty = rawNum;
-            }
-          }
-
-          const norm = normalizeRecordAmounts({
-            type,
-            qty,
-            totalUsdt,
-            priceUsdt,
-            fallbackPrice
-          });
-
-          return {
-            id: item.txHash ? `${item.txHash.toLowerCase()}_${type}` : `local_${idx}_${item.time || idx}`,
-            ...norm,
-            blockNumber: Number(item.blockNumber || START_BLOCK),
-            time: item.time || Date.now(),
-            txHash: item.txHash || "",
-            source: "local"
-          };
-        })
-        .filter((r) => r.qty > 0);
-    }
-
-    async function fetchLogsInChunks(tokenContract, filter, startBlock, endBlock, chunkSize = 4000) {
-      const allLogs = [];
-      if (endBlock < startBlock) return allLogs;
-      let currentEnd = endBlock;
-      while (currentEnd >= startBlock && allLogs.length < 200) {
-        const currentStart = Math.max(startBlock, currentEnd - chunkSize + 1);
-        try {
-          const part = await tokenContract.queryFilter(filter, currentStart, currentEnd);
-          if (Array.isArray(part) && part.length) {
-            allLogs.push(...part);
-          }
-        } catch (e) {
-          const mid = Math.floor((currentStart + currentEnd) / 2);
-          try {
-            const p1 = await tokenContract.queryFilter(filter, mid + 1, currentEnd);
-            const p2 = await tokenContract.queryFilter(filter, currentStart, mid);
-            allLogs.push(...(p1 || []), ...(p2 || []));
-          } catch (e2) {}
-        }
-        currentEnd = currentStart - 1;
-      }
-      return allLogs;
-    }
-
-    async function fetchChainTransferRecords(walletAddr, readProvider, prices) {
-      if (!window.ethers || !readProvider) return [];
-      try {
-        const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
-        const latestBlock = await readProvider.getBlockNumber();
-        const effectiveStartBlock = Math.max(START_BLOCK, latestBlock - 32000);
-
-        if (latestBlock < START_BLOCK) {
-          return [];
-        }
-
-        const incomingFilter = tokenContract.filters.Transfer(null, walletAddr);
-        const outgoingFilter = tokenContract.filters.Transfer(walletAddr, null);
-
-        const [incomingLogs, outgoingLogs] = await Promise.all([
-          fetchLogsInChunks(tokenContract, incomingFilter, effectiveStartBlock, latestBlock, 4000),
-          fetchLogsInChunks(tokenContract, outgoingFilter, effectiveStartBlock, latestBlock, 4000)
-        ]);
-
-        const blockTimestampCache = new Map();
-        async function getBlockTime(blockNum) {
-          if (blockTimestampCache.has(blockNum)) return blockTimestampCache.get(blockNum);
-          try {
-            const blk = await readProvider.getBlock(blockNum);
-            const ts = blk ? Number(blk.timestamp) * 1000 : Date.now();
-            blockTimestampCache.set(blockNum, ts);
-            return ts;
-          } catch (e) {
-            return Date.now();
-          }
-        }
-
-        const records = [];
-
-        for (const ev of incomingLogs) {
-          if (Number(ev.blockNumber) < START_BLOCK) continue;
-          const rawQty = Number(ethers.formatUnits(ev.args?.value || 0n, 18));
-          if (rawQty <= 0) continue;
-          const norm = normalizeRecordAmounts({
-            type: "buy",
-            qty: rawQty,
-            totalUsdt: 0,
-            priceUsdt: prices.currentBuyPrice,
-            fallbackPrice: prices.currentBuyPrice
-          });
-          const ts = await getBlockTime(ev.blockNumber);
-          records.push({
-            id: `${ev.transactionHash.toLowerCase()}_buy_${ev.index ?? ""}`,
-            ...norm,
-            blockNumber: Number(ev.blockNumber),
-            time: ts,
-            txHash: ev.transactionHash,
-            source: "chain-in"
-          });
-        }
-
-        for (const ev of outgoingLogs) {
-          if (Number(ev.blockNumber) < START_BLOCK) continue;
-          const rawQty = Number(ethers.formatUnits(ev.args?.value || 0n, 18));
-          if (rawQty <= 0) continue;
-          const norm = normalizeRecordAmounts({
-            type: "sell",
-            qty: rawQty,
-            totalUsdt: 0,
-            priceUsdt: prices.currentSellPrice,
-            fallbackPrice: prices.currentSellPrice
-          });
-          const ts = await getBlockTime(ev.blockNumber);
-          records.push({
-            id: `${ev.transactionHash.toLowerCase()}_sell_${ev.index ?? ""}`,
-            ...norm,
-            blockNumber: Number(ev.blockNumber),
-            time: ts,
-            txHash: ev.transactionHash,
-            source: "chain-out"
-          });
-        }
-
-        return records;
-      } catch (err) {
-        console.warn("Chain event fetch warning:", err);
-        return [];
-      }
-    }
-
-    function mergeAndSortRecords(apiList, localList, chainList) {
-      const map = new Map();
-      for (const r of localList) {
-        map.set(r.id, r);
-      }
-      for (const r of chainList) {
-        map.set(r.id, r);
-      }
-      for (const r of apiList) {
-        map.set(r.id, r);
-      }
-      return sortZToA(
-        Array.from(map.values()).filter((r) => Number(r.blockNumber || START_BLOCK) >= START_BLOCK)
-      );
-    }
-
-    function renderTableAndSummary(records) {
-      const tbody = document.getElementById("historyTableBody");
-      const filteredRecords = getFilteredRecords();
+    function renderTradeSummaryAndTable() {
+      const tbody = document.getElementById("tradeTableBody");
+      const filteredRecords = getFilteredTradeRecords();
       const trades = filteredRecords.filter(r => r.type === "buy" || r.type === "sell");
       const buys = trades.filter(r => r.type === "buy");
       const sells = trades.filter(r => r.type === "sell");
+      
       const totalBuyUsdt = buys.reduce((s,r) => s + Number(r.totalUsdt || 0), 0);
       const totalSellUsdt = sells.reduce((s,r) => s + Number(r.totalUsdt || 0), 0);
       const totalBuyQty = buys.reduce((s,r) => s + Number(r.qty || 0), 0);
       const totalSellQty = sells.reduce((s,r) => s + Number(r.qty || 0), 0);
       const diffUsdt = totalBuyUsdt - totalSellUsdt;
       const qtyDiff = totalBuyQty - totalSellQty;
+
       document.getElementById("sumTotalTradeUsdt").textContent = `${fmtNum(totalBuyUsdt + totalSellUsdt, 2)} USDT`;
       document.getElementById("sumTotalTradeInr").textContent = `≈ ${fmtInr(totalBuyUsdt + totalSellUsdt)}`;
       document.getElementById("sumTradeCount").textContent = `कुल Buy/Sell: ${trades.length}`;
@@ -1174,6 +761,7 @@
       document.getElementById("sumTotalSellUsdt").textContent = `${fmtNum(totalSellUsdt, 2)} USDT`;
       document.getElementById("sumTotalSellInr").textContent = `≈ ${fmtInr(totalSellUsdt)}`;
       document.getElementById("sumSellQty").textContent = `कुल बिक्री मात्रा: ${fmtNum(totalSellQty, 4)} SIG6`;
+      
       const diffEl = document.getElementById("sumDiffUsdt");
       diffEl.textContent = `${diffUsdt > 0 ? "+" : ""}${fmtNum(diffUsdt, 2)} USDT`;
       diffEl.className = `stat-main ${diffUsdt > 0 ? "green" : diffUsdt < 0 ? "pink" : ""}`;
@@ -1184,26 +772,22 @@
         tbody.innerHTML = `<tr><td colspan="6" class="empty-state">इतिहास देखने के लिए Polygon wallet connect करें।</td></tr>`;
         return;
       }
-      const rows = filteredRecords;
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">इस श्रेणी में कोई रिकॉर्ड नहीं मिला।</td></tr>`;
+      if (!trades.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">इस श्रेणी में कोई ट्रेड रिकॉर्ड नहीं मिला।</td></tr>`;
         return;
       }
-      tbody.innerHTML = rows.map((rec, i) => {
-        const trade = rec.type === "buy" || rec.type === "sell";
+
+      tbody.innerHTML = trades.map((rec, i) => {
         const isSell = rec.type === "sell";
-        let badge = "";
-        if (rec.type === "buy") badge = '<span class="type-badge type-buy">BUY</span>';
-        else if (rec.type === "sell") badge = '<span class="type-badge type-sell">SELL</span>';
-        else if (rec.type === "transfer") badge = '<span class="type-badge" style="color:var(--cyan)">TRANSFER</span>';
-        else badge = '<span class="type-badge" style="color:var(--purple)">GAS FEE</span>';
-        const valueText = trade ? `${fmtNum(rec.totalUsdt, 4)} USDT` : rec.asset === "POL" ? `${fmtNum(rec.amount, 6)} POL` : `${fmtNum(rec.amount, 6)} ${rec.asset || "TOKEN"}`;
-        const priceText = trade && rec.priceUsdt > 0 ? `${fmtNum(rec.priceUsdt, 6)} USDT` : "—";
-        const qtyText = trade ? `${fmtNum(rec.qty, 4)} SIG6` : `${rec.direction ? rec.direction + " · " : ""}${fmtNum(rec.amount, 6)} ${rec.asset || "POL"}`;
-        const pnlText = trade && isSell && Number.isFinite(rec.realizedPnlUsdt)
-          ? `${rec.realizedPnlUsdt >= 0 ? "+" : ""}${fmtNum(rec.realizedPnlUsdt, 4)} USDT`
-          : trade && isSell ? "FIFO आधार उपलब्ध नहीं" : "—";
+        const badge = rec.type === "buy" ? '<span class="type-badge type-buy">BUY</span>' : '<span class="type-badge type-sell">SELL</span>';
+        const valueText = `${fmtNum(rec.totalUsdt, 4)} USDT`;
+        const priceText = rec.priceUsdt > 0 ? `${fmtNum(rec.priceUsdt, 6)} USDT` : "—";
+        const qtyText = `${fmtNum(rec.qty, 4)} SIG6`;
+        const pnlText = isSell && Number.isFinite(rec.realizedPnlUsdt)
+          ? `<span class="${rec.realizedPnlUsdt >= 0 ? 'pnl-profit' : 'pnl-loss'}">${rec.realizedPnlUsdt >= 0 ? "+" : ""}${fmtNum(rec.realizedPnlUsdt, 4)} USDT</span>`
+          : isSell ? '<span class="muted-small">FIFO N/A</span>' : "—";
         const hashLink = rec.txHash ? `https://polygonscan.com/tx/${rec.txHash}` : "#";
+        
         return `<tr>
           <td><strong>#${i + 1}</strong></td>
           <td><div>${formatDate(rec.time)}</div><a class="muted-small" href="${hashLink}" target="_blank" rel="noopener">${rec.txHash ? rec.txHash.slice(0,8)+"…"+rec.txHash.slice(-5) : ""}</a></td>
@@ -1215,55 +799,33 @@
       }).join("");
     }
 
-    async function loadHistoryData() {
+    async function loadTradeHistory() {
       if (!userAddress || !window.ethers || !ethers.isAddress(userAddress)) {
-        currentRecords = [];
-        renderTableAndSummary(currentRecords);
+        allTradeRecords = [];
+        renderTradeSummaryAndTable();
         return;
       }
       const wallet = userAddress.toLowerCase();
       document.getElementById("activeWalletDesc").innerHTML = `Polygon wallet <strong>${wallet.slice(0,6)}...${wallet.slice(-4)}</strong> का blockchain history।`;
-      document.getElementById("historyTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Blockchain history लोड हो रहा है…</td></tr>`;
+      document.getElementById("tradeTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Trade history लोड हो रहा है…</td></tr>`;
+      
       try {
-        // Read live contract price independently; if the contract has no pricing view method,
-        // show unavailable rather than a misleading hard-coded zero.
         const readProvider = await getWorkingReadProvider();
         await fetchTokenPricePair(readProvider);
-        const [txs, tokenTransfers] = await Promise.all([
-          fetchAllPages(`/addresses/${wallet}/transactions`),
-          fetchAllPages(`/addresses/${wallet}/token-transfers?type=ERC-20`)
-        ]);
-        const txMap = new Map(txs.map(t => [String(t.hash || "").toLowerCase(), t]));
+        const txs = await fetchAllPages(`/addresses/${wallet}/transactions`);
         const records = [];
         const tradeCandidates = [];
+
         for (const tx of txs) {
-          const from = addrOf(tx.from);
-          const to = addrOf(tx.to);
+          const from = addrOf(tx.from), to = addrOf(tx.to);
           const isOutgoing = from === wallet;
-          const isIncoming = to === wallet;
-          if (!isOutgoing && !isIncoming) continue;
-          const method = isOutgoing ? await getTxMethod(tx) : "";
-          if (isOutgoing && to === CONTRACT_ADDRESS.toLowerCase() && (method === "buy" || method === "sell")) tradeCandidates.push({tx, method});
-          if (isOutgoing) {
-            const feeRaw = tx.fee?.value ?? tx.transaction_fee?.value ?? null;
-            let fee = 0;
-            if (feeRaw !== null) { try { fee = Number(ethers.formatEther(BigInt(feeRaw))); } catch (_) {} }
-            else {
-              const gasUsed = tx.gas_used ?? tx.gasUsed;
-              const gasPrice = tx.gas_price ?? tx.gasPrice;
-              if (gasUsed && gasPrice) { try { fee = Number(ethers.formatEther(BigInt(gasUsed) * BigInt(gasPrice))); } catch (_) {} }
-            }
-            if (fee > 0) records.push({ id:`${tx.hash}_gas`, type:"gas", asset:"POL", amount:fee, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash, totalUsdt:0, qty:0 });
-          }
-          const valueRaw = tx.value || "0";
-          try {
-            const nativeAmount = Number(ethers.formatEther(BigInt(valueRaw)));
-            if (nativeAmount > 0 && (isOutgoing || isIncoming)) records.push({ id:`${tx.hash}_native`, type:"transfer", asset:"POL", amount:nativeAmount, direction:isOutgoing?"Sent":"Received", blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash, note:"Native POL transfer (chain record; UI source cannot be verified)" });
-          } catch (_) {}
+          if (!isOutgoing) continue;
+          const method = await getTxMethod(tx);
+          if (to === CONTRACT_ADDRESS.toLowerCase() && (method === "buy" || method === "sell")) tradeCandidates.push({ tx, method });
         }
 
-        // Classify only contract calls decoded as buy()/sell(); never infer trades from token transfers alone.
         const tradeDetails = await Promise.all(tradeCandidates.map(async ({tx, method}) => ({tx, method, transfers: await getTransactionTransfers(tx.hash)})));
+        
         for (const item of tradeDetails) {
           const {tx, method, transfers} = item;
           let sigmaQty = 0, usdtValue = 0;
@@ -1282,35 +844,114 @@
           }
           const qty = sigmaQty;
           const price = qty > 0 && usdtValue > 0 ? usdtValue / qty : 0;
-          records.push({ id:`${tx.hash}_${method}`, type:method, qty, totalUsdt:usdtValue, priceUsdt:price, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash, source:"blockscout-receipt" });
+          records.push({ id:`${tx.hash}_${method}`, type:method, qty, totalUsdt:usdtValue, priceUsdt:price, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash });
         }
 
-        // Token transfer tab: include only ordinary transfer() calls for SIGMA and USDT.
+        assignFifoPnl(records);
+        allTradeRecords = records.sort((a,b)=>Number(b.blockNumber||0)-Number(a.blockNumber||0));
+        renderTradeSummaryAndTable();
+        toast("Trade इतिहास लोड हो गया ✓");
+      } catch (err) {
+        console.error("History error:", err);
+        document.getElementById("tradeTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Blockchain data लोड नहीं हो पाया।</td></tr>`;
+        toast("Blockchain API उपलब्ध नहीं है।", true);
+      }
+    }
+
+    async function loadTransferHistory() {
+      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
+      const wallet = userAddress.toLowerCase();
+      document.getElementById("transferTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Transfer और Gas फीस स्कैन हो रही है…</td></tr>`;
+      
+      try {
+        const txs = await fetchAllPages(`/addresses/${wallet}/transactions`);
+        const tokenTransfers = await fetchAllPages(`/addresses/${wallet}/token-transfers?type=ERC-20`);
+        const txMap = new Map(txs.map(t => [String(t.hash || "").toLowerCase(), t]));
+        const records = [];
+
+        // 1. Gas Fees & Native POL Transfers
+        for (const tx of txs) {
+          const from = addrOf(tx.from), to = addrOf(tx.to);
+          const isOutgoing = from === wallet;
+          const isIncoming = to === wallet;
+          if (!isOutgoing && !isIncoming) continue;
+          
+          if (isOutgoing) {
+            const feeRaw = tx.fee?.value ?? tx.transaction_fee?.value ?? null;
+            let fee = 0;
+            if (feeRaw !== null) { try { fee = Number(ethers.formatEther(BigInt(feeRaw))); } catch (_) {} }
+            else {
+              const gasUsed = tx.gas_used ?? tx.gasUsed;
+              const gasPrice = tx.gas_price ?? tx.gasPrice;
+              if (gasUsed && gasPrice) { try { fee = Number(ethers.formatEther(BigInt(gasUsed) * BigInt(gasPrice))); } catch (_) {} }
+            }
+            if (fee > 0) records.push({ id:`${tx.hash}_gas`, type:"gas", asset:"POL", amount:fee, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash });
+          }
+          
+          const valueRaw = tx.value || "0";
+          try {
+            const nativeAmount = Number(ethers.formatEther(BigInt(valueRaw)));
+            if (nativeAmount > 0 && (isOutgoing || isIncoming)) {
+              records.push({ id:`${tx.hash}_native`, type:"transfer", asset:"POL", amount:nativeAmount, direction:isOutgoing?"Sent":"Received", blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash });
+            }
+          } catch (_) {}
+        }
+
+        // 2. Token Transfers
         const seenTransfers = new Set();
         for (const tr of tokenTransfers) {
           const token = transferTokenAddress(tr);
           if (token !== CONTRACT_ADDRESS.toLowerCase() && token !== USDT_ADDRESS.toLowerCase()) continue;
           const hash = String(tr.transaction_hash || tr.tx_hash || "").toLowerCase();
           if (!hash || seenTransfers.has(`${hash}_${token}`)) continue;
+          
           const tx = txMap.get(hash);
           if (!tx || await getTxMethod(tx) !== "transfer") continue;
+          
           const from = addrOf(tr.from), to = addrOf(tr.to);
           const amount = amountFromTransfer(tr);
           const asset = token === CONTRACT_ADDRESS.toLowerCase() ? "SIG6" : "USDT";
           const direction = from === wallet ? "Sent" : to === wallet ? "Received" : "";
           if (!direction || amount <= 0) continue;
+          
           seenTransfers.add(`${hash}_${token}`);
-          records.push({ id:`${hash}_${token}_transfer`, type:"transfer", asset, amount, direction, blockNumber:Number(tr.block_number||tx.block||0), time:Date.parse(tr.timestamp||tx.timestamp||"")||Date.now(), txHash:hash, note:"ERC-20 transfer call; UI source cannot be verified" });
+          records.push({ id:`${hash}_${token}_transfer`, type:"transfer", asset, amount, direction, blockNumber:Number(tr.block_number||tx.block||0), time:Date.parse(tr.timestamp||tx.timestamp||"")||Date.now(), txHash:hash });
         }
-        assignFifoPnl(records);
-        currentRecords = records.sort((a,b)=>Number(b.blockNumber||0)-Number(a.blockNumber||0));
-        renderTableAndSummary(currentRecords);
-        console.info(`Blockchain records: ${records.length}. Transfer records are on-chain transfers; TRF Panel source cannot be independently proven.`);
+
+        allTransferRecords = records.sort((a,b)=>Number(b.blockNumber||0)-Number(a.blockNumber||0));
+        renderTransferTable();
+        toast("Transfer & Gas इतिहास लोड हो गया ✓");
       } catch (err) {
-        console.error("Blockchain history error:", err);
-        document.getElementById("historyTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Blockchain data लोड नहीं हो पाया: ${String(err.message||err).replace(/[<>]/g,"")}. थोड़ी देर बाद फिर कोशिश करें।</td></tr>`;
-        toast("Blockchain history API उपलब्ध नहीं है; बाद में retry करें।", true);
+        console.error(err);
+        document.getElementById("transferTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">डेटा लोड नहीं हो पाया।</td></tr>`;
+        toast("Transfer API उपलब्ध नहीं है।", true);
       }
+    }
+
+    function renderTransferTable() {
+      const tbody = document.getElementById("transferTableBody");
+      if (!allTransferRecords.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">कोई ट्रांसफर या गैस फीस नहीं मिली।</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = allTransferRecords.map((rec, i) => {
+        let badge = "";
+        if (rec.type === "transfer") badge = '<span class="type-badge type-transfer">TRANSFER</span>';
+        else badge = '<span class="type-badge type-gas">GAS FEE</span>';
+        
+        const directionText = rec.direction ? `<span style="color:${rec.direction === 'Sent' ? 'var(--pink)' : 'var(--green)'}">${rec.direction}</span>` : "—";
+        const amountText = `${fmtNum(rec.amount, 6)} ${rec.asset || "POL"}`;
+        const hashLink = rec.txHash ? `https://polygonscan.com/tx/${rec.txHash}` : "#";
+        
+        return `<tr>
+          <td><strong>#${i + 1}</strong></td>
+          <td>${formatDate(rec.time)}</td>
+          <td>${badge}</td>
+          <td>${directionText}</td>
+          <td><strong>${amountText}</strong></td>
+          <td><a class="muted-small" href="${hashLink}" target="_blank" rel="noopener">${rec.txHash ? rec.txHash.slice(0,8)+"…"+rec.txHash.slice(-5) : ""}</a></td>
+        </tr>`;
+      }).join("");
     }
 
     async function connectWallet(requestPermission = false) {
@@ -1319,7 +960,7 @@
           userAddress = null;
           document.getElementById("walletText").textContent = "MetaMask आवश्यक";
           document.getElementById("walletDot").style.background = "#64748b";
-          renderTableAndSummary([]);
+          renderTradeSummaryAndTable();
           return;
         }
         provider = new ethers.BrowserProvider(window.ethereum);
@@ -1337,17 +978,13 @@
         }
 
         if (userAddress) {
-          document.getElementById("walletText").textContent =
-            userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
+          document.getElementById("walletText").textContent = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
           document.getElementById("walletDot").style.background = "var(--green)";
-          if (requestPermission) {
-            toast("वॉलेट कनेक्ट हो गया ✓");
-          }
+          if (requestPermission) toast("वॉलेट कनेक्ट हो गया ✓");
         } else {
           document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
           document.getElementById("walletDot").style.background = "#64748b";
-          document.getElementById("activeWalletDesc").innerHTML =
-            `अपना खरीद/बिक्री इतिहास देखने के लिए वॉलेट कनेक्ट करें।`;
+          document.getElementById("activeWalletDesc").innerHTML = `अपना खरीद/बिक्री इतिहास देखने के लिए वॉलेट कनेक्ट करें।`;
         }
       } catch (err) {
         userAddress = null;
@@ -1359,15 +996,17 @@
     window.addEventListener("load", async () => {
       document.getElementById("inrRateBadge").textContent = `INR: ₹${usdtInr.toFixed(2)}`;
       await connectWallet(false);
-      await loadHistoryData();
+      await loadTradeHistory();
       fetchInrRate();
       setInterval(fetchInrRate, 5 * 60 * 1000);
 
       if (window.ethereum) {
         window.ethereum.on("accountsChanged", async () => {
-          currentRecords = [];
+          allTradeRecords = [];
+          allTransferRecords = [];
           await connectWallet(false);
-          await loadHistoryData();
+          await loadTradeHistory();
+          document.getElementById("transferTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">ट्रांसफर और गैस फीस देखने के लिए "अलग से स्कैन करें" पर क्लिक करें।</td></tr>`;
         });
         window.ethereum.on("chainChanged", () => location.reload());
       }
