@@ -247,7 +247,7 @@ input[type="range"].calc-range::-webkit-slider-thumb{
 .setting-input-row input{
   width:75px;background:#132036;border:1px solid var(--line);
   border-radius:8px;color:#fff;font-weight:800;font-size:14px;padding:5px 8px;outline:none;
-  cursor:not-allowed; /* Change nahi ho sakta */
+  cursor:not-allowed;
   opacity: 0.8;
 }
 .setting-input-row span{font-size:12px;color:var(--cyan);font-weight:700}
@@ -393,7 +393,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
       <p>अपनी जरूरत, बजट और जोखिम क्षमता के अनुसार Allocation की योजना बनाएं।</p>
     </div>
     <div class="allocation">
-      <article class="alloc alloc-cyan"><div class="symbol">↗️</div><h3>1. Buy-Sell Allocation</h3><p>खरीद-बिक्री और Staking के लिए अलग SIGMA रखें। बाजार की कीमत और लागू Fees को समझकर निर्णय लें।</p></article>
+      <article class="alloc alloc-cyan"><div class="symbol">↗️</div><h3>1. Buy-Sell Allocation</h3><p>खरीद-बिक्री और ट्रेडिंग के लिए अलग SIGMA रखें। बाजार की कीमत और लागू Fees को समझकर निर्णय लें।</p></article>
       <article class="alloc alloc-gold"><div class="symbol">☀️</div><h3>2. Daily/Monthly Staking</h3><p>Daily/Monthly Staking Plan में भाग लेने के लिए SIGMA Allocate करें। आय Plan की पात्रता और Contract Rules पर निर्भर है।</p></article>
       <article class="alloc alloc-purple"><div class="symbol">🔄</div><h3>3. Turnover Matching</h3><p>Turnover Matching के लिए अलग SIGMA या नेटवर्क रणनीति समझें। लागू अवधि, सीमा और शर्तें पहले जांचें।</p></article>
     </div>
@@ -407,12 +407,41 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
       <p>हर मॉडल का आधार और जोखिम अलग है। Brokerage और Daily/Monthly Staking की शर्तें लागू नियमों से तय होती हैं।</p>
     </div>
     <div class="income-grid">
-      <article class="income m-cyan"><div class="n">MODEL 01</div><h3>Buy-Sell Profit</h3><p>बाजार कीमत में अनुकूल बदलाव होने पर खरीद-बिक्री से संभावित लाभ। कीमत गिरने पर नुकसान संभव है।</p></article>
-      <article class="income m-gold"><div class="n">MODEL 02</div><h3>Daily Staking Income</h3><p>Daily Staking Plan के अंतर्गत पात्रता, उपलब्ध पूल और Smart Contract नियमों के अनुसार संभावित आय।</p></article>
-      <article class="income m-purple"><div class="n">MODEL 03</div><h3>Monthly Staking Income</h3><p>Monthly Staking Plan के अंतर्गत लागू शर्तों और पात्रता के अनुसार संभावित आय।</p></article>
-      <article class="income m-blue"><div class="n">MODEL 04</div><h3>Buy Brokerage</h3><p>योग्य Buy Transactions पर निर्धारित Brokerage नियमों के अनुसार SIGMA Brokerage का अवसर।</p></article>
-      <article class="income m-pink"><div class="n">MODEL 05</div><h3>Staking Brokerage</h3><p>योग्य Staking गतिविधियों पर लागू नियमों के अनुसार Brokerage का अवसर।</p></article>
-      <article class="income m-emerald"><div class="n">MODEL 06</div><h3>Turnover Matching Brokerage</h3><p>नेटवर्क के योग्य Turnover और Matching नियमों के अनुसार संभावित Brokerage।</p></article>
+      <article class="income m-cyan">
+        <div class="n">MODEL 01</div>
+        <h3>Buy-Sell Profit</h3>
+        <p>SIGMA Coin को कम कीमत (Dip) पर खरीदें। कीमत गिरने पर Hold करें और जरूरत के अनुसार Add करके Average Price कम करें। बाजार में तेजी आने पर बेचकर मुनाफा कमाएं या Passive Income के लिए Staking करें।</p>
+      </article>
+      
+      <article class="income m-gold">
+        <div class="n">MODEL 02</div>
+        <h3>Daily Staking Income</h3>
+        <p>Cash Flow बढ़ाएं, Financially Fit बनें और SIGMA Coin पर अपना Confidence मजबूत करें। बेहतर Financial Growth के लिए इसे एक बार जरूर आजमाएं!</p>
+      </article>
+
+      <article class="income m-purple">
+        <div class="n">MODEL 03</div>
+        <h3>Monthly Staking Income</h3>
+        <p>नियमित Monthly Staking Income से आर्थिक मजबूती बढ़ाएं, बेहतर Lifestyle की ओर कदम बढ़ाएं और समृद्ध भविष्य की दिशा में आगे बढ़ें।</p>
+      </article>
+
+      <article class="income m-blue">
+        <div class="n">MODEL 04</div>
+        <h3>Buy-Sell Brokerage</h3>
+        <p>हर व्यक्ति के पास 24 घंटे ही होते हैं। बड़े सपनों को पूरा करने के लिए अपने समय को बेहतर तरीके से इस्तेमाल करें। खुद की Buy-Sell के साथ दूसरों की Buy-Sell से भी Brokerage Income कमाने की रणनीति बनाएं।</p>
+      </article>
+
+      <article class="income m-pink">
+        <div class="n">MODEL 05</div>
+        <h3>Staking Brokerage</h3>
+        <p>Multiple Sources of Income बनाएं और मजबूत Planning के साथ अपने Financial Milestones को तेजी से पूरा करने की दिशा में आगे बढ़ें। खुद की Staking के साथ टीम की Staking से भी Brokerage Income कमाएं।</p>
+      </article>
+
+      <article class="income m-emerald">
+        <div class="n">MODEL 06</div>
+        <h3>Turnover Matching Brokerage</h3>
+        <p>बड़े Empire की नींव मजबूत Relationships और Teamwork से बनती है। अकेले शुरुआत होती है, लेकिन बड़ी मंजिलें एक मजबूत Team के साथ हासिल होती हैं। लोगों से जुड़ें, उन्हें समझें और Team Building की कला सीखें, क्योंकि <strong>पैसा बोलता है!</strong> आपकी मेहनत एक दिन दूसरों के लिए मिसाल बनेगी।</p>
+      </article>
     </div>
   </div>
 </section>
@@ -434,7 +463,6 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
       <p>SIGMA SIX के छह मॉडल जानें और हर निर्णय जानकारी, सावधानी और अपनी जोखिम क्षमता के आधार पर लें।</p>
       <a class="btn" href="https://sig-6.github.io/" target="_blank" rel="noopener noreferrer">SIGMA SIX Website खोलें ↗</a>
     </div>
-    <!-- Yahan ka Risk Disclosure wala box hata diya gaya hai -->
   </div>
 </section>
 
@@ -472,7 +500,6 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
         <div class="setting-box">
           <label for="buyBrokRate">Buy Brokerage (%)</label>
           <div class="setting-input-row">
-            <!-- Readonly attribute add kar diya gaya hai -->
             <input type="number" id="buyBrokRate" value="5" readonly>
             <span>On Volume</span>
           </div>
@@ -649,12 +676,10 @@ function calculate() {
     btn.classList.toggle('active', parseFloat(btn.dataset.val) === amount);
   });
 
-  // 1. Staking Calculations (0.50% Daily -> 5 Days Weekly -> 20 Days Monthly)
   const daily = amount * DAILY_RATE;
   const weekly = daily * 5;
   const monthly = daily * 20;
 
-  // 2. Brokerage & Matching Calculations (From Stake Amount)
   const bRate = Math.max(0, parseFloat(buyBrokRate.value) || 0);
   const sRate = Math.max(0, parseFloat(stakeBrokRate.value) || 0);
   const mRate = Math.max(0, parseFloat(matchRate.value) || 0);
@@ -663,7 +688,6 @@ function calculate() {
   const stakingBrokerage = amount * (sRate / 100);
   const turnoverMatching = amount * (mRate / 100);
 
-  // 3. Total Income (Monthly Staking 20d + All Brokerage)
   const totalIncome = monthly + buyBrokerage + stakingBrokerage + turnoverMatching;
 
   document.getElementById('dailyOut').textContent = `${fmt(daily)} SIGMA`;
