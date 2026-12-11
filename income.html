@@ -10,22 +10,34 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
 <style>
   :root{
-    --bg:#0a0e1a; --card:#121826; --card2:#0e1420; --line:#1e2740;
-    --txt:#eef2fb; --muted:#8f9bb8; --accent:#6b8cff; --accent2:#9d7bff;
-    --green:#34d399; --red:#f87171; --gold:#fbbf24; --purple:#a78bfa;
+    --bg:#060914; 
+    --card:rgba(18, 24, 38, 0.7); 
+    --line:rgba(107, 140, 255, 0.2);
+    --txt:#eef2fb; 
+    --muted:#8f9bb8; 
+    
+    /* Web3 Colors */
+    --green:#00ffa3; 
+    --sky:#00e5ff; 
+    --purple:#b05cff; 
+    --pink:#ff5cdf;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{ -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+  
   body{
     font-family:'Inter',system-ui,-apple-system,sans-serif;
     font-weight:500;
     letter-spacing:-0.01em;
-    background:radial-gradient(900px 500px at 0% -10%,#141c38 0%,transparent 55%),
-               radial-gradient(800px 500px at 100% 0%,#221a40 0%,transparent 55%),var(--bg);
+    background-color: var(--bg);
+    background-image: 
+      radial-gradient(circle at 15% 50%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(176, 92, 255, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(0, 255, 163, 0.05) 0%, transparent 40%);
     color:var(--txt); min-height:100vh; padding:22px;
-    line-height:1.5;
+    line-height:1.5; overflow-x: hidden;
   }
-  .wrap{max-width:1120px;margin:0 auto}
+  .wrap{max-width:1120px;margin:0 auto; position:relative; z-index:2;}
 
   /* Header & Nav */
   header{
@@ -35,32 +47,42 @@
   .brand{display:flex;align-items:center;gap:14px}
   .logo{
     width:48px;height:48px;border-radius:16px;
-    background:linear-gradient(135deg,#6b8cff,#9d7bff);
+    background:linear-gradient(135deg, var(--sky), var(--purple));
     display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;
-    box-shadow:0 8px 26px rgba(107,140,255,.35);
+    box-shadow:0 0 20px rgba(0, 229, 255, 0.4);
   }
   .brand h1{font-size:20px;font-weight:700;letter-spacing:-0.02em}
   .brand p{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:500}
   a.nav-link{
     color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;
     padding:9px 14px;border-radius:12px;border:1px solid var(--line);
-    transition:.2s;
+    transition:.3s;
   }
-  a.nav-link:hover{color:var(--accent);border-color:var(--accent);background:rgba(107,140,255,.08)}
+  a.nav-link:hover{color:var(--sky);border-color:var(--sky);background:rgba(0, 229, 255, 0.1); box-shadow: 0 0 15px rgba(0,229,255,0.2);}
   .wallet{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
   button{
     cursor:pointer;border:none;border-radius:13px;padding:11px 18px;
-    font-weight:600;font-size:14px;transition:.2s;font-family:inherit;
+    font-weight:600;font-size:14px;transition:.3s;font-family:inherit;
     letter-spacing:-0.01em;
   }
   button:disabled{opacity:.45;cursor:not-allowed}
-  .btn-primary{background:linear-gradient(135deg,#6b8cff,#8b6bff);color:#fff}
-  .btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 24px rgba(107,140,255,.32)}
+  
+  .btn-primary{
+    background:linear-gradient(135deg, var(--sky), var(--purple)); color:#fff;
+    box-shadow:0 4px 15px rgba(176, 92, 255, 0.3);
+  }
+  .btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 25px rgba(176, 92, 255, 0.5)}
+  
   .btn-ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
-  .btn-ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
-  .btn-green{background:var(--green);color:#052a1c}
-  .btn-gold{background:var(--gold);color:#2a1d00}
+  .btn-ghost:hover:not(:disabled){border-color:var(--sky);color:var(--sky); box-shadow: 0 0 15px rgba(0,229,255,0.15);}
+  
+  .btn-green{background:var(--green);color:#002b1a; box-shadow:0 4px 15px rgba(0, 255, 163, 0.3);}
+  .btn-green:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 25px rgba(0, 255, 163, 0.5)}
+  
+  .btn-gold{background:linear-gradient(135deg, var(--sky), var(--green)); color:#0a192f; box-shadow:0 4px 15px rgba(0, 229, 255, 0.3);}
+  .btn-gold:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 25px rgba(0, 229, 255, 0.5)}
+  
   .btn-sm{padding:8px 14px;font-size:12.5px;border-radius:11px}
 
   /* Grid & Cards */
@@ -72,18 +94,27 @@
   @media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}}
 
   .card{
-    background:linear-gradient(180deg,var(--card),var(--card2));
-    border:1px solid var(--line);border-radius:18px;padding:20px;
-    position:relative;overflow:hidden;
-    box-shadow:0 4px 20px rgba(0,0,0,.18);
-    transition:.25s;
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border:1px solid var(--line); border-radius:20px; padding:20px;
+    position:relative; overflow:hidden;
+    box-shadow:0 8px 32px rgba(0,0,0,0.3);
+    transition:.3s;
   }
-  .card:hover{ transform:translateY(-2px); box-shadow:0 10px 32px rgba(0,0,0,.28); }
+  .card:hover{ 
+    transform:translateY(-3px); 
+    border-color:rgba(0, 229, 255, 0.4);
+    box-shadow:0 12px 40px rgba(0, 229, 255, 0.15); 
+  }
+  
+  /* Multi-color top border for cards */
   .card::before{
-    content:"";position:absolute;top:0;left:0;right:0;height:2px;
-    background:linear-gradient(90deg,transparent,var(--accent),transparent);
-    opacity:.45;
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg, var(--green), var(--sky), var(--purple));
+    opacity:.8;
   }
+  
   .card h3{
     font-size:11.5px;text-transform:uppercase;letter-spacing:1.4px;
     color:var(--muted);font-weight:600;margin-bottom:12px;
@@ -92,10 +123,14 @@
     font-size:27px;font-weight:700;letter-spacing:-0.03em;
     font-variant-numeric:tabular-nums;
     display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;
+    background: -webkit-linear-gradient(45deg, var(--txt), #a8c0ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
   .stat .unit{
     font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.2px;
     padding:2px 7px;border-radius:7px;background:rgba(143,155,184,.1);
+    -webkit-text-fill-color: var(--muted);
   }
   .sub{font-size:12.5px;color:var(--muted);margin-top:6px;font-weight:500}
 
@@ -103,16 +138,21 @@
     display:flex;justify-content:space-between;align-items:center;
     margin:30px 0 14px;flex-wrap:wrap;gap:10px;
   }
-  .section-title h2{font-size:18px;font-weight:700;letter-spacing:-0.02em}
+  .section-title h2{
+    font-size:18px;font-weight:700;letter-spacing:-0.02em;
+    background: -webkit-linear-gradient(45deg, var(--sky), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
   .badge{
     display:inline-block;padding:4px 10px;border-radius:22px;font-size:11px;
-    font-weight:600;background:rgba(107,140,255,.13);color:var(--accent);
-    border:1px solid rgba(107,140,255,.28);letter-spacing:.2px;
+    font-weight:600;background:rgba(0, 229, 255, 0.1);color:var(--sky);
+    border:1px solid rgba(0, 229, 255, 0.3);letter-spacing:.2px;
   }
-  .badge.green{background:rgba(52,211,153,.12);color:var(--green);border-color:rgba(52,211,153,.28)}
-  .badge.gold{background:rgba(251,191,36,.12);color:var(--gold);border-color:rgba(251,191,36,.28)}
-  .badge.purple{background:rgba(167,139,250,.12);color:var(--purple);border-color:rgba(167,139,250,.28)}
-  .badge.red{background:rgba(248,113,113,.12);color:var(--red);border-color:rgba(248,113,113,.28)}
+  .badge.green{background:rgba(0, 255, 163, 0.1);color:var(--green);border-color:rgba(0, 255, 163, 0.3)}
+  .badge.purple{background:rgba(176, 92, 255, 0.1);color:var(--purple);border-color:rgba(176, 92, 255, 0.3)}
+  .badge.red{background:rgba(255, 92, 223, 0.1);color:var(--pink);border-color:rgba(255, 92, 223, 0.3)}
 
   /* Rows & Progress */
   .row{
@@ -131,7 +171,7 @@
   }
 
   .progress{height:7px;background:#060a17;border-radius:7px;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
-  .progress > div{height:100%;background:linear-gradient(90deg,#6b8cff,#9d7bff);border-radius:7px;transition:width .4s}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--sky),var(--purple));border-radius:7px;transition:width .4s; box-shadow: 0 0 10px var(--purple);}
 
   /* Inputs & Actions */
   .input-group{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
@@ -140,9 +180,9 @@
     background:#0b1120;border:1px solid var(--line);color:var(--txt);
     padding:12px 14px;border-radius:13px;font-size:14px;outline:none;
     font-variant-numeric:tabular-nums;font-family:inherit;width:100%;
-    font-weight:500;transition:.2s;
+    font-weight:500;transition:.3s;
   }
-  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(107,140,255,.14)}
+  input:focus,select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(0, 229, 255, 0.15)}
   input::placeholder{color:#4a5578}
 
   .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
@@ -150,29 +190,30 @@
 
   /* Warnings & Toasts */
   .warn{
-    font-size:12.5px;color:var(--gold);background:rgba(251,191,36,.07);
-    border:1px solid rgba(251,191,36,.22);padding:11px 14px;border-radius:12px;
+    font-size:12.5px;color:var(--sky);background:rgba(0, 229, 255, 0.05);
+    border:1px solid rgba(0, 229, 255, 0.2);padding:11px 14px;border-radius:12px;
     margin-top:12px;font-weight:500;line-height:1.55;
   }
 
   .stake-item{
-    background:#0b1120;border:1px solid var(--line);border-radius:14px;
-    padding:16px;margin-bottom:12px;transition:.2s;
+    background:rgba(11, 17, 32, 0.6); border:1px solid var(--line);border-radius:14px;
+    padding:16px;margin-bottom:12px;transition:.3s;
   }
-  .stake-item:hover{border-color:rgba(107,140,255,.35)}
+  .stake-item:hover{border-color:rgba(0, 229, 255, 0.3); box-shadow: 0 4px 20px rgba(0,229,255,0.05);}
   .stake-item .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
   .stake-item .id{font-weight:700;font-size:15px;letter-spacing:-0.02em;display:flex;align-items:center;gap:8px}
 
   .toast{
-    position:fixed;bottom:26px;right:26px;background:var(--card);
+    position:fixed;bottom:26px;right:26px;background:rgba(18, 24, 38, 0.95);
+    backdrop-filter: blur(10px);
     border:1px solid var(--line);padding:15px 20px;border-radius:14px;
-    box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:14px;z-index:999;
+    box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:14px;z-index:999;
     max-width:340px;transform:translateY(20px);opacity:0;transition:.3s;
     font-weight:500;
   }
   .toast.show{transform:translateY(0);opacity:1}
-  .toast.ok{border-color:rgba(52,211,153,.4);color:var(--green)}
-  .toast.err{border-color:rgba(248,113,113,.4);color:var(--red)}
+  .toast.ok{border-color:rgba(0, 255, 163, 0.4);color:var(--green); box-shadow:0 0 20px rgba(0,255,163,0.2);}
+  .toast.err{border-color:rgba(255, 92, 223, 0.4);color:var(--pink); box-shadow:0 0 20px rgba(255,92,223,0.2);}
 </style>
 </head>
 <body>
@@ -223,24 +264,24 @@
     </div>
   </div>
 
-  <!-- 2. ALL INCOME CATEGORIES -->
+  <!-- 2. ALL INCOME CATEGORIES (Names Updated) -->
   <div class="section-title">
     <h2>💰 All Income Categories</h2>
   </div>
 
   <div class="grid g3">
     <div class="card">
-      <h3>Brokerage (Creator)</h3>
+      <h3>Buy-Sell Brokerage</h3>
       <div class="stat"><span id="brokerCreator">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Sponsor Fee: <span id="brokerSponsor" style="color:var(--txt)">—</span> SIG6</div>
     </div>
     <div class="card">
-      <h3>Direct Referral</h3>
+      <h3>Staking Brokerage</h3>
       <div class="stat"><span id="refEarned">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Pending: <span id="refPending" style="color:var(--txt)">—</span> SIG6</div>
     </div>
     <div class="card">
-      <h3>Matching Income</h3>
+      <h3>Team Matching Brokerage</h3>
       <div class="stat"><span id="binEarned">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Binary Pending: <span id="binPending" style="color:var(--txt)">—</span> SIG6</div>
     </div>
@@ -364,19 +405,19 @@
 
   <div class="grid g3">
     <div class="card">
-      <h3>Referral Claim</h3>
+      <h3>Staking Brokerage Claim</h3>
       <div class="stat"><span id="claimRefAmt">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Pending</div>
       <div class="actions">
-        <button class="btn-green btn-sm" id="claimRefBtn" disabled>Claim Referral</button>
+        <button class="btn-green btn-sm" id="claimRefBtn" disabled>Claim</button>
       </div>
     </div>
     <div class="card">
-      <h3>Binary Claim</h3>
+      <h3>Team Matching Claim</h3>
       <div class="stat"><span id="claimBinAmt">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Pending</div>
       <div class="actions">
-        <button class="btn-gold btn-sm" id="claimBinBtn2" disabled>Claim Binary</button>
+        <button class="btn-gold btn-sm" id="claimBinBtn2" disabled>Claim</button>
       </div>
     </div>
     <div class="card">
@@ -384,7 +425,7 @@
       <div class="stat"><span id="claimStakeAmt">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Total claimable</div>
       <div class="actions">
-        <button class="btn-primary btn-sm" id="claimAllStakesBtn" disabled>Claim All Stakes</button>
+        <button class="btn-primary btn-sm" id="claimAllStakesBtn" disabled>Claim All</button>
       </div>
     </div>
   </div>
@@ -483,17 +524,17 @@ async function loadSummary(){
 async function loadIncomes(){
   try{
     const r = await contract.getUserRewards(account);
-    // Brokerage
+    // Buy-Sell Brokerage
     $("brokerCreator").textContent = fmt(r[0],18,2);
     $("brokerSponsor").textContent = fmt(r[1],18,2);
     
-    // Referral
+    // Staking Brokerage
     $("refEarned").textContent = fmt(r[2],18,2);
     $("refPending").textContent = fmt(r[3],18,2);
     $("claimRefBtn").disabled = (r[3] === 0n);
     $("claimRefAmt").textContent = fmt(r[3],18,2);
 
-    // Matching Income
+    // Team Matching Brokerage
     $("binEarned").textContent = fmt(r[4],18,2);
     $("binPending").textContent = fmt(r[5],18,2);
   }catch(e){ console.warn(e); }
