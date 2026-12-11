@@ -185,10 +185,6 @@ section{padding:54px 0}
 }
 .callout h2{margin:0 0 8px;font-size:clamp(25px,4vw,36px)}
 .callout p{color:var(--muted);max-width:700px;margin:0 auto 20px}
-.notice{
-  font-size:12px;color:#a99fbd;background:#ffffff06;border:1px solid #ffffff12;
-  border-radius:14px;padding:17px;margin-top:25px
-}
 
 /* Calculator Section Styles */
 .calc-card{
@@ -250,7 +246,9 @@ input[type="range"].calc-range::-webkit-slider-thumb{
 .setting-input-row{display:flex;align-items:center;justify-content:space-between}
 .setting-input-row input{
   width:75px;background:#132036;border:1px solid var(--line);
-  border-radius:8px;color:#fff;font-weight:800;font-size:14px;padding:5px 8px;outline:none
+  border-radius:8px;color:#fff;font-weight:800;font-size:14px;padding:5px 8px;outline:none;
+  cursor:not-allowed; /* Change nahi ho sakta */
+  opacity: 0.8;
 }
 .setting-input-row span{font-size:12px;color:var(--cyan);font-weight:700}
 .calc-section-label{
@@ -385,9 +383,6 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
       </div>
       <div class="intro-tagline">Sigma Coin के साथ जुड़ें — Simple, Fast &amp; Connected! 🚀</div>
     </div>
-
-    <!-- Cards hataye gaye hain yahan se -->
-    
   </div>
 </section>
 <section id="allocation">
@@ -439,9 +434,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
       <p>SIGMA SIX के छह मॉडल जानें और हर निर्णय जानकारी, सावधानी और अपनी जोखिम क्षमता के आधार पर लें।</p>
       <a class="btn" href="https://sig-6.github.io/" target="_blank" rel="noopener noreferrer">SIGMA SIX Website खोलें ↗</a>
     </div>
-    <div class="notice">
-      <strong>Risk Disclosure:</strong> SIGMA एक डिजिटल एसेट है। इसकी कीमत में तेज उतार-चढ़ाव हो सकता है और मूल पूंजी का नुकसान संभव है। Buy-Sell Profit, Daily/Monthly Staking Income या Brokerage की कोई गारंटी नहीं है। Staking और Brokerage वास्तविक गतिविधि, पात्रता, उपलब्ध पूल, Smart Contract तथा लागू शर्तों पर निर्भर हैं। भाग लेने से पहले Contract Code, Fees, Withdrawal Rules और सभी जोखिम स्वतंत्र रूप से जांचें। यह पेज केवल सामान्य जानकारी के लिए है, निवेश सलाह या लाभ का वादा नहीं।
-    </div>
+    <!-- Yahan ka Risk Disclosure wala box hata diya gaya hai -->
   </div>
 </section>
 
@@ -479,21 +472,22 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
         <div class="setting-box">
           <label for="buyBrokRate">Buy Brokerage (%)</label>
           <div class="setting-input-row">
-            <input type="number" id="buyBrokRate" value="5" min="0" max="100" step="0.5">
+            <!-- Readonly attribute add kar diya gaya hai -->
+            <input type="number" id="buyBrokRate" value="5" readonly>
             <span>On Volume</span>
           </div>
         </div>
         <div class="setting-box">
           <label for="stakeBrokRate">Staking Brokerage (%)</label>
           <div class="setting-input-row">
-            <input type="number" id="stakeBrokRate" value="5" min="0" max="100" step="0.5">
+            <input type="number" id="stakeBrokRate" value="5" readonly>
             <span>On Volume</span>
           </div>
         </div>
         <div class="setting-box">
           <label for="matchRate">Turnover Matching (%)</label>
           <div class="setting-input-row">
-            <input type="number" id="matchRate" value="5" min="0" max="100" step="0.5">
+            <input type="number" id="matchRate" value="5" readonly>
             <span>On Volume</span>
           </div>
         </div>
@@ -719,10 +713,6 @@ sigmaInput.addEventListener('blur', () => {
 sigmaSlider.addEventListener('input', () => {
   sigmaInput.value = sigmaSlider.value;
   calculate();
-});
-
-[buyBrokRate, stakeBrokRate, matchRate].forEach(el => {
-  el.addEventListener('input', calculate);
 });
 
 presetBtns.forEach(btn => {
