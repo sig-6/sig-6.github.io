@@ -243,6 +243,7 @@
     .filter-pill.active.all { background: rgba(0, 229, 255, 0.15); color: var(--sky); border-color: var(--sky); }
     .filter-pill.active.buy { background: rgba(0, 255, 163, 0.15); color: var(--green); border-color: var(--green); }
     .filter-pill.active.sell { background: rgba(255, 92, 223, 0.15); color: var(--pink); border-color: var(--pink); }
+    .filter-pill.active.transfer { background: rgba(176, 92, 255, 0.15); color: var(--purple); border-color: var(--purple); }
 
     .date-filters {
       display: flex;
@@ -303,7 +304,8 @@
     .type-badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; margin-right: 5px; }
     .type-buy { background: rgba(0, 255, 163, 0.14); color: var(--green); border: 1px solid rgba(0, 255, 163, 0.3); }
     .type-sell { background: rgba(255, 92, 223, 0.14); color: var(--pink); border: 1px solid rgba(255, 92, 223, 0.3); }
-    .type-transfer { background: rgba(0, 229, 255, 0.14); color: var(--sky); border: 1px solid rgba(0, 229, 255, 0.3); }
+    .type-trf-in { background: rgba(0, 229, 255, 0.14); color: var(--sky); border: 1px solid rgba(0, 229, 255, 0.3); }
+    .type-trf-out { background: rgba(176, 92, 255, 0.14); color: var(--purple); border: 1px solid rgba(176, 92, 255, 0.3); }
     .type-gas { background: rgba(176, 92, 255, 0.14); color: var(--purple); border: 1px solid rgba(176, 92, 255, 0.3); }
 
     .sub-inr { display: block; font-size: 11px; color: var(--green); margin-top: 2px; font-weight: 600; }
@@ -349,7 +351,7 @@
 
       <div class="action-bar">
         <div class="btn-row">
-          <button class="btn btn-primary" onclick="loadTradeHistory()">🔍 ट्रेड डेटा लोड करें</button>
+          <button class="btn btn-primary" onclick="loadHistoryData()">🔍 डेटा लोड करें</button>
           <button class="btn btn-export" onclick="exportToCsv()">📥 CSV डाउनलोड</button>
         </div>
         <div class="meta-pills">
@@ -390,15 +392,16 @@
       </div>
     </section>
 
-    <!-- TRADE HISTORY SECTION -->
+    <!-- MAIN HISTORY SECTION -->
     <div class="toolbar-row">
       <div class="section-heading" style="margin-bottom:0;">
-        <span>📋 ट्रेड इतिहास (Buy/Sell)</span>
+        <span>📋 ट्रेड और ट्रांसफर इतिहास</span>
       </div>
-      <div class="type-filters" role="group" aria-label="Buy Sell Filter">
+      <div class="type-filters" role="group" aria-label="Type Filter">
         <button class="filter-pill active all" id="filterAllBtn" onclick="setTypeFilter('all')">All</button>
         <button class="filter-pill buy" id="filterBuyBtn" onclick="setTypeFilter('buy')">🟢 Buy</button>
         <button class="filter-pill sell" id="filterSellBtn" onclick="setTypeFilter('sell')">🔴 Sell</button>
+        <button class="filter-pill transfer" id="filterTransferBtn" onclick="setTypeFilter('transfer')">↔ Transfer</button>
       </div>
     </div>
 
@@ -421,25 +424,26 @@
             <tr>
               <th>Sl.No</th>
               <th>Date</th>
-              <th>Buy Price</th>
+              <th>Action</th>
+              <th>Price</th>
               <th>Qty</th>
               <th>Total Value</th>
               <th>P&amp;L</th>
             </tr>
           </thead>
-          <tbody id="tradeTableBody">
-            <tr><td colspan="6" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td></tr>
+          <tbody id="historyTableBody">
+            <tr><td colspan="7" class="empty-state">कृपया वॉलेट कनेक्ट करें...</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- SEPARATE TRANSFER & GAS SECTION -->
+    <!-- SEPARATE GAS FEE SECTION -->
     <div class="toolbar-row" style="margin-top: 32px;">
       <div class="section-heading" style="margin-bottom:0;">
-        <span>↔ ट्रांसफर और गैस फीस इतिहास</span>
+        <span>⛽ गैस फीस इतिहास</span>
       </div>
-      <button class="btn btn-secondary" onclick="loadTransferHistory()">⚡ अलग से स्कैन करें</button>
+      <button class="btn btn-secondary" onclick="loadTransferHistory()">⚡ गैस फीस स्कैन करें</button>
     </div>
 
     <section class="panel-box">
@@ -450,13 +454,12 @@
               <th>Sl.No</th>
               <th>Date</th>
               <th>Type</th>
-              <th>Direction</th>
               <th>Amount</th>
               <th>Tx Hash</th>
             </tr>
           </thead>
           <tbody id="transferTableBody">
-            <tr><td colspan="6" class="empty-state">ट्रांसफर और गैस फीस देखने के लिए "अलग से स्कैन करें" पर क्लिक करें।</td></tr>
+            <tr><td colspan="5" class="empty-state">गैस फीस देखने के लिए "स्कैन करें" पर क्लिक करें।</td></tr>
           </tbody>
         </table>
       </div>
@@ -492,6 +495,7 @@
     let allTradeRecords = [];
     let allTransferRecords = [];
     let activeTypeFilter = "all";
+    let blockPriceCache = new Map();
 
     function toast(msg, isError = false) {
       const t = document.getElementById("toast");
@@ -521,7 +525,7 @@
       return d.toLocaleString("hi-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
     }
 
-    function getFilteredTradeRecords() {
+    function getFilteredRecords() {
       const sorted = [...allTradeRecords].sort((a, b) => Number(b.blockNumber || 0) - Number(a.blockNumber || 0) || Number(b.time || 0) - Number(a.time || 0));
       const fromValue = document.getElementById("dateFrom")?.value || "";
       const toValue = document.getElementById("dateTo")?.value || "";
@@ -529,7 +533,11 @@
       const toTime = toValue ? new Date(`${toValue}T23:59:59.999`).getTime() : null;
       
       return sorted.filter((rec) => {
-        if (activeTypeFilter !== "all" && rec.type !== activeTypeFilter) return false;
+        if (activeTypeFilter === "transfer") {
+          if (!rec.isTransfer) return false;
+        } else if (activeTypeFilter !== "all") {
+          if (rec.type !== activeTypeFilter || rec.isTransfer) return false;
+        }
         const recordTime = Number(rec.time || 0);
         if (fromTime !== null && recordTime < fromTime) return false;
         if (toTime !== null && recordTime > toTime) return false;
@@ -544,22 +552,22 @@
         toast("From Date, To Date से आगे नहीं हो सकती।", true);
         document.getElementById("dateTo").value = fromValue;
       }
-      renderTradeSummaryAndTable();
+      renderSummaryAndTable();
     }
 
     function clearDateFilter() {
       document.getElementById("dateFrom").value = "";
       document.getElementById("dateTo").value = "";
-      renderTradeSummaryAndTable();
+      renderSummaryAndTable();
     }
 
     function setTypeFilter(type) {
       activeTypeFilter = type;
-      ["all", "buy", "sell"].forEach((key) => {
+      ["all", "buy", "sell", "transfer"].forEach((key) => {
         const el = document.getElementById(`filter${key[0].toUpperCase()}${key.slice(1)}Btn`);
         if (el) el.classList.toggle("active", key === type);
       });
-      renderTradeSummaryAndTable();
+      renderSummaryAndTable();
     }
 
     function addrOf(v) {
@@ -598,28 +606,34 @@
 
     function transferTokenAddress(item) { return addrOf(item?.token?.address_hash || item?.token); }
 
-    function assignFifoPnl(records) {
+    async function assignFifoPnl(records) {
       const lots = [];
       const chronological = [...records].filter(r => r.type === "buy" || r.type === "sell")
         .sort((a,b) => Number(a.blockNumber||0)-Number(b.blockNumber||0) || Number(a.time||0)-Number(b.time||0));
+        
       for (const rec of chronological) {
         rec.realizedPnlUsdt = null;
-        if (!(rec.qty > 0) || !(rec.totalUsdt > 0)) continue;
+        if (!(rec.qty > 0)) continue;
+
         if (rec.type === "buy") {
-          lots.push({ qty: rec.qty, unitCost: rec.totalUsdt / rec.qty });
+          const costPerUnit = rec.totalUsdt > 0 ? (rec.totalUsdt / rec.qty) : rec.priceUsdt;
+          lots.push({ qty: rec.qty, unitCost: costPerUnit });
           continue;
         }
-        let remain = rec.qty, cost = 0, costKnown = true;
-        while (remain > 1e-10 && lots.length) {
-          const lot = lots[0];
-          const used = Math.min(remain, lot.qty);
-          cost += used * lot.unitCost;
-          lot.qty -= used;
-          remain -= used;
-          if (lot.qty <= 1e-10) lots.shift();
+
+        if (rec.type === "sell") {
+          let remain = rec.qty, cost = 0, costKnown = true;
+          while (remain > 1e-10 && lots.length) {
+            const lot = lots[0];
+            const used = Math.min(remain, lot.qty);
+            cost += used * lot.unitCost;
+            lot.qty -= used;
+            remain -= used;
+            if (lot.qty <= 1e-10) lots.shift();
+          }
+          if (remain > 1e-8) costKnown = false;
+          if (costKnown) rec.realizedPnlUsdt = rec.totalUsdt - cost;
         }
-        if (remain > 1e-8) costKnown = false;
-        if (costKnown) rec.realizedPnlUsdt = rec.totalUsdt - cost;
       }
     }
 
@@ -644,6 +658,19 @@
       } catch (_) { return []; }
     }
 
+    async function getBlockPrice(blockNumber, readProvider) {
+      if (blockPriceCache.has(blockNumber)) return blockPriceCache.get(blockNumber);
+      try {
+        const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
+        const buyP = await tokenContract.spotPrice({ blockTag: blockNumber });
+        const price = Number(ethers.formatUnits(buyP, 18));
+        blockPriceCache.set(blockNumber, price);
+        return price;
+      } catch (e) {
+        return liveSellPrice || 1; 
+      }
+    }
+
     function escapeCsvCell(value) {
       const str = String(value ?? "");
       return `"${str.replace(/"/g, '""')}"`;
@@ -651,10 +678,10 @@
 
     function exportToCsv() {
       if (!userAddress) return toast("पहले अपना वॉलेट कनेक्ट करें", true);
-      const rowsToExport = getFilteredTradeRecords();
-      if (!rowsToExport.length) return toast("एक्सपोर्ट करने के लिए कोई ट्रेड रिकॉर्ड उपलब्ध नहीं है", true);
+      const rowsToExport = getFilteredRecords();
+      if (!rowsToExport.length) return toast("एक्सपोर्ट करने के लिए कोई रिकॉर्ड उपलब्ध नहीं है", true);
 
-      const headers = ["Sl.No", "Wallet", "Date", "Type", "Price (USDT)", "Price (INR)", "Qty (SIG6)", "Total (USDT)", "Total (INR)", "P&L (USDT)", "P&L (INR)"];
+      const headers = ["Sl.No", "Wallet", "Date", "Type", "Action", "Price (USDT)", "Price (INR)", "Qty (SIG6)", "Total (USDT)", "Total (INR)", "P&L (USDT)", "P&L (INR)"];
       const lines = [headers.map(escapeCsvCell).join(",")];
 
       rowsToExport.forEach((rec, idx) => {
@@ -667,8 +694,10 @@
         const pnlInr = totalPnlUsdt * usdtInr;
         const available = rec.realizedPnlUsdt !== null;
 
+        const action = rec.isTransfer ? (rec.type === 'buy' ? 'Transfer IN' : 'Transfer OUT') : rec.type.toUpperCase();
+
         const row = [
-          idx + 1, userAddress, formatDate(rec.time), rec.type.toUpperCase(),
+          idx + 1, userAddress, formatDate(rec.time), rec.type.toUpperCase(), action,
           priceUsdt.toFixed(6), priceInr.toFixed(2), qty.toFixed(4), totalUsdt.toFixed(4), totalInr.toFixed(2),
           available ? totalPnlUsdt.toFixed(4) : "N/A", available ? pnlInr.toFixed(2) : "N/A"
         ];
@@ -678,7 +707,7 @@
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `trade-history-${userAddress.slice(0, 8)}.csv`;
+      link.download = `history-${userAddress.slice(0, 8)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -694,7 +723,7 @@
           usdtInr = r;
           localStorage.setItem(INR_CACHE_KEY, String(r));
           document.getElementById("inrRateBadge").textContent = `INR: ₹${usdtInr.toFixed(2)}`;
-          renderTradeSummaryAndTable();
+          renderSummaryAndTable();
         }
       } catch (e) {}
     }
@@ -716,34 +745,20 @@
       try {
         const tokenContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, readProvider);
         const [buyP, sellP] = await tokenContract.buySellPrices();
-        const b = Number(ethers.formatUnits(buyP, 18));
-        const s = Number(ethers.formatUnits(sellP, 18));
-        if (b > 0) currentBuyPrice = b;
-        if (s > 0) currentSellPrice = s;
+        currentBuyPrice = Number(ethers.formatUnits(buyP, 18));
+        currentSellPrice = Number(ethers.formatUnits(sellP, 18));
       } catch (e) {}
       liveSellPrice = currentSellPrice;
       document.getElementById("sellRateBadge").textContent = currentSellPrice > 0 ? `Sell Price: ${fmtNum(currentSellPrice, 4)} USDT` : "Sell Price: उपलब्ध नहीं";
       return { currentBuyPrice, currentSellPrice };
     }
 
-    function normalizeRecordAmounts({ type, qty, totalUsdt, priceUsdt, fallbackPrice }) {
-      const safePrice = Number(priceUsdt) > 0 ? Number(priceUsdt) : Number(fallbackPrice) > 0 ? Number(fallbackPrice) : 1;
-      let finalQty = Number(qty) > 0 ? Number(qty) : 0;
-      let finalTotalUsdt = Number(totalUsdt) > 0 ? Number(totalUsdt) : 0;
-
-      if (finalQty > 0 && finalTotalUsdt <= 0) finalTotalUsdt = finalQty * safePrice;
-      else if (finalTotalUsdt > 0 && finalQty <= 0) finalQty = finalTotalUsdt / safePrice;
-
-      const finalPriceUsdt = Number(priceUsdt) > 0 ? Number(priceUsdt) : finalQty > 0 && finalTotalUsdt > 0 ? finalTotalUsdt / finalQty : safePrice;
-      return { type, priceUsdt: finalPriceUsdt, qty: finalQty, totalUsdt: finalTotalUsdt };
-    }
-
-    function renderTradeSummaryAndTable() {
-      const tbody = document.getElementById("tradeTableBody");
-      const filteredRecords = getFilteredTradeRecords();
-      const trades = filteredRecords.filter(r => r.type === "buy" || r.type === "sell");
-      const buys = trades.filter(r => r.type === "buy");
-      const sells = trades.filter(r => r.type === "sell");
+    function renderSummaryAndTable() {
+      const tbody = document.getElementById("historyTableBody");
+      const filteredRecords = getFilteredRecords();
+      
+      const buys = filteredRecords.filter(r => r.type === "buy");
+      const sells = filteredRecords.filter(r => r.type === "sell");
       
       const totalBuyUsdt = buys.reduce((s,r) => s + Number(r.totalUsdt || 0), 0);
       const totalSellUsdt = sells.reduce((s,r) => s + Number(r.totalUsdt || 0), 0);
@@ -754,7 +769,7 @@
 
       document.getElementById("sumTotalTradeUsdt").textContent = `${fmtNum(totalBuyUsdt + totalSellUsdt, 2)} USDT`;
       document.getElementById("sumTotalTradeInr").textContent = `≈ ${fmtInr(totalBuyUsdt + totalSellUsdt)}`;
-      document.getElementById("sumTradeCount").textContent = `कुल Buy/Sell: ${trades.length}`;
+      document.getElementById("sumTradeCount").textContent = `कुल ट्रांज़ैक्शन: ${filteredRecords.length}`;
       document.getElementById("sumTotalBuyUsdt").textContent = `${fmtNum(totalBuyUsdt, 2)} USDT`;
       document.getElementById("sumTotalBuyInr").textContent = `≈ ${fmtInr(totalBuyUsdt)}`;
       document.getElementById("sumBuyQty").textContent = `कुल खरीद मात्रा: ${fmtNum(totalBuyQty, 4)} SIG6`;
@@ -769,17 +784,28 @@
       document.getElementById("sumQtyDiff").textContent = `मात्रा अंतर: ${qtyDiff > 0 ? "+" : ""}${fmtNum(qtyDiff, 4)} SIG6`;
 
       if (!userAddress) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">इतिहास देखने के लिए Polygon wallet connect करें।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">इतिहास देखने के लिए Polygon wallet connect करें।</td></tr>`;
         return;
       }
-      if (!trades.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">इस श्रेणी में कोई ट्रेड रिकॉर्ड नहीं मिला।</td></tr>`;
+      if (!filteredRecords.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">इस श्रेणी में कोई रिकॉर्ड नहीं मिला।</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = trades.map((rec, i) => {
+      tbody.innerHTML = filteredRecords.map((rec, i) => {
         const isSell = rec.type === "sell";
-        const badge = rec.type === "buy" ? '<span class="type-badge type-buy">BUY</span>' : '<span class="type-badge type-sell">SELL</span>';
+        
+        let actionBadge = "";
+        if (rec.isTransfer) {
+          actionBadge = isSell 
+            ? `<span class="type-badge type-trf-out">TRANSFER OUT</span>`
+            : `<span class="type-badge type-trf-in">TRANSFER IN</span>`;
+        } else {
+          actionBadge = isSell 
+            ? `<span class="type-badge type-sell">SELL</span>`
+            : `<span class="type-badge type-buy">BUY</span>`;
+        }
+
         const valueText = `${fmtNum(rec.totalUsdt, 4)} USDT`;
         const priceText = rec.priceUsdt > 0 ? `${fmtNum(rec.priceUsdt, 6)} USDT` : "—";
         const qtyText = `${fmtNum(rec.qty, 4)} SIG6`;
@@ -791,7 +817,8 @@
         return `<tr>
           <td><strong>#${i + 1}</strong></td>
           <td><div>${formatDate(rec.time)}</div><a class="muted-small" href="${hashLink}" target="_blank" rel="noopener">${rec.txHash ? rec.txHash.slice(0,8)+"…"+rec.txHash.slice(-5) : ""}</a></td>
-          <td><div>${badge}<strong>${priceText}</strong></div></td>
+          <td>${actionBadge}</td>
+          <td><strong>${priceText}</strong></td>
           <td><strong>${qtyText}</strong></td>
           <td><strong>${valueText}</strong></td>
           <td>${pnlText}</td>
@@ -799,23 +826,26 @@
       }).join("");
     }
 
-    async function loadTradeHistory() {
+    async function loadHistoryData() {
       if (!userAddress || !window.ethers || !ethers.isAddress(userAddress)) {
         allTradeRecords = [];
-        renderTradeSummaryAndTable();
+        renderSummaryAndTable();
         return;
       }
       const wallet = userAddress.toLowerCase();
       document.getElementById("activeWalletDesc").innerHTML = `Polygon wallet <strong>${wallet.slice(0,6)}...${wallet.slice(-4)}</strong> का blockchain history।`;
-      document.getElementById("tradeTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Trade history लोड हो रहा है…</td></tr>`;
+      document.getElementById("historyTableBody").innerHTML = `<tr><td colspan="7" class="empty-state">Blockchain history लोड हो रहा है…</td></tr>`;
       
       try {
         const readProvider = await getWorkingReadProvider();
         await fetchTokenPricePair(readProvider);
         const txs = await fetchAllPages(`/addresses/${wallet}/transactions`);
+        const tokenTransfers = await fetchAllPages(`/addresses/${wallet}/token-transfers?type=ERC-20`);
+        const txMap = new Map(txs.map(t => [String(t.hash || "").toLowerCase(), t]));
         const records = [];
         const tradeCandidates = [];
 
+        // 1. Native Buy/Sell Trades
         for (const tx of txs) {
           const from = addrOf(tx.from), to = addrOf(tx.to);
           const isOutgoing = from === wallet;
@@ -844,64 +874,15 @@
           }
           const qty = sigmaQty;
           const price = qty > 0 && usdtValue > 0 ? usdtValue / qty : 0;
-          records.push({ id:`${tx.hash}_${method}`, type:method, qty, totalUsdt:usdtValue, priceUsdt:price, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash });
+          records.push({ id:`${tx.hash}_${method}`, type:method, qty, totalUsdt:usdtValue, priceUsdt:price, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash, isTransfer: false });
         }
 
-        assignFifoPnl(records);
-        allTradeRecords = records.sort((a,b)=>Number(b.blockNumber||0)-Number(a.blockNumber||0));
-        renderTradeSummaryAndTable();
-        toast("Trade इतिहास लोड हो गया ✓");
-      } catch (err) {
-        console.error("History error:", err);
-        document.getElementById("tradeTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Blockchain data लोड नहीं हो पाया।</td></tr>`;
-        toast("Blockchain API उपलब्ध नहीं है।", true);
-      }
-    }
-
-    async function loadTransferHistory() {
-      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
-      const wallet = userAddress.toLowerCase();
-      document.getElementById("transferTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Transfer और Gas फीस स्कैन हो रही है…</td></tr>`;
-      
-      try {
-        const txs = await fetchAllPages(`/addresses/${wallet}/transactions`);
-        const tokenTransfers = await fetchAllPages(`/addresses/${wallet}/token-transfers?type=ERC-20`);
-        const txMap = new Map(txs.map(t => [String(t.hash || "").toLowerCase(), t]));
-        const records = [];
-
-        // 1. Gas Fees & Native POL Transfers
-        for (const tx of txs) {
-          const from = addrOf(tx.from), to = addrOf(tx.to);
-          const isOutgoing = from === wallet;
-          const isIncoming = to === wallet;
-          if (!isOutgoing && !isIncoming) continue;
-          
-          if (isOutgoing) {
-            const feeRaw = tx.fee?.value ?? tx.transaction_fee?.value ?? null;
-            let fee = 0;
-            if (feeRaw !== null) { try { fee = Number(ethers.formatEther(BigInt(feeRaw))); } catch (_) {} }
-            else {
-              const gasUsed = tx.gas_used ?? tx.gasUsed;
-              const gasPrice = tx.gas_price ?? tx.gasPrice;
-              if (gasUsed && gasPrice) { try { fee = Number(ethers.formatEther(BigInt(gasUsed) * BigInt(gasPrice))); } catch (_) {} }
-            }
-            if (fee > 0) records.push({ id:`${tx.hash}_gas`, type:"gas", asset:"POL", amount:fee, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash });
-          }
-          
-          const valueRaw = tx.value || "0";
-          try {
-            const nativeAmount = Number(ethers.formatEther(BigInt(valueRaw)));
-            if (nativeAmount > 0 && (isOutgoing || isIncoming)) {
-              records.push({ id:`${tx.hash}_native`, type:"transfer", asset:"POL", amount:nativeAmount, direction:isOutgoing?"Sent":"Received", blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash });
-            }
-          } catch (_) {}
-        }
-
-        // 2. Token Transfers
+        // 2. Token Transfers (IN = Buy, OUT = Sell)
         const seenTransfers = new Set();
         for (const tr of tokenTransfers) {
           const token = transferTokenAddress(tr);
-          if (token !== CONTRACT_ADDRESS.toLowerCase() && token !== USDT_ADDRESS.toLowerCase()) continue;
+          if (token !== CONTRACT_ADDRESS.toLowerCase()) continue; 
+          
           const hash = String(tr.transaction_hash || tr.tx_hash || "").toLowerCase();
           if (!hash || seenTransfers.has(`${hash}_${token}`)) continue;
           
@@ -910,36 +891,84 @@
           
           const from = addrOf(tr.from), to = addrOf(tr.to);
           const amount = amountFromTransfer(tr);
-          const asset = token === CONTRACT_ADDRESS.toLowerCase() ? "SIG6" : "USDT";
-          const direction = from === wallet ? "Sent" : to === wallet ? "Received" : "";
-          if (!direction || amount <= 0) continue;
+          let type = "";
           
+          if (to === wallet) type = "buy";
+          else if (from === wallet) type = "sell";
+          
+          if (!type || amount <= 0) continue;
+          
+          const blockNum = Number(tr.block_number || tx.block || 0);
+          const histPrice = await getBlockPrice(blockNum, readProvider);
+
           seenTransfers.add(`${hash}_${token}`);
-          records.push({ id:`${hash}_${token}_transfer`, type:"transfer", asset, amount, direction, blockNumber:Number(tr.block_number||tx.block||0), time:Date.parse(tr.timestamp||tx.timestamp||"")||Date.now(), txHash:hash });
+          records.push({ 
+            id:`${hash}_${token}_${type}`, 
+            type: type, 
+            qty: amount, 
+            totalUsdt: amount * histPrice, 
+            priceUsdt: histPrice, 
+            blockNumber: blockNum, 
+            time: Date.parse(tr.timestamp || tx.timestamp || "") || Date.now(), 
+            txHash: hash,
+            isTransfer: true
+          });
         }
 
-        allTransferRecords = records.sort((a,b)=>Number(b.blockNumber||0)-Number(a.blockNumber||0));
-        renderTransferTable();
-        toast("Transfer & Gas इतिहास लोड हो गया ✓");
+        await assignFifoPnl(records);
+        allTradeRecords = records.sort((a,b)=>Number(b.blockNumber||0)-Number(a.blockNumber||0));
+        renderSummaryAndTable();
+        toast("Trade और Transfer इतिहास लोड हो गया ✓");
       } catch (err) {
-        console.error(err);
-        document.getElementById("transferTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">डेटा लोड नहीं हो पाया।</td></tr>`;
-        toast("Transfer API उपलब्ध नहीं है।", true);
+        console.error("History error:", err);
+        document.getElementById("historyTableBody").innerHTML = `<tr><td colspan="7" class="empty-state">Blockchain data लोड नहीं हो पाया।</td></tr>`;
+        toast("Blockchain API उपलब्ध नहीं है।", true);
       }
     }
 
-    function renderTransferTable() {
+    async function loadTransferHistory() {
+      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
+      const wallet = userAddress.toLowerCase();
+      document.getElementById("transferTableBody").innerHTML = `<tr><td colspan="5" class="empty-state">Gas फीस स्कैन हो रही है…</td></tr>`;
+      
+      try {
+        const txs = await fetchAllPages(`/addresses/${wallet}/transactions`);
+        const records = [];
+
+        for (const tx of txs) {
+          const from = addrOf(tx.from), to = addrOf(tx.to);
+          const isOutgoing = from === wallet;
+          if (!isOutgoing) continue;
+          
+          const feeRaw = tx.fee?.value ?? tx.transaction_fee?.value ?? null;
+          let fee = 0;
+          if (feeRaw !== null) { try { fee = Number(ethers.formatEther(BigInt(feeRaw))); } catch (_) {} }
+          else {
+            const gasUsed = tx.gas_used ?? tx.gasUsed;
+            const gasPrice = tx.gas_price ?? tx.gasPrice;
+            if (gasUsed && gasPrice) { try { fee = Number(ethers.formatEther(BigInt(gasUsed) * BigInt(gasPrice))); } catch (_) {} }
+          }
+          if (fee > 0) records.push({ id:`${tx.hash}_gas`, type:"gas", asset:"POL", amount:fee, blockNumber:Number(tx.block||tx.block_number||0), time:Date.parse(tx.timestamp||"")||Date.now(), txHash:tx.hash });
+        }
+
+        allTransferRecords = records.sort((a,b)=>Number(b.blockNumber||0)-Number(a.blockNumber||0));
+        renderGasTable();
+        toast("Gas इतिहास लोड हो गया ✓");
+      } catch (err) {
+        console.error(err);
+        document.getElementById("transferTableBody").innerHTML = `<tr><td colspan="5" class="empty-state">डेटा लोड नहीं हो पाया।</td></tr>`;
+        toast("API उपलब्ध नहीं है।", true);
+      }
+    }
+
+    function renderGasTable() {
       const tbody = document.getElementById("transferTableBody");
       if (!allTransferRecords.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">कोई ट्रांसफर या गैस फीस नहीं मिली।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">कोई गैस फीस नहीं मिली।</td></tr>`;
         return;
       }
       tbody.innerHTML = allTransferRecords.map((rec, i) => {
-        let badge = "";
-        if (rec.type === "transfer") badge = '<span class="type-badge type-transfer">TRANSFER</span>';
-        else badge = '<span class="type-badge type-gas">GAS FEE</span>';
-        
-        const directionText = rec.direction ? `<span style="color:${rec.direction === 'Sent' ? 'var(--pink)' : 'var(--green)'}">${rec.direction}</span>` : "—";
+        const badge = '<span class="type-badge type-gas">GAS FEE</span>';
         const amountText = `${fmtNum(rec.amount, 6)} ${rec.asset || "POL"}`;
         const hashLink = rec.txHash ? `https://polygonscan.com/tx/${rec.txHash}` : "#";
         
@@ -947,7 +976,6 @@
           <td><strong>#${i + 1}</strong></td>
           <td>${formatDate(rec.time)}</td>
           <td>${badge}</td>
-          <td>${directionText}</td>
           <td><strong>${amountText}</strong></td>
           <td><a class="muted-small" href="${hashLink}" target="_blank" rel="noopener">${rec.txHash ? rec.txHash.slice(0,8)+"…"+rec.txHash.slice(-5) : ""}</a></td>
         </tr>`;
@@ -960,7 +988,7 @@
           userAddress = null;
           document.getElementById("walletText").textContent = "MetaMask आवश्यक";
           document.getElementById("walletDot").style.background = "#64748b";
-          renderTradeSummaryAndTable();
+          renderSummaryAndTable();
           return;
         }
         provider = new ethers.BrowserProvider(window.ethereum);
@@ -996,7 +1024,7 @@
     window.addEventListener("load", async () => {
       document.getElementById("inrRateBadge").textContent = `INR: ₹${usdtInr.toFixed(2)}`;
       await connectWallet(false);
-      await loadTradeHistory();
+      await loadHistoryData();
       fetchInrRate();
       setInterval(fetchInrRate, 5 * 60 * 1000);
 
@@ -1005,8 +1033,8 @@
           allTradeRecords = [];
           allTransferRecords = [];
           await connectWallet(false);
-          await loadTradeHistory();
-          document.getElementById("transferTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">ट्रांसफर और गैस फीस देखने के लिए "अलग से स्कैन करें" पर क्लिक करें।</td></tr>`;
+          await loadHistoryData();
+          document.getElementById("transferTableBody").innerHTML = `<tr><td colspan="5" class="empty-state">गैस फीस देखने के लिए "स्कैन करें" पर क्लिक करें।</td></tr>`;
         });
         window.ethereum.on("chainChanged", () => location.reload());
       }
