@@ -24,97 +24,17 @@
       --pink: #f472b6;
       --teal: #2dd4bf;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      background: radial-gradient(circle at 20% 0%, #122340 0%, #070b14 55%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 18px 14px 56px;
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      color: #050a14;
-      font-weight: 800;
-      font-size: 1.3rem;
-      display: grid;
-      place-items: center;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif; }
+    body { background: radial-gradient(circle at 20% 0%, #122340 0%, #070b14 55%); color: var(--text); min-height: 100vh; padding: 18px 14px 56px; line-height: 1.5; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px 20px; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #38bdf8, #6366f1); color: #050a14; font-weight: 800; font-size: 1.3rem; display: grid; place-items: center; }
     .brand h1 { font-size: 1.18rem; font-weight: 700; }
-
-    .status-pill {
-      display: inline-block;
-      margin-top: 3px;
-      padding: 2px 10px;
-      border-radius: 99px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      background: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .status-pill.live {
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.35);
-    }
-
+    .status-pill { display: inline-block; margin-top: 3px; padding: 2px 10px; border-radius: 99px; font-size: 0.76rem; font-weight: 600; background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .status-pill.live { background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
     .top-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-
-    .btn {
-      padding: 10px 15px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--box);
-      color: var(--text);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: 0.2s;
-    }
-
+    .btn { padding: 10px 15px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--box); color: var(--text); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
     .btn:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #040914; border: none; }
@@ -123,102 +43,26 @@
     .btn-purple { background: #a78bfa; color: #0d071c; border: none; }
     .btn-amber { background: #f59e0b; color: #160e02; border: none; }
     .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
-
-    .info-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .info-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 15px;
-    }
-
+    .info-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .info-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 15px; }
     .info-item span { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 3px; }
     .info-item strong { font-size: 1rem; font-weight: 700; color: #fff; }
-
-    .hero-totals {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
-    .total-card {
-      background: linear-gradient(145deg, #12213b, #0c1424);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 18px;
-      padding: 18px 20px;
-    }
-
-    .total-card.claim-card {
-      border-color: rgba(34, 197, 94, 0.4);
-      background: linear-gradient(145deg, #0d2b22, #0c1424);
-    }
-
+    .hero-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .total-card { background: linear-gradient(145deg, #12213b, #0c1424); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 18px 20px; }
+    .total-card.claim-card { border-color: rgba(34, 197, 94, 0.4); background: linear-gradient(145deg, #0d2b22, #0c1424); }
     .total-card .lbl { font-size: 0.85rem; color: var(--muted); }
     .total-card .big { font-size: 1.6rem; font-weight: 800; margin: 4px 0; color: #fff; }
     .total-card .sub { font-size: 0.82rem; color: var(--cyan); }
     .total-card.claim-card .sub { color: #4ade80; }
-
-    .sec-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin: 22px 0 14px;
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 16px;
-    }
-
-    .box-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--accent, #38bdf8);
-      border-radius: 18px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
+    .sec-title { font-size: 1.1rem; font-weight: 700; margin: 22px 0 14px; color: #e2e8f0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .box-card { background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--accent, #38bdf8); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
     .box-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .box-title { font-size: 1.06rem; font-weight: 700; color: #fff; }
-    .box-tag {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--accent, #38bdf8);
-      white-space: nowrap;
-    }
+    .box-tag { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); color: var(--accent, #38bdf8); white-space: nowrap; }
     .box-desc { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
-
     .rows { display: flex; flex-direction: column; gap: 10px; }
-    .row-item {
-      background: var(--box);
-      border: 1px solid rgba(148, 163, 184, 0.1);
-      border-radius: 12px;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .row-item { background: var(--box); border: 1px solid rgba(148, 163, 184, 0.1); border-radius: 12px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .row-item span { font-size: 0.84rem; color: #cbd5e1; }
     .row-item strong { font-size: 0.96rem; font-weight: 700; color: #fff; text-align: right; }
     .row-item strong.green { color: #4ade80; }
@@ -226,140 +70,32 @@
     .row-item strong.cyan { color: #38bdf8; }
     .row-item strong.amber { color: #fbbf24; }
     .row-item strong.purple { color: #c4b5fd; }
-
     .cap-meter { background: var(--box); border-radius: 12px; padding: 12px 14px; }
     .cap-meter-top { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
     .track { width: 100%; height: 8px; background: #070b14; border-radius: 99px; overflow: hidden; }
     .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width 0.3s ease; }
-
     .box-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .box-actions .btn { flex: 1; }
-
-    .history-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-    }
-
-    .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .input-ctrl, .select-ctrl {
-      background: var(--box);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      outline: none;
-    }
-
+    .history-panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+    .controls-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .input-ctrl, .select-ctrl { background: var(--box); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 10px; font-size: 0.86rem; outline: none; }
     .input-ctrl { flex: 1; min-width: 200px; }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 760px;
-      font-size: 0.86rem;
-    }
-
-    th, td {
-      padding: 11px 13px;
-      text-align: left;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-    }
-
-    th {
-      background: var(--box);
-      color: #cbd5e1;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 0.86rem; }
+    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+    th { background: var(--box); color: #cbd5e1; font-weight: 700; white-space: nowrap; }
     tr:hover td { background: rgba(56, 189, 248, 0.05); }
-
-    .sr-badge {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--cyan);
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 99px;
-    }
-
-    .detail-box {
-      margin-top: 14px;
-      background: var(--box);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 14px;
-      padding: 15px;
-      display: none;
-    }
-
+    .sr-badge { display: inline-block; background: rgba(56, 189, 248, 0.16); color: var(--cyan); font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+    .detail-box { margin-top: 14px; background: var(--box); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; padding: 15px; display: none; }
     .detail-box.open { display: block; }
-
-    .detail-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .detail-cell {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+    .detail-cell { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
     .detail-cell span { display: block; font-size: 0.76rem; color: var(--muted); }
     .detail-cell strong { font-size: 0.9rem; word-break: break-all; }
-
-    .toast-wrap {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      z-index: 999;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .toast {
-      background: #0e1626;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-left: 4px solid #38bdf8;
-      color: #fff;
-      padding: 11px 15px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-      max-width: 320px;
-    }
-
-    .note-line {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    @media (max-width: 540px) {
-      .cards-grid { grid-template-columns: 1fr; }
-      .topbar { flex-direction: column; align-items: stretch; }
-      .top-actions .btn { flex: 1; }
-    }
+    .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: #0e1626; border: 1px solid rgba(56, 189, 248, 0.45); border-left: 4px solid #38bdf8; color: #fff; padding: 11px 15px; border-radius: 10px; font-size: 0.86rem; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); max-width: 320px; }
+    .note-line { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    @media (max-width: 540px) { .cards-grid { grid-template-columns: 1fr; } .topbar { flex-direction: column; align-items: stretch; } .top-actions .btn { flex: 1; } }
   </style>
 </head>
 <body>
@@ -379,26 +115,11 @@
     </header>
 
     <section class="info-strip">
-      <div class="info-item">
-        <span>यूज़र ID / वॉलेट</span>
-        <strong id="uiUser">—</strong>
-      </div>
-      <div class="info-item">
-        <span>Sponsor वॉलेट</span>
-        <strong id="uiSponsor">—</strong>
-      </div>
-      <div class="info-item">
-        <span>कुल Staked SIGMA (आपका)</span>
-        <strong id="uiStaked">0.00 SIGMA</strong>
-      </div>
-      <div class="info-item">
-        <span>Stake Value (USDT)</span>
-        <strong id="uiStakeVal">$0.00 USDT</strong>
-      </div>
-      <div class="info-item">
-        <span>वर्तमान SIGMA रेट</span>
-        <strong id="uiPrice">$0.00 USDT</strong>
-      </div>
+      <div class="info-item"><span>यूज़र ID / वॉलेट</span><strong id="uiUser">—</strong></div>
+      <div class="info-item"><span>Sponsor वॉलेट</span><strong id="uiSponsor">—</strong></div>
+      <div class="info-item"><span>कुल Staked SIGMA (आपका)</span><strong id="uiStaked">0.00 SIGMA</strong></div>
+      <div class="info-item"><span>Stake Value (USDT)</span><strong id="uiStakeVal">$0.00 USDT</strong></div>
+      <div class="info-item"><span>वर्तमान SIGMA रेट</span><strong id="uiPrice">$0.00 USDT</strong></div>
     </section>
 
     <section class="hero-totals">
@@ -414,100 +135,46 @@
       </div>
     </section>
 
-    <div class="sec-title">
-      <span>सभी इनकम, ब्रोकरेज और कैप — अलग-अलग</span>
-    </div>
+    <div class="sec-title"><span>सभी इनकम, ब्रोकरेज और कैप — अलग-अलग</span></div>
 
     <section class="cards-grid">
-      <!-- 1. Buy/Sell Brokerage -->
       <article class="box-card" style="--accent: #22c55e;">
         <div>
-          <div class="box-head">
-            <h2 class="box-title">1. Buy/Sell Brokerage (Sponsor Fee)</h2>
-            <span class="box-tag">20% of 5% Fee</span>
-          </div>
-          <p class="box-desc">
-            जब कोई Buy/Sell करता है तो 5% fee लगती है। उसमें से 20% Sponsor को SIGMA में mint होता है।
-            (Creator को 80% मिलता है)
-          </p>
+          <div class="box-head"><h2 class="box-title">1. Buy/Sell Brokerage (Sponsor Fee)</h2><span class="box-tag">20% of 5% Fee</span></div>
+          <p class="box-desc">जब कोई Buy/Sell करता है तो 5% fee लगती है। उसमें से 20% Sponsor को SIGMA में mint होता है। (Creator को 80% मिलता है)</p>
         </div>
         <div class="rows">
-          <div class="row-item">
-            <span>कुल Sponsor Fee (Lifetime)</span>
-            <strong id="boxRefSigma" class="green">0.00 SIGMA</strong>
-          </div>
-          <div class="row-item">
-            <span>USDT वैल्यू</span>
-            <strong id="boxRefUsdt">$0.00 USDT</strong>
-          </div>
-          <div class="row-item">
-            <span>नोट</span>
-            <strong class="amber">Auto mint — अलग claim नहीं</strong>
-          </div>
+          <div class="row-item"><span>कुल Sponsor Fee (Lifetime)</span><strong id="boxRefSigma" class="green">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>USDT वैल्यू</span><strong id="boxRefUsdt">$0.00 USDT</strong></div>
+          <div class="row-item"><span>नोट</span><strong class="amber">Auto mint — अलग claim नहीं</strong></div>
         </div>
       </article>
 
-      <!-- 2. Direct Referral -->
       <article class="box-card" style="--accent: #f472b6;">
         <div>
-          <div class="box-head">
-            <h2 class="box-title">2. Direct Referral Income (5%)</h2>
-            <span class="box-tag">Pool 1</span>
-          </div>
-          <p class="box-desc">
-            जब आपका Direct Referral Stake या Top-up करता है, आपको उसकी stake value का 5% SIGMA मिलता है।
-          </p>
+          <div class="box-head"><h2 class="box-title">2. Direct Referral Income (5%)</h2><span class="box-tag">Pool 1</span></div>
+          <p class="box-desc">जब आपका Direct Referral Stake या Top-up करता है, आपको उसकी stake value का 5% SIGMA मिलता है।</p>
         </div>
         <div class="rows">
-          <div class="row-item">
-            <span>कुल Earned (Lifetime)</span>
-            <strong id="boxStakeBrokEarned">0.00 SIGMA</strong>
-          </div>
-          <div class="row-item">
-            <span>क्लेम योग्य Pending</span>
-            <strong id="boxStakeBrokPending" class="green">0.00 SIGMA</strong>
-          </div>
-          <div class="row-item">
-            <span>USDT वैल्यू (Pending)</span>
-            <strong id="boxStakeBrokPendingUsdt">$0.00 USDT</strong>
-          </div>
+          <div class="row-item"><span>कुल Earned (Lifetime)</span><strong id="boxStakeBrokEarned">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>क्लेम योग्य Pending</span><strong id="boxStakeBrokPending" class="green">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>USDT वैल्यू (Pending)</span><strong id="boxStakeBrokPendingUsdt">$0.00 USDT</strong></div>
         </div>
         <div class="box-actions">
-          <button id="claimStakeBrokBtn" class="btn btn-green" type="button" disabled>
-            Referral Claim करें (Pool 1)
-          </button>
+          <button id="claimStakeBrokBtn" class="btn btn-green" type="button" disabled>Referral Claim करें (Pool 1)</button>
         </div>
       </article>
 
-      <!-- 3. Binary Matching -->
       <article class="box-card" style="--accent: #a78bfa;">
         <div>
-          <div class="box-head">
-            <h2 class="box-title">3. Binary Matching Income (5%)</h2>
-            <span class="box-tag">Pool 0</span>
-          </div>
-          <p class="box-desc">
-            Left/Right volume match → weaker leg का 5%। Daily Cap 10% of stake value, Life Cap = stake value।
-            पहले Match चलाएँ, फिर Claim करें।
-          </p>
+          <div class="box-head"><h2 class="box-title">3. Binary Matching Income (5%)</h2><span class="box-tag">Pool 0</span></div>
+          <p class="box-desc">Left/Right volume match → weaker leg का 5%। Daily Cap 10% of stake value, Life Cap = stake value। पहले Match चलाएँ, फिर Claim करें।</p>
         </div>
         <div class="rows">
-          <div class="row-item">
-            <span>Left / Right Volume</span>
-            <strong id="boxTurnVol">$0.00 / $0.00</strong>
-          </div>
-          <div class="row-item">
-            <span>कुल Matching Earned (USDT)</span>
-            <strong id="boxTurnEarned" class="purple">$0.00 USDT</strong>
-          </div>
-          <div class="row-item">
-            <span>क्लेम योग्य Pending</span>
-            <strong id="boxTurnPending" class="green">0.00 SIGMA</strong>
-          </div>
-          <div class="row-item">
-            <span>आज का Binary (binToday)</span>
-            <strong id="boxBinToday">$0.00 USDT</strong>
-          </div>
+          <div class="row-item"><span>Left / Right Volume</span><strong id="boxTurnVol">$0.00 / $0.00</strong></div>
+          <div class="row-item"><span>कुल Matching Earned (USDT)</span><strong id="boxTurnEarned" class="purple">$0.00 USDT</strong></div>
+          <div class="row-item"><span>क्लेम योग्य Pending</span><strong id="boxTurnPending" class="green">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>आज का Binary (binToday)</span><strong id="boxBinToday">$0.00 USDT</strong></div>
         </div>
         <div class="box-actions">
           <button id="runMatchBtn" class="btn btn-amber" type="button" disabled>Match चलाएँ</button>
@@ -515,142 +182,71 @@
         </div>
       </article>
 
-      <!-- 4. Daily Stake Plan 0 -->
       <article class="box-card" style="--accent: #38bdf8;">
         <div>
-          <div class="box-head">
-            <h2 class="box-title">4. Daily Stake Income (Plan 0)</h2>
-            <span class="box-tag">0.50% / Weekday</span>
-          </div>
-          <p class="box-desc">
-            आपके खुद के Plan 0 Stake से weekdays पर 0.50% accrue होता है। Cap = 2.0× stake value।
-            Claim से पहले Accrue भी हो जाता है।
-          </p>
+          <div class="box-head"><h2 class="box-title">4. Daily Stake Income (Plan 0)</h2><span class="box-tag">0.50% / Weekday</span></div>
+          <p class="box-desc">आपके खुद के Plan 0 Stake से <strong>sirf weekdays (Mon–Fri)</strong> पर 0.50% accrue होता है। Cap = 2.0× stake value। Pending tabhi update hota hai jab Accrue/Claim call ho.</p>
         </div>
         <div class="rows">
-          <div class="row-item">
-            <span>Plan 0 Pending SIGMA</span>
-            <strong id="boxDailyStakeSigma" class="cyan">0.00 SIGMA</strong>
-          </div>
-          <div class="row-item">
-            <span>अनुमानित USDT</span>
-            <strong id="boxDailyStakeUsdt">$0.00 USDT</strong>
-          </div>
-          <div class="row-item">
-            <span>Claimable Stake IDs</span>
-            <strong id="boxDailyIds">—</strong>
-          </div>
+          <div class="row-item"><span>On-chain Pending (stored)</span><strong id="boxDailyStored" class="cyan">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>Estimate Extra (last update se)</span><strong id="boxDailyEstimate" class="amber">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>Total Estimated Pending</span><strong id="boxDailyStakeSigma" class="green">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>अनुमानित USDT</span><strong id="boxDailyStakeUsdt">$0.00 USDT</strong></div>
+          <div class="row-item"><span>Weekdays since last update</span><strong id="boxDailyDays">0</strong></div>
+          <div class="row-item"><span>Claimable Stake IDs</span><strong id="boxDailyIds">—</strong></div>
         </div>
         <div class="box-actions">
-          <button id="claimDailyStakeBtn" class="btn btn-primary" type="button" disabled>
-            Plan 0 Claim करें
-          </button>
+          <button id="accrueDailyBtn" class="btn btn-amber" type="button" disabled>Accrue Now</button>
+          <button id="claimDailyStakeBtn" class="btn btn-primary" type="button" disabled>Plan 0 Claim करें</button>
         </div>
-        <p class="note-line">Note: View में सिर्फ already accrued pending दिखता है। Claim पर contract खुद accrue करता है।</p>
+        <p class="note-line">Accrue Now → on-chain pending update karega (gas lagega).<br>Claim → contract pehle accrue karta hai, phir payout deta hai.</p>
       </article>
 
-      <!-- 5. Monthly Stake Plan 1 -->
       <article class="box-card" style="--accent: #2dd4bf;">
         <div>
-          <div class="box-head">
-            <h2 class="box-title">5. Monthly Stake Income (Plan 1)</h2>
-            <span class="box-tag">Monthly Bucket • Cap 2.5×</span>
-          </div>
-          <p class="box-desc">
-            Plan 1 में reward monthly buckets में जाता है। सिर्फ पिछले complete months का unlocked amount claim हो सकता है।
-          </p>
+          <div class="box-head"><h2 class="box-title">5. Monthly Stake Income (Plan 1)</h2><span class="box-tag">Monthly Bucket • Cap 2.5×</span></div>
+          <p class="box-desc">Plan 1 में reward monthly buckets में जाता है। सिर्फ पिछले complete months का unlocked amount claim हो सकता है।</p>
         </div>
         <div class="rows">
-          <div class="row-item">
-            <span>Plan 1 Unlocked SIGMA</span>
-            <strong id="boxMonthlyStakeSigma" class="green">0.00 SIGMA</strong>
-          </div>
-          <div class="row-item">
-            <span>अनुमानित USDT</span>
-            <strong id="boxMonthlyStakeUsdt">$0.00 USDT</strong>
-          </div>
-          <div class="row-item">
-            <span>Claimable Stake IDs</span>
-            <strong id="boxMonthlyIds">—</strong>
-          </div>
+          <div class="row-item"><span>Plan 1 Unlocked SIGMA</span><strong id="boxMonthlyStakeSigma" class="green">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>अनुमानित USDT</span><strong id="boxMonthlyStakeUsdt">$0.00 USDT</strong></div>
+          <div class="row-item"><span>Claimable Stake IDs</span><strong id="boxMonthlyIds">—</strong></div>
         </div>
         <div class="box-actions">
-          <button id="claimMonthlyStakeBtn" class="btn btn-teal" type="button" disabled>
-            Plan 1 Claim करें
-          </button>
+          <button id="claimMonthlyStakeBtn" class="btn btn-teal" type="button" disabled>Plan 1 Claim करें</button>
         </div>
       </article>
 
-      <!-- 6. Laps -->
       <article class="box-card" style="--accent: #f87171;">
         <div>
-          <div class="box-head">
-            <h2 class="box-title">6. Laps (Lapsed Value)</h2>
-            <span class="box-tag">Lost</span>
-          </div>
-          <p class="box-desc">
-            Binary matching में Daily Cap (10%) या Life Cap (100% of stakeValUsdt) से ज्यादा होने पर extra amount lapse हो जाता है।
-            यह वापस नहीं मिलता।
-          </p>
+          <div class="box-head"><h2 class="box-title">6. Laps (Lapsed Value)</h2><span class="box-tag">Lost</span></div>
+          <p class="box-desc">Binary matching में Daily Cap (10%) या Life Cap (100% of stakeValUsdt) से ज्यादा होने पर extra amount lapse हो जाता है। यह वापस नहीं मिलता।</p>
         </div>
         <div class="rows">
-          <div class="row-item">
-            <span>Laps SIGMA</span>
-            <strong id="boxLapseSigma" class="red">0.00 SIGMA</strong>
-          </div>
-          <div class="row-item">
-            <span>Laps USDT</span>
-            <strong id="boxLapseUsdt" class="red">$0.00 USDT</strong>
-          </div>
-          <div class="row-item">
-            <span>कारण</span>
-            <strong>Binary Daily / Life Cap</strong>
-          </div>
+          <div class="row-item"><span>Laps SIGMA</span><strong id="boxLapseSigma" class="red">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>Laps USDT</span><strong id="boxLapseUsdt" class="red">$0.00 USDT</strong></div>
+          <div class="row-item"><span>कारण</span><strong>Binary Daily / Life Cap</strong></div>
         </div>
       </article>
 
-      <!-- 7. Cap Limits -->
       <article class="box-card" style="--accent: #f59e0b;">
         <div>
-          <div class="box-head">
-            <h2 class="box-title">7. Cap Limits</h2>
-            <span class="box-tag">सीमाएँ</span>
-          </div>
-          <p class="box-desc">
-            Staking Cap (Plan 0 = 2×, Plan 1 = 2.5×) और Binary Caps (Daily 10%, Life 100% of stake value)।
-          </p>
+          <div class="box-head"><h2 class="box-title">7. Cap Limits</h2><span class="box-tag">सीमाएँ</span></div>
+          <p class="box-desc">Staking Cap (Plan 0 = 2×, Plan 1 = 2.5×) और Binary Caps (Daily 10%, Life 100% of stake value)।</p>
         </div>
         <div class="rows">
-          <div class="row-item">
-            <span>Binary Life Cap (1× Stake Value)</span>
-            <strong id="boxLifeCap" class="amber">$0.00 USDT</strong>
-          </div>
-          <div class="row-item">
-            <span>Binary Life Cap शेष</span>
-            <strong id="boxLifeRem" class="green">$0.00 USDT</strong>
-          </div>
-          <div class="row-item">
-            <span>Binary Daily Cap (10%)</span>
-            <strong id="boxDailyCap" class="amber">$0.00 USDT</strong>
-          </div>
-          <div class="row-item">
-            <span>Binary Daily Cap शेष</span>
-            <strong id="boxDailyRem" class="green">$0.00 USDT</strong>
-          </div>
+          <div class="row-item"><span>Binary Life Cap (1× Stake Value)</span><strong id="boxLifeCap" class="amber">$0.00 USDT</strong></div>
+          <div class="row-item"><span>Binary Life Cap शेष</span><strong id="boxLifeRem" class="green">$0.00 USDT</strong></div>
+          <div class="row-item"><span>Binary Daily Cap (10%)</span><strong id="boxDailyCap" class="amber">$0.00 USDT</strong></div>
+          <div class="row-item"><span>Binary Daily Cap शेष</span><strong id="boxDailyRem" class="green">$0.00 USDT</strong></div>
         </div>
         <div class="cap-meter">
-          <div class="cap-meter-top">
-            <span>Binary Life Cap उपयोग</span>
-            <strong id="boxCapPct">0.0%</strong>
-          </div>
-          <div class="track">
-            <div id="boxCapFill" class="fill"></div>
-          </div>
+          <div class="cap-meter-top"><span>Binary Life Cap उपयोग</span><strong id="boxCapPct">0.0%</strong></div>
+          <div class="track"><div id="boxCapFill" class="fill"></div></div>
         </div>
       </article>
     </section>
 
-    <!-- History -->
     <div class="sec-title">
       <span>Serial No. से Details और Snapshot</span>
       <button id="loadHistoryBtn" class="btn btn-sm" type="button">ब्लॉकचेन हिस्ट्री लोड करें</button>
@@ -658,12 +254,7 @@
 
     <section class="history-panel">
       <div class="controls-bar">
-        <input
-          id="srSearchInput"
-          class="input-ctrl"
-          type="text"
-          placeholder="Serial No. (1-7) या प्रकार खोजें..."
-        />
+        <input id="srSearchInput" class="input-ctrl" type="text" placeholder="Serial No. (1-7) या प्रकार खोजें..." />
         <select id="typeFilterSelect" class="select-ctrl">
           <option value="ALL">सभी प्रकार (All)</option>
           <option value="REF_BUY_SELL">1. Buy/Sell Brokerage</option>
@@ -675,7 +266,6 @@
           <option value="CAP">7. Cap Limits</option>
         </select>
       </div>
-
       <div class="table-wrap">
         <table>
           <thead>
@@ -691,7 +281,6 @@
           <tbody id="historyTbody"></tbody>
         </table>
       </div>
-
       <div id="detailBox" class="detail-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <strong id="detailTitle">Serial No. विवरण</strong>
@@ -706,7 +295,6 @@
 
   <script>
     const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
-
     const ABI = [
       "function spotPrice() view returns (uint256)",
       "function getUserCore(address acct) view returns (uint32 userId, address sponsor, uint256 sigmaBalance, uint256 stakedSigma, uint256 buyRateWad, uint256 sellRateWad, uint256 leftVolUsdt, uint256 rightVolUsdt)",
@@ -724,84 +312,45 @@
     ];
 
     const state = {
-      connected: false,
-      account: "",
-      sponsor: "",
-      contract: null,
-      spotPrice: 0,
-      userId: 0,
-      sigmaBalance: 0,
-      stakedSigma: 0,
-      stakeValUsdt: 0,
-      leftVol: 0,
-      rightVol: 0,
-      binTodayUsdt: 0,
-      sponsorFeeSigma: 0,
-      refEarnedSigma: 0,
-      refPendingSigma: 0,
-      binEarnedUsdt: 0,
-      binPendingSigma: 0,
-      binLapsedSigma: 0,
-      plan0PendingSigma: 0,
-      plan1UnlockedSigma: 0,
-      claimableStakeIds: { daily: [], monthly: [] },
-      historyItems: []
+      connected: false, account: "", sponsor: "", contract: null, spotPrice: 0, userId: 0,
+      sigmaBalance: 0, stakedSigma: 0, stakeValUsdt: 0, leftVol: 0, rightVol: 0, binTodayUsdt: 0,
+      sponsorFeeSigma: 0, refEarnedSigma: 0, refPendingSigma: 0, binEarnedUsdt: 0, binPendingSigma: 0, binLapsedSigma: 0,
+      plan0PendingSigma: 0, plan0StoredSigma: 0, plan0EstimateExtra: 0, plan0WeekdaysHit: 0,
+      plan1UnlockedSigma: 0, claimableStakeIds: { daily: [], monthly: [] }, plan0StakeIds: [], historyItems: []
     };
 
     function toast(msg) {
       const wrap = document.getElementById("toastWrap");
       const el = document.createElement("div");
-      el.className = "toast";
-      el.textContent = msg;
-      wrap.appendChild(el);
+      el.className = "toast"; el.textContent = msg; wrap.appendChild(el);
       setTimeout(() => el.remove(), 3800);
     }
-
-    function shortAddr(addr) {
-      if (!addr || addr.length < 10) return "—";
-      return addr.slice(0, 6) + "..." + addr.slice(-4);
-    }
-
-    function fmtSigma(num) {
-      return Number(num || 0).toLocaleString("en-IN", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 4
-      }) + " SIGMA";
-    }
-
-    function fmtUsd(num) {
-      return "$" + Number(num || 0).toLocaleString("en-IN", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }) + " USDT";
-    }
-
-    function parseWad(raw) {
-      try {
-        return Number(BigInt(raw.toString())) / 1e18;
-      } catch {
-        return 0;
-      }
-    }
-
+    function shortAddr(addr) { if (!addr || addr.length < 10) return "—"; return addr.slice(0, 6) + "..." + addr.slice(-4); }
+    function fmtSigma(num) { return Number(num || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + " SIGMA"; }
+    function fmtUsd(num) { return "$" + Number(num || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USDT"; }
+    function parseWad(raw) { try { return Number(BigInt(raw.toString())) / 1e18; } catch { return 0; } }
     function parseUsdtSmart(raw) {
       try {
         const bi = BigInt(raw.toString());
         if (bi === 0n) return 0;
         if (bi > 10n ** 14n) return Number(bi) / 1e18;
         return Number(bi) / 1e6;
-      } catch {
-        return 0;
-      }
+      } catch { return 0; }
+    }
+    function isSelfSponsor() {
+      return Boolean(state.connected && state.account && state.sponsor && state.account.toLowerCase() === state.sponsor.toLowerCase());
     }
 
-    function isSelfSponsor() {
-      return Boolean(
-        state.connected &&
-        state.account &&
-        state.sponsor &&
-        state.account.toLowerCase() === state.sponsor.toLowerCase()
-      );
+    function countWeekdays(fromDay, toDay, startDay) {
+      let hit = 0;
+      const end = Math.min(toDay, fromDay + 180);
+      for (let d = fromDay + 1; d <= end; d++) {
+        if (d >= startDay) {
+          const w = (d + 4) % 7;
+          if (w >= 1 && w <= 5) hit++;
+        }
+      }
+      return hit;
     }
 
     function buildSummaryHistory() {
@@ -810,137 +359,19 @@
       const dailyCap = lifeCap * 0.10;
       const dailyRem = Math.max(0, dailyCap - state.binTodayUsdt);
       const lifeRem = Math.max(0, lifeCap - state.binEarnedUsdt);
-
       const baseRows = [
-        {
-          srNo: 1,
-          type: "REF_BUY_SELL",
-          category: "1. Buy/Sell Brokerage (Sponsor Fee)",
-          amountText: `${fmtSigma(state.sponsorFeeSigma)} (${fmtUsd(state.sponsorFeeSigma * price)})`,
-          summary: "Buy/Sell fee का 20% Sponsor को auto mint",
-          statusTime: "Auto Minted",
-          details: {
-            "Serial No.": "#1",
-            "श्रेणी": "Buy/Sell Brokerage (Sponsor Fee)",
-            "Rate": "20% of 5% fee",
-            "SIGMA": fmtSigma(state.sponsorFeeSigma),
-            "USDT": fmtUsd(state.sponsorFeeSigma * price),
-            "Claim": "नहीं — सीधे wallet में mint"
-          }
-        },
-        {
-          srNo: 2,
-          type: "REF_STAKE",
-          category: "2. Direct Referral (5%)",
-          amountText: `Earned ${fmtSigma(state.refEarnedSigma)} | Pending ${fmtSigma(state.refPendingSigma)}`,
-          summary: "Downline stake/top-up पर 5% referral",
-          statusTime: state.refPendingSigma > 0 ? "Claimable (Pool 1)" : "Up to Date",
-          details: {
-            "Serial No.": "#2",
-            "श्रेणी": "Direct Referral Income",
-            "Rate": "5% of stake value",
-            "Lifetime Earned": fmtSigma(state.refEarnedSigma),
-            "Pending": fmtSigma(state.refPendingSigma),
-            "Claim": "claimPool(1)"
-          }
-        },
-        {
-          srNo: 3,
-          type: "MATCHING",
-          category: "3. Binary Matching (5%)",
-          amountText: `${fmtUsd(state.binEarnedUsdt)} | Pending ${fmtSigma(state.binPendingSigma)}`,
-          summary: `Left $${state.leftVol.toFixed(2)} / Right $${state.rightVol.toFixed(2)}`,
-          statusTime: state.binPendingSigma > 0 ? "Claimable (Pool 0)" : "Need Match / Up to Date",
-          details: {
-            "Serial No.": "#3",
-            "श्रेणी": "Binary / Turnover Matching",
-            "Match Rate": "5% of weaker leg",
-            "Left Volume": fmtUsd(state.leftVol),
-            "Right Volume": fmtUsd(state.rightVol),
-            "Lifetime Earned USDT": fmtUsd(state.binEarnedUsdt),
-            "Pending SIGMA": fmtSigma(state.binPendingSigma),
-            "Claim": "runBinaryBatch → claimPool(0)"
-          }
-        },
-        {
-          srNo: 4,
-          type: "DAILY_STAKE",
-          category: "4. Daily Stake Income (Plan 0)",
-          amountText: `${fmtSigma(state.plan0PendingSigma)} (${fmtUsd(state.plan0PendingSigma * price)})`,
-          summary: "Plan 0 self-stake pending (weekdays 0.50%)",
-          statusTime: state.claimableStakeIds.daily.length ? "Claimable" : "No pending / Accruing",
-          details: {
-            "Serial No.": "#4",
-            "श्रेणी": "Daily Stake (Plan 0)",
-            "Rate": "0.50% per weekday",
-            "Cap": "2.0× stake value",
-            "Pending SIGMA": fmtSigma(state.plan0PendingSigma),
-            "Stake IDs": state.claimableStakeIds.daily.map(String).join(", ") || "—",
-            "Claim": "claimStake(id) — auto accrue"
-          }
-        },
-        {
-          srNo: 5,
-          type: "MONTHLY_STAKE",
-          category: "5. Monthly Stake Income (Plan 1)",
-          amountText: `${fmtSigma(state.plan1UnlockedSigma)} (${fmtUsd(state.plan1UnlockedSigma * price)})`,
-          summary: "Plan 1 unlocked previous months",
-          statusTime: state.claimableStakeIds.monthly.length ? "Claimable" : "No unlocked / Current month",
-          details: {
-            "Serial No.": "#5",
-            "श्रेणी": "Monthly Stake (Plan 1)",
-            "Rate": "0.50% per weekday",
-            "Cap": "2.5× stake value",
-            "Unlocked SIGMA": fmtSigma(state.plan1UnlockedSigma),
-            "Stake IDs": state.claimableStakeIds.monthly.map(String).join(", ") || "—",
-            "Claim": "claimStake(id)"
-          }
-        },
-        {
-          srNo: 6,
-          type: "LAPS",
-          category: "6. Laps Value",
-          amountText: `${fmtSigma(state.binLapsedSigma)} (${fmtUsd(state.binLapsedSigma * price)})`,
-          summary: "Binary cap से ज्यादा → permanent lapse",
-          statusTime: "Lapsed (नहीं मिलेगा)",
-          details: {
-            "Serial No.": "#6",
-            "श्रेणी": "Laps (Lapsed Reward)",
-            "Laps SIGMA": fmtSigma(state.binLapsedSigma),
-            "Laps USDT": fmtUsd(state.binLapsedSigma * price),
-            "Reason": "Binary Daily Cap 10% या Life Cap 100%"
-          }
-        },
-        {
-          srNo: 7,
-          type: "CAP",
-          category: "7. Cap Limits",
-          amountText: `Life ${fmtUsd(lifeCap)} | Daily ${fmtUsd(dailyCap)}`,
-          summary: `Life शेष ${fmtUsd(lifeRem)} | Daily शेष ${fmtUsd(dailyRem)}`,
-          statusTime: "Live Cap Status",
-          details: {
-            "Serial No.": "#7",
-            "श्रेणी": "Binary Cap Limits",
-            "Life Cap (1×)": fmtUsd(lifeCap),
-            "Life Cap शेष": fmtUsd(lifeRem),
-            "Daily Cap (10%)": fmtUsd(dailyCap),
-            "Daily Cap शेष": fmtUsd(dailyRem),
-            "Stake Value": fmtUsd(state.stakeValUsdt)
-          }
-        }
+        { srNo: 1, type: "REF_BUY_SELL", category: "1. Buy/Sell Brokerage (Sponsor Fee)", amountText: `${fmtSigma(state.sponsorFeeSigma)} (${fmtUsd(state.sponsorFeeSigma * price)})`, summary: "Buy/Sell fee का 20% Sponsor को auto mint", statusTime: "Auto Minted", details: { "Serial No.": "#1", "श्रेणी": "Buy/Sell Brokerage (Sponsor Fee)", "Rate": "20% of 5% fee", "SIGMA": fmtSigma(state.sponsorFeeSigma), "USDT": fmtUsd(state.sponsorFeeSigma * price), "Claim": "नहीं — सीधे wallet में mint" } },
+        { srNo: 2, type: "REF_STAKE", category: "2. Direct Referral (5%)", amountText: `Earned ${fmtSigma(state.refEarnedSigma)} | Pending ${fmtSigma(state.refPendingSigma)}`, summary: "Downline stake/top-up पर 5% referral", statusTime: state.refPendingSigma > 0 ? "Claimable (Pool 1)" : "Up to Date", details: { "Serial No.": "#2", "श्रेणी": "Direct Referral Income", "Rate": "5% of stake value", "Lifetime Earned": fmtSigma(state.refEarnedSigma), "Pending": fmtSigma(state.refPendingSigma), "Claim": "claimPool(1)" } },
+        { srNo: 3, type: "MATCHING", category: "3. Binary Matching (5%)", amountText: `${fmtUsd(state.binEarnedUsdt)} | Pending ${fmtSigma(state.binPendingSigma)}`, summary: `Left $${state.leftVol.toFixed(2)} / Right $${state.rightVol.toFixed(2)}`, statusTime: state.binPendingSigma > 0 ? "Claimable (Pool 0)" : "Need Match / Up to Date", details: { "Serial No.": "#3", "श्रेणी": "Binary / Turnover Matching", "Match Rate": "5% of weaker leg", "Left Volume": fmtUsd(state.leftVol), "Right Volume": fmtUsd(state.rightVol), "Lifetime Earned USDT": fmtUsd(state.binEarnedUsdt), "Pending SIGMA": fmtSigma(state.binPendingSigma), "Claim": "runBinaryBatch → claimPool(0)" } },
+        { srNo: 4, type: "DAILY_STAKE", category: "4. Daily Stake Income (Plan 0)", amountText: `${fmtSigma(state.plan0PendingSigma)} (${fmtUsd(state.plan0PendingSigma * price)})`, summary: `Stored ${fmtSigma(state.plan0StoredSigma)} + Est. extra ${fmtSigma(state.plan0EstimateExtra)} (${state.plan0WeekdaysHit} weekdays)`, statusTime: state.claimableStakeIds.daily.length ? "Claimable / Accrue ready" : "No pending", details: { "Serial No.": "#4", "श्रेणी": "Daily Stake (Plan 0)", "Rate": "0.50% per weekday (Mon–Fri only)", "Cap": "2.0× stake value", "On-chain Pending": fmtSigma(state.plan0StoredSigma), "Estimated Extra": fmtSigma(state.plan0EstimateExtra), "Total Estimated": fmtSigma(state.plan0PendingSigma), "Weekdays since update": String(state.plan0WeekdaysHit), "Stake IDs": state.claimableStakeIds.daily.map(String).join(", ") || "—", "Claim": "Accrue Now या claimStake(id)" } },
+        { srNo: 5, type: "MONTHLY_STAKE", category: "5. Monthly Stake Income (Plan 1)", amountText: `${fmtSigma(state.plan1UnlockedSigma)} (${fmtUsd(state.plan1UnlockedSigma * price)})`, summary: "Plan 1 unlocked previous months", statusTime: state.claimableStakeIds.monthly.length ? "Claimable" : "No unlocked / Current month", details: { "Serial No.": "#5", "श्रेणी": "Monthly Stake (Plan 1)", "Rate": "0.50% per weekday", "Cap": "2.5× stake value", "Unlocked SIGMA": fmtSigma(state.plan1UnlockedSigma), "Stake IDs": state.claimableStakeIds.monthly.map(String).join(", ") || "—", "Claim": "claimStake(id)" } },
+        { srNo: 6, type: "LAPS", category: "6. Laps Value", amountText: `${fmtSigma(state.binLapsedSigma)} (${fmtUsd(state.binLapsedSigma * price)})`, summary: "Binary cap से ज्यादा → permanent lapse", statusTime: "Lapsed (नहीं मिलेगा)", details: { "Serial No.": "#6", "श्रेणी": "Laps (Lapsed Reward)", "Laps SIGMA": fmtSigma(state.binLapsedSigma), "Laps USDT": fmtUsd(state.binLapsedSigma * price), "Reason": "Binary Daily Cap 10% या Life Cap 100%" } },
+        { srNo: 7, type: "CAP", category: "7. Cap Limits", amountText: `Life ${fmtUsd(lifeCap)} | Daily ${fmtUsd(dailyCap)}`, summary: `Life शेष ${fmtUsd(lifeRem)} | Daily शेष ${fmtUsd(dailyRem)}`, statusTime: "Live Cap Status", details: { "Serial No.": "#7", "श्रेणी": "Binary Cap Limits", "Life Cap (1×)": fmtUsd(lifeCap), "Life Cap शेष": fmtUsd(lifeRem), "Daily Cap (10%)": fmtUsd(dailyCap), "Daily Cap शेष": fmtUsd(dailyRem), "Stake Value": fmtUsd(state.stakeValUsdt) } }
       ];
-
       let nextSr = baseRows.length + 1;
       const merged = [...baseRows];
       for (const ev of state.historyItems) {
-        merged.push({
-          ...ev,
-          srNo: nextSr++,
-          details: {
-            "Serial No.": `#${nextSr - 1}`,
-            ...(ev.details || {})
-          }
-        });
+        merged.push({ ...ev, srNo: nextSr++, details: { "Serial No.": `#${nextSr - 1}`, ...(ev.details || {}) } });
       }
       return merged;
     }
@@ -950,9 +381,7 @@
       const title = document.getElementById("detailTitle");
       const grid = document.getElementById("detailGrid");
       title.textContent = `Serial No. #${item.srNo} — ${item.category}`;
-      grid.innerHTML = Object.entries(item.details || {})
-        .map(([k, v]) => `<div class="detail-cell"><span>${k}</span><strong>${v}</strong></div>`)
-        .join("");
+      grid.innerHTML = Object.entries(item.details || {}).map(([k, v]) => `<div class="detail-cell"><span>${k}</span><strong>${v}</strong></div>`).join("");
       box.classList.add("open");
     }
 
@@ -960,7 +389,6 @@
       const q = (document.getElementById("srSearchInput").value || "").trim().toLowerCase();
       const typeVal = document.getElementById("typeFilterSelect").value;
       const tbody = document.getElementById("historyTbody");
-
       const rows = buildSummaryHistory().filter(item => {
         const matchType = typeVal === "ALL" || item.type === typeVal;
         if (!matchType) return false;
@@ -969,27 +397,19 @@
         const hay = `${item.srNo} ${item.category} ${item.amountText} ${item.summary} ${item.statusTime}`.toLowerCase();
         return hay.includes(cleanQ);
       });
-
       if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला।</td></tr>`;
         return;
       }
-
-      tbody.innerHTML = rows
-        .map(
-          (r, idx) => `
-          <tr>
-            <td><span class="sr-badge">#${r.srNo}</span></td>
-            <td><strong>${r.category}</strong></td>
-            <td>${r.amountText}</td>
-            <td>${r.summary}</td>
-            <td>${r.statusTime}</td>
-            <td><button class="btn btn-sm" type="button" data-idx="${idx}">Details</button></td>
-          </tr>
-        `
-        )
-        .join("");
-
+      tbody.innerHTML = rows.map((r, idx) => `
+        <tr>
+          <td><span class="sr-badge">#${r.srNo}</span></td>
+          <td><strong>${r.category}</strong></td>
+          <td>${r.amountText}</td>
+          <td>${r.summary}</td>
+          <td>${r.statusTime}</td>
+          <td><button class="btn btn-sm" type="button" data-idx="${idx}">Details</button></td>
+        </tr>`).join("");
       tbody.querySelectorAll("button[data-idx]").forEach(btn => {
         btn.addEventListener("click", () => openDetail(rows[Number(btn.dataset.idx)]));
       });
@@ -999,7 +419,6 @@
       const pill = document.getElementById("connStatus");
       const btn = document.getElementById("connectBtn");
       const price = state.spotPrice || 0;
-
       if (state.connected) {
         pill.textContent = `कनेक्टेड: ${shortAddr(state.account)}`;
         pill.classList.add("live");
@@ -1009,13 +428,8 @@
         pill.classList.remove("live");
         btn.textContent = "वॉलेट कनेक्ट करें";
       }
-
-      document.getElementById("uiUser").textContent = state.connected
-        ? `#${state.userId} (${shortAddr(state.account)})`
-        : "—";
-      document.getElementById("uiSponsor").textContent = state.connected
-        ? `${shortAddr(state.sponsor)}${isSelfSponsor() ? " (Self)" : ""}`
-        : "—";
+      document.getElementById("uiUser").textContent = state.connected ? `#${state.userId} (${shortAddr(state.account)})` : "—";
+      document.getElementById("uiSponsor").textContent = state.connected ? `${shortAddr(state.sponsor)}${isSelfSponsor() ? " (Self)" : ""}` : "—";
       document.getElementById("uiStaked").textContent = fmtSigma(state.stakedSigma);
       document.getElementById("uiStakeVal").textContent = fmtUsd(state.stakeValUsdt);
       document.getElementById("uiPrice").textContent = fmtUsd(price);
@@ -1028,35 +442,27 @@
       document.getElementById("boxStakeBrokPendingUsdt").textContent = fmtUsd(state.refPendingSigma * price);
       document.getElementById("claimStakeBrokBtn").disabled = !(state.connected && state.refPendingSigma > 0);
 
-      document.getElementById("boxTurnVol").textContent =
-        `$${state.leftVol.toFixed(2)} / $${state.rightVol.toFixed(2)}`;
+      document.getElementById("boxTurnVol").textContent = `$${state.leftVol.toFixed(2)} / $${state.rightVol.toFixed(2)}`;
       document.getElementById("boxTurnEarned").textContent = fmtUsd(state.binEarnedUsdt);
       document.getElementById("boxTurnPending").textContent = fmtSigma(state.binPendingSigma);
       document.getElementById("boxBinToday").textContent = fmtUsd(state.binTodayUsdt);
-
       const canMatch = state.connected && state.stakeValUsdt > 0 && (state.leftVol > 0 || state.rightVol > 0);
       document.getElementById("runMatchBtn").disabled = !canMatch;
       document.getElementById("claimTurnBtn").disabled = !(state.connected && state.binPendingSigma > 0);
 
+      document.getElementById("boxDailyStored").textContent = fmtSigma(state.plan0StoredSigma);
+      document.getElementById("boxDailyEstimate").textContent = fmtSigma(state.plan0EstimateExtra);
       document.getElementById("boxDailyStakeSigma").textContent = fmtSigma(state.plan0PendingSigma);
       document.getElementById("boxDailyStakeUsdt").textContent = fmtUsd(state.plan0PendingSigma * price);
-      document.getElementById("boxDailyIds").textContent =
-        state.claimableStakeIds.daily.length
-          ? state.claimableStakeIds.daily.map(String).join(", ")
-          : "—";
-      document.getElementById("claimDailyStakeBtn").disabled = !(
-        state.connected && state.claimableStakeIds.daily.length > 0
-      );
+      document.getElementById("boxDailyDays").textContent = String(state.plan0WeekdaysHit);
+      document.getElementById("boxDailyIds").textContent = state.claimableStakeIds.daily.length ? state.claimableStakeIds.daily.map(String).join(", ") : "—";
+      document.getElementById("accrueDailyBtn").disabled = !(state.connected && state.plan0StakeIds.length > 0);
+      document.getElementById("claimDailyStakeBtn").disabled = !(state.connected && state.claimableStakeIds.daily.length > 0);
 
       document.getElementById("boxMonthlyStakeSigma").textContent = fmtSigma(state.plan1UnlockedSigma);
       document.getElementById("boxMonthlyStakeUsdt").textContent = fmtUsd(state.plan1UnlockedSigma * price);
-      document.getElementById("boxMonthlyIds").textContent =
-        state.claimableStakeIds.monthly.length
-          ? state.claimableStakeIds.monthly.map(String).join(", ")
-          : "—";
-      document.getElementById("claimMonthlyStakeBtn").disabled = !(
-        state.connected && state.claimableStakeIds.monthly.length > 0
-      );
+      document.getElementById("boxMonthlyIds").textContent = state.claimableStakeIds.monthly.length ? state.claimableStakeIds.monthly.map(String).join(", ") : "—";
+      document.getElementById("claimMonthlyStakeBtn").disabled = !(state.connected && state.claimableStakeIds.monthly.length > 0);
 
       document.getElementById("boxLapseSigma").textContent = fmtSigma(state.binLapsedSigma);
       document.getElementById("boxLapseUsdt").textContent = fmtUsd(state.binLapsedSigma * price);
@@ -1066,7 +472,6 @@
       const dailyRem = Math.max(0, dailyCap - state.binTodayUsdt);
       const lifeRem = Math.max(0, lifeCap - state.binEarnedUsdt);
       const capPct = lifeCap > 0 ? Math.min(100, (state.binEarnedUsdt / lifeCap) * 100) : 0;
-
       document.getElementById("boxLifeCap").textContent = fmtUsd(lifeCap);
       document.getElementById("boxLifeRem").textContent = fmtUsd(lifeRem);
       document.getElementById("boxDailyCap").textContent = fmtUsd(dailyCap);
@@ -1076,58 +481,42 @@
 
       const turnEarnedSigma = price > 0 ? state.binEarnedUsdt / price : 0;
       const totalEarnedSigma = state.sponsorFeeSigma + state.refEarnedSigma + turnEarnedSigma;
-      const totalClaimableSigma =
-        state.refPendingSigma + state.binPendingSigma + state.plan0PendingSigma + state.plan1UnlockedSigma;
-
+      const totalClaimableSigma = state.refPendingSigma + state.binPendingSigma + state.plan0PendingSigma + state.plan1UnlockedSigma;
       document.getElementById("uiTotalEarned").textContent = fmtSigma(totalEarnedSigma);
-      document.getElementById("uiTotalEarnedUsdt").textContent =
-        `≈ ${fmtUsd(totalEarnedSigma * price)} (Sponsor Fee + Referral + Matching)`;
+      document.getElementById("uiTotalEarnedUsdt").textContent = `≈ ${fmtUsd(totalEarnedSigma * price)} (Sponsor Fee + Referral + Matching)`;
       document.getElementById("uiTotalClaimable").textContent = fmtSigma(totalClaimableSigma);
-      document.getElementById("uiTotalClaimableUsdt").textContent =
-        `≈ ${fmtUsd(totalClaimableSigma * price)} (Pools + Stake Pending)`;
-
+      document.getElementById("uiTotalClaimableUsdt").textContent = `≈ ${fmtUsd(totalClaimableSigma * price)} (Pools + Stake Pending)`;
       renderHistory();
     }
 
     function getProvider() {
       const eth = window.ethereum;
       if (!eth) return null;
-      if (Array.isArray(eth.providers)) {
-        return eth.providers.find(p => p && p.isMetaMask) || eth.providers[0];
-      }
+      if (Array.isArray(eth.providers)) return eth.providers.find(p => p && p.isMetaMask) || eth.providers[0];
       return eth;
     }
 
     async function connectWallet(silent = false) {
       const eth = getProvider();
-      if (!eth) {
-        if (!silent) toast("MetaMask या Web3 वॉलेट नहीं मिला।");
-        return;
-      }
+      if (!eth) { if (!silent) toast("MetaMask या Web3 वॉलेट नहीं मिला।"); return; }
       try {
         const method = silent ? "eth_accounts" : "eth_requestAccounts";
         const accounts = await eth.request({ method });
         if (!accounts || !accounts.length) return;
-
         const chainId = await eth.request({ method: "eth_chainId" });
         if (String(chainId).toLowerCase() !== "0x89") {
           try {
-            await eth.request({
-              method: "wallet_switchEthereumChain",
-              params: [{ chainId: "0x89" }]
-            });
+            await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
           } catch (switchErr) {
             if (!silent) toast("Polygon (0x89) network पर स्विच करें।");
             return;
           }
         }
-
         const provider = new ethers.BrowserProvider(eth);
         const signer = await provider.getSigner(accounts[0]);
         state.contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
         state.account = accounts[0];
         state.connected = true;
-
         if (!silent) toast("वॉलेट कनेक्ट हो गया!");
         await loadData();
       } catch (err) {
@@ -1136,28 +525,44 @@
     }
 
     async function loadUserStakesBreakdown() {
-      state.plan0PendingSigma = 0;
-      state.plan1UnlockedSigma = 0;
-      state.claimableStakeIds = { daily: [], monthly: [] };
-
+      state.plan0PendingSigma = 0; state.plan0StoredSigma = 0; state.plan0EstimateExtra = 0; state.plan0WeekdaysHit = 0;
+      state.plan1UnlockedSigma = 0; state.claimableStakeIds = { daily: [], monthly: [] }; state.plan0StakeIds = [];
       if (!state.contract || !state.account) return;
-
       const countBig = await state.contract.getStakeCount(state.account);
       const count = Number(countBig);
-      const curM = Math.floor(Date.now() / 1000 / (30 * 86400));
+      const nowSec = Math.floor(Date.now() / 1000);
+      const today = Math.floor(nowSec / 86400);
+      const curM = Math.floor(nowSec / (30 * 86400));
+      const price = state.spotPrice || 1;
 
       for (let i = 0; i < count; i++) {
         const stakeId = await state.contract.userStakes(state.account, i);
         const st = await state.contract.stakes(stakeId);
         const plan = Number(st.plan);
+        const done = Boolean(st.done);
 
         if (plan === 0) {
-          const pSigma = parseWad(st.pendingSigma);
-          state.plan0PendingSigma += pSigma;
-          if (pSigma > 0) state.claimableStakeIds.daily.push(stakeId.toString());
+          state.plan0StakeIds.push(stakeId.toString());
+          const storedPending = parseWad(st.pendingSigma);
+          state.plan0StoredSigma += storedPending;
+          const createdAt = Number(st.createdAt);
+          const updatedAt = Number(st.updatedAt);
+          const startD = Math.floor(createdAt / 86400) + 1;
+          let prevD = (updatedAt === createdAt) ? Math.floor(createdAt / 86400) : Math.floor(updatedAt / 86400);
+          if (prevD + 1 < startD) prevD = startD - 1;
+          const daysHit = done ? 0 : countWeekdays(prevD, today, startD);
+          state.plan0WeekdaysHit += daysHit;
+          const valUsdt = parseUsdtSmart(st.valUsdt);
+          const remCapUsdt = Math.max(0, parseUsdtSmart(st.capUsdt) - parseUsdtSmart(st.accruedUsdt));
+          let addUsdt = (valUsdt * 0.005) * daysHit;
+          if (addUsdt > remCapUsdt) addUsdt = remCapUsdt;
+          const extraSigma = price > 0 ? addUsdt / price : 0;
+          state.plan0EstimateExtra += extraSigma;
+          const totalForThis = storedPending + extraSigma;
+          state.plan0PendingSigma += totalForThis;
+          if (totalForThis > 0.0001 || storedPending > 0) state.claimableStakeIds.daily.push(stakeId.toString());
         } else if (plan === 1) {
-          let unlocked = 0;
-          let idx = 0;
+          let unlocked = 0, idx = 0;
           while (idx < 120) {
             try {
               const mVal = await state.contract.stakeMonths(stakeId, idx);
@@ -1167,9 +572,7 @@
                 unlocked += parseWad(bSigma);
               }
               idx++;
-            } catch {
-              break;
-            }
+            } catch { break; }
           }
           state.plan1UnlockedSigma += unlocked;
           if (unlocked > 0) state.claimableStakeIds.monthly.push(stakeId.toString());
@@ -1178,10 +581,7 @@
     }
 
     async function loadData() {
-      if (!state.connected || !state.contract) {
-        render();
-        return;
-      }
+      if (!state.connected || !state.contract) { render(); return; }
       try {
         const [price, core, rew, user] = await Promise.all([
           state.contract.spotPrice(),
@@ -1189,25 +589,21 @@
           state.contract.getUserRewards(state.account),
           state.contract.users(state.account)
         ]);
-
         state.sponsor = core.sponsor;
         state.spotPrice = parseWad(price);
         state.userId = Number(core.userId);
         state.sigmaBalance = parseWad(core.sigmaBalance);
         state.stakedSigma = parseWad(core.stakedSigma);
-
         state.stakeValUsdt = parseUsdtSmart(user.stakeValUsdt);
         state.leftVol = parseUsdtSmart(core.leftVolUsdt);
         state.rightVol = parseUsdtSmart(core.rightVolUsdt);
         state.binTodayUsdt = parseUsdtSmart(user.binTodayUsdt);
-
         state.sponsorFeeSigma = parseWad(rew.sponsorFeeSigma);
         state.refEarnedSigma = parseWad(rew.refEarnedSigma);
         state.refPendingSigma = parseWad(rew.refPendingSigma);
         state.binEarnedUsdt = parseUsdtSmart(rew.binEarnedUsdt);
         state.binPendingSigma = parseWad(rew.binPendingSigma);
         state.binLapsedSigma = parseWad(rew.binLapsedSigma);
-
         await loadUserStakesBreakdown();
         render();
       } catch (err) {
@@ -1217,40 +613,19 @@
     }
 
     async function loadBlockchainHistory() {
-      if (!state.connected || !state.contract) {
-        toast("पहले वॉलेट कनेक्ट करें।");
-        return;
-      }
+      if (!state.connected || !state.contract) { toast("पहले वॉलेट कनेक्ट करें।"); return; }
       try {
         const provider = state.contract.runner.provider;
         const latestBlock = await provider.getBlockNumber();
         const fromBlock = Math.max(0, latestBlock - 15000);
-
-        const logs = await provider.getLogs({
-          address: CONTRACT_ADDRESS,
-          fromBlock,
-          toBlock: latestBlock
-        });
-
+        const logs = await provider.getLogs({ address: CONTRACT_ADDRESS, fromBlock, toBlock: latestBlock });
         const lowerAcct = state.account.toLowerCase().slice(2);
-        const matched = logs.filter(l =>
-          (l.topics || []).some(t => t && t.toLowerCase().includes(lowerAcct))
-        );
-
+        const matched = logs.filter(l => (l.topics || []).some(t => t && t.toLowerCase().includes(lowerAcct)));
         state.historyItems = matched.slice(-20).reverse().map(l => ({
-          type: "ALL",
-          category: "On-Chain Event",
-          amountText: `Block #${l.blockNumber}`,
-          summary: `Tx: ${l.transactionHash.slice(0, 14)}...`,
-          statusTime: `Block ${l.blockNumber}`,
-          details: {
-            "Event Type": "Blockchain Log",
-            "Block Number": String(l.blockNumber),
-            "Tx Hash": l.transactionHash,
-            "Contract": CONTRACT_ADDRESS
-          }
+          type: "ALL", category: "On-Chain Event", amountText: `Block #${l.blockNumber}`,
+          summary: `Tx: ${l.transactionHash.slice(0, 14)}...`, statusTime: `Block ${l.blockNumber}`,
+          details: { "Event Type": "Blockchain Log", "Block Number": String(l.blockNumber), "Tx Hash": l.transactionHash, "Contract": CONTRACT_ADDRESS }
         }));
-
         renderHistory();
         toast(state.historyItems.length + " ऑन-चेन रिकॉर्ड मिले।");
       } catch (err) {
@@ -1274,15 +649,29 @@
       }
     }
 
+    async function accrueDailyStakes() {
+      if (!state.connected || !state.contract) return;
+      const ids = state.plan0StakeIds;
+      if (!ids.length) { toast("Plan 0 stake नहीं मिला।"); return; }
+      try {
+        for (const stakeId of ids) {
+          const tx = await state.contract.accrue(stakeId);
+          toast("Accrue (#" + stakeId + ") भेजा गया...");
+          await tx.wait();
+        }
+        toast("Accrue सफल! Pending update ho gaya.");
+        await loadData();
+      } catch (err) {
+        console.error(err);
+        toast(err.shortMessage || err.message || "Accrue विफल रहा।");
+      }
+    }
+
     async function claimStakePlan(kind) {
       if (!state.connected || !state.contract) return;
       const ids = kind === "daily" ? state.claimableStakeIds.daily : state.claimableStakeIds.monthly;
       const label = kind === "daily" ? "Plan 0 Stake" : "Plan 1 Stake";
-
-      if (!ids.length) {
-        toast(label + " के लिए कोई claimable stake नहीं मिला।");
-        return;
-      }
+      if (!ids.length) { toast(label + " के लिए कोई claimable stake नहीं मिला।"); return; }
       try {
         for (const stakeId of ids) {
           const tx = await state.contract.claimStake(stakeId);
@@ -1315,15 +704,14 @@
     document.getElementById("refreshBtn").addEventListener("click", () => loadData());
     document.getElementById("claimStakeBrokBtn").addEventListener("click", () => claimPool(1));
     document.getElementById("claimTurnBtn").addEventListener("click", () => claimPool(0));
+    document.getElementById("accrueDailyBtn").addEventListener("click", () => accrueDailyStakes());
     document.getElementById("claimDailyStakeBtn").addEventListener("click", () => claimStakePlan("daily"));
     document.getElementById("claimMonthlyStakeBtn").addEventListener("click", () => claimStakePlan("monthly"));
     document.getElementById("runMatchBtn").addEventListener("click", () => runMatch());
     document.getElementById("loadHistoryBtn").addEventListener("click", () => loadBlockchainHistory());
     document.getElementById("srSearchInput").addEventListener("input", renderHistory);
     document.getElementById("typeFilterSelect").addEventListener("change", renderHistory);
-    document.getElementById("closeDetailBtn").addEventListener("click", () => {
-      document.getElementById("detailBox").classList.remove("open");
-    });
+    document.getElementById("closeDetailBtn").addEventListener("click", () => { document.getElementById("detailBox").classList.remove("open"); });
 
     render();
     window.addEventListener("load", () => connectWallet(true));
