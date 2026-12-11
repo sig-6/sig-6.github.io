@@ -153,16 +153,18 @@
       <article class="box-card" style="--accent: #f472b6;">
         <div>
           <div class="box-head"><h2 class="box-title">2. Direct Referral Income (5%)</h2><span class="box-tag">Pool 1</span></div>
-          <p class="box-desc">जब आपका Direct Referral Stake या Top-up करता है, आपको उसकी stake value का 5% SIGMA मिलता है।</p>
+          <p class="box-desc">जब आपका Direct Downline Stake या Top-up करता है, आपको उसकी stake value का 5% SIGMA मिलता है। (खुद के stake पर नहीं — वह आपके Sponsor को जाता है)</p>
         </div>
         <div class="rows">
-          <div class="row-item"><span>कुल Earned (Lifetime)</span><strong id="boxStakeBrokEarned">0.00 SIGMA</strong></div>
-          <div class="row-item"><span>क्लेम योग्य Pending</span><strong id="boxStakeBrokPending" class="green">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>1. Lifetime Earned</span><strong id="boxStakeBrokEarned" class="cyan">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>2. Already Claimed (Earned − Pending)</span><strong id="boxStakeBrokClaimed">0.00 SIGMA</strong></div>
+          <div class="row-item"><span>3. Pending (क्लेम योग्य)</span><strong id="boxStakeBrokPending" class="green">0.00 SIGMA</strong></div>
           <div class="row-item"><span>USDT वैल्यू (Pending)</span><strong id="boxStakeBrokPendingUsdt">$0.00 USDT</strong></div>
         </div>
         <div class="box-actions">
           <button id="claimStakeBrokBtn" class="btn btn-green" type="button" disabled>Referral Claim करें (Pool 1)</button>
         </div>
+        <p class="note-line">ℹ️ Direct Referral तभी मिलता है जब आपके direct नीचे कोई stake/top-up करे। खुद के stake पर 0 रहेगा।</p>
       </article>
 
       <article class="box-card" style="--accent: #a78bfa;">
@@ -314,7 +316,8 @@
     const state = {
       connected: false, account: "", sponsor: "", contract: null, spotPrice: 0, userId: 0,
       sigmaBalance: 0, stakedSigma: 0, stakeValUsdt: 0, leftVol: 0, rightVol: 0, binTodayUsdt: 0,
-      sponsorFeeSigma: 0, refEarnedSigma: 0, refPendingSigma: 0, binEarnedUsdt: 0, binPendingSigma: 0, binLapsedSigma: 0,
+      sponsorFeeSigma: 0, refEarnedSigma: 0, refClaimedSigma: 0, refPendingSigma: 0,
+      binEarnedUsdt: 0, binPendingSigma: 0, binLapsedSigma: 0,
       plan0PendingSigma: 0, plan0StoredSigma: 0, plan0EstimateExtra: 0, plan0WeekdaysHit: 0,
       plan1UnlockedSigma: 0, claimableStakeIds: { daily: [], monthly: [] }, plan0StakeIds: [], historyItems: []
     };
@@ -361,7 +364,7 @@
       const lifeRem = Math.max(0, lifeCap - state.binEarnedUsdt);
       const baseRows = [
         { srNo: 1, type: "REF_BUY_SELL", category: "1. Buy/Sell Brokerage (Sponsor Fee)", amountText: `${fmtSigma(state.sponsorFeeSigma)} (${fmtUsd(state.sponsorFeeSigma * price)})`, summary: "Buy/Sell fee का 20% Sponsor को auto mint", statusTime: "Auto Minted", details: { "Serial No.": "#1", "श्रेणी": "Buy/Sell Brokerage (Sponsor Fee)", "Rate": "20% of 5% fee", "SIGMA": fmtSigma(state.sponsorFeeSigma), "USDT": fmtUsd(state.sponsorFeeSigma * price), "Claim": "नहीं — सीधे wallet में mint" } },
-        { srNo: 2, type: "REF_STAKE", category: "2. Direct Referral (5%)", amountText: `Earned ${fmtSigma(state.refEarnedSigma)} | Pending ${fmtSigma(state.refPendingSigma)}`, summary: "Downline stake/top-up पर 5% referral", statusTime: state.refPendingSigma > 0 ? "Claimable (Pool 1)" : "Up to Date", details: { "Serial No.": "#2", "श्रेणी": "Direct Referral Income", "Rate": "5% of stake value", "Lifetime Earned": fmtSigma(state.refEarnedSigma), "Pending": fmtSigma(state.refPendingSigma), "Claim": "claimPool(1)" } },
+        { srNo: 2, type: "REF_STAKE", category: "2. Direct Referral (5%)", amountText: `Earned ${fmtSigma(state.refEarnedSigma)} | Claimed ${fmtSigma(state.refClaimedSigma)} | Pending ${fmtSigma(state.refPendingSigma)}`, summary: "Direct downline stake/top-up का 5% (khud ke stake par nahi)", statusTime: state.refPendingSigma > 0 ? "Claimable (Pool 1)" : "Up to Date", details: { "Serial No.": "#2", "श्रेणी": "Direct Referral Income", "Rate": "5% of direct downline stake value", "Self-Stake Rule": "खुद के stake पर नहीं — Sponsor को जाता है", "1. Lifetime Earned": fmtSigma(state.refEarnedSigma), "2. Already Claimed": fmtSigma(state.refClaimedSigma), "3. Pending": fmtSigma(state.refPendingSigma), "Data Source": "users() / getUserRewards() cross-check", "Claim": "claimPool(1)" } },
         { srNo: 3, type: "MATCHING", category: "3. Binary Matching (5%)", amountText: `${fmtUsd(state.binEarnedUsdt)} | Pending ${fmtSigma(state.binPendingSigma)}`, summary: `Left $${state.leftVol.toFixed(2)} / Right $${state.rightVol.toFixed(2)}`, statusTime: state.binPendingSigma > 0 ? "Claimable (Pool 0)" : "Need Match / Up to Date", details: { "Serial No.": "#3", "श्रेणी": "Binary / Turnover Matching", "Match Rate": "5% of weaker leg", "Left Volume": fmtUsd(state.leftVol), "Right Volume": fmtUsd(state.rightVol), "Lifetime Earned USDT": fmtUsd(state.binEarnedUsdt), "Pending SIGMA": fmtSigma(state.binPendingSigma), "Claim": "runBinaryBatch → claimPool(0)" } },
         { srNo: 4, type: "DAILY_STAKE", category: "4. Daily Stake Income (Plan 0)", amountText: `${fmtSigma(state.plan0PendingSigma)} (${fmtUsd(state.plan0PendingSigma * price)})`, summary: `Stored ${fmtSigma(state.plan0StoredSigma)} + Est. extra ${fmtSigma(state.plan0EstimateExtra)} (${state.plan0WeekdaysHit} weekdays)`, statusTime: state.claimableStakeIds.daily.length ? "Claimable / Accrue ready" : "No pending", details: { "Serial No.": "#4", "श्रेणी": "Daily Stake (Plan 0)", "Rate": "0.50% per weekday (Mon–Fri only)", "Cap": "2.0× stake value", "On-chain Pending": fmtSigma(state.plan0StoredSigma), "Estimated Extra": fmtSigma(state.plan0EstimateExtra), "Total Estimated": fmtSigma(state.plan0PendingSigma), "Weekdays since update": String(state.plan0WeekdaysHit), "Stake IDs": state.claimableStakeIds.daily.map(String).join(", ") || "—", "Claim": "Accrue Now या claimStake(id)" } },
         { srNo: 5, type: "MONTHLY_STAKE", category: "5. Monthly Stake Income (Plan 1)", amountText: `${fmtSigma(state.plan1UnlockedSigma)} (${fmtUsd(state.plan1UnlockedSigma * price)})`, summary: "Plan 1 unlocked previous months", statusTime: state.claimableStakeIds.monthly.length ? "Claimable" : "No unlocked / Current month", details: { "Serial No.": "#5", "श्रेणी": "Monthly Stake (Plan 1)", "Rate": "0.50% per weekday", "Cap": "2.5× stake value", "Unlocked SIGMA": fmtSigma(state.plan1UnlockedSigma), "Stake IDs": state.claimableStakeIds.monthly.map(String).join(", ") || "—", "Claim": "claimStake(id)" } },
@@ -438,6 +441,7 @@
       document.getElementById("boxRefUsdt").textContent = fmtUsd(state.sponsorFeeSigma * price);
 
       document.getElementById("boxStakeBrokEarned").textContent = fmtSigma(state.refEarnedSigma);
+      document.getElementById("boxStakeBrokClaimed").textContent = fmtSigma(state.refClaimedSigma);
       document.getElementById("boxStakeBrokPending").textContent = fmtSigma(state.refPendingSigma);
       document.getElementById("boxStakeBrokPendingUsdt").textContent = fmtUsd(state.refPendingSigma * price);
       document.getElementById("claimStakeBrokBtn").disabled = !(state.connected && state.refPendingSigma > 0);
@@ -502,7 +506,12 @@
       try {
         const method = silent ? "eth_accounts" : "eth_requestAccounts";
         const accounts = await eth.request({ method });
-        if (!accounts || !accounts.length) return;
+        if (!accounts || !accounts.length) {
+          state.connected = false;
+          state.account = "";
+          render();
+          return;
+        }
         const chainId = await eth.request({ method: "eth_chainId" });
         if (String(chainId).toLowerCase() !== "0x89") {
           try {
@@ -599,8 +608,16 @@
         state.rightVol = parseUsdtSmart(core.rightVolUsdt);
         state.binTodayUsdt = parseUsdtSmart(user.binTodayUsdt);
         state.sponsorFeeSigma = parseWad(rew.sponsorFeeSigma);
-        state.refEarnedSigma = parseWad(rew.refEarnedSigma);
-        state.refPendingSigma = parseWad(rew.refPendingSigma);
+
+        // Cross-check Direct Referral (getUserRewards vs users)
+        const rewEarned = parseWad(rew.refEarnedSigma);
+        const rewPending = parseWad(rew.refPendingSigma);
+        const usrEarned = parseWad(user.refEarnedSigma);
+        const usrPending = parseWad(user.refPendingSigma);
+        state.refEarnedSigma = rewEarned > 0 ? rewEarned : usrEarned;
+        state.refPendingSigma = rewPending > 0 ? rewPending : usrPending;
+        state.refClaimedSigma = Math.max(0, state.refEarnedSigma - state.refPendingSigma);
+
         state.binEarnedUsdt = parseUsdtSmart(rew.binEarnedUsdt);
         state.binPendingSigma = parseWad(rew.binPendingSigma);
         state.binLapsedSigma = parseWad(rew.binLapsedSigma);
@@ -712,6 +729,12 @@
     document.getElementById("srSearchInput").addEventListener("input", renderHistory);
     document.getElementById("typeFilterSelect").addEventListener("change", renderHistory);
     document.getElementById("closeDetailBtn").addEventListener("click", () => { document.getElementById("detailBox").classList.remove("open"); });
+
+    const ethProvider = getProvider();
+    if (ethProvider && typeof ethProvider.on === "function") {
+      ethProvider.on("accountsChanged", () => connectWallet(true));
+      ethProvider.on("chainChanged", () => connectWallet(true));
+    }
 
     render();
     window.addEventListener("load", () => connectWallet(true));
