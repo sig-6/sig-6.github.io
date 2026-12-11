@@ -1,333 +1,140 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>SIGMA SIX • Team Network</title>
-  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0a0b12;
-      --panel: #12141f;
-      --card: #1a1d2b;
-      --border: #2a2e42;
-      --green: #00f5a0;
-      --pink: #a855f7;
-      --purple: #a855f7;
-      --cyan: #22d3ee;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { -webkit-text-size-adjust: 100%; }
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      min-height: 100dvh;
-      background-image:
-        linear-gradient(rgba(0,245,160,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34,211,238,0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
-      -webkit-font-smoothing: antialiased;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+<title>SIGMA SIX • Team Network</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060914;
+    --panel: #121826;
+    --card: rgba(18, 24, 38, 0.7);
+    --border: rgba(107, 140, 255, 0.2);
+    --green: #00ffa3;
+    --sky: #00e5ff;
+    --purple: #b05cff;
+    --pink: #ff5cdf;
+    --text: #eef2fb;
+    --muted: #8f9bb8;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+  
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(circle at 15% 50%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(176, 92, 255, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(0, 255, 163, 0.05) 0%, transparent 40%);
+    padding-bottom: var(--safe-bottom);
+  }
 
-    .wrap {
-      width: min(1100px, 100%);
-      margin: 0 auto;
-      padding: 16px 14px calc(40px + var(--safe-bottom));
-    }
+  .wrap { width: min(1100px, 100%); margin: 0 auto; padding: 16px 14px 40px; }
 
-    /* Header */
-    .top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      font-family: 'Orbitron', sans-serif;
-      font-weight: 700;
-      letter-spacing: 2px;
-      font-size: clamp(16px, 4vw, 20px);
-      background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: all 0.2s;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .btn:hover { border-color: var(--cyan); color: var(--cyan); }
-    .btn.primary {
-      background: linear-gradient(110deg, #00cfa8, #6450d8);
-      border: 0;
-      color: #061014;
-    }
-    .btn.primary:hover { filter: brightness(1.08); color: #061014; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  /* Header */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .brand { font-family: 'Orbitron', sans-serif; font-weight: 700; letter-spacing: 2px; font-size: clamp(18px, 4vw, 22px); background: linear-gradient(90deg, var(--green), var(--sky), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  
+  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.3s; backdrop-filter: blur(10px); }
+  .btn:hover { border-color: var(--sky); color: var(--sky); box-shadow: 0 0 15px rgba(0,229,255,0.15); }
+  .btn.primary { background: linear-gradient(135deg, var(--sky), var(--purple)); border: 0; color: #fff; box-shadow: 0 4px 15px rgba(176, 92, 255, 0.3); }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(176, 92, 255, 0.5); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
-    /* Hero */
-    .hero {
-      background: linear-gradient(135deg, rgba(0,245,160,0.08), rgba(168,85,247,0.10));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 16px;
-      margin-bottom: 16px;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
-    }
-    .eyebrow {
-      color: var(--cyan);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-    }
-    .hero h1 {
-      font-size: clamp(22px, 5vw, 28px);
-      margin: 8px 0 6px;
-      font-weight: 800;
-    }
-    .sub {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.55;
-    }
-    .wallet {
-      margin-top: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .addr {
-      font-family: ui-monospace, monospace;
-      background: rgba(0,0,0,0.35);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 10px;
-      color: #c9d5e8;
-      font-size: 12px;
-      word-break: break-all;
-      flex: 1;
-      min-width: 0;
-    }
+  /* Hero */
+  .hero { background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(176, 92, 255, 0.10)); border: 1px solid var(--border); border-radius: 18px; padding: 20px 16px; margin-bottom: 16px; position: relative; overflow: hidden; backdrop-filter: blur(12px); }
+  .hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--green), var(--sky), var(--purple)); }
+  .eyebrow { color: var(--sky); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(22px, 5vw, 28px); margin: 8px 0 6px; font-weight: 800; }
+  .sub { color: var(--muted); font-size: 13px; line-height: 1.55; }
+  
+  .wallet { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .addr { font-family: ui-monospace, monospace; background: rgba(0,0,0,0.35); border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; color: #c9d5e8; font-size: 12px; word-break: break-all; flex: 1; min-width: 0; }
 
-    /* Metrics grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin: 14px 0;
-    }
-    .card {
-      background: linear-gradient(160deg, #151b2a, #0e1320);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 12px;
-      min-width: 0;
-    }
-    .metric-label {
-      font-size: 10px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      font-weight: 600;
-    }
-    .metric {
-      font-size: clamp(18px, 4vw, 26px);
-      font-weight: 800;
-      margin-top: 6px;
-      overflow-wrap: anywhere;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-    }
-    .metric.cyan { color: var(--cyan); }
-    .metric.purple { color: #c39aff; }
-    .metric.pink { color: #ff8aaa; }
-    .metric.green { color: var(--green); }
-    .card .sub { margin-top: 4px; font-size: 11px; }
+  /* Metrics grid */
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+  @media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  
+  .card { background: var(--card); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 16px; padding: 16px 14px; position: relative; overflow: hidden; transition: .3s; }
+  .card:hover { transform: translateY(-2px); border-color: rgba(0,229,255,0.4); box-shadow: 0 8px 25px rgba(0,229,255,0.1); }
+  .card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--green), var(--sky), var(--purple)); opacity: .8; }
+  
+  .metric-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .metric { font-size: clamp(20px, 4vw, 26px); font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; line-height: 1.2; background: -webkit-linear-gradient(45deg, var(--text), #a8c0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .metric.cyan { background: -webkit-linear-gradient(45deg, var(--sky), #a8c0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .metric.purple { background: -webkit-linear-gradient(45deg, var(--purple), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .metric.pink { background: -webkit-linear-gradient(45deg, var(--pink), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .metric.green { background: -webkit-linear-gradient(45deg, var(--green), var(--sky)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .card .sub { margin-top: 4px; font-size: 11px; }
 
-    /* Section */
-    .section { margin-top: 18px; }
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .section h2 {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0;
-    }
+  /* Section & Table */
+  .section { margin-top: 22px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .section h2 { font-size: 18px; font-weight: 700; background: -webkit-linear-gradient(45deg, var(--sky), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  
+  .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 16px; background: rgba(13, 18, 30, 0.8); backdrop-filter: blur(10px); -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; min-width: 520px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(30,39,64,.7); font-size: 13px; }
+  th { color: var(--sky); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; background: rgba(19, 26, 41, 0.9); position: sticky; top: 0; z-index: 1; font-weight: 700; }
+  td { color: #dce4f2; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: rgba(0,229,255,0.05); }
+  
+  .summary-table th, .summary-table td { text-align: right; }
+  .summary-table th:first-child, .summary-table td:first-child { text-align: left; }
+  .summary-table td:first-child { font-weight: 700; color: var(--sky); }
+  tfoot th { background: #0f1624; color: var(--green); font-size: 12px; border-bottom: 0; }
+  tfoot th:first-child { text-align: left; }
+  .empty { text-align: center !important; color: var(--muted); padding: 28px 12px !important; }
+  .error { color: var(--pink) !important; }
 
-    /* Progress */
-    .progressbox {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin: 14px 0;
-    }
-    .progressbox b {
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .bar {
-      height: 8px;
-      border-radius: 20px;
-      background: #252d40;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-    .bar > i {
-      display: block;
-      height: 100%;
-      width: 0;
-      background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
-      transition: width 0.25s ease;
-      border-radius: 20px;
-    }
-    .status {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.5;
-    }
+  /* Progress */
+  .progressbox { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin: 18px 0; backdrop-filter: blur(10px); }
+  .progressbox b { font-size: 14px; font-weight: 700; }
+  .bar { height: 8px; border-radius: 20px; background: #1a2135; overflow: hidden; margin-top: 10px; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--sky), var(--purple)); transition: width 0.3s ease; border-radius: 20px; box-shadow: 0 0 10px var(--purple); }
+  .status { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
 
-    /* Table */
-    .table-wrap {
-      overflow: auto;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: #0d121e;
-      -webkit-overflow-scrolling: touch;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 520px;
-    }
-    th, td {
-      padding: 11px 12px;
-      text-align: left;
-      border-bottom: 1px solid #222b3d;
-      font-size: 12px;
-    }
-    th {
-      color: var(--cyan);
-      font-size: 10px;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      background: #131a29;
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      font-weight: 700;
-    }
-    td { color: #dce4f2; font-variant-numeric: tabular-nums; }
-    tr:last-child td { border-bottom: 0; }
-    tbody tr:hover td { background: rgba(34,211,238,0.04); }
-    .summary-table th,
-    .summary-table td { text-align: right; }
-    .summary-table th:first-child,
-    .summary-table td:first-child { text-align: left; }
-    .summary-table td:first-child {
-      font-weight: 700;
-      color: var(--cyan);
-    }
-    tfoot th {
-      background: #0f1624;
-      color: var(--green);
-      font-size: 11px;
-      border-bottom: 0;
-    }
-    tfoot th:first-child { text-align: left; }
-    .empty {
-      text-align: center !important;
-      color: var(--muted);
-      padding: 28px 12px !important;
-    }
-    .error { color: #ff8a9b !important; }
-    .mono { font-family: ui-monospace, monospace; font-size: 11px; }
-    .foot {
-      font-size: 11px;
-      color: #778398;
-      text-align: center;
-      margin-top: 22px;
-      line-height: 1.65;
-    }
-    .small-note { font-size: 11px; color: var(--muted); line-height: 1.55; }
+  /* Referral Tree */
+  .tree-viewport { overflow-x: auto; overflow-y: hidden; padding: 20px 10px 30px; background: rgba(8, 15, 32, 0.5); border: 1px solid var(--border); border-radius: 16px; min-height: 300px; backdrop-filter: blur(10px); }
+  .tree-stage { display: inline-block; position: relative; padding: 0 20px; min-width: 100%; text-align: center; }
+  .tree-node { display: flex; flex-direction: column; align-items: center; position: relative; padding: 0 10px; }
+  .tree-card { background: linear-gradient(180deg, #121c3a, #0d1530); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; min-width: 140px; text-align: center; cursor: pointer; transition: .3s; position: relative; }
+  .tree-card:hover { border-color: var(--sky); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,229,255,0.2); }
+  .tree-card.root { border-color: var(--sky); box-shadow: 0 0 15px rgba(0,229,255,0.3); }
+  .tree-card.empty { opacity: .35; border-style: dashed; cursor: default; }
+  .tree-card.you { border-color: var(--green); box-shadow: 0 0 15px rgba(0,255,163,0.3); }
+  .tree-addr { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+  .tree-id { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .tree-vol { font-size: 10px; margin-top: 6px; display: flex; justify-content: center; gap: 8px; }
+  .tree-vol span { color: var(--muted); }
+  .tree-vol b { color: var(--sky); }
+  
+  .tree-side { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-size: 9px; padding: 2px 8px; border-radius: 8px; font-weight: 700; background: rgba(0, 229, 255, 0.15); color: var(--sky); border: 1px solid rgba(0, 229, 255, 0.4); }
+  .tree-side.right { background: rgba(176, 92, 255, 0.15); color: var(--purple); border-color: rgba(176, 92, 255, 0.4); }
+  
+  .tree-connector { width: 2px; height: 20px; margin: 0 auto; background: linear-gradient(180deg, var(--sky), transparent); }
+  .tree-branch { display: flex; justify-content: center; gap: 40px; position: relative; padding-top: 16px; }
+  .tree-branch::before { content: ""; position: absolute; top: 0; left: 25%; right: 25%; height: 2px; background: var(--border); }
+  .tree-node-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .tree-node-wrap::before { content: ""; position: absolute; top: -16px; left: 50%; width: 2px; height: 16px; background: var(--border); }
+  .tree-node-wrap:first-child::before { display: none; }
 
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: calc(18px + var(--safe-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1c2638;
-      border: 1px solid #3a4a66;
-      padding: 11px 16px;
-      border-radius: 12px;
-      display: none;
-      z-index: 99;
-      font-size: 13px;
-      font-weight: 600;
-      max-width: 92vw;
-      text-align: center;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
-
-    /* Responsive */
-    @media (max-width: 720px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .hero { padding: 16px 14px; }
-      .wrap { padding: 12px 10px calc(32px + var(--safe-bottom)); }
-      .card { padding: 12px 10px; }
-      .metric { font-size: 20px; }
-      th, td { padding: 10px 8px; font-size: 11px; }
-    }
-    @media (max-width: 380px) {
-      .grid { gap: 8px; }
-      .btn { padding: 9px 11px; font-size: 12px; }
-    }
-    @media (min-width: 900px) {
-      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-      .wrap { padding: 24px 20px 56px; }
-      .hero { padding: 24px; border-radius: 20px; }
-    }
-  </style>
+  .toast { position: fixed; bottom: calc(24px + var(--safe-bottom)); left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(18, 24, 38, 0.95); backdrop-filter: blur(10px); border: 1px solid var(--border); padding: 12px 18px; border-radius: 12px; opacity: 0; transition: .3s; z-index: 99; font-size: 13px; font-weight: 600; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); pointer-events: none; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; border-color: var(--sky); color: var(--sky); }
+</style>
 </head>
 <body>
   <div class="wrap">
     <header class="top">
       <div class="brand">SIGMA SIX</div>
-      <button class="btn" onclick="location.href='index.html'">← Dashboard</button>
+      <a href="./index.html" class="btn" style="text-decoration:none">← Dashboard</a>
     </header>
 
     <section class="hero">
@@ -342,42 +149,19 @@
     </section>
 
     <div class="grid">
-      <div class="card">
-        <div class="metric-label">Direct Team</div>
-        <div class="metric cyan" id="directCount">—</div>
-        <div class="sub">सीधे जुड़े सदस्य</div>
-      </div>
-      <div class="card">
-        <div class="metric-label">Left Team</div>
-        <div class="metric purple" id="leftCount">—</div>
-        <div class="sub">Left branch</div>
-      </div>
-      <div class="card">
-        <div class="metric-label">Right Team</div>
-        <div class="metric pink" id="rightCount">—</div>
-        <div class="sub">Right branch</div>
-      </div>
-      <div class="card">
-        <div class="metric-label">Total Team</div>
-        <div class="metric green" id="teamCount">—</div>
-        <div class="sub">20 Levels तक</div>
-      </div>
-      <div class="card">
-        <div class="metric-label">Total Buy Volume</div>
-        <div class="metric purple" id="teamVolume">—</div>
-        <div class="sub">USDT</div>
-      </div>
-      <div class="card">
-        <div class="metric-label">Total Staking</div>
-        <div class="metric pink" id="teamStaking">—</div>
-        <div class="sub">SIGMA</div>
-      </div>
+      <div class="card"><div class="metric-label">Direct Team</div><div class="metric cyan" id="directCount">—</div><div class="sub">सीधे जुड़े सदस्य</div></div>
+      <div class="card"><div class="metric-label">Left Team</div><div class="metric purple" id="leftCount">—</div><div class="sub">Left branch</div></div>
+      <div class="card"><div class="metric-label">Right Team</div><div class="metric pink" id="rightCount">—</div><div class="sub">Right branch</div></div>
+      <div class="card"><div class="metric-label">Total Team</div><div class="metric green" id="teamCount">—</div><div class="sub">20 Levels तक</div></div>
+      <div class="card"><div class="metric-label">Total Buy Volume</div><div class="metric purple" id="teamVolume">—</div><div class="sub">USDT</div></div>
+      <div class="card"><div class="metric-label">Total Staking</div><div class="metric pink" id="teamStaking">—</div><div class="sub">SIGMA</div></div>
     </div>
 
+    <!-- TEAM TABLE -->
     <section class="section">
       <div class="section-head">
         <h2>20 Level Wise Team</h2>
-        <button class="btn" id="refreshBtn" onclick="loadTeam()" disabled>↻ Refresh</button>
+        <button class="btn" id="refreshBtn" onclick="loadTeam()" disabled>↻ Refresh Data</button>
       </div>
       <div class="table-wrap">
         <table class="summary-table">
@@ -407,344 +191,370 @@
     <div class="progressbox">
       <b id="progressTitle">टीम डेटा लोड करने के लिए Wallet Connect करें</b>
       <div class="bar"><i id="progressBar"></i></div>
-      <div class="status" id="status">Polygon Mainnet पर Registered, Bought, Staked और ToppedUp Events पढ़े जाएंगे।</div>
+      <div class="status" id="status">Polygon Mainnet से Registered, Bought, Staked और ToppedUp Events पढ़े जाएंगे।</div>
     </div>
 
-    <div class="foot">
-      Polygon Mainnet (137) • SIGMA Contract: <span class="mono">0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28</span><br>
-      <span class="small-note">यह Summary contract events पर आधारित है। START_BLOCK से पहले के events शामिल नहीं होंगे।</span>
+    <!-- REFERRAL TREE SECTION -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Referral Tree</h2>
+        <div style="display:flex; gap:8px;">
+          <select id="treeDepthSelect" class="btn" style="appearance:none; padding-right:24px;">
+            <option value="1">Depth 1</option>
+            <option value="2" selected>Depth 2</option>
+            <option value="3">Depth 3</option>
+          </select>
+          <button class="btn primary" onclick="loadTree()">Load Tree</button>
+        </div>
+      </div>
+      <div class="tree-viewport">
+        <div id="treeStage" class="tree-stage">
+          <div class="empty">Connect wallet to view your tree.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="foot" style="text-align:center; font-size:11px; color:var(--muted); margin-top:24px; line-height:1.6;">
+      Polygon Mainnet (137) • Contract: <span style="font-family:monospace;">0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28</span><br>
+      <span style="opacity:0.7;">START_BLOCK से पहले के events शामिल नहीं होंगे।</span>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
-    // Contract deployment / history start block
-    const START_BLOCK = 98719490;
-    const RPC_URLS = [
-      "https://polygon-rpc.com/",
-      "https://polygon-bor-rpc.publicnode.com",
-      "https://polygon.drpc.org",
-      "https://1rpc.io/matic",
-      "https://rpc.ankr.com/polygon"
-    ];
-    const ABI = [
-      "event Registered(address indexed user,uint32 indexed userId,address indexed sponsor,uint8 side)",
-      "event Bought(address indexed buyer,address indexed sponsor,uint256 usdt6,uint256 sigmaMinted,uint256 cFee,uint256 sFee)",
-      "event Staked(uint256 indexed stakeId,address indexed user,uint8 plan,uint256 sigmaAmt,uint256 rateWad,uint256 valUsdt)",
-      "event ToppedUp(uint256 indexed stakeId,address indexed user,uint256 sigmaAmt,uint256 addedValUsdt)"
-    ];
+<script>
+  const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
+  const START_BLOCK = 98719490;
+  const RPC_URLS = [
+    "https://polygon-rpc.com/",
+    "https://polygon-bor-rpc.publicnode.com",
+    "https://polygon.drpc.org",
+    "https://1rpc.io/matic"
+  ];
+  const ABI = [
+    "event Registered(address indexed user,uint32 indexed userId,address indexed sponsor,uint8 side)",
+    "event Bought(address indexed buyer,address indexed sponsor,uint256 usdt6,uint256 sigmaMinted,uint256 cFee,uint256 sFee)",
+    "event Staked(uint256 indexed stakeId,address indexed user,uint8 plan,uint256 sigmaAmt,uint256 rateWad,uint256 valUsdt)",
+    "event ToppedUp(uint256 indexed stakeId,address indexed user,uint256 sigmaAmt,uint256 addedValUsdt)",
+    "function users(address) view returns (bool reg,uint8 side,uint32 id,address sponsor,address left,address right,uint256 stakedSigma,uint256 stakeValUsdt,uint256 leftVol,uint256 rightVol,uint256 binEarnedUsdt,uint256 binPendingSigma,uint256 binLapsedSigma,uint256 refPendingSigma,uint256 refEarnedSigma,uint256 creatorFeeSigma,uint256 sponsorFeeSigma,uint256 lastBatchDay,uint256 binTodayUsdt)"
+  ];
 
-    let walletAddress = null;
-    let readProvider = null;
-    let busy = false;
+  let walletAddress = null;
+  let readProvider = null;
+  let busy = false;
+  let nodeCache = {};
 
-    const $ = (id) => document.getElementById(id);
+  const $ = (id) => document.getElementById(id);
 
-    function toast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 3500);
-    }
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { t.classList.remove("show"); }, 3500);
+  }
 
-    function shortAddr(a) {
-      if (!a) return "—";
-      return a.slice(0, 6) + "…" + a.slice(-4);
-    }
+  function shortAddr(a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : "—"; }
+  function fmt(n, d = 2) { return Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
-    function fmt(n, d = 2) {
-      return Number(n || 0).toLocaleString("en-US", {
-        minimumFractionDigits: d,
-        maximumFractionDigits: d
-      });
-    }
+  function setProgress(p, title, msg) {
+    $("progressBar").style.width = Math.max(0, Math.min(100, p)) + "%";
+    $("progressTitle").textContent = title;
+    $("status").textContent = msg;
+  }
 
-    function setProgress(p, title, msg) {
-      $("progressBar").style.width = Math.max(0, Math.min(100, p)) + "%";
-      $("progressTitle").textContent = title;
-      $("status").textContent = msg;
-    }
-
-    async function initReader() {
-      const errors = [];
-      for (const url of RPC_URLS) {
-        try {
-          const provider = new ethers.JsonRpcProvider(url, 137, { staticNetwork: true });
-          await provider.getBlockNumber();
-          readProvider = provider;
-          return;
-        } catch (e) {
-          errors.push((e && e.message) || String(e));
-        }
-      }
-      throw new Error("Polygon RPC उपलब्ध नहीं: " + (errors[0] || "Unknown error"));
-    }
-
-    async function connectWallet() {
+  async function initReader() {
+    for (const url of RPC_URLS) {
       try {
-        if (!window.ethereum) throw new Error("Trust Wallet या MetaMask browser wallet खोलें");
-        const p = new ethers.BrowserProvider(window.ethereum);
-        await p.send("eth_requestAccounts", []);
-        const net = await p.getNetwork();
-        if (Number(net.chainId) !== 137) {
-          try {
-            await window.ethereum.request({
-              method: "wallet_switchEthereumChain",
-              params: [{ chainId: "0x89" }]
-            });
-          } catch (e) {
-            if (e.code === 4902) {
-              await window.ethereum.request({
-                method: "wallet_addEthereumChain",
-                params: [{
-                  chainId: "0x89",
-                  chainName: "Polygon Mainnet",
-                  rpcUrls: ["https://polygon-rpc.com/"],
-                  nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
-                  blockExplorerUrls: ["https://polygonscan.com/"]
-                }]
-              });
-            } else {
-              throw e;
-            }
-          }
+        const provider = new ethers.JsonRpcProvider(url, 137, { staticNetwork: true });
+        await provider.getBlockNumber();
+        readProvider = provider;
+        return;
+      } catch (e) {}
+    }
+    throw new Error("Polygon RPC उपलब्ध नहीं है। कृपया बाद में प्रयास करें।");
+  }
+
+  // Auto-Connect Logic
+  async function autoConnect() {
+    if (window.ethereum) {
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+        if (accounts.length > 0) {
+          await connectWallet(true);
         }
-        walletAddress = await (await p.getSigner()).getAddress();
-        $("walletAddr").textContent = walletAddress;
-        $("copyBtn").disabled = false;
-        $("refreshBtn").disabled = false;
-        $("connectBtn").textContent = shortAddr(walletAddress);
-        await loadTeam();
       } catch (e) {
-        toast(e.shortMessage || e.message || "Wallet connect failed");
+        console.warn("Auto-connect failed", e);
       }
     }
+  }
 
-    async function copyAddress() {
-      if (!walletAddress) return;
-      try {
-        await navigator.clipboard.writeText(walletAddress);
-        toast("Wallet address copied");
-      } catch (_) {
-        toast("Copy उपलब्ध नहीं");
+  async function connectWallet(isAuto = false) {
+    try {
+      if (!window.ethereum) throw new Error("कृपया MetaMask या Trust Wallet खोलें");
+      const p = new ethers.BrowserProvider(window.ethereum);
+      if (!isAuto) await p.send("eth_requestAccounts", []);
+      
+      const net = await p.getNetwork();
+      if (Number(net.chainId) !== 137) {
+        if (isAuto) return;
+        await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
       }
+      
+      walletAddress = await (await p.getSigner()).getAddress();
+      $("walletAddr").textContent = walletAddress;
+      $("copyBtn").disabled = false;
+      $("refreshBtn").disabled = false;
+      $("connectBtn").textContent = shortAddr(walletAddress);
+      
+      await loadTeam();
+    } catch (e) {
+      if (!isAuto) toast(e.message || "Wallet connect failed");
+    }
+  }
+
+  async function copyAddress() {
+    if (!walletAddress) return;
+    try { await navigator.clipboard.writeText(walletAddress); toast("Wallet address copied"); } catch (_) { toast("Copy failed"); }
+  }
+
+  // Fast Fetch using parallel range splitting
+  async function fetchAllLogs(iface, topics) {
+    const latest = await readProvider.getBlockNumber();
+    if (latest < START_BLOCK) throw new Error("START_BLOCK latest block से आगे है");
+
+    const logsByType = { Registered: [], Bought: [], Staked: [], ToppedUp: [] };
+    const chunk = 5000; // Optimized chunk size
+    const ranges = [];
+    for (let from = START_BLOCK; from <= latest; from += chunk) {
+      ranges.push([from, Math.min(from + chunk - 1, latest)]);
     }
 
-    // Faster log fetch: larger chunks + parallel event topics per chunk
-    async function fetchAllLogs(iface, topics) {
-      const latest = await readProvider.getBlockNumber();
-      if (latest < START_BLOCK) throw new Error("START_BLOCK latest block से आगे है");
+    let done = 0;
+    const total = ranges.length;
 
-      const logsByType = { Registered: [], Bought: [], Staked: [], ToppedUp: [] };
-      // Larger chunk = fewer RPC round-trips (faster on public RPCs)
-      const chunk = 4000;
-      const ranges = [];
-      for (let from = START_BLOCK; from <= latest; from += chunk) {
-        ranges.push([from, Math.min(from + chunk - 1, latest)]);
-      }
+    // Fetch all 4 event types in parallel per range
+    for (const [from, to] of ranges) {
+      const results = await Promise.all(
+        Object.entries(topics).map(async ([name, topic]) => {
+          try {
+            const logs = await readProvider.getLogs({ address: CONTRACT_ADDRESS, fromBlock: from, toBlock: to, topics: [topic] });
+            return { name, logs };
+          } catch (err) {
+            // Fallback split if range is too large for RPC
+            const mid = Math.floor((from + to) / 2);
+            const [a, b] = await Promise.all([
+              readProvider.getLogs({ address: CONTRACT_ADDRESS, fromBlock: from, toBlock: mid, topics: [topic] }),
+              readProvider.getLogs({ address: CONTRACT_ADDRESS, fromBlock: mid + 1, toBlock: to, topics: [topic] })
+            ]);
+            return { name, logs: a.concat(b) };
+          }
+        })
+      );
 
-      let done = 0;
-      const total = ranges.length;
+      for (const { name, logs } of results) logsByType[name].push(...logs);
 
-      // Process ranges sequentially but fetch all 4 event types in parallel per range
-      for (const [from, to] of ranges) {
-        const results = await Promise.all(
-          Object.entries(topics).map(async ([name, topic]) => {
-            try {
-              const logs = await readProvider.getLogs({
-                address: CONTRACT_ADDRESS,
-                fromBlock: from,
-                toBlock: to,
-                topics: [topic]
-              });
-              return { name, logs };
-            } catch (err) {
-              // Fallback: split range in half once if RPC rejects large range
-              const mid = Math.floor((from + to) / 2);
-              const [a, b] = await Promise.all([
-                readProvider.getLogs({ address: CONTRACT_ADDRESS, fromBlock: from, toBlock: mid, topics: [topic] }),
-                readProvider.getLogs({ address: CONTRACT_ADDRESS, fromBlock: mid + 1, toBlock: to, topics: [topic] })
-              ]);
-              return { name, logs: a.concat(b) };
-            }
-          })
-        );
-
-        for (const { name, logs } of results) {
-          logsByType[name].push(...logs);
-        }
-
-        done++;
-        const eventCount = Object.values(logsByType).reduce((n, a) => n + a.length, 0);
-        setProgress(
-          (done / total) * 100,
-          "Blockchain scan: " + done + " / " + total,
-          "Block " + from.toLocaleString() + " – " + to.toLocaleString() +
-            " • Events: " + eventCount.toLocaleString()
-        );
-      }
-
-      return { logsByType, latest };
+      done++;
+      const eventCount = Object.values(logsByType).reduce((n, a) => n + a.length, 0);
+      setProgress((done / total) * 100, "Blockchain scan: " + done + " / " + total, "Events: " + eventCount.toLocaleString());
     }
+    return { logsByType, latest };
+  }
 
-    async function loadTeam() {
-      if (!walletAddress || busy) return;
-      busy = true;
-      $("refreshBtn").disabled = true;
-      resetDisplay();
+  async function loadTeam() {
+    if (!walletAddress || busy) return;
+    busy = true;
+    $("refreshBtn").disabled = true;
+    resetDisplay();
 
-      try {
-        await initReader();
-        const iface = new ethers.Interface(ABI);
-        const events = {
-          Registered: iface.getEvent("Registered"),
-          Bought: iface.getEvent("Bought"),
-          Staked: iface.getEvent("Staked"),
-          ToppedUp: iface.getEvent("ToppedUp")
-        };
-        const topics = Object.fromEntries(
-          Object.entries(events).map(([k, v]) => [k, v.topicHash])
-        );
+    try {
+      await initReader();
+      const iface = new ethers.Interface(ABI);
+      const events = { Registered: iface.getEvent("Registered"), Bought: iface.getEvent("Bought"), Staked: iface.getEvent("Staked"), ToppedUp: iface.getEvent("ToppedUp") };
+      const topics = Object.fromEntries(Object.entries(events).map(([k, v]) => [k, v.topicHash]));
 
-        const { logsByType, latest } = await fetchAllLogs(iface, topics);
+      const { logsByType, latest } = await fetchAllLogs(iface, topics);
 
-        // Build sponsor tree from Registered events
-        const members = new Map();
-        for (const log of logsByType.Registered) {
+      const members = new Map();
+      for (const log of logsByType.Registered) {
+        const x = iface.parseLog(log);
+        const addr = x.args.user.toLowerCase();
+        members.set(addr, { address: addr, sponsor: x.args.sponsor.toLowerCase(), side: Number(x.args.side), userId: String(x.args.userId), buy: 0, stake: 0 });
+      }
+
+      for (const log of logsByType.Bought) {
+        const x = iface.parseLog(log);
+        const m = members.get(x.args.buyer.toLowerCase());
+        if (m) m.buy += Number(ethers.formatUnits(x.args.usdt6, 6));
+      }
+
+      for (const name of ["Staked", "ToppedUp"]) {
+        for (const log of logsByType[name]) {
           const x = iface.parseLog(log);
-          const addr = x.args.user.toLowerCase();
-          members.set(addr, {
-            address: addr,
-            sponsor: x.args.sponsor.toLowerCase(),
-            side: Number(x.args.side),
-            userId: String(x.args.userId),
-            buy: 0,
-            stake: 0,
-            level: 0,
-            branch: 0
-          });
+          const m = members.get(x.args.user.toLowerCase());
+          if (m) m.stake += Number(ethers.formatUnits(x.args.sigmaAmt, 18));
         }
+      }
 
-        // Buy volume (USDT 6 decimals)
-        for (const log of logsByType.Bought) {
-          const x = iface.parseLog(log);
-          const m = members.get(x.args.buyer.toLowerCase());
-          if (m) m.buy += Number(ethers.formatUnits(x.args.usdt6, 6));
-        }
+      const root = walletAddress.toLowerCase();
+      const children = new Map();
+      for (const m of members.values()) {
+        if (!children.has(m.sponsor)) children.set(m.sponsor, []);
+        children.get(m.sponsor).push(m);
+      }
 
-        // Stake + top-up (SIGMA 18 decimals)
-        for (const name of ["Staked", "ToppedUp"]) {
-          for (const log of logsByType[name]) {
-            const x = iface.parseLog(log);
-            const who = x.args.user.toLowerCase();
-            const m = members.get(who);
-            if (m) m.stake += Number(ethers.formatUnits(x.args.sigmaAmt, 18));
-          }
-        }
+      const queue = (children.get(root) || []).map((m) => ({ m, level: 1, branch: m.side }));
+      const seen = new Set([root]);
+      const levelTotals = Array.from({ length: 20 }, () => ({ members: 0, buy: 0, stake: 0 }));
+      let direct = 0, left = 0, right = 0;
+      const all = [];
 
-        const root = walletAddress.toLowerCase();
-        const children = new Map();
-        for (const m of members.values()) {
-          if (!children.has(m.sponsor)) children.set(m.sponsor, []);
-          children.get(m.sponsor).push(m);
-        }
+      while (queue.length) {
+        const { m, level, branch } = queue.shift();
+        if (level > 20 || seen.has(m.address)) continue;
+        seen.add(m.address);
+        all.push(m);
+        const row = levelTotals[level - 1];
+        row.members++; row.buy += m.buy; row.stake += m.stake;
+        if (level === 1) { direct++; if (m.side === 1) left++; else if (m.side === 2) right++; }
+        for (const child of (children.get(m.address) || [])) queue.push({ m: child, level: level + 1, branch });
+      }
 
-        const queue = (children.get(root) || []).map((m) => ({ m, level: 1, branch: m.side }));
-        const seen = new Set([root]);
-        const levelTotals = Array.from({ length: 20 }, () => ({ members: 0, buy: 0, stake: 0 }));
-        let direct = 0, left = 0, right = 0;
-        const all = [];
+      const totalBuy = all.reduce((s, m) => s + m.buy, 0);
+      const totalStake = all.reduce((s, m) => s + m.stake, 0);
 
-        while (queue.length) {
-          const { m, level, branch } = queue.shift();
-          if (level > 20 || seen.has(m.address)) continue;
-          seen.add(m.address);
-          m.level = level;
-          m.branch = branch;
-          all.push(m);
-          const row = levelTotals[level - 1];
-          row.members++;
-          row.buy += m.buy;
-          row.stake += m.stake;
-          if (level === 1) {
-            direct++;
-            if (m.side === 1) left++;
-            else if (m.side === 2) right++;
-          }
-          for (const child of (children.get(m.address) || [])) {
-            queue.push({ m: child, level: level + 1, branch });
-          }
-        }
+      $("directCount").textContent = direct.toLocaleString();
+      $("leftCount").textContent = left.toLocaleString();
+      $("rightCount").textContent = right.toLocaleString();
+      $("teamCount").textContent = all.length.toLocaleString();
+      $("teamVolume").textContent = fmt(totalBuy);
+      $("teamStaking").textContent = fmt(totalStake);
+      $("sumMembers").textContent = all.length.toLocaleString();
+      $("sumBuy").textContent = fmt(totalBuy);
+      $("sumStake").textContent = fmt(totalStake);
 
-        const totalBuy = all.reduce((s, m) => s + m.buy, 0);
-        const totalStake = all.reduce((s, m) => s + m.stake, 0);
-
-        $("directCount").textContent = direct.toLocaleString();
-        $("leftCount").textContent = left.toLocaleString();
-        $("rightCount").textContent = right.toLocaleString();
-        $("teamCount").textContent = all.length.toLocaleString();
-        $("teamVolume").textContent = fmt(totalBuy);
-        $("teamStaking").textContent = fmt(totalStake);
-        $("sumMembers").textContent = all.length.toLocaleString();
-        $("sumBuy").textContent = fmt(totalBuy);
-        $("sumStake").textContent = fmt(totalStake);
-
-        $("levelRows").innerHTML = levelTotals.map((r, i) =>
-          `<tr>
+      $("levelRows").innerHTML = levelTotals.map((r, i) => `
+          <tr>
             <td>Level ${i + 1}</td>
             <td>${r.members.toLocaleString()}</td>
             <td>${fmt(r.buy)}</td>
             <td>${fmt(r.stake)}</td>
-          </tr>`
-        ).join("");
+          </tr>`).join("");
 
-        const summaryMsg =
-          logsByType.Registered.length.toLocaleString() + " Registered • " +
-          logsByType.Bought.length.toLocaleString() + " Bought • " +
-          logsByType.Staked.length.toLocaleString() + " Staked • " +
-          logsByType.ToppedUp.length.toLocaleString() + " ToppedUp • Latest block " +
-          latest.toLocaleString();
+      setProgress(100, "टीम डेटा लोड हो गया ✓", "Latest block " + latest.toLocaleString());
+      toast("Team summary updated");
+      
+      // Auto-load Tree once data is ready
+      loadTree();
 
-        setProgress(100, "टीम डेटा लोड हो गया ✓", summaryMsg);
-        toast("Team summary updated");
-      } catch (e) {
-        setProgress(0, "टीम डेटा लोड नहीं हुआ", e.shortMessage || e.message || "Unknown error");
-        $("levelRows").innerHTML =
-          '<tr><td colspan="4" class="empty error">' +
-          escapeHtml(e.shortMessage || e.message || "डेटा उपलब्ध नहीं") +
-          "</td></tr>";
-        toast(e.shortMessage || e.message || "Scan failed");
-      } finally {
-        busy = false;
-        $("refreshBtn").disabled = false;
-      }
+    } catch (e) {
+      setProgress(0, "Error", e.message);
+      $("levelRows").innerHTML = `<tr><td colspan="4" class="empty error">${e.message}</td></tr>`;
+      toast(e.message);
+    } finally {
+      busy = false;
+      $("refreshBtn").disabled = false;
     }
+  }
 
-    function resetDisplay() {
-      $("levelRows").innerHTML =
-        '<tr><td colspan="4" class="empty">Blockchain events स्कैन हो रहे हैं…</td></tr>';
-      for (const id of [
-        "directCount", "leftCount", "rightCount", "teamCount",
-        "teamVolume", "teamStaking", "sumMembers", "sumBuy", "sumStake"
-      ]) {
-        $(id).textContent = "—";
-      }
-      setProgress(0, "टीम डेटा स्कैन हो रहा है…", "Polygon Mainnet से events पढ़े जा रहे हैं");
-    }
+  function resetDisplay() {
+    $("levelRows").innerHTML = '<tr><td colspan="4" class="empty">Blockchain events स्कैन हो रहे हैं…</td></tr>';
+    ["directCount", "leftCount", "rightCount", "teamCount", "teamVolume", "teamStaking", "sumMembers", "sumBuy", "sumStake"].forEach(id => $(id).textContent = "—");
+    setProgress(0, "टीम डेटा स्कैन हो रहा है…", "Polygon Mainnet से events पढ़े जा रहे हैं");
+  }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (c) =>
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
-      );
-    }
+  /* ============ REFERRAL TREE LOGIC ============ */
+  async function fetchUserNode(addr) {
+    if (nodeCache[addr]) return nodeCache[addr];
+    try {
+      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, readProvider);
+      const u = await contract.users(addr);
+      const node = { addr, id: u.id.toString(), left: u.left, right: u.right, leftVol: u.leftVol, rightVol: u.rightVol };
+      nodeCache[addr] = node;
+      return node;
+    } catch (e) { return null; }
+  }
 
-    if (window.ethereum) {
-      window.ethereum.on?.("accountsChanged", () => location.reload());
-      window.ethereum.on?.("chainChanged", () => location.reload());
+  async function buildTree(rootAddr, depth) {
+    const root = await fetchUserNode(rootAddr);
+    if (!root) return null;
+    const node = { ...root, children: null };
+    if (depth > 0) {
+      const tasks = [];
+      if (root.left && root.left !== ethers.ZeroAddress) tasks.push(buildTree(root.left, depth - 1).then(t => ["left", t]));
+      else tasks.push(Promise.resolve(["left", null]));
+      if (root.right && root.right !== ethers.ZeroAddress) tasks.push(buildTree(root.right, depth - 1).then(t => ["right", t]));
+      else tasks.push(Promise.resolve(["right", null]));
+      const res = await Promise.all(tasks);
+      node.children = {};
+      for (const [side, t] of res) node.children[side] = t;
     }
-  </script>
+    return node;
+  }
+
+  async function loadTree() {
+    if (!walletAddress) { toast("Connect wallet first"); return; }
+    if (!readProvider) await initReader();
+    
+    const depth = parseInt($("treeDepthSelect").value);
+    $("treeStage").innerHTML = '<div class="empty">Loading tree data...</div>';
+    nodeCache = {};
+    
+    try {
+      const tree = await buildTree(walletAddress, depth);
+      renderTree(tree, walletAddress);
+    } catch (e) {
+      $("treeStage").innerHTML = `<div class="empty error">Tree load failed: ${e.message}</div>`;
+    }
+  }
+
+  function renderTree(root, youAddr) {
+    const stage = $("treeStage");
+    if (!root) { stage.innerHTML = '<div class="empty">No tree data available.</div>'; return; }
+    stage.innerHTML = renderTreeNode(root, youAddr, true, null);
+  }
+
+  function renderTreeNode(node, youAddr, isRoot = false, side = null) {
+    if (!node) {
+      return `<div class="tree-node-wrap"><div class="tree-connector"></div>
+        <div class="tree-card empty"><div class="tree-addr">— empty —</div></div></div>`;
+    }
+    const isYou = node.addr && youAddr && node.addr.toLowerCase() === youAddr.toLowerCase();
+    const cls = ["tree-card", isRoot ? "root" : "", isYou ? "you" : ""].join(" ").trim();
+    const sideBadge = side ? `<div class="tree-side ${side === 'right' ? 'right' : ''}">${side.toUpperCase()}</div>` : "";
+    
+    let html = `<div class="tree-node-wrap">
+      <div class="tree-connector"></div>
+      <div class="tree-card ${cls}">
+        ${sideBadge}
+        <div class="tree-addr">${shortAddr(node.addr)}</div>
+        <div class="tree-id">ID #${node.id}${isYou ? " · YOU" : ""}</div>
+        <div class="tree-vol">
+          <span>L</span><b>${fmt(node.leftVol, 0)}</b>
+          <span>R</span><b>${fmt(node.rightVol, 0)}</b>
+        </div>
+      </div>`;
+    if (node.children) {
+      html += `<div class="tree-branch">
+        ${renderTreeNode(node.children.left, youAddr, false, "left")}
+        ${renderTreeNode(node.children.right, youAddr, false, "right")}
+      </div>`;
+    }
+    html += `</div>`;
+    return html;
+  }
+
+  // Initialization
+  if (window.ethereum) {
+    window.ethereum.on?.("accountsChanged", () => location.reload());
+    window.ethereum.on?.("chainChanged", () => location.reload());
+  }
+  
+  // Auto connect on load
+  window.addEventListener('load', () => {
+    autoConnect();
+  });
+
+</script>
 </body>
 </html>
