@@ -223,14 +223,14 @@
     </div>
   </div>
 
-  <!-- 2. BONUSES -->
+  <!-- 2. ALL INCOME CATEGORIES -->
   <div class="section-title">
-    <h2>💼 Brokerage & Referrals</h2>
+    <h2>💰 All Income Categories</h2>
   </div>
 
-  <div class="grid g2">
+  <div class="grid g3">
     <div class="card">
-      <h3>Brokerage (Creator/Sponsor)</h3>
+      <h3>Brokerage (Creator)</h3>
       <div class="stat"><span id="brokerCreator">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Sponsor Fee: <span id="brokerSponsor" style="color:var(--txt)">—</span> SIG6</div>
     </div>
@@ -238,6 +238,21 @@
       <h3>Direct Referral</h3>
       <div class="stat"><span id="refEarned">—</span><span class="unit">SIG6</span></div>
       <div class="sub">Pending: <span id="refPending" style="color:var(--txt)">—</span> SIG6</div>
+    </div>
+    <div class="card">
+      <h3>Matching Income</h3>
+      <div class="stat"><span id="binEarned">—</span><span class="unit">SIG6</span></div>
+      <div class="sub">Binary Pending: <span id="binPending" style="color:var(--txt)">—</span> SIG6</div>
+    </div>
+    <div class="card">
+      <h3>Daily Staking Income</h3>
+      <div class="stat"><span id="dailyIncome">—</span><span class="unit">SIG6</span></div>
+      <div class="sub">From Plan 0 (200% Cap)</div>
+    </div>
+    <div class="card">
+      <h3>Monthly Staking Income</h3>
+      <div class="stat"><span id="monthlyIncome">—</span><span class="unit">SIG6</span></div>
+      <div class="sub">From Plan 1 (250% Cap)</div>
     </div>
   </div>
 
@@ -258,35 +273,34 @@
       <div class="sub">Team volume</div>
     </div>
     <div class="card">
-      <h3>Binary Earned</h3>
-      <div class="stat"><span id="binEarned">—</span><span class="unit">USDT</span></div>
-      <div class="sub">Matched total</div>
+      <h3>Matched Volume</h3>
+      <div class="stat"><span id="binToday">—</span><span class="unit">USDT</span></div>
+      <div class="sub">Today's matched</div>
     </div>
     <div class="card">
-      <h3>Binary Pending</h3>
-      <div class="stat"><span id="binPending">—</span><span class="unit">SIG6</span></div>
-      <div class="sub">Unclaimed</div>
+      <h3>Lapsed Value</h3>
+      <div class="stat"><span id="binLapsed">—</span><span class="unit">SIG6</span></div>
+      <div class="sub">Over cap (lost)</div>
     </div>
   </div>
 
   <div class="grid g2" style="margin-top:16px">
     <div class="card">
-      <h3>Capping & Lapsed</h3>
-      <div class="row"><span class="lbl">Capping Limit</span><span class="val">10% Daily / 100% Lifetime</span></div>
-      <div class="row"><span class="lbl">Lapsed Value (Over cap)</span><span class="val"><span id="binLapsed">—</span><span class="unit">SIG6</span></span></div>
-      <div class="row"><span class="lbl">Today's Matched</span><span class="val"><span id="binToday">—</span><span class="unit">USDT</span></span></div>
+      <h3>Capping Limits</h3>
+      <div class="row"><span class="lbl">Daily Capping</span><span class="val">10% of Stake Value</span></div>
+      <div class="row"><span class="lbl">Lifetime Capping</span><span class="val">100% of Stake Value</span></div>
+      <div class="warn">Rewards over the daily/lifetime cap are marked as Lapsed and cannot be claimed.</div>
     </div>
     <div class="card">
       <h3>Binary Action</h3>
       <div class="sub" style="margin-bottom:12px">Claim your accumulated binary matching rewards.</div>
       <button class="btn-gold" style="width:100%" id="claimBinBtn" disabled>Claim Binary</button>
-      <div class="warn">Rewards over the daily/lifetime cap are marked as Lapsed and cannot be claimed.</div>
     </div>
   </div>
 
   <!-- 4. STAKING -->
   <div class="section-title">
-    <h2>🔒 Staking</h2>
+    <h2>🔒 Staking Summary</h2>
     <span class="badge" id="stCountBadge">0 stakes</span>
   </div>
 
@@ -446,7 +460,7 @@ async function connect(){
 }
 
 async function loadAll(){
-  await Promise.all([loadSummary(), loadBonuses(), loadBinary(), loadStakes(), loadVault()]);
+  await Promise.all([loadSummary(), loadIncomes(), loadBinary(), loadStakes(), loadVault()]);
 }
 
 async function loadSummary(){
@@ -466,10 +480,10 @@ async function loadSummary(){
   }catch(e){ console.warn(e); }
 }
 
-async function loadBonuses(){
+async function loadIncomes(){
   try{
     const r = await contract.getUserRewards(account);
-    // r[0] = creatorFee, r[1] = sponsorFee, r[2] = refEarned, r[3] = refPending
+    // Brokerage
     $("brokerCreator").textContent = fmt(r[0],18,2);
     $("brokerSponsor").textContent = fmt(r[1],18,2);
     
@@ -478,6 +492,10 @@ async function loadBonuses(){
     $("refPending").textContent = fmt(r[3],18,2);
     $("claimRefBtn").disabled = (r[3] === 0n);
     $("claimRefAmt").textContent = fmt(r[3],18,2);
+
+    // Matching Income
+    $("binEarned").textContent = fmt(r[4],18,2);
+    $("binPending").textContent = fmt(r[5],18,2);
   }catch(e){ console.warn(e); }
 }
 
@@ -490,10 +508,8 @@ async function loadBinary(){
     ]);
     $("binLeft").textContent = fmt(core[6],18,2);
     $("binRight").textContent = fmt(core[7],18,2);
-    $("binEarned").textContent = fmt(r[4],18,2);
-    $("binPending").textContent = fmt(r[5],18,2);
-    $("binLapsed").textContent = fmt(r[6],18,2);
     $("binToday").textContent = fmt(u.binTodayUsdt,18,2);
+    $("binLapsed").textContent = fmt(r[6],18,2);
     
     $("claimBinBtn").disabled = (r[5] === 0n);
     $("claimBinBtn2").disabled = (r[5] === 0n);
@@ -529,6 +545,8 @@ async function loadStakes(){
       $("claimAllStakesBtn").disabled=true; 
       $("dailyClaim").textContent="0";
       $("monthlyClaim").textContent="0";
+      $("dailyIncome").textContent="0";
+      $("monthlyIncome").textContent="0";
       return; 
     }
 
@@ -536,6 +554,10 @@ async function loadStakes(){
     let totalClaimable = 0n;
     let dailyClaimable = 0n;
     let monthlyClaimable = 0n;
+    
+    // Lifetime Earnings from stakes
+    let dailyEarnedLifetime = 0n;
+    let monthlyEarnedLifetime = 0n;
 
     for(let i=0n; i<count; i++){
       const id = await contract.userStakes(account, i);
@@ -550,8 +572,10 @@ async function loadStakes(){
       if(st.plan===0n) {
         totalClaimable += st.pendingSigma;
         dailyClaimable += st.pendingSigma;
+        dailyEarnedLifetime += st.claimedSigma + st.pendingSigma;
       } else {
         monthlyClaimable += st.pendingSigma; 
+        monthlyEarnedLifetime += st.claimedSigma + st.pendingSigma;
       }
 
       html += `
@@ -572,10 +596,17 @@ async function loadStakes(){
         </div>`;
     }
     list.innerHTML = html;
+    
+    // Update Staking UI
     $("claimStakeAmt").textContent = fmt(totalClaimable,18,2);
     $("claimAllStakesBtn").disabled = (totalClaimable === 0n);
     $("dailyClaim").textContent = fmt(dailyClaimable,18,2);
     $("monthlyClaim").textContent = fmt(monthlyClaimable,18,2);
+    
+    // Update All Income Categories UI
+    $("dailyIncome").textContent = fmt(dailyEarnedLifetime,18,2);
+    $("monthlyIncome").textContent = fmt(monthlyEarnedLifetime,18,2);
+
   }catch(e){ console.warn(e); }
 }
 
