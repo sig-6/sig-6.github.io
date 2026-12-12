@@ -83,6 +83,40 @@
   .btn-gold{background:linear-gradient(135deg, var(--sky), var(--green)); color:#0a192f; box-shadow:0 4px 15px rgba(0, 229, 255, 0.3);}
   .btn-gold:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 25px rgba(0, 229, 255, 0.5)}
   
+  /* Naye top action buttons ke liye style */
+  .top-actions {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .top-actions button {
+    flex: 1;
+    min-width: 160px;
+    padding: 16px 24px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 16px;
+  }
+  .btn-accrue {
+    background: var(--green);
+    color: #002b1a;
+    box-shadow: 0 4px 20px rgba(0, 255, 163, 0.4);
+  }
+  .btn-accrue:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0, 255, 163, 0.6);
+  }
+  .btn-claim {
+    background: var(--sky);
+    color: #0a192f;
+    box-shadow: 0 4px 20px rgba(0, 229, 255, 0.4);
+  }
+  .btn-claim:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0, 229, 255, 0.6);
+  }
+
   .btn-sm{padding:8px 14px;font-size:12.5px;border-radius:11px}
 
   /* Grid & Cards */
@@ -222,6 +256,12 @@
       <button class="btn-primary" id="connectBtn">वॉलेट कनेक्ट करें</button>
     </div>
   </header>
+
+  <!-- NAYA: TOP ACTION BUTTONS -->
+  <div class="top-actions">
+    <button class="btn-accrue" id="topAccrueBtn" disabled>⚡ Accrue All Stakes</button>
+    <button class="btn-claim" id="topClaimBtn" disabled>💰 Claim All Rewards</button>
+  </div>
 
   <!-- 1. OVERVIEW -->
   <div class="section-title">
@@ -449,6 +489,11 @@ async function connect(){
     contract = new ethers.Contract(CONTRACT, ABI, signer);
     $("connectBtn").textContent = short(account);
     $("netBadge").textContent = "Polygon"; $("netBadge").className = "badge green";
+    
+    // Naye top buttons enable karein
+    $("topAccrueBtn").disabled = false;
+    $("topClaimBtn").disabled = false;
+
     await loadAll();
     toast("Wallet connected!");
   }catch(e){ console.error(e); toast("Connect failed: "+e.message, false); }
@@ -642,6 +687,67 @@ async function claimAllStakes(){
   }catch(e){ toast("Failed: "+e.message, false); }
 }
 
+/* ============ NAYE TOP ACTION FUNCTIONS ============ */
+async function accrueAllStakes() {
+  if (!contract || !account) { toast("Connect wallet first", false); return; }
+  if (stakeIds.length === 0) { toast("No stakes to accrue", false); return; }
+  
+  toast("Accruing all stakes...");
+  let successCount = 0;
+  for (const id of stakeIds) {
+    try {
+      const tx = await contract.accrue(id);
+      await tx.wait();
+      successCount++;
+    } catch (e) {
+      console.warn("Accrue stake " + id + " failed:", e.message);
+    }
+  }
+  toast(`Accrued ${successCount}/${stakeIds.length} stakes`);
+  await loadAll();
+}
+
+async function claimAllRewards() {
+  if (!contract || !account) { toast("Connect wallet first", false); return; }
+  
+  toast("Claiming all rewards...");
+  let claimedCount = 0;
+  
+  // 1. Claim referral pool (pool 1)
+  try {
+    const r = await contract.getUserRewards(account);
+    if (r[3] > 0n) {
+      const tx = await contract.claimPool(1);
+      await tx.wait();
+      claimedCount++;
+    }
+  } catch (e) { console.warn("Referral claim failed:", e.message); }
+  
+  // 2. Claim binary pool (pool 0)
+  try {
+    const r = await contract.getUserRewards(account);
+    if (r[5] > 0n) {
+      const tx = await contract.claimPool(0);
+      await tx.wait();
+      claimedCount++;
+    }
+  } catch (e) { console.warn("Binary claim failed:", e.message); }
+  
+  // 3. Claim all stakes
+  for (const id of stakeIds) {
+    try {
+      const tx = await contract.claimStake(id);
+      await tx.wait();
+      claimedCount++;
+    } catch (e) {
+      console.warn("Stake claim " + id + " failed:", e.message);
+    }
+  }
+  
+  toast(`Claimed ${claimedCount} rewards!`);
+  await loadAll();
+}
+
 /* ============ BINDINGS ============ */
 $("connectBtn").onclick = connect;
 $("refreshBtn").onclick = loadAll;
@@ -649,6 +755,10 @@ $("claimRefBtn").onclick = claimReferral;
 $("claimBinBtn").onclick = claimBinary;
 $("claimBinBtn2").onclick = claimBinary;
 $("claimAllStakesBtn").onclick = claimAllStakes;
+
+// Naye top buttons ke bindings
+$("topAccrueBtn").onclick = accrueAllStakes;
+$("topClaimBtn").onclick = claimAllRewards;
 
 window.claimStake = claimStake;
 window.accrueStake = accrueStake;
