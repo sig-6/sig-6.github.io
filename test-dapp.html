@@ -15,7 +15,6 @@
       --accent: #4f7cff;
       --accent-hover: #3b66e6;
       --ok: #22c55e;
-      --warn: #f59e0b;
       --err: #ef4444;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
@@ -91,7 +90,6 @@
     <h1>SigmaEcosystemSingle — Test dApp</h1>
     <p class="sub">Small-amount end-to-end verification: Quote &rarr; Approve USDT &rarr; Buy SIGMA &rarr; Join Plan &rarr; Sell SIGMA</p>
 
-    <!-- Wallet & Contract Config -->
     <div class="card">
       <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
         <span id="walletStatus" class="badge">Wallet Disconnected</span>
@@ -116,7 +114,6 @@
       </div>
     </div>
 
-    <!-- Buy & Approve -->
     <div class="card">
       <h3 style="margin-top: 0;">1. Quote, Approve &amp; Buy SIGMA</h3>
       <div class="row">
@@ -137,12 +134,11 @@
       <p id="quoteOutput" style="color: var(--muted); font-size: 13px; margin: 12px 0 0;">Quote: -</p>
     </div>
 
-    <!-- Join Plan & Sell -->
     <div class="card">
       <h3 style="margin-top: 0;">2. Join Plan &amp; Sell SIGMA</h3>
       <div class="row">
         <div class="field">
-          <label for="planSigmaAmount">Plan SIGMA Amount (human units)</label>
+          <label for="planSigmaAmount">Plan SIGMA Amount (human units, min ~$1 USDT)</label>
           <input id="planSigmaAmount" type="text" value="1" />
         </div>
         <div class="field">
@@ -170,7 +166,6 @@
       </div>
     </div>
 
-    <!-- Logs -->
     <div class="card">
       <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
         <h3 style="margin: 0;">Activity &amp; Transaction Log</h3>
@@ -181,8 +176,6 @@
   </div>
 
   <script>
-    // Minimal ABI for reads + core test actions.
-    // Verify exact function signatures against your verified ABI on the block explorer.
     const SIGMA_ABI = [
       "function usdt() view returns (address)",
       "function creator() view returns (address)",
@@ -190,9 +183,9 @@
       "function currentBuyPrice() view returns (uint256)",
       "function balanceOf(address) view returns (uint256)",
       "function decimals() view returns (uint8)",
-      "function quoteBuyUsdtRaw(uint256 sigmaAmount, address sponsor) view returns (uint256)",
+      "function quoteBuyUsdtRaw(uint256 sigmaAmount) view returns (uint256)",
       "function buySigma(uint256 sigmaAmount, address sponsor)",
-      "function joinPlan(uint256 tokenAmount, uint8 planType)",
+      "function joinPlan(uint256 tokenAmount, uint8 planType, address sponsor)",
       "function sellSigma(uint256 sigmaAmount, address sponsor)"
     ];
 
@@ -283,7 +276,7 @@
 
     async function connectWallet() {
       try {
-        if (!window.ethereum) throw new Error("No EVM wallet found (MetaMask / Rabby / etc.)");
+        if (!window.ethereum) throw new Error("No EVM wallet found");
         provider = new ethers.BrowserProvider(window.ethereum);
         await provider.send("eth_requestAccounts", []);
         signer = await provider.getSigner();
@@ -301,8 +294,7 @@
       try {
         await initContracts();
         const sigmaRaw = ethers.parseUnits($("buySigmaAmount").value.trim(), sigmaDecimals);
-        const sponsor = getSponsor();
-        const quoteRaw = await sigmaRead.quoteBuyUsdtRaw(sigmaRaw, sponsor);
+        const quoteRaw = await sigmaRead.quoteBuyUsdtRaw(sigmaRaw);
         const formatted = ethers.formatUnits(quoteRaw, usdtDecimals);
         $("quoteOutput").textContent = `Quote: ${formatted} USDT (raw: ${quoteRaw.toString()})`;
         log(`Quoted ${$("buySigmaAmount").value} SIGMA = ${formatted} USDT`);
@@ -318,7 +310,7 @@
         if (!sigmaWrite || !usdtWrite) throw new Error("Connect wallet first");
         const quoteRaw = await quoteBuy();
         if (quoteRaw === null) return;
-        const buffered = (quoteRaw * 105n) / 100n; // +5% buffer
+        const buffered = (quoteRaw * 105n) / 100n;
         const spender = await sigmaRead.getAddress();
 
         log(`Approving ${ethers.formatUnits(buffered, usdtDecimals)} USDT...`);
@@ -355,9 +347,10 @@
         await initContracts();
         const tokenRaw = ethers.parseUnits($("planSigmaAmount").value.trim(), sigmaDecimals);
         const planType = Number($("planTypeSelect").value);
+        const sponsor = getSponsor();
 
         log(`Joining plan (${planType}) with ${$("planSigmaAmount").value} SIGMA...`);
-        const tx = await sigmaWrite.joinPlan(tokenRaw, planType);
+        const tx = await sigmaWrite.joinPlan(tokenRaw, planType, sponsor);
         log("JoinPlan tx sent: " + tx.hash);
         await tx.wait();
         log("JoinPlan confirmed!");
