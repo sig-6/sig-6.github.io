@@ -457,10 +457,11 @@
 
   <script>
     const CONTRACT_ADDRESS = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
+    const DEPLOY_BLOCK = 99072779;
     const PUBLIC_RPC_URLS = [
-      "https://polygon-rpc.com/",
       "https://polygon-bor-rpc.publicnode.com",
-      "https://polygon.drpc.org"
+      "https://polygon.drpc.org",
+      "https://137.rpc.thirdweb.com"
     ];
     const INR_CACHE_KEY = "sig6_usdt_inr_cache";
 
@@ -482,13 +483,17 @@
       "event MatchingClaimed(address indexed member, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)"
     ];
 
+    const POLYGON_NETWORK = ethers.Network.from(137);
+    let publicProviders = [];
     let publicContracts = [];
     try {
       if (window.ethers) {
-        publicContracts = PUBLIC_RPC_URLS.map((url) => {
-          const rpc = new ethers.JsonRpcProvider(url, 137);
-          return new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, rpc);
-        });
+        publicProviders = PUBLIC_RPC_URLS.map((url) =>
+          new ethers.JsonRpcProvider(url, POLYGON_NETWORK, { staticNetwork: POLYGON_NETWORK })
+        );
+        publicContracts = publicProviders.map((rpc) =>
+          new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, rpc)
+        );
       }
     } catch (_) {}
 
@@ -529,6 +534,20 @@
       return list;
     }
 
+    async function getSafeLatestBlock() {
+      const providersToTry = [];
+      if (provider) providersToTry.push(provider);
+      for (const p of publicProviders) providersToTry.push(p);
+
+      for (const p of providersToTry) {
+        try {
+          const bn = await p.getBlockNumber();
+          if (typeof bn === "number" && bn > 0) return bn;
+        } catch (_) {}
+      }
+      return "latest";
+    }
+
     async function fetchInrRate() {
       try {
         const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
@@ -558,74 +577,75 @@
     }
 
     async function refreshBrokerageBoxes() {
-      const reader = contract || publicContracts[0];
-      if (!reader || !userAddress) return;
+      if (!userAddress) return;
 
-      try {
-        let fromBlock = 0;
-        if (provider) {
-          const latest = await provider.getBlockNumber();
-          fromBlock = Math.max(0, latest - 15000);
-        }
+      for (const reader of getReadContracts()) {
+        try {
+          const latest = await getSafeLatestBlock();
+          const fromBlock = typeof latest === "number"
+            ? Math.max(DEPLOY_BLOCK, latest - 25000)
+            : DEPLOY_BLOCK;
 
-        const [boughtLogs, soldLogs, planLogs, contractTotalMintedRaw] = await Promise.all([
-          reader.queryFilter(reader.filters.Bought(null, userAddress), fromBlock, "latest").catch(() => []),
-          reader.queryFilter(reader.filters.Sold(null, userAddress), fromBlock, "latest").catch(() => []),
-          reader.queryFilter(reader.filters.PlanJoined(null, userAddress), fromBlock, "latest").catch(() => []),
-          reader.totalSponsorMintedSigma ? reader.totalSponsorMintedSigma(userAddress).catch(() => 0n) : Promise.resolve(0n)
-        ]);
+          const [boughtLogs, soldLogs, planLogs, contractTotalMintedRaw] = await Promise.all([
+            reader.queryFilter(reader.filters.Bought(null, userAddress), fromBlock, latest).catch(() => []),
+            reader.queryFilter(reader.filters.Sold(null, userAddress), fromBlock, latest).catch(() => []),
+            reader.queryFilter(reader.filters.PlanJoined(null, userAddress), fromBlock, latest).catch(() => []),
+            reader.totalSponsorMintedSigma ? reader.totalSponsorMintedSigma(userAddress).catch(() => 0n) : Promise.resolve(0n)
+          ]);
 
-        let buySigma = 0;
-        let sellSigma = 0;
-        let planSigma = 0;
-        let buyCount = 0;
-        let sellCount = 0;
-        let planCount = 0;
+          let buySigma = 0;
+          let sellSigma = 0;
+          let planSigma = 0;
+          let buyCount = 0;
+          let sellCount = 0;
+          let planCount = 0;
 
-        for (const ev of boughtLogs) {
-          const amt = Number(ethers.formatUnits(ev.args.sponsorSigmaMinted || 0n, sigmaDecimals));
-          if (amt > 0) {
-            buySigma += amt;
-            buyCount++;
+          for (const ev of boughtLogs) {
+            const amt = Number(ethers.formatUnits(ev.args.sponsorSigmaMinted || 0n, sigmaDecimals));
+            if (amt > 0) {
+              buySigma += amt;
+              buyCount++;
+            }
           }
-        }
 
-        for (const ev of soldLogs) {
-          const amt = Number(ethers.formatUnits(ev.args.sponsorSigmaMinted || 0n, sigmaDecimals));
-          if (amt > 0) {
-            sellSigma += amt;
-            sellCount++;
+          for (const ev of soldLogs) {
+            const amt = Number(ethers.formatUnits(ev.args.sponsorSigmaMinted || 0n, sigmaDecimals));
+            if (amt > 0) {
+              sellSigma += amt;
+              sellCount++;
+            }
           }
-        }
 
-        for (const ev of planLogs) {
-          const amt = Number(ethers.formatUnits(ev.args.sponsorSigmaMinted || 0n, sigmaDecimals));
-          if (amt > 0) {
-            planSigma += amt;
-            planCount++;
+          for (const ev of planLogs) {
+            const amt = Number(ethers.formatUnits(ev.args.sponsorSigmaMinted || 0n, sigmaDecimals));
+            if (amt > 0) {
+              planSigma += amt;
+              planCount++;
+            }
           }
-        }
 
-        const eventSumSigma = buySigma + sellSigma + planSigma;
-        const onChainTotalSigma = Number(ethers.formatUnits(contractTotalMintedRaw || 0n, sigmaDecimals));
-        const totalBrokerageSigma = Math.max(eventSumSigma, onChainTotalSigma);
+          const eventSumSigma = buySigma + sellSigma + planSigma;
+          const onChainTotalSigma = Number(ethers.formatUnits(contractTotalMintedRaw || 0n, sigmaDecimals));
+          const totalBrokerageSigma = Math.max(eventSumSigma, onChainTotalSigma);
 
-        const rateForSigma = lastSellPrice || lastBuyPrice || 1;
+          const rateForSigma = lastSellPrice || lastBuyPrice || 1;
 
-        document.getElementById("broBuySigma").textContent = `${buySigma.toFixed(4)} SIG6`;
-        document.getElementById("broBuyInr").textContent = `≈ $${(buySigma * rateForSigma).toFixed(4)} (${formatInr(buySigma * rateForSigma * USDT_INR)})`;
-        document.getElementById("broBuyCount").textContent = `${buyCount} Txns`;
+          document.getElementById("broBuySigma").textContent = `${buySigma.toFixed(4)} SIG6`;
+          document.getElementById("broBuyInr").textContent = `≈ $${(buySigma * rateForSigma).toFixed(4)} (${formatInr(buySigma * rateForSigma * USDT_INR)})`;
+          document.getElementById("broBuyCount").textContent = `${buyCount} Txns`;
 
-        document.getElementById("broSellSigma").textContent = `${sellSigma.toFixed(4)} SIG6`;
-        document.getElementById("broSellInr").textContent = `≈ $${(sellSigma * rateForSigma).toFixed(4)} (${formatInr(sellSigma * rateForSigma * USDT_INR)})`;
-        document.getElementById("broSellCount").textContent = `${sellCount} Txns`;
+          document.getElementById("broSellSigma").textContent = `${sellSigma.toFixed(4)} SIG6`;
+          document.getElementById("broSellInr").textContent = `≈ $${(sellSigma * rateForSigma).toFixed(4)} (${formatInr(sellSigma * rateForSigma * USDT_INR)})`;
+          document.getElementById("broSellCount").textContent = `${sellCount} Txns`;
 
-        document.getElementById("broPlanSigma").textContent = `${planSigma.toFixed(4)} SIG6`;
-        document.getElementById("broPlanInr").textContent = `≈ $${(planSigma * rateForSigma).toFixed(4)} (${formatInr(planSigma * rateForSigma * USDT_INR)})`;
-        document.getElementById("broPlanCount").textContent = `${planCount} Txns`;
+          document.getElementById("broPlanSigma").textContent = `${planSigma.toFixed(4)} SIG6`;
+          document.getElementById("broPlanInr").textContent = `≈ $${(planSigma * rateForSigma).toFixed(4)} (${formatInr(planSigma * rateForSigma * USDT_INR)})`;
+          document.getElementById("broPlanCount").textContent = `${planCount} Txns`;
 
-        document.getElementById("broTotalPill").textContent = `कुल ब्रोकरेज: ${totalBrokerageSigma.toFixed(4)} SIG6`;
-      } catch (_) {}
+          document.getElementById("broTotalPill").textContent = `कुल ब्रोकरेज: ${totalBrokerageSigma.toFixed(4)} SIG6`;
+          return;
+        } catch (_) {}
+      }
     }
 
     async function refreshIncome() {
@@ -738,10 +758,13 @@
     async function loadClaimEvents() {
       const box = document.getElementById("claimHistoryList");
       const reader = contract || publicContracts[0];
-      if (!reader || !provider) return;
+      if (!reader) return;
       try {
-        const latest = await provider.getBlockNumber();
-        const fromBlock = Math.max(0, latest - 5000);
+        const latest = await getSafeLatestBlock();
+        const fromBlock = typeof latest === "number"
+          ? Math.max(DEPLOY_BLOCK, latest - 10000)
+          : DEPLOY_BLOCK;
+
         const [pLogs, mLogs] = await Promise.all([
           reader.queryFilter(reader.filters.PlanClaimed(userAddress || null), fromBlock, latest).catch(() => []),
           reader.queryFilter(reader.filters.MatchingClaimed(userAddress || null), fromBlock, latest).catch(() => [])
@@ -776,7 +799,7 @@
 
         items.sort((a, b) => b.blockNumber - a.blockNumber);
         if (!items.length) {
-          box.innerHTML = `<div class="claim-item"><span style="color:var(--muted);">पिछले ${latest - fromBlock} ब्लॉक्स में कोई क्लेम इवेंट नहीं मिला।</span></div>`;
+          box.innerHTML = `<div class="claim-item"><span style="color:var(--muted);">कोई क्लेम इवेंट नहीं मिला।</span></div>`;
           return;
         }
 
@@ -803,7 +826,7 @@
           return;
         }
 
-        provider = new ethers.BrowserProvider(window.ethereum);
+        provider = new ethers.BrowserProvider(window.ethereum, POLYGON_NETWORK);
         let accounts = [];
         try { accounts = await window.ethereum.request({ method: "eth_accounts" }); } catch (_) {}
         if (!accounts || accounts.length === 0) {
@@ -822,7 +845,7 @@
               params: [{
                 chainId: "0x89",
                 chainName: "Polygon Mainnet",
-                rpcUrls: ["https://polygon-rpc.com/"],
+                rpcUrls: ["https://polygon-bor-rpc.publicnode.com"],
                 nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
                 blockExplorerUrls: ["https://polygonscan.com/"]
               }]
