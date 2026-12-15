@@ -7,10 +7,10 @@
   <!-- Google Search Console Verification Tag -->
   <meta name="google-site-verification" content="i1EM9OrGjy7aiJh5ByeuEJuKiyQxFZGqjD4dHXaPVJc" />
   
-  <title>SIGMA SIX • स्टेबल अल्गोरिदम</title>
+  <title>SIGMA SIX • Web 3 Ecosystem</title>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
-  
+
   <style>
     :root {
       --bg: #0a0b12;
@@ -71,7 +71,12 @@
     }
     .wallet-chip:hover { box-shadow: 0 0 20px rgba(0,245,160,0.25); }
     .wallet-chip .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); }
-    
+    .inr-pill {
+      font-size: 12px; font-weight: 600; color: var(--cyan);
+      background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.22);
+      padding: 6px 12px; border-radius: 999px;
+    }
+
     .wallet-address-box {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       margin: 0 0 12px; padding: 11px 14px; border-radius: 12px;
@@ -82,7 +87,7 @@
     .wallet-address-value { color: var(--cyan); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
     .wallet-copy-btn { flex: 0 0 auto; border: 1px solid var(--cyan); border-radius: 8px; padding: 7px 13px; background: rgba(34,211,238,0.1); color: var(--cyan); font-weight: 700; cursor: pointer; }
     .wallet-copy-btn:hover { background: rgba(34,211,238,0.18); }
-    
+
     .container { max-width: 720px; margin: 0 auto; padding: 16px 14px 50px; width: 100%; }
 
     .trade-card {
@@ -100,17 +105,17 @@
       background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px;
     }
-    .brand p { color: var(--muted); font-size: 12px; }
+    .brand p { color: var(--muted); font-size: 12px; letter-spacing: 1px; font-weight: 600; }
     .rates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
     .rate-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
     .rate-label { font-size: 11px; font-weight: 600; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 6px; text-align: center; }
     .rate-value { font-size: 18px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; text-align: center; }
-    .rate-inr { font-size: 11px; color: var(--muted); margin-top: 5px; text-align: center; }
-    
+    .rate-inr { font-size: 12px; color: var(--warn); font-weight: 600; margin-top: 5px; text-align: center; }
+
     .sigma-balance-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; }
-    .sigma-balance-strip .rate-inr { grid-column: auto; width: auto; text-align: center; margin-top: 0; white-space: nowrap; }
+    .sigma-balance-strip .rate-inr { grid-column: auto; width: auto; text-align: center; margin-top: 0; white-space: nowrap; font-size: 12px; }
     @media (max-width: 380px) { .sigma-balance-strip { column-gap: 7px; } .sigma-balance-strip .label { font-size: 12px; } .sigma-balance-strip .rate-inr { font-size: 10px; } .sigma-balance-strip .val { font-size: 12px; } }
-    
+
     .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
     .btn {
       border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 700;
@@ -123,27 +128,27 @@
     .btn-sell:not(.active):hover { border-color: var(--pink); color: var(--pink); }
     .btn-buy:not(.active), .btn-sell:not(.active) { opacity: 0.55; }
     .btn-buy:not(.active):hover, .btn-sell:not(.active):hover { opacity: 0.85; }
-    
+
     .amount-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
     .amount-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .amount-header span { font-size: 12px; color: var(--muted); font-weight: 500; }
     .max-btn { background: transparent; border: none; color: var(--cyan); font-size: 12px; font-weight: 700; cursor: pointer; }
     .amount-input { width: 100%; background: transparent; border: none; outline: none; font-size: 26px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
     .amount-input::placeholder { color: #475569; }
-    
-    .estimate-inline { margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); font-size:11px; line-height:1.45; color:var(--muted); }
-    .estimate-inline strong { color:var(--green); font-weight:750; }
-    
-    .balance-strip { display: flex; justify-content: space-between; background: rgba(0,245,160,0.06); border: 1px solid rgba(0,245,160,0.15); border-radius: 10px; padding: 10px 14px; font-size: 12px; margin-bottom: 6px; }
+
+    .estimate-inline { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 12px; line-height: 1.5; color: var(--muted); }
+    .estimate-inline strong { color: var(--green); font-weight: 750; }
+    .estimate-inline .inr-tag { color: var(--warn); font-weight: 700; }
+
+    .balance-strip { display: flex; justify-content: space-between; align-items: center; background: rgba(0,245,160,0.06); border: 1px solid rgba(0,245,160,0.15); border-radius: 10px; padding: 10px 14px; font-size: 12px; margin-bottom: 6px; }
     .balance-strip .label { color: var(--muted); }
     .balance-strip .val { color: var(--green); font-weight: 600; }
-    
+
     .sponsor-row { margin-top: 12px; text-align: center; font-size: 12px; color: var(--muted); }
     .sponsor-row input { display: block; margin: 6px auto 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); width: 100%; max-width: 280px; font-size: 13px; text-align: center; outline: none; }
     .sponsor-row input:focus { border-color: var(--purple); }
 
     .menu-section { margin-bottom: 20px; }
-    .menu-title { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--cyan); margin-bottom: 10px; padding-left: 2px; }
     .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (min-width: 560px) { .menu-grid { grid-template-columns: 1fr 1fr 1fr; } }
     .menu-item {
@@ -178,7 +183,7 @@
     .transfer-submit{width:100%;margin-top:12px;padding:14px;border:0;border-radius:16px;background:linear-gradient(100deg,#08e8a1,#00c96b);color:#06130d;font-size:16px;font-weight:850;cursor:pointer}
     .transfer-submit:disabled{opacity:.55;cursor:not-allowed}
     .transfer-note{font-size:10px;line-height:1.5;color:#858b98;margin:10px 4px 0}
-    
+
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid var(--green); color: var(--green); padding: 12px 22px; border-radius: 12px; font-size: 13px; font-weight: 600; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 90%; text-align: center; }
     .toast.show { opacity: 1; }
     .loading { display: inline-block; width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.3); border-top-color: currentColor; border-radius: 50%; animation: spin 0.7s linear infinite; }
@@ -224,10 +229,11 @@
   </div>
 
   <header class="header">
-    <div class="wallet-chip" id="walletBtn" onclick="connectWallet()">
+    <div class="wallet-chip" id="walletBtn" onclick="connectWallet(true)">
       <span class="dot" id="walletDot" style="background:#64748b; box-shadow:none;"></span>
-      <span id="walletText">वॉलेट कनेक्ट करें</span>
+      <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
     </div>
+    <div class="inr-pill" id="usdtInrPill">1 USDT ≈ ₹—</div>
   </header>
 
   <div class="container">
@@ -235,16 +241,16 @@
     <div class="trade-card" id="mainTrade">
       <div class="brand">
         <h1>SIGMA SIX</h1>
-        <p>Stable Algorithm Web3 Ecosystem</p>
+        <p>Web 3 Ecosystem</p>
       </div>
       <div class="rates">
         <div class="rate-box">
-          <div class="rate-label"><span style="color:var(--green)">↑</span> खरीद </div>
+          <div class="rate-label"><span style="color:var(--green)">↑</span> खरीद (Buy Price)</div>
           <div class="rate-value" id="buyRate">— USDT</div>
           <div class="rate-inr" id="buyRateInr">≈ ₹—</div>
         </div>
         <div class="rate-box">
-          <div class="rate-label"><span style="color:var(--pink)">↓</span> बिक्री </div>
+          <div class="rate-label"><span style="color:var(--pink)">↓</span> बिक्री (Sell Price)</div>
           <div class="rate-value" id="sellRate">— USDT</div>
           <div class="rate-inr" id="sellRateInr">≈ ₹—</div>
         </div>
@@ -255,25 +261,27 @@
       </div>
       <div class="amount-box">
         <div class="amount-header">
-          <span id="amountLabel">राशि USDT में</span>
+          <span id="amountLabel">राशि SIG6 में (Buy Amount)</span>
           <button class="max-btn" onclick="setMax()">अधिकतम</button>
         </div>
-        <input type="number" class="amount-input" id="amountInput" placeholder="0.00" step="any" min="0" />
-        <div class="estimate-inline" id="estimateInline"><strong>— SIGMA</strong></div>
+        <input type="number" class="amount-input" id="amountInput" placeholder="1.00" step="any" min="0" />
+        <div class="estimate-inline" id="estimateInline"><strong>Quote: — USDT</strong> <span class="inr-tag">(≈ ₹—)</span></div>
       </div>
 
       <div class="balance-strip sigma-balance-strip">
         <span class="label">SIGMA बैलेंस</span>
-        <span class="rate-inr" id="sigmaBalInr">₹—</span>
+        <span class="rate-inr" id="sigmaBalInr">≈ ₹—</span>
         <span class="val" id="sigmaBal" style="text-align:right;">0.00 SIG6</span>
       </div>
-      <div class="balance-strip" style="background:rgba(34,211,238,0.06); border-color:rgba(34,211,238,0.15);">
+      <div class="balance-strip sigma-balance-strip" style="background:rgba(34,211,238,0.06); border-color:rgba(34,211,238,0.15);">
         <span class="label">USDT बैलेंस</span>
-        <span class="val" id="usdtBal" style="color:var(--cyan);">0.00 USDT</span>
+        <span class="rate-inr" id="usdtBalInr" style="color:var(--cyan);">≈ ₹—</span>
+        <span class="val" id="usdtBal" style="color:var(--cyan); text-align:right;">0.00 USDT</span>
       </div>
-      <div class="balance-strip" style="background:rgba(168,85,247,0.06); border-color:rgba(168,85,247,0.2);">
+      <div class="balance-strip sigma-balance-strip" style="background:rgba(168,85,247,0.06); border-color:rgba(168,85,247,0.2);">
         <span class="label">POL बैलेंस</span>
-        <span class="val" id="polBal" style="color:var(--purple);">0.00 POL</span>
+        <span class="rate-inr" id="polBalInr" style="color:var(--purple);">≈ ₹—</span>
+        <span class="val" id="polBal" style="color:var(--purple); text-align:right;">0.00 POL</span>
       </div>
       <button class="btn btn-buy" style="width:100%; margin-top:14px;" id="actionBtn" onclick="executeTrade()">खरीदें</button>
 
@@ -305,35 +313,35 @@
 
     <div class="menu-section">
       <div class="menu-grid">
-        <a href="team.html" class="menu-item" id="menu-team" onclick="goToPage(event, 'team.html')">
-          <div class="icon">👥</div>
-          <h3>टीम</h3>
-          <p><strong>Global Partners</strong></p>
+        <a href="join-plan.html" class="menu-item" id="menu-join-plan" onclick="goToPage(event, 'join-plan.html')">
+          <div class="icon">🔒</div>
+          <h3>जॉइन प्लान</h3>
+          <p><strong>Daily 2x / Monthly 2.5x</strong></p>
         </a>
         <a href="income.html" class="menu-item" id="menu-income" onclick="goToPage(event, 'income.html')">
           <div class="icon">📈</div>
-          <h3>आय</h3>
-          <p><strong>Brokerage Report</strong></p>
+          <h3>आय / क्लेम</h3>
+          <p><strong>Plan &amp; Matching Claims</strong></p>
         </a>
-        <a href="staking.html" class="menu-item" id="menu-staking" onclick="goToPage(event, 'staking.html')">
-          <div class="icon">🔒</div>
-          <h3>स्टेकिंग</h3>
-          <p><strong>Asset Management</strong></p>
+        <a href="team.html" class="menu-item" id="menu-team" onclick="goToPage(event, 'team.html')">
+          <div class="icon">👥</div>
+          <h3>टीम</h3>
+          <p><strong>Binary Tree &amp; Volume</strong></p>
         </a>
         <a href="buysell-history.html" class="menu-item" id="menu-history" onclick="goToPage(event, 'buysell-history.html')">
           <div class="icon">🔄</div>
           <h3>खरीद/बिक्री इतिहास</h3>
-          <p><strong>Asset Ledger</strong></p>
+          <p><strong>Bought &amp; Sold Logs</strong></p>
         </a>
         <a href="price-history.html" class="menu-item" id="menu-price" onclick="goToPage(event, 'price-history.html')">
           <div class="icon">📊</div>
-          <h3>प्राइस</h3>
-          <p><strong>Price History</strong></p>
+          <h3>प्राइस हिस्ट्री</h3>
+          <p><strong>Curve Price Progression</strong></p>
         </a>
         <a href="utility.html" class="menu-item" id="menu-utility" onclick="goToPage(event, 'utility.html')">
           <div class="icon">⚙️</div>
           <h3>यूटिलिटी</h3>
-          <p>टूल्स</p>
+          <p><strong>Events &amp; Tx Decoder</strong></p>
         </a>
       </div>
     </div>
@@ -353,7 +361,8 @@
         <span>Balance: <strong id="transferBalance">--</strong></span>
         <button type="button" class="transfer-max" onclick="setTransferMax()">MAX</button>
       </div>
-      <input class="transfer-amount" id="transferAmount" type="number" min="0" step="any" placeholder="0.00" aria-label="Transfer amount">
+      <input class="transfer-amount" id="transferAmount" type="number" min="0" step="any" placeholder="0.00" aria-label="Transfer amount" oninput="updateTransferInrHint()">
+      <div id="transferInrHint" style="font-size:12px; color:var(--warn); font-weight:600; margin-top:4px;">≈ ₹0.00</div>
       <button type="button" class="transfer-submit" id="transferSubmit" onclick="sendWalletTransfer()">➤ TRANSFER</button>
       <p class="transfer-note">केवल Polygon नेटवर्क पर ट्रांसफर होगा। भेजने से पहले Recipient Address और Amount जाँच लें। ट्रांसफर ब्लॉकचेन पर पुष्टि होने के बाद वापस नहीं लिया जा सकता। POL गैस फीस अलग लगेगी।</p>
     </section>
@@ -362,75 +371,77 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const CONTRACT_ADDRESS = "0xdF8d24cE7482c6dDB59aCc97a22088f23e680B28";
-    const USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
+    const CONTRACT_ADDRESS = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
+    const FALLBACK_USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
     const PUBLIC_RPC_URLS = [
       "https://polygon-rpc.com/",
       "https://polygon-bor-rpc.publicnode.com",
       "https://polygon.drpc.org"
     ];
     const INR_CACHE_KEY = "sig6_usdt_inr_cache";
+    const POL_INR_CACHE_KEY = "sig6_pol_inr_cache";
 
-    const ABI = [
-      "function buySellPrices() view returns (uint256 buyP, uint256 sellP)",
-      "function spotPrice() view returns (uint256)",
+    const SIGMA_ABI = [
+      "function usdt() view returns (address)",
+      "function creator() view returns (address)",
+      "function usdtUnit() view returns (uint256)",
+      "function decimals() view returns (uint8)",
+      "function curveSupply() view returns (uint256)",
+      "function currentBuyPrice() view returns (uint256)",
+      "function currentSellPrice() view returns (uint256)",
+      "function quoteBuyUsdtRaw(uint256 sigmaAmount) view returns (uint256)",
+      "function quoteSellGrossUsdtRaw(uint256 sigmaAmount) view returns (uint256)",
       "function balanceOf(address) view returns (uint256)",
       "function transfer(address to, uint256 amount) returns (bool)",
-      "function totalSupply() view returns (uint256)",
-      "function curveS() view returns (uint256)",
-      "function vault() view returns (uint256 deposits, uint256 available, uint256 paid, uint256 minted)",
-      "function getUserCore(address) view returns (uint32 userId, address sponsor, uint256 sigmaBalance, uint256 stakedSigma, uint256 buyRateWad, uint256 sellRateWad, uint256 leftVolUsdt, uint256 rightVolUsdt)",
-      "function getUserRewards(address) view returns (uint256 creatorFeeSigma, uint256 sponsorFeeSigma, uint256 refEarnedSigma, uint256 refPendingSigma, uint256 binEarnedUsdt, uint256 binPendingSigma, uint256 binLapsedSigma)",
-      "function getStakeAndVaultSummary(address) view returns (uint256 totalCapUsdt, uint256 totalAccruedUsdt, uint256 remainingCapUsdt, uint256 vaultAvailableSigma, uint256 vaultShortageSigma)",
-      "function getStakeCount(address) view returns (uint256)",
-      "function userStakes(address, uint256) view returns (uint256)",
-      "function stakes(uint256) view returns (uint8 plan, bool done, address user, uint256 amtSigma, uint256 rateWad, uint256 valUsdt, uint256 capUsdt, uint256 accruedUsdt, uint256 pendingSigma, uint256 claimedSigma, uint256 paidVault, uint256 mintedShortage, uint256 doneDays, uint256 topUpCount, uint256 createdAt, uint256 updatedAt, uint256 completedAt)",
-      "function users(address) view returns (bool reg, uint8 side, uint32 id, address sponsor, address left, address right, uint256 stakedSigma, uint256 stakeValUsdt, uint256 leftVol, uint256 rightVol, uint256 binEarnedUsdt, uint256 binPendingSigma, uint256 binLapsedSigma, uint256 refPendingSigma, uint256 refEarnedSigma, uint256 creatorFeeSigma, uint256 sponsorFeeSigma, uint256 lastBatchDay, uint256 binTodayUsdt)",
-      "function buy(uint256 usdt6, address sp)",
-      "function sell(uint256 sigmaAmt)",
-      "function stake(uint256 sigmaAmt, uint8 plan, address sp)",
-      "function topUp(uint256 stakeId, uint256 sigmaAmt)",
-      "function claimStake(uint256 id)",
-      "function claimPool(uint8 pool)",
-      "function accrue(uint256 id)",
-      "function approve(address sp, uint256 v) returns (bool)",
-      "function allowance(address owner, address spender) view returns (uint256)"
+      "function tree(address) view returns (bool placed, address sponsor, address parent, uint8 side, address leftChild, address rightChild, uint256 leftVolumeUsdt, uint256 rightVolumeUsdt, uint256 matchedVolumeSettledUsdt, uint256 matchingLifeCapUsdt, uint256 matchingTotalCreditedUsdt, uint256 claimableMatchingUsdt)",
+      "function buySigma(uint256 sigmaAmount, address sponsor)",
+      "function sellSigma(uint256 sigmaAmount, address sponsor)"
     ];
 
-    const USDT_ABI = [
+    const ERC20_ABI = [
       "function balanceOf(address) view returns (uint256)",
+      "function decimals() view returns (uint8)",
       "function transfer(address to, uint256 amount) returns (bool)",
       "function approve(address spender, uint256 amount) returns (bool)",
       "function allowance(address owner, address spender) view returns (uint256)"
     ];
 
-    let readProvider = null;
-    let readContract = null;
     let publicPriceContracts = [];
     try {
       if (window.ethers) {
         publicPriceContracts = PUBLIC_RPC_URLS.map((rpcUrl) => {
           const rpc = new ethers.JsonRpcProvider(rpcUrl, 137);
-          return new ethers.Contract(CONTRACT_ADDRESS, ABI, rpc);
+          return new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, rpc);
         });
-        readProvider = publicPriceContracts[0].runner;
-        readContract = publicPriceContracts[0];
       }
-    } catch (e) {
-      console.warn("Read provider init warning:", e);
-    }
+    } catch (e) {}
 
     let provider, signer, contract, usdtContract, userAddress;
+    let sigmaDecimals = 18;
+    let usdtDecimals = 6;
     let mode = "buy";
     let USDT_INR = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
+    let POL_INR = Number(localStorage.getItem(POL_INR_CACHE_KEY)) || 35.0;
     let lastBuyRate = null;
     let lastSellRate = null;
     let lastSigmaBalance = null;
+    let lastUsdtBalance = null;
+    let lastPolBalance = null;
     let refreshInterval = null;
+    let quoteTimer = null;
+    let walletListenersAttached = false;
 
     function goToPage(event, url) {
       if (event) event.preventDefault();
       window.location.href = url;
+    }
+
+    function formatInr(amount) {
+      if (!Number.isFinite(amount)) return "₹—";
+      return "₹" + amount.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
     }
 
     function renderRateDisplay(buy, sell) {
@@ -443,78 +454,104 @@
         document.getElementById("sellRate").textContent = sell.toFixed(6) + " USDT";
       }
       renderInrRates();
-      updateEstimateCalculator();
+      scheduleQuoteUpdate();
     }
 
     function renderInrRates() {
+      const pill = document.getElementById("usdtInrPill");
+      if (pill && USDT_INR) pill.textContent = "1 USDT ≈ " + formatInr(USDT_INR);
+
       if (lastBuyRate !== null) {
-        document.getElementById("buyRateInr").textContent = "≈ ₹" + (lastBuyRate * USDT_INR).toFixed(2);
+        document.getElementById("buyRateInr").textContent = "≈ " + formatInr(lastBuyRate * USDT_INR);
       }
       if (lastSellRate !== null) {
-        document.getElementById("sellRateInr").textContent = "≈ ₹" + (lastSellRate * USDT_INR).toFixed(2);
+        document.getElementById("sellRateInr").textContent = "≈ " + formatInr(lastSellRate * USDT_INR);
       }
-      renderSigmaBalanceInr();
+      renderAllBalancesInr();
+      updateTransferInrHint();
     }
 
-    function renderSigmaBalanceInr() {
-      const el = document.getElementById("sigmaBalInr");
-      if (!el) return;
-      if (lastSigmaBalance === null || lastSellRate === null || !USDT_INR) {
-        el.textContent = "₹—";
-        return;
+    function renderAllBalancesInr() {
+      const sigmaEl = document.getElementById("sigmaBalInr");
+      if (sigmaEl) {
+        if (lastSigmaBalance !== null && lastSellRate !== null && USDT_INR) {
+          sigmaEl.textContent = "≈ " + formatInr(lastSigmaBalance * lastSellRate * USDT_INR);
+        } else {
+          sigmaEl.textContent = "≈ ₹—";
+        }
       }
-      const inrValue = lastSigmaBalance * lastSellRate * USDT_INR;
-      el.textContent = "₹" + inrValue.toLocaleString("en-IN", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
+
+      const usdtEl = document.getElementById("usdtBalInr");
+      if (usdtEl) {
+        if (lastUsdtBalance !== null && USDT_INR) {
+          usdtEl.textContent = "≈ " + formatInr(lastUsdtBalance * USDT_INR);
+        } else {
+          usdtEl.textContent = "≈ ₹—";
+        }
+      }
+
+      const polEl = document.getElementById("polBalInr");
+      if (polEl) {
+        if (lastPolBalance !== null && POL_INR) {
+          polEl.textContent = "≈ " + formatInr(lastPolBalance * POL_INR);
+        } else {
+          polEl.textContent = "≈ ₹—";
+        }
+      }
+    }
+
+    function getReadContracts() {
+      const list = [];
+      if (contract) list.push(contract);
+      for (const c of publicPriceContracts) list.push(c);
+      return list;
     }
 
     async function loadPublicPrices() {
-      if (!window.ethers || !publicPriceContracts.length) return;
-      let lastError = null;
-      for (const priceContract of publicPriceContracts) {
+      for (const priceContract of getReadContracts()) {
         try {
-          const [buyP, sellP] = await priceContract.buySellPrices();
+          const [buyP, sellP] = await Promise.all([
+            priceContract.currentBuyPrice(),
+            priceContract.currentSellPrice()
+          ]);
           const buy = Number(ethers.formatUnits(buyP, 18));
           const sell = Number(ethers.formatUnits(sellP, 18));
           if (!Number.isFinite(buy) || !Number.isFinite(sell)) {
-            throw new Error("Contract returned an invalid price value");
+            throw new Error("Invalid price");
           }
           renderRateDisplay(buy, sell);
           return;
-        } catch (err) {
-          lastError = err;
-        }
+        } catch (err) {}
       }
-      console.warn("Public Polygon price fetch failed on all RPC endpoints:", lastError);
     }
 
     async function fetchInrRate() {
-      const sources = [
-        async () => {
-          const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
-          const data = await res.json();
-          return Number(data?.tether?.inr);
-        },
-        async () => {
-          const res = await fetch("https://open.er-api.com/v6/latest/USD");
-          const data = await res.json();
-          return Number(data?.rates?.INR);
+      try {
+        const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,polygon-ecosystem-token&vs_currencies=inr");
+        const data = await res.json();
+        const usdtRate = Number(data?.tether?.inr);
+        const polRate = Number(data?.["polygon-ecosystem-token"]?.inr);
+        if (usdtRate && !isNaN(usdtRate) && usdtRate > 50 && usdtRate < 250) {
+          USDT_INR = usdtRate;
+          localStorage.setItem(INR_CACHE_KEY, String(usdtRate));
         }
-      ];
+        if (polRate && !isNaN(polRate) && polRate > 1) {
+          POL_INR = polRate;
+          localStorage.setItem(POL_INR_CACHE_KEY, String(polRate));
+        }
+        renderInrRates();
+        return;
+      } catch (e) {}
 
-      for (const getRate of sources) {
-        try {
-          const rate = await getRate();
-          if (rate && !isNaN(rate) && rate > 50 && rate < 200) {
-            USDT_INR = rate;
-            localStorage.setItem(INR_CACHE_KEY, String(rate));
-            renderInrRates();
-            return;
-          }
-        } catch (e) {}
-      }
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/USD");
+        const data = await res.json();
+        const rate = Number(data?.rates?.INR);
+        if (rate && !isNaN(rate) && rate > 50 && rate < 250) {
+          USDT_INR = rate;
+          localStorage.setItem(INR_CACHE_KEY, String(rate));
+        }
+      } catch (e) {}
       renderInrRates();
     }
 
@@ -556,9 +593,7 @@
           cryptoTickerHtml = items;
           lastCryptoTickerFetch = Date.now();
         }
-      } catch (error) {
-        console.warn('USDT/POL ticker fetch error:', error);
-      }
+      } catch (error) {}
       return cryptoTickerHtml;
     }
 
@@ -566,11 +601,13 @@
     let lastSigmaTickerFetch = 0;
 
     async function updateSigmaTicker() {
-      if (Date.now() - lastSigmaTickerFetch < 30000 && sigmaTickerHtml) return sigmaTickerHtml;
-      const readers = publicPriceContracts.length ? publicPriceContracts : (readContract ? [readContract] : []);
-      for (const reader of readers) {
+      if (Date.now() - lastSigmaTickerFetch < 20000 && sigmaTickerHtml) return sigmaTickerHtml;
+      for (const reader of getReadContracts()) {
         try {
-          const [buyRaw, sellRaw] = await reader.buySellPrices();
+          const [buyRaw, sellRaw] = await Promise.all([
+            reader.currentBuyPrice(),
+            reader.currentSellPrice()
+          ]);
           const buy = Number(ethers.formatUnits(buyRaw, 18));
           const sell = Number(ethers.formatUnits(sellRaw, 18));
           if (!Number.isFinite(buy) || buy <= 0) continue;
@@ -584,16 +621,14 @@
             return { amount: current - previous, pct: ((current - previous) / previous) * 100 };
           };
           const buyChange = sigmaChange('buy', buy);
-          sigmaTickerHtml = createTickerItem('SIGMA', `${formatTickerNum(buy, 6)} USDT (₹${formatTickerNum(inr, 2)})`, buyChange.amount, buyChange.pct, 'USDT', 6);
+          sigmaTickerHtml = createTickerItem('SIGMA BUY', `${formatTickerNum(buy, 6)} USDT (₹${formatTickerNum(inr, 2)})`, buyChange.amount, buyChange.pct, 'USDT', 6);
           if (Number.isFinite(sell) && sell > 0) {
             const sellChange = sigmaChange('sell', sell);
             sigmaTickerHtml += createTickerItem('SIGMA SELL', `${formatTickerNum(sell, 6)} USDT (₹${formatTickerNum(sell * USDT_INR, 2)})`, sellChange.amount, sellChange.pct, 'USDT', 6);
           }
           lastSigmaTickerFetch = Date.now();
           return sigmaTickerHtml;
-        } catch (error) {
-          console.warn('SIGMA contract ticker read failed:', error);
-        }
+        } catch (error) {}
       }
       return sigmaTickerHtml;
     }
@@ -623,16 +658,6 @@
         const bqRes = await fetch(`https://biquote.io/api/latest?${params}`);
         const bqData = await bqRes.json();
 
-        let sensex = null, nifty = null;
-        try {
-          const indiaRes = await fetch('https://proxy.cors.dev/https://downstox.com/api/india-markets/overview');
-          const indiaData = await indiaRes.json();
-          if (indiaData?.success) {
-            sensex = indiaData.indices?.bse;
-            nifty  = indiaData.indices?.nse;
-          }
-        } catch (e) {}
-
         let html = '';
         TICKER_SYMBOLS.forEach(s => {
           const d = bqData[s.id];
@@ -660,42 +685,10 @@
           }
         });
 
-        function getIndexTickerChange(index) {
-          if (!index) return { amount: NaN, pct: NaN };
-          const current = Number(index.price ?? index.last ?? index.ltp ?? index.value);
-          const previousCloseCandidates = [
-            index.previousClose, index.prevClose, index.prev_close,
-            index.previous_close, index.prevclose, index.close,
-            index.ohlc?.close, index.day?.previousClose
-          ];
-          const previousClose = previousCloseCandidates
-            .map(value => Number(value))
-            .find(value => Number.isFinite(value) && value > 0);
-          if (Number.isFinite(current) && current > 0 && Number.isFinite(previousClose)) {
-            const amount = current - previousClose;
-            return { amount, pct: (amount / previousClose) * 100 };
-          }
-          const amount = Number(index.change ?? index.netChange ?? index.net_change);
-          const pct = Number(index.changePercent ?? index.percentChange ?? index.percChange ?? index.percent_change);
-          return {
-            amount: Number.isFinite(amount) && amount !== 0 ? amount : NaN,
-            pct: Number.isFinite(pct) && pct !== 0 ? pct : NaN
-          };
-        }
-        if (sensex) {
-          const movement = getIndexTickerChange(sensex);
-          html += createTickerItem('SENSEX', formatTickerNum(sensex.price ?? sensex.last ?? sensex.ltp, 0), movement.amount, movement.pct, '', 0);
-        }
-        if (nifty) {
-          const movement = getIndexTickerChange(nifty);
-          html += createTickerItem('NIFTY', formatTickerNum(nifty.price ?? nifty.last ?? nifty.ltp, 0), movement.amount, movement.pct, '', 0);
-        }
         html += await updateSigmaTicker();
         html += await updateCryptoTicker();
         if (html) track.innerHTML = html + html;
-      } catch (err) {
-        console.warn('Ticker error:', err);
-      }
+      } catch (err) {}
     }
     updateTicker();
     setInterval(updateTicker, 15000);
@@ -774,7 +767,6 @@
       }
     });
 
-
     function toast(msg, isError = false) {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -830,38 +822,50 @@
       const input = document.getElementById("sponsorInput");
       if (!input || !contract || !userAddress) return;
       try {
-        const user = await contract.users(userAddress);
-        const registered = Boolean(user.reg ?? user[0]);
-        const sponsor = user.sponsor || user[3];
+        const node = await contract.tree(userAddress);
+        const placed = Boolean(node.placed ?? node[0]);
+        const sponsor = node.sponsor || node[1];
         const hasSponsor = sponsor && sponsor.toLowerCase() !== ethers.ZeroAddress.toLowerCase();
-        if (registered) {
+        if (placed) {
           if (hasSponsor) {
             input.value = shortAddr(sponsor);
             input.dataset.fullAddress = sponsor;
-          } else {
-            input.value = "";
-            delete input.dataset.fullAddress;
           }
           input.readOnly = true;
           input.setAttribute("aria-readonly", "true");
           input.style.opacity = "0.75";
           input.style.cursor = "not-allowed";
           input.title = hasSponsor
-            ? "पहली सफल खरीद के बाद Sponsor स्थायी रूप से लॉक है: " + sponsor
-            : "पहली सफल खरीद के बाद Sponsor विकल्प लॉक हो चुका है।";
+            ? "Tree placement के बाद Sponsor लॉक है: " + sponsor
+            : "Tree placement के बाद Sponsor विकल्प लॉक हो चुका है।";
         }
-      } catch (err) {
-        console.warn("Sponsor lock check failed:", err);
-      }
+      } catch (err) {}
     }
 
-    async function connectWallet() {
+    // ===== WALLET AUTO CONNECT + MANUAL CONNECT =====
+    async function connectWallet(isManualClick = false) {
       try {
-        if (!window.ethereum) return toast("MetaMask इंस्टॉल करें", true);
+        if (!window.ethereum) {
+          document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+          if (isManualClick) toast("MetaMask / Web3 Wallet इंस्टॉल करें", true);
+          return;
+        }
+
         provider = new ethers.BrowserProvider(window.ethereum);
-        await provider.send("eth_requestAccounts", []);
+
+        // First try silent accounts check; if empty, request accounts automatically
+        let accounts = [];
+        try {
+          accounts = await window.ethereum.request({ method: "eth_accounts" });
+        } catch (_) {}
+
+        if (!accounts || accounts.length === 0) {
+          accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        }
+
         signer = await provider.getSigner();
         userAddress = await signer.getAddress();
+
         try {
           await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
         } catch (e) {
@@ -878,8 +882,15 @@
             });
           }
         }
-        contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-        usdtContract = new ethers.Contract(USDT_ADDRESS, USDT_ABI, signer);
+
+        contract = new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, signer);
+        try { sigmaDecimals = Number(await contract.decimals()); } catch (_) { sigmaDecimals = 18; }
+
+        let usdtAddr = FALLBACK_USDT_ADDRESS;
+        try { usdtAddr = await contract.usdt(); } catch (_) {}
+        usdtContract = new ethers.Contract(usdtAddr, ERC20_ABI, signer);
+        try { usdtDecimals = Number(await usdtContract.decimals()); } catch (_) { usdtDecimals = 6; }
+
         document.getElementById("walletText").textContent = shortAddr(userAddress);
         const addressBox = document.getElementById("walletAddressBox");
         const addressValue = document.getElementById("walletAddressValue");
@@ -890,7 +901,7 @@
         }
         document.getElementById("walletDot").style.background = "var(--green)";
         document.getElementById("walletDot").style.boxShadow = "0 0 8px var(--green)";
-        toast("वॉलेट कनेक्ट हो गया ✓");
+        if (isManualClick) toast("वॉलेट कनेक्ट हो गया ✓");
 
         showReferralLink();
         checkReferralFromURL();
@@ -901,10 +912,16 @@
           refreshInterval = setInterval(refreshAll, 20000);
         }
 
-        window.ethereum.on("accountsChanged", () => location.reload());
-        window.ethereum.on("chainChanged", () => location.reload());
+        if (!walletListenersAttached && window.ethereum.on) {
+          walletListenersAttached = true;
+          window.ethereum.on("accountsChanged", () => location.reload());
+          window.ethereum.on("chainChanged", () => location.reload());
+        }
       } catch (err) {
-        toast("कनेक्ट फेल: " + (err.reason || err.message || "Unknown"), true);
+        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+        if (isManualClick) {
+          toast("कनेक्ट फेल: " + (err.reason || err.message || "Unknown"), true);
+        }
       }
     }
 
@@ -918,6 +935,27 @@
       });
       document.getElementById("transferAmount").value = "";
       updateTransferBalance();
+      updateTransferInrHint();
+    }
+
+    function updateTransferInrHint() {
+      const hint = document.getElementById("transferInrHint");
+      const input = document.getElementById("transferAmount");
+      if (!hint || !input) return;
+      const amt = Number(input.value);
+      if (!Number.isFinite(amt) || amt <= 0) {
+        hint.textContent = "≈ ₹0.00";
+        return;
+      }
+      let inrVal = 0;
+      if (selectedTransferAsset === "SIG6" && lastSellRate) {
+        inrVal = amt * lastSellRate * USDT_INR;
+      } else if (selectedTransferAsset === "USDT") {
+        inrVal = amt * USDT_INR;
+      } else if (selectedTransferAsset === "POL") {
+        inrVal = amt * POL_INR;
+      }
+      hint.textContent = "≈ " + formatInr(inrVal);
     }
 
     async function updateTransferBalance() {
@@ -925,11 +963,22 @@
       if (!out) return;
       if (!userAddress || !provider || !contract || !usdtContract) { out.textContent = "Connect wallet"; return; }
       try {
-        let raw, decimals;
-        if (selectedTransferAsset === "SIG6") { raw = await contract.balanceOf(userAddress); decimals = 18; }
-        else if (selectedTransferAsset === "USDT") { raw = await usdtContract.balanceOf(userAddress); decimals = 6; }
-        else { raw = await provider.getBalance(userAddress); decimals = 18; }
-        out.textContent = Number(ethers.formatUnits(raw, decimals)).toLocaleString("en-US", {maximumFractionDigits: 6}) + " " + selectedTransferAsset;
+        let raw, decimals, inrVal = 0;
+        if (selectedTransferAsset === "SIG6") {
+          raw = await contract.balanceOf(userAddress);
+          decimals = sigmaDecimals;
+          inrVal = Number(ethers.formatUnits(raw, decimals)) * (lastSellRate || 0) * USDT_INR;
+        } else if (selectedTransferAsset === "USDT") {
+          raw = await usdtContract.balanceOf(userAddress);
+          decimals = usdtDecimals;
+          inrVal = Number(ethers.formatUnits(raw, decimals)) * USDT_INR;
+        } else {
+          raw = await provider.getBalance(userAddress);
+          decimals = 18;
+          inrVal = Number(ethers.formatUnits(raw, decimals)) * POL_INR;
+        }
+        const balNum = Number(ethers.formatUnits(raw, decimals));
+        out.textContent = `${balNum.toLocaleString("en-US", {maximumFractionDigits: 6})} ${selectedTransferAsset} (${formatInr(inrVal)})`;
       } catch (e) { out.textContent = "Balance unavailable"; }
     }
 
@@ -937,8 +986,8 @@
       if (!userAddress || !provider) return toast("पहले वॉलेट कनेक्ट करें", true);
       try {
         let raw, decimals;
-        if (selectedTransferAsset === "SIG6") { raw = await contract.balanceOf(userAddress); decimals = 18; }
-        else if (selectedTransferAsset === "USDT") { raw = await usdtContract.balanceOf(userAddress); decimals = 6; }
+        if (selectedTransferAsset === "SIG6") { raw = await contract.balanceOf(userAddress); decimals = sigmaDecimals; }
+        else if (selectedTransferAsset === "USDT") { raw = await usdtContract.balanceOf(userAddress); decimals = usdtDecimals; }
         else {
           raw = await provider.getBalance(userAddress);
           const reserve = ethers.parseEther("0.02");
@@ -946,6 +995,7 @@
           decimals = 18;
         }
         document.getElementById("transferAmount").value = ethers.formatUnits(raw, decimals);
+        updateTransferInrHint();
       } catch (e) { toast("Balance नहीं पढ़ पाया", true); }
     }
 
@@ -968,7 +1018,7 @@
       try {
         const network = await provider.getNetwork();
         if (network.chainId !== 137n) return toast("Polygon Mainnet पर स्विच करें", true);
-        const decimals = selectedTransferAsset === "USDT" ? 6 : 18;
+        const decimals = selectedTransferAsset === "USDT" ? usdtDecimals : (selectedTransferAsset === "SIG6" ? sigmaDecimals : 18);
         const amount = ethers.parseUnits(amountText, decimals);
         transferBusy = true;
         const button = document.getElementById("transferSubmit");
@@ -987,10 +1037,10 @@
         if (!receipt || receipt.status !== 1) throw new Error("Transfer transaction confirm नहीं हुआ");
         toast(selectedTransferAsset + " सफलतापूर्वक भेज दिया गया ✓");
         document.getElementById("transferAmount").value = "";
+        updateTransferInrHint();
         await refreshAll();
         await updateTransferBalance();
       } catch (err) {
-        console.error("Wallet transfer failed:", err);
         toast("ट्रांसफर फेल: " + (err.shortMessage || err.reason || err.message || "Transaction failed"), true);
       } finally {
         transferBusy = false;
@@ -999,38 +1049,40 @@
       }
     }
 
-
     window.addEventListener("load", async () => {
       checkReferralFromURL();
+      renderInrRates();
       loadPublicPrices();
       fetchInrRate();
       setInterval(loadPublicPrices, 20000);
       setInterval(fetchInrRate, 5 * 60 * 1000);
 
-      if (window.ethereum) {
-        try {
-          const accs = await window.ethereum.request({ method: "eth_accounts" });
-          if (accs?.length) connectWallet();
-        } catch (e) {}
-      }
+      // Auto-connect wallet immediately on page load
+      await connectWallet(false);
     });
 
     async function refreshAll() {
       await loadPublicPrices();
       if (!contract || !userAddress) { updateTransferBalance(); return; }
       try {
-        const sigmaBal = await contract.balanceOf(userAddress);
-        lastSigmaBalance = Number(ethers.formatUnits(sigmaBal, 18));
+        const [sigmaBal, usdtBal, polBal] = await Promise.all([
+          contract.balanceOf(userAddress),
+          usdtContract.balanceOf(userAddress),
+          provider.getBalance(userAddress)
+        ]);
+
+        lastSigmaBalance = Number(ethers.formatUnits(sigmaBal, sigmaDecimals));
+        lastUsdtBalance = Number(ethers.formatUnits(usdtBal, usdtDecimals));
+        lastPolBalance = Number(ethers.formatEther(polBal));
+
         document.getElementById("sigmaBal").textContent = fmt(lastSigmaBalance, 4) + " SIG6";
-        renderSigmaBalanceInr();
-        const usdtBal = await usdtContract.balanceOf(userAddress);
-        document.getElementById("usdtBal").textContent = fmt(ethers.formatUnits(usdtBal, 6), 2) + " USDT";
-        const polBal = await provider.getBalance(userAddress);
-        document.getElementById("polBal").textContent = fmt(ethers.formatEther(polBal), 4) + " POL";
+        document.getElementById("usdtBal").textContent = fmt(lastUsdtBalance, 2) + " USDT";
+        document.getElementById("polBal").textContent = fmt(lastPolBalance, 4) + " POL";
+
+        renderAllBalancesInr();
         await updateTransferBalance();
-      } catch (err) {
-        console.error("refresh error", err);
-      }
+        scheduleQuoteUpdate();
+      } catch (err) {}
     }
 
     function setMode(m) {
@@ -1043,59 +1095,81 @@
       if (m === "buy") {
         buyBtn.classList.add("active");
         sellBtn.classList.remove("active");
-        actionBtn.textContent = "खरीदें";
+        actionBtn.textContent = "खरीदें (Buy SIGMA)";
         actionBtn.className = "btn btn-buy active";
         actionBtn.style.width = "100%";
-        label.textContent = "राशि USDT में";
+        label.textContent = "राशि SIG6 में (Buy Amount)";
       } else {
         sellBtn.classList.add("active");
         buyBtn.classList.remove("active");
-        actionBtn.textContent = "बेचें";
+        actionBtn.textContent = "बेचें (Sell SIGMA)";
         actionBtn.className = "btn btn-sell active";
         actionBtn.style.width = "100%";
-        label.textContent = "राशि SIG6 में";
+        label.textContent = "राशि SIG6 में (Sell Amount)";
       }
-      updateEstimateCalculator();
+      scheduleQuoteUpdate();
     }
 
-    function updateEstimateCalculator() {
+    function scheduleQuoteUpdate() {
+      clearTimeout(quoteTimer);
+      quoteTimer = setTimeout(updateEstimateCalculator, 180);
+    }
+
+    async function updateEstimateCalculator() {
       const input = document.getElementById("amountInput");
       const output = document.getElementById("estimateInline");
       if (!input || !output) return;
-      const amount = Number(input.value);
-      const rate = mode === "buy" ? lastBuyRate : lastSellRate;
-      if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(rate) || rate <= 0) {
-        output.innerHTML = mode === "buy"
-          ? '<strong>— SIGMA</strong>'
-          : '<strong>— USDT</strong>';
+      const raw = input.value.trim();
+      const amount = Number(raw);
+      if (!raw || !Number.isFinite(amount) || amount <= 0) {
+        output.innerHTML = '<strong>Quote: — USDT</strong> <span class="inr-tag">(≈ ₹—)</span>';
         return;
       }
-      if (mode === "buy") {
-        const sigmaEstimate = amount / rate;
-        output.innerHTML = '<strong>' + sigmaEstimate.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + ' SIGMA</strong>';
-      } else {
-        const usdtEstimate = amount * rate;
-        output.innerHTML = '<strong>' + usdtEstimate.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + ' USDT</strong>';
+
+      for (const reader of getReadContracts()) {
+        try {
+          const sigmaRaw = ethers.parseUnits(raw, sigmaDecimals);
+          if (mode === "buy") {
+            const quoteRaw = await reader.quoteBuyUsdtRaw(sigmaRaw);
+            const usdtStr = ethers.formatUnits(quoteRaw, usdtDecimals);
+            const creatorFee = (quoteRaw * 400n) / 10000n;
+            const inrVal = Number(usdtStr) * USDT_INR;
+            output.innerHTML =
+              `<strong>Buy Quote: ${Number(usdtStr).toFixed(6)} USDT</strong> <span class="inr-tag">(≈ ${formatInr(inrVal)})</span> • Fee (4%): ${Number(ethers.formatUnits(creatorFee, usdtDecimals)).toFixed(6)} USDT`;
+            return;
+          } else {
+            const grossRaw = await reader.quoteSellGrossUsdtRaw(sigmaRaw);
+            const payoutRaw = (grossRaw * 9600n) / 10000n;
+            const creatorFeeRaw = (grossRaw * 400n) / 10000n;
+            const payoutStr = ethers.formatUnits(payoutRaw, usdtDecimals);
+            const inrVal = Number(payoutStr) * USDT_INR;
+            output.innerHTML =
+              `<strong>Net Payout (96%): ${Number(payoutStr).toFixed(6)} USDT</strong> <span class="inr-tag">(≈ ${formatInr(inrVal)})</span> • Gross: ${Number(ethers.formatUnits(grossRaw, usdtDecimals)).toFixed(6)} • Fee (4%): ${Number(ethers.formatUnits(creatorFeeRaw, usdtDecimals)).toFixed(6)}`;
+            return;
+          }
+        } catch (err) {}
+      }
+
+      const rate = mode === "buy" ? lastBuyRate : lastSellRate;
+      if (Number.isFinite(rate) && rate > 0) {
+        const est = amount * rate;
+        output.innerHTML = `<strong>Approx: ${est.toFixed(6)} USDT</strong> <span class="inr-tag">(≈ ${formatInr(est * USDT_INR)})</span>`;
       }
     }
 
     async function setMax() {
       if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
       try {
-        if (mode === "buy") {
-          const bal = await usdtContract.balanceOf(userAddress);
-          document.getElementById("amountInput").value = ethers.formatUnits(bal, 6);
-        } else {
-          const bal = await contract.balanceOf(userAddress);
-          document.getElementById("amountInput").value = ethers.formatUnits(bal, 18);
-        }
+        const bal = await contract.balanceOf(userAddress);
+        document.getElementById("amountInput").value = ethers.formatUnits(bal, sigmaDecimals);
+        scheduleQuoteUpdate();
       } catch (e) { toast("मैक्स लोड नहीं हुआ", true); }
     }
 
     async function executeTrade() {
-      if (!signer) return toast("वॉलेट कनेक्ट करें", true);
-      const raw = document.getElementById("amountInput").value;
-      if (!raw || Number(raw) <= 0) return toast("सही राशि डालें", true);
+      if (!signer || !contract) return toast("वॉलेट कनेक्ट करें", true);
+      const raw = document.getElementById("amountInput").value.trim();
+      if (!raw || !Number.isFinite(Number(raw)) || Number(raw) <= 0) return toast("सही SIGMA राशि डालें", true);
 
       const btn = document.getElementById("actionBtn");
       const old = btn.textContent;
@@ -1103,28 +1177,30 @@
       btn.disabled = true;
 
       try {
+        const sigmaRaw = ethers.parseUnits(raw, sigmaDecimals);
+
         if (mode === "buy") {
-          const amount = ethers.parseUnits(raw, 6);
+          const quoteRaw = await contract.quoteBuyUsdtRaw(sigmaRaw);
+          const bufferedAllowance = (quoteRaw * 105n) / 100n;
           const allowance = await usdtContract.allowance(userAddress, CONTRACT_ADDRESS);
 
-          if (allowance < amount) {
+          if (allowance < bufferedAllowance) {
             toast("USDT Approval दें...");
-            const txA = await usdtContract.approve(CONTRACT_ADDRESS, ethers.MaxUint256); // Infinite approval for ease
+            const txA = await usdtContract.approve(CONTRACT_ADDRESS, bufferedAllowance);
             await txA.wait();
             toast("Approval सफल! अब खरीद भेज रहे हैं...");
           } else {
             toast("खरीद भेज रहे हैं...");
           }
 
-          const tx = await contract.buy(amount, getSponsor());
+          const tx = await contract.buySigma(sigmaRaw, getSponsor());
           const receipt = await tx.wait();
           if (!receipt || receipt.status !== 1) throw new Error("Buy transaction confirm नहीं हुआ");
           toast("खरीद सफल! 🎉");
           await syncSponsorLock();
         } else {
-          const amount = ethers.parseUnits(raw, 18);
           toast("बिक्री भेज रहे हैं...");
-          const tx = await contract.sell(amount);
+          const tx = await contract.sellSigma(sigmaRaw, getSponsor());
           const receipt = await tx.wait();
           if (!receipt || receipt.status !== 1) throw new Error("Sell transaction confirm नहीं हुआ");
           toast("बिक्री सफल! 🎉");
@@ -1133,14 +1209,14 @@
         document.getElementById("amountInput").value = "";
         await refreshAll();
       } catch (err) {
-        toast((err.reason || err.shortMessage || err.message || "फेल").slice(0, 90), true);
+        toast((err.reason || err.shortMessage || err.message || "फेल").slice(0, 95), true);
       } finally {
         btn.textContent = old;
         btn.disabled = false;
       }
     }
 
-    document.getElementById("amountInput").addEventListener("input", updateEstimateCalculator);
+    document.getElementById("amountInput").addEventListener("input", scheduleQuoteUpdate);
     setMode("buy");
   </script>
 </body>
