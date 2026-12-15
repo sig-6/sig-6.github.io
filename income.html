@@ -692,8 +692,21 @@
 
     async function loadSponsorBrokerage() {
       if (!userAddress) return;
-      const logReader = publicContracts[0] || contract;
-      if (!logReader) return;
+      const readers = [...publicContracts, contract].filter(Boolean);
+      if (!readers.length) return;
+      // Public Polygon RPC endpoints may return HTTP 401/429. Retry the same
+      // read against each configured endpoint instead of failing the page.
+      async function rpcFallback(operation) {
+        const errors = [];
+        for (const reader of readers) {
+          try {
+            return await operation(reader, reader.runner && reader.runner.provider);
+          } catch (err) {
+            errors.push(err && (err.shortMessage || err.message) ? (err.shortMessage || err.message) : String(err));
+          }
+        }
+        throw new Error("All Polygon RPC endpoints failed: " + errors.join(" | "));
+      }
 
       const setBox = (key, rawTotal, count, price) => {
         const total = Number(ethers.formatUnits(rawTotal, sigmaDecimals));
@@ -708,8 +721,7 @@
       };
 
       try {
-        const rpcProvider = logReader.runner.provider || provider;
-        const latest = await rpcProvider.getBlockNumber();
+        const latest = await rpcFallback((reader, rpc) => rpc.getBlockNumber());
         const START_BLOCK = 99072779;
         if (latest < START_BLOCK) throw new Error("Latest Polygon block " + latest + " is below start block " + START_BLOCK);
 
@@ -738,14 +750,14 @@
         for (let start = START_BLOCK; start <= latest; start += chunkSize) {
           const end = Math.min(start + chunkSize - 1, latest);
           try {
-            const logs = await logReader.queryFilter(logReader.filters.Transfer(zero, sponsor), start, end);
+            const logs = await rpcFallback((reader) => reader.queryFilter(reader.filters.Transfer(zero, sponsor), start, end));
             mintLogs.push(...logs);
           } catch (rangeError) {
             // Retry failing ranges at smaller sizes to accommodate public RPC limits.
             const step = Math.max(1, Math.floor((end - start + 1) / 4));
             for (let a = start; a <= end; a += step) {
               const b = Math.min(a + step - 1, end);
-              const logs = await logReader.queryFilter(logReader.filters.Transfer(zero, sponsor), a, b);
+              const logs = await rpcFallback((reader) => reader.queryFilter(reader.filters.Transfer(zero, sponsor), a, b));
               mintLogs.push(...logs);
             }
           }
@@ -753,7 +765,7 @@
 
         const txHashes = [...new Set(mintLogs.map(x => x.transactionHash.toLowerCase()))];
         for (const txHash of txHashes) {
-          const receipt = await rpcProvider.getTransactionReceipt(txHash);
+          const receipt = await rpcFallback((reader, rpc) => rpc.getTransactionReceipt(txHash));
           if (!receipt || receipt.status !== 1) continue;
           let category = null;
           let mintedForSponsor = 0n;
@@ -781,7 +793,7 @@
 
         let price = Number(lastBuyPrice || lastSellPrice || 0);
         if (!(price > 0)) {
-          try { price = Number(ethers.formatUnits(await logReader.currentBuyPrice(), 18)); } catch (_) {}
+          try { price = Number(ethers.formatUnits(await rpcFallback((reader) => reader.currentBuyPrice()), 18)); } catch (_) {}
         }
         setBox("buy", totals.buy, txCounts.buy.size, price);
         setBox("sell", totals.sell, txCounts.sell.size, price);
