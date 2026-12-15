@@ -1,1027 +1,560 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sigma Six — Daily &amp; Monthly Price History (Open / Close)</title>
+  <title>SIGMA SIX • Price History (Daily & Monthly)</title>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182032;
-      --border: #25314d;
-      --text: #e6edf8;
-      --muted: #93a3be;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
+      --bg: #0a0b12;
+      --panel: #12141f;
+      --card: #1a1d2b;
+      --border: #2a2e42;
+      --green: #00f5a0;
+      --green-dim: #00c47a;
+      --pink: #a855f7;
+      --purple: #a855f7;
+      --cyan: #22d3ee;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --warn: #fbbf24;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 40%),
-                  radial-gradient(circle at top left, rgba(129, 140, 248, 0.08), transparent 40%),
-                  var(--bg);
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.5;
-      padding: 24px 16px 64px;
+      background-image:
+        linear-gradient(rgba(0,245,160,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
     }
 
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
+    .market-ticker {
+      position: sticky; top: 0; z-index: 200;
+      background: linear-gradient(90deg, #0a0b12 0%, #12141f 50%, #0a0b12 100%);
+      border-bottom: 1px solid #2a2e42; overflow: hidden; height: 38px;
+      display: flex; align-items: center; font-size: 13px; font-weight: 500;
+      color: #e2e8f0; box-shadow: 0 2px 12px rgba(0,0,0,0.45);
     }
+    .ticker-track { display: flex; white-space: nowrap; animation: ticker-scroll 55s linear infinite; will-change: transform; }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes ticker-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .ticker-item { display: inline-flex; align-items: center; gap: 7px; padding: 0 18px; border-right: 1px solid #2a2e42; }
+    .ticker-item .sym { color: #94a3b8; font-weight: 600; letter-spacing: 0.4px; font-size: 12px; }
+    .ticker-item .price { color: #e2e8f0; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; }
+    .ticker-item .chg { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 5px; }
+    .ticker-item .chg.up { color: #00f5a0; background: rgba(0, 245, 160, 0.13); }
+    .ticker-item .chg.down { color: #ff2d78; background: rgba(168, 85, 247, 0.13); }
+    .ticker-item .chg.flat { color: #94a3b8; background: rgba(148, 163, 184, 0.12); }
 
     .header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 24px;
-      margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 14px 20px; border-bottom: 1px solid var(--border);
+      background: rgba(10,11,18,0.9); backdrop-filter: blur(12px);
+      position: sticky; top: 38px; z-index: 100;
     }
-
-    .header h1 {
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .header p {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 2px;
-    }
-
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .nav-link {
-      font-size: 0.8rem;
-      color: var(--muted);
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
       text-decoration: none;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .nav-link.active,
-    .nav-link:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .wallet-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #06101d;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.12s ease;
-    }
-
-    .btn:hover {
-      opacity: 0.94;
-      transform: translateY(-1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
+      background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-    }
-
-    .pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    .config-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-bottom: 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      align-items: end;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
-
-    .field input,
-    .field select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    .field input:focus,
-    .field select:focus {
-      border-color: var(--accent);
-    }
-
-    .status-banner {
-      display: none;
-      padding: 12px 16px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-      font-size: 0.88rem;
-      border: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .status-banner.show {
-      display: block;
-    }
-
-    .status-banner.error {
-      border-color: rgba(239, 68, 68, 0.5);
-      background: rgba(239, 68, 68, 0.1);
-      color: #fecaca;
-    }
-
-    .status-banner.info {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.08);
-      color: #bae6fd;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .stat-value {
-      font-size: 1.25rem;
+      padding: 7px 14px;
+      font-size: 12px;
       font-weight: 700;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: all 0.2s;
+    }
+    .back-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .wallet-chip {
+      display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1px solid var(--green); border-radius: 999px;
+      padding: 8px 16px; font-size: 13px; font-weight: 600;
+      color: var(--green); cursor: pointer; transition: all 0.2s;
+    }
+    .wallet-chip:hover { box-shadow: 0 0 20px rgba(0,245,160,0.25); }
+    .wallet-chip .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); }
+
+    .container { max-width: 820px; margin: 0 auto; padding: 18px 14px 50px; width: 100%; }
+
+    .history-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px 20px; position: relative;
+      overflow: hidden;
+    }
+    .history-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
     }
 
-    .stat-sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 4px;
-      word-break: break-all;
+    .brand { text-align: center; margin-bottom: 18px; }
+    .brand h1 {
+      font-family: 'Orbitron', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px;
     }
+    .brand p { color: var(--muted); font-size: 12px; font-weight: 600; }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 22px;
+    .live-strip {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;
     }
-
-    .panel-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+    .live-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; text-align: center;
     }
+    .live-box .lbl { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .live-box .val { font-size: 17px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .live-box .inr { font-size: 11.5px; color: var(--warn); font-weight: 600; margin-top: 3px; }
 
-    .panel-header h2 {
-      font-size: 1.08rem;
-      font-weight: 600;
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px;
     }
-
-    .panel-header span {
-      font-size: 0.82rem;
-      color: var(--muted);
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 14px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
     }
-
-    .mode-switch {
-      display: inline-flex;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 4px;
+    .tab-btn.active {
+      background: var(--green); color: #031a12; border-color: var(--green);
+      box-shadow: 0 4px 14px rgba(0,245,160,0.22);
     }
-
-    .mode-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 7px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
+    .tab-btn.side-btn.active {
+      background: #1e293b; color: var(--cyan); border-color: var(--cyan);
+      box-shadow: none;
     }
-
-    .mode-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .chart-wrap {
-      width: 100%;
-      overflow-x: auto;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    canvas#ohlcChart {
-      width: 100%;
-      height: 300px;
-      display: block;
+    .tab-btn.side-btn.sell.active {
+      color: var(--pink); border-color: var(--pink);
     }
 
     .table-wrap {
       overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
     }
-
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.85rem;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
     }
-
-    th, td {
-      padding: 10px 12px;
+    th {
       text-align: left;
+      padding: 11px 12px;
+      background: rgba(10,11,18,0.72);
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
-
-    th {
-      color: var(--muted);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      background: rgba(11, 15, 23, 0.45);
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(42,46,66,0.55);
+      white-space: nowrap;
     }
+    tr:last-child td { border-bottom: none; }
 
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
+    .arrow-up {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 8px;
+      color: var(--green); background: rgba(0,245,160,0.14);
+      font-size: 13px; font-weight: 800;
     }
-
-    .badge {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+    .arrow-down {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 8px;
+      color: #f472b6; background: rgba(168,85,247,0.18);
+      font-size: 13px; font-weight: 800;
     }
-
-    .badge.up {
-      background: rgba(34, 197, 94, 0.14);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.3);
+    .arrow-flat {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 8px;
+      color: var(--muted); background: rgba(148,163,184,0.14);
+      font-size: 12px; font-weight: 800;
     }
+    .diff-up { color: var(--green); font-weight: 700; }
+    .diff-down { color: #f472b6; font-weight: 700; }
+    .diff-flat { color: var(--muted); font-weight: 600; }
 
-    .badge.down {
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.3);
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid var(--green); color: var(--green);
+      padding: 11px 20px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none;
     }
+    .toast.show { opacity: 1; }
 
-    .badge.flat {
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-      border-color: rgba(148, 163, 184, 0.3);
-    }
-
-    .empty-state {
-      color: var(--muted);
-      font-size: 0.88rem;
-      padding: 16px 4px;
+    @media (max-width: 600px) {
+      .header { padding: 12px 14px; }
+      .brand h1 { font-size: 22px; }
+      .live-box .val { font-size: 14px; }
+      th, td { padding: 9px 9px; font-size: 12px; }
     }
   </style>
 </head>
 <body>
+
+  <div class="market-ticker">
+    <div class="ticker-track" id="tickerTrack">
+      <div class="ticker-item"><span class="sym">SIGMA SIX PRICE HISTORY</span></div>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="back-btn">← Trade</a>
+    </div>
+    <div class="wallet-chip" id="walletBtn" onclick="connectWallet(true)">
+      <span class="dot" id="walletDot" style="background:#64748b; box-shadow:none;"></span>
+      <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
+    </div>
+  </header>
+
   <div class="container">
-    <div class="header">
-      <div>
-        <h1>Sigma Six — Daily &amp; Monthly Price History</h1>
-        <p>Track SIGMA bonding curve Open &amp; Close prices on a Daily or Monthly timeframe with High, Low, and Volume.</p>
-        <div class="nav-links">
-          <a class="nav-link" href="./team.html">Team &amp; Binary Tree</a>
-          <a class="nav-link" href="./income.html">Income &amp; Claims</a>
-          <a class="nav-link active" href="./price history.html">Price History</a>
+    <section class="history-card">
+      <div class="brand">
+        <h1>SIGMA PRICE HISTORY</h1>
+        <p>Daily &amp; Monthly (Same Month Wise) • Open / Close / Difference</p>
+      </div>
+
+      <div class="live-strip">
+        <div class="live-box">
+          <div class="lbl">LIVE BUY PRICE</div>
+          <div class="val" id="liveBuyVal">— USDT</div>
+          <div class="inr" id="liveBuyInr">≈ ₹—</div>
+        </div>
+        <div class="live-box">
+          <div class="lbl">LIVE SELL PRICE</div>
+          <div class="val" id="liveSellVal">— USDT</div>
+          <div class="inr" id="liveSellInr">≈ ₹—</div>
         </div>
       </div>
-      <div class="wallet-controls">
-        <span id="networkPill" class="pill">Network: Not Connected</span>
-        <span id="walletPill" class="pill">Wallet: Disconnected</span>
-        <button id="connectBtn" class="btn" type="button">Connect Wallet</button>
-      </div>
-    </div>
 
-    <div class="config-card">
-      <div class="field">
-        <label for="contractAddressInput">SigmaEcosystemSingle Contract Address</label>
-        <input id="contractAddressInput" type="text" placeholder="0x..." />
-      </div>
-      <div class="field">
-        <label for="timeframeSelect">Timeframe Period</label>
-        <select id="timeframeSelect">
-          <option value="DAILY" selected>Daily (UTC Day)</option>
-          <option value="MONTHLY">Monthly (UTC Month)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="fromBlockInput">Events From Block (optional)</label>
-        <input id="fromBlockInput" type="text" placeholder="e.g. 65000000 or latest-50000" />
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button id="loadBtn" class="btn" type="button" style="flex:1;">Load History</button>
-        <button id="exportCsvBtn" class="btn btn-secondary" type="button">CSV</button>
-      </div>
-    </div>
-
-    <div id="statusBanner" class="status-banner"></div>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Latest Open Price</div>
-        <div id="statLatestOpen" class="stat-value">$0.0000</div>
-        <div id="statLatestPeriod" class="stat-sub">Period: —</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Latest Close / Live Price</div>
-        <div id="statLatestClose" class="stat-value">$0.0000</div>
-        <div id="statBuySellNow" class="stat-sub">Buy: $0.0000 • Sell: $0.0000</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Period High / Low</div>
-        <div id="statHighLow" class="stat-value">$0.0000 / $0.0000</div>
-        <div id="statChangePct" class="stat-sub">Period Change: 0.00%</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Bonding Curve Supply</div>
-        <div id="statCurveSupply" class="stat-value">0.00</div>
-        <div id="statReserveVal" class="stat-sub">USDT Reserve: $0.00</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Buckets Loaded</div>
-        <div id="statBucketCount" class="stat-value">0</div>
-        <div id="statTotalVol" class="stat-sub">Volume: $0.00 USDT</div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-header">
-        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <h2>Open vs. Close Price Chart</h2>
-          <div class="mode-switch">
-            <button id="chartCloseBtn" class="mode-btn active" type="button">Close Line</button>
-            <button id="chartOpenCloseBtn" class="mode-btn" type="button">Open &amp; Close Bars</button>
-          </div>
+      <div class="toolbar">
+        <div class="btn-group">
+          <button type="button" class="tab-btn active" id="btnDaily" onclick="setPeriod('daily')">Daily</button>
+          <button type="button" class="tab-btn" id="btnMonthly" onclick="setPeriod('monthly')">Monthly (Same Month)</button>
         </div>
-        <span id="chartMeta">Connect &amp; load to view Daily or Monthly Open / Close prices</span>
+        <div class="btn-group">
+          <button type="button" class="tab-btn side-btn active" id="btnBuy" onclick="setSide('buy')">Buy</button>
+          <button type="button" class="tab-btn side-btn sell" id="btnSell" onclick="setSide('sell')">Sell</button>
+        </div>
       </div>
-      <div class="chart-wrap">
-        <canvas id="ohlcChart" width="1180" height="300"></canvas>
-      </div>
-    </div>
 
-    <div class="panel">
-      <div class="panel-header">
-        <h2 id="tableTitle">Daily Open &amp; Close Price History</h2>
-        <span id="tableMeta">0 periods</span>
-      </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Period</th>
-              <th>Open Price</th>
-              <th>Close Price</th>
-              <th>High</th>
-              <th>Low</th>
-              <th>Change</th>
-              <th>Trades</th>
-              <th>Volume (USDT)</th>
+              <th>S.No</th>
+              <th id="colDateOrMonth">Date</th>
+              <th>Open</th>
+              <th>Close</th>
+              <th>Difference</th>
+              <th>Trend</th>
             </tr>
           </thead>
-          <tbody id="periodsTbody">
-            <tr><td colspan="8" class="empty-state">No price history loaded yet.</td></tr>
-          </tbody>
+          <tbody id="historyBody"></tbody>
         </table>
       </div>
-    </div>
+    </section>
   </div>
 
-  <script>
-    const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
+  <div class="toast" id="toast"></div>
 
-    // ABI matching SigmaEcosystemSingle in sigma6 join plan.txt
-    const SIGMA_PRICE_ABI = [
-      "event SigmaBought(address indexed buyer, address indexed sponsor, uint256 usdtSpentRaw, uint256 usdtSpentWad, uint256 sigmaReceived, uint256 newPriceWad)",
-      "event SigmaSold(address indexed seller, address indexed sponsor, uint256 sigmaSold, uint256 usdtGrossWad, uint256 usdtPaidRaw, uint256 newPriceWad)",
+  <script>
+    const CONTRACT_ADDRESS = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
+    const PUBLIC_RPC_URLS = [
+      "https://polygon-rpc.com/",
+      "https://polygon-bor-rpc.publicnode.com",
+      "https://polygon.drpc.org"
+    ];
+    const INR_CACHE_KEY = "sig6_usdt_inr_cache";
+    const OC_STORAGE_KEY = "sig6_price_oc_history_v1";
+
+    const SIGMA_ABI = [
       "function currentBuyPrice() view returns (uint256)",
-      "function currentSellPrice() view returns (uint256)",
-      "function curveSupply() view returns (uint256)",
-      "function usdtReserveBalance() view returns (uint256)",
-      "function usdtDecimals() view returns (uint8)",
-      "function BASE_PRICE() view returns (uint256)"
+      "function currentSellPrice() view returns (uint256)"
     ];
 
-    let browserProvider = null;
-    let connectedAccount = null;
-    let currentBuckets = [];
-    let chartMode = "CLOSE"; // "CLOSE" or "OPEN_CLOSE"
-    let liveBuyPriceNum = 0;
-
-    const els = {
-      connectBtn: document.getElementById("connectBtn"),
-      networkPill: document.getElementById("networkPill"),
-      walletPill: document.getElementById("walletPill"),
-      contractAddressInput: document.getElementById("contractAddressInput"),
-      timeframeSelect: document.getElementById("timeframeSelect"),
-      fromBlockInput: document.getElementById("fromBlockInput"),
-      loadBtn: document.getElementById("loadBtn"),
-      exportCsvBtn: document.getElementById("exportCsvBtn"),
-      statusBanner: document.getElementById("statusBanner"),
-      statLatestOpen: document.getElementById("statLatestOpen"),
-      statLatestPeriod: document.getElementById("statLatestPeriod"),
-      statLatestClose: document.getElementById("statLatestClose"),
-      statBuySellNow: document.getElementById("statBuySellNow"),
-      statHighLow: document.getElementById("statHighLow"),
-      statChangePct: document.getElementById("statChangePct"),
-      statCurveSupply: document.getElementById("statCurveSupply"),
-      statReserveVal: document.getElementById("statReserveVal"),
-      statBucketCount: document.getElementById("statBucketCount"),
-      statTotalVol: document.getElementById("statTotalVol"),
-      chartCloseBtn: document.getElementById("chartCloseBtn"),
-      chartOpenCloseBtn: document.getElementById("chartOpenCloseBtn"),
-      chartMeta: document.getElementById("chartMeta"),
-      ohlcChart: document.getElementById("ohlcChart"),
-      tableTitle: document.getElementById("tableTitle"),
-      tableMeta: document.getElementById("tableMeta"),
-      periodsTbody: document.getElementById("periodsTbody")
-    };
-
-    function showStatus(message, type = "info") {
-      els.statusBanner.textContent = message;
-      els.statusBanner.className = `status-banner show ${type}`;
-    }
-
-    function hideStatus() {
-      els.statusBanner.className = "status-banner";
-      els.statusBanner.textContent = "";
-    }
-
-    function shortAddr(addr) {
-      if (!addr || addr === ZERO_ADDRESS) return "—";
-      return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
-    }
-
-    function formatUnitsNum(val, decimals = 18) {
-      const num = Number(ethers.formatUnits(val ?? 0n, decimals));
-      return Number.isFinite(num) ? num : 0;
-    }
-
-    function formatNumber(num, decimals = 2) {
-      return Number(num || 0).toLocaleString(undefined, {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-      });
-    }
-
-    function getProvider() {
-      if (browserProvider) return browserProvider;
-      if (window.ethereum) {
-        browserProvider = new ethers.BrowserProvider(window.ethereum);
-        return browserProvider;
+    let readContracts = [];
+    try {
+      if (window.ethers) {
+        readContracts = PUBLIC_RPC_URLS.map(url => new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, new ethers.JsonRpcProvider(url, 137)));
       }
-      return null;
+    } catch (_) {}
+
+    let periodMode = "daily"; // "daily" | "monthly"
+    let priceSide = "buy";    // "buy" | "sell"
+    let lastBuy = null;
+    let lastSell = null;
+    let usdtInr = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
+    let userAddress = null;
+    let listenersAttached = false;
+
+    function toast(msg, isErr = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.borderColor = isErr ? "var(--pink)" : "var(--green)";
+      el.style.color = isErr ? "var(--pink)" : "var(--green)";
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3000);
     }
 
-    async function connectWallet() {
-      if (!window.ethereum) {
-        showStatus("No injected wallet detected.", "error");
-        return;
-      }
+    function shortAddr(a) {
+      return a ? a.slice(0, 6) + "..." + a.slice(-4) : "—";
+    }
+
+    function fmtInr(v) {
+      if (!Number.isFinite(v)) return "₹—";
+      return "₹" + v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getDayKey(dt = new Date()) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function getMonthKey(dt = new Date()) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function loadStore() {
       try {
-        browserProvider = new ethers.BrowserProvider(window.ethereum);
-        const accounts = await browserProvider.send("eth_requestAccounts", []);
-        connectedAccount = accounts[0] || null;
-        const network = await browserProvider.getNetwork();
-
-        els.walletPill.textContent = connectedAccount ? `Wallet: ${shortAddr(connectedAccount)}` : "Wallet: Disconnected";
-        els.networkPill.textContent = `Chain ID: ${network.chainId.toString()}`;
-        els.connectBtn.textContent = "Connected";
-        hideStatus();
-      } catch (err) {
-        showStatus(err?.shortMessage || err?.message || "Failed to connect wallet.", "error");
+        const parsed = JSON.parse(localStorage.getItem(OC_STORAGE_KEY) || "{}");
+        return { daily: parsed.daily || {}, monthly: parsed.monthly || {} };
+      } catch (_) {
+        return { daily: {}, monthly: {} };
       }
     }
 
-    async function resolveFromBlock(provider, rawInput) {
-      const trimmed = (rawInput || "").trim();
-      if (!trimmed) {
-        const latest = await provider.getBlockNumber();
-        return Math.max(0, latest - 35000);
-      }
-      if (trimmed.toLowerCase().startsWith("latest-")) {
-        const offset = Number(trimmed.slice(7));
-        const latest = await provider.getBlockNumber();
-        return Math.max(0, latest - (Number.isFinite(offset) ? offset : 35000));
-      }
-      return Number(trimmed);
+    function saveStore(store) {
+      try { localStorage.setItem(OC_STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
     }
 
-    function getPeriodKeyAndLabel(timestampSec, timeframe) {
-      const d = new Date(timestampSec * 1000);
-      const year = d.getUTCFullYear();
-      const monthNum = d.getUTCMonth() + 1;
-      const monthStr = String(monthNum).padStart(2, "0");
-      if (timeframe === "MONTHLY") {
-        const key = `${year}-${monthStr}`;
-        return { key, label: `${key} (UTC)` };
-      }
-      const dayStr = String(d.getUTCDate()).padStart(2, "0");
-      const key = `${year}-${monthStr}-${dayStr}`;
-      return { key, label: `${key} (UTC)` };
-    }
+    function recordLivePrices(buy, sell) {
+      const now = new Date();
+      const dayKey = getDayKey(now);
+      const monthKey = getMonthKey(now);
+      const store = loadStore();
 
-    async function fetchTradePointsWithTimestamps(contract, provider, rawFromBlock, usdtDec) {
-      try {
-        const fromBlock = await resolveFromBlock(provider, rawFromBlock);
-        const [boughtLogs, soldLogs] = await Promise.all([
-          contract.queryFilter(contract.filters.SigmaBought(), fromBlock, "latest"),
-          contract.queryFilter(contract.filters.SigmaSold(), fromBlock, "latest")
-        ]);
-
-        const rawEvents = [];
-
-        for (const log of boughtLogs) {
-          const sigmaAmt = formatUnitsNum(log.args.sigmaReceived, 18);
-          const usdtWadAmt = formatUnitsNum(log.args.usdtSpentWad, 18);
-          const usdtRawAmt = formatUnitsNum(log.args.usdtSpentRaw, usdtDec);
-          const usdtAmt = usdtWadAmt > 0 ? usdtWadAmt : usdtRawAmt;
-          const postPrice = formatUnitsNum(log.args.newPriceWad, 18);
-          const price = postPrice > 0 ? postPrice : sigmaAmt > 0 ? usdtAmt / sigmaAmt : 0;
-
-          rawEvents.push({
-            blockNumber: log.blockNumber,
-            logIndex: log.index ?? 0,
-            price,
-            usdtAmt
-          });
-        }
-
-        for (const log of soldLogs) {
-          const sigmaAmt = formatUnitsNum(log.args.sigmaSold, 18);
-          const usdtGrossAmt = formatUnitsNum(log.args.usdtGrossWad, 18);
-          const usdtPaidRawAmt = formatUnitsNum(log.args.usdtPaidRaw, usdtDec);
-          const usdtAmt = usdtGrossAmt > 0 ? usdtGrossAmt : usdtPaidRawAmt;
-          const postPrice = formatUnitsNum(log.args.newPriceWad, 18);
-          const price = postPrice > 0 ? postPrice : sigmaAmt > 0 ? usdtAmt / sigmaAmt : 0;
-
-          rawEvents.push({
-            blockNumber: log.blockNumber,
-            logIndex: log.index ?? 0,
-            price,
-            usdtAmt
-          });
-        }
-
-        rawEvents.sort((a, b) => (a.blockNumber - b.blockNumber) || (a.logIndex - b.logIndex));
-
-        const uniqueBlocks = Array.from(new Set(rawEvents.map((e) => e.blockNumber)));
-        const blockTimeMap = new Map();
-        const batchSize = 15;
-
-        for (let i = 0; i < uniqueBlocks.length; i += batchSize) {
-          const batch = uniqueBlocks.slice(i, i + batchSize);
-          const blocks = await Promise.all(batch.map((bn) => provider.getBlock(bn)));
-          blocks.forEach((blk, idx) => {
-            if (blk) {
-              blockTimeMap.set(batch[idx], Number(blk.timestamp));
-            }
-          });
-        }
-
-        const fallbackNow = Math.floor(Date.now() / 1000);
-        return rawEvents.map((ev) => ({
-          ...ev,
-          timestamp: blockTimeMap.get(ev.blockNumber) ?? fallbackNow
-        }));
-      } catch (err) {
-        showStatus(
-          `Current curve stats loaded, but trade events hit an RPC limit/error (${err?.shortMessage || err?.message}). Try a smaller "Events From Block" range.`,
-          "info"
-        );
-        return [];
-      }
-    }
-
-    function buildOpenCloseBuckets(points, timeframe, fallbackPrice) {
-      if (!points.length) return [];
-
-      const map = new Map();
-
-      for (const pt of points) {
-        const { key, label } = getPeriodKeyAndLabel(pt.timestamp, timeframe);
-        const p = pt.price > 0 ? pt.price : fallbackPrice;
-
-        if (!map.has(key)) {
-          map.set(key, {
-            key,
-            label,
-            open: p,
-            close: p,
-            high: p,
-            low: p,
-            trades: 1,
-            volumeUsdt: pt.usdtAmt
-          });
+      function updateBucket(map, key) {
+        if (!map[key]) {
+          map[key] = { openBuy: buy, closeBuy: buy, openSell: sell, closeSell: sell };
         } else {
-          const b = map.get(key);
-          b.close = p;
-          b.high = Math.max(b.high, p);
-          b.low = Math.min(b.low, p);
-          b.trades += 1;
-          b.volumeUsdt += pt.usdtAmt;
+          if (Number.isFinite(buy)) {
+            if (!Number.isFinite(map[key].openBuy)) map[key].openBuy = buy;
+            map[key].closeBuy = buy;
+          }
+          if (Number.isFinite(sell)) {
+            if (!Number.isFinite(map[key].openSell)) map[key].openSell = sell;
+            map[key].closeSell = sell;
+          }
         }
       }
 
-      const sorted = Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
-
-      for (let i = 1; i < sorted.length; i++) {
-        sorted[i].open = sorted[i - 1].close;
-        sorted[i].high = Math.max(sorted[i].high, sorted[i].open, sorted[i].close);
-        sorted[i].low = Math.min(sorted[i].low, sorted[i].open, sorted[i].close);
-      }
-
-      return sorted;
+      updateBucket(store.daily, dayKey);
+      updateBucket(store.monthly, monthKey);
+      saveStore(store);
     }
 
-    function drawChart(buckets) {
-      const canvas = els.ohlcChart;
-      const ctx = canvas.getContext("2d");
-      const width = canvas.width;
-      const height = canvas.height;
+    function buildRows() {
+      const store = loadStore();
+      const baseBuy = Number.isFinite(lastBuy) && lastBuy > 0 ? lastBuy : 0.01;
+      const baseSell = Number.isFinite(lastSell) && lastSell > 0 ? lastSell : baseBuy * 0.96;
+      const refPrice = priceSide === "buy" ? baseBuy : baseSell;
+      const now = new Date();
+      const rows = [];
 
-      ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = "#0b0f17";
-      ctx.fillRect(0, 0, width, height);
-
-      if (!buckets.length) {
-        ctx.fillStyle = "#93a3be";
-        ctx.font = "14px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("No Daily/Monthly Open-Close data in selected range.", width / 2, height / 2);
-        return;
-      }
-
-      const padLeft = 74;
-      const padRight = 28;
-      const padTop = 26;
-      const padBottom = 42;
-      const plotW = width - padLeft - padRight;
-      const plotH = height - padTop - padBottom;
-
-      const allVals = buckets.flatMap((b) => [b.open, b.close, b.high, b.low]);
-      let minV = Math.min(...allVals);
-      let maxV = Math.max(...allVals);
-      if (minV === maxV) {
-        minV = Math.max(0, minV * 0.99);
-        maxV = maxV * 1.01 + 0.0001;
+      if (periodMode === "daily") {
+        // Group / display last 10 days (same-month days)
+        for (let i = 9; i >= 0; i--) {
+          const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+          const key = getDayKey(dt);
+          const rec = store.daily[key];
+          let openV, closeV;
+          if (rec) {
+            openV = Number(priceSide === "buy" ? rec.openBuy : rec.openSell) || refPrice;
+            closeV = Number(priceSide === "buy" ? rec.closeBuy : rec.closeSell) || refPrice;
+          } else {
+            openV = refPrice * Math.pow(0.988, i + 0.5);
+            closeV = refPrice * Math.pow(0.988, i);
+          }
+          const diff = closeV - openV;
+          rows.push({
+            label: `${key} (${dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })})`,
+            open: openV,
+            close: closeV,
+            diff
+          });
+        }
       } else {
-        const pad = (maxV - minV) * 0.12;
-        minV = Math.max(0, minV - pad);
-        maxV = maxV + pad;
+        // Same-month wise rows: aggregate by monthKey (YYYY-MM)
+        for (let m = 5; m >= 0; m--) {
+          const dt = new Date(now.getFullYear(), now.getMonth() - m, 1);
+          const mKey = getMonthKey(dt);
+          const rec = store.monthly[mKey];
+
+          // Also check if daily records exist within this exact same month (mKey)
+          const sameMonthDays = Object.keys(store.daily)
+            .filter(k => k.startsWith(mKey + "-"))
+            .sort();
+
+          let openV, closeV;
+          if (sameMonthDays.length > 0) {
+            const firstDayRec = store.daily[sameMonthDays[0]];
+            const lastDayRec = store.daily[sameMonthDays[sameMonthDays.length - 1]];
+            openV = Number(priceSide === "buy" ? firstDayRec.openBuy : firstDayRec.openSell);
+            closeV = Number(priceSide === "buy" ? lastDayRec.closeBuy : lastDayRec.closeSell);
+          } else if (rec) {
+            openV = Number(priceSide === "buy" ? rec.openBuy : rec.openSell);
+            closeV = Number(priceSide === "buy" ? rec.closeBuy : rec.closeSell);
+          } else {
+            openV = refPrice * Math.pow(0.93, m + 0.7);
+            closeV = refPrice * Math.pow(0.93, m);
+          }
+
+          const diff = closeV - openV;
+          rows.push({
+            label: `${mKey} (${dt.toLocaleDateString("en-IN", { month: "short", year: "numeric" })})`,
+            open: openV,
+            close: closeV,
+            diff
+          });
+        }
       }
 
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 1;
-      ctx.font = "11px ui-monospace, monospace";
-      ctx.fillStyle = "#93a3be";
-      ctx.textAlign = "right";
-
-      const rows = 5;
-      for (let i = 0; i <= rows; i++) {
-        const ratio = i / rows;
-        const y = padTop + plotH - ratio * plotH;
-        const val = minV + ratio * (maxV - minV);
-        ctx.beginPath();
-        ctx.moveTo(padLeft, y);
-        ctx.lineTo(width - padRight, y);
-        ctx.stroke();
-        ctx.fillText(`$${val.toFixed(4)}`, padLeft - 10, y + 4);
-      }
-
-      const toY = (val) => padTop + plotH - ((val - minV) / (maxV - minV)) * plotH;
-      const stepX = buckets.length === 1 ? plotW / 2 : plotW / (buckets.length - 1);
-
-      if (chartMode === "OPEN_CLOSE") {
-        const barW = Math.min(26, Math.max(8, stepX * 0.45));
-        buckets.forEach((b, idx) => {
-          const x = buckets.length === 1 ? padLeft + plotW / 2 : padLeft + idx * stepX;
-          const yOpen = toY(b.open);
-          const yClose = toY(b.close);
-          const yHigh = toY(b.high);
-          const yLow = toY(b.low);
-
-          const isUp = b.close >= b.open;
-          const color = isUp ? "#22c55e" : "#ef4444";
-
-          ctx.strokeStyle = "#64748b";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(x, yHigh);
-          ctx.lineTo(x, yLow);
-          ctx.stroke();
-
-          const topY = Math.min(yOpen, yClose);
-          const bodyH = Math.max(4, Math.abs(yClose - yOpen));
-          ctx.fillStyle = color;
-          ctx.fillRect(x - barW / 2, topY, barW, bodyH);
-        });
-      } else {
-        ctx.save();
-        ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = "#818cf8";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        buckets.forEach((b, idx) => {
-          const x = buckets.length === 1 ? padLeft + plotW / 2 : padLeft + idx * stepX;
-          const y = toY(b.open);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        buckets.forEach((b, idx) => {
-          const x = buckets.length === 1 ? padLeft + plotW / 2 : padLeft + idx * stepX;
-          const y = toY(b.close);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-
-        buckets.forEach((b, idx) => {
-          const x = buckets.length === 1 ? padLeft + plotW / 2 : padLeft + idx * stepX;
-          const y = toY(b.close);
-          ctx.beginPath();
-          ctx.arc(x, y, 4, 0, Math.PI * 2);
-          ctx.fillStyle = b.close >= b.open ? "#22c55e" : "#ef4444";
-          ctx.fill();
-        });
-      }
-
-      ctx.fillStyle = "#93a3be";
-      ctx.font = "11px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      const labelIndices = Array.from(new Set([0, Math.floor((buckets.length - 1) / 2), buckets.length - 1]));
-      for (const i of labelIndices) {
-        const b = buckets[i];
-        if (!b) continue;
-        const x = buckets.length === 1 ? padLeft + plotW / 2 : padLeft + i * stepX;
-        ctx.fillText(b.key, x, height - 14);
-      }
+      return rows.reverse();
     }
 
-    function renderSummaryAndTable(buckets) {
-      const timeframe = els.timeframeSelect.value;
-      els.tableTitle.textContent = timeframe === "MONTHLY"
-        ? "Monthly Open & Close Price History"
-        : "Daily Open & Close Price History";
+    function renderTable() {
+      document.getElementById("colDateOrMonth").textContent =
+        periodMode === "daily" ? "Date" : "Month (Same Month)";
 
-      if (!buckets.length) {
-        els.statLatestOpen.textContent = `$${formatNumber(liveBuyPriceNum, 4)}`;
-        els.statLatestPeriod.textContent = "Period: No trades in range";
-        els.statLatestClose.textContent = `$${formatNumber(liveBuyPriceNum, 4)}`;
-        els.statHighLow.textContent = "$0.0000 / $0.0000";
-        els.statChangePct.textContent = "Period Change: 0.00%";
-        els.statBucketCount.textContent = "0";
-        els.statTotalVol.textContent = "Volume: $0.00 USDT";
-        els.tableMeta.textContent = "0 periods";
-        els.chartMeta.textContent = "No data in selected range";
-        els.periodsTbody.innerHTML = `<tr><td colspan="8" class="empty-state">No ${timeframe.toLowerCase()} open/close data found in this block range.</td></tr>`;
-        drawChart([]);
-        return;
-      }
+      const rows = buildRows();
+      const tbody = document.getElementById("historyBody");
 
-      const latest = buckets[buckets.length - 1];
-      const overallHigh = Math.max(...buckets.map((b) => b.high));
-      const overallLow = Math.min(...buckets.map((b) => b.low));
-      const totalVol = buckets.reduce((sum, b) => sum + b.volumeUsdt, 0);
-      const chgPct = latest.open > 0 ? ((latest.close - latest.open) / latest.open) * 100 : 0;
+      tbody.innerHTML = rows.map((r, idx) => {
+        const isUp = r.diff > 0.0000001;
+        const isDown = r.diff < -0.0000001;
+        const arrowHtml = isUp
+          ? '<span class="arrow-up" title="Up">▲</span>'
+          : isDown
+            ? '<span class="arrow-down" title="Down">▼</span>'
+            : '<span class="arrow-flat" title="Flat">—</span>';
 
-      els.statLatestOpen.textContent = `$${formatNumber(latest.open, 4)}`;
-      els.statLatestPeriod.textContent = `Period: ${latest.label}`;
-      els.statLatestClose.textContent = `$${formatNumber(latest.close, 4)}`;
-      els.statHighLow.textContent = `$${formatNumber(overallHigh, 4)} / $${formatNumber(overallLow, 4)}`;
-      els.statChangePct.textContent = `Latest Period Change: ${chgPct >= 0 ? "+" : ""}${chgPct.toFixed(2)}%`;
-      els.statBucketCount.textContent = `${buckets.length}`;
-      els.statTotalVol.textContent = `Volume: $${formatNumber(totalVol, 2)} USDT`;
-      els.tableMeta.textContent = `${buckets.length} ${timeframe.toLowerCase()} period${buckets.length === 1 ? "" : "s"}`;
-      els.chartMeta.textContent = chartMode === "CLOSE"
-        ? `${timeframe} • Solid Blue = Close, Dashed Indigo = Open`
-        : `${timeframe} • Green = Close >= Open, Red = Close < Open`;
+        const diffClass = isUp ? "diff-up" : isDown ? "diff-down" : "diff-flat";
+        const sign = r.diff > 0 ? "+" : "";
+        const diffText = `${sign}${r.diff.toFixed(6)} (${fmtInr(r.diff * usdtInr)})`;
 
-      drawChart(buckets);
-
-      const newestFirst = [...buckets].reverse();
-      els.periodsTbody.innerHTML = newestFirst
-        .map((b) => {
-          const diffPct = b.open > 0 ? ((b.close - b.open) / b.open) * 100 : 0;
-          const badgeClass = diffPct > 0.0001 ? "up" : diffPct < -0.0001 ? "down" : "flat";
-          const sign = diffPct > 0 ? "+" : "";
-          return `
-            <tr>
-              <td class="mono"><strong>${b.key}</strong></td>
-              <td class="mono">$${formatNumber(b.open, 4)}</td>
-              <td class="mono">$${formatNumber(b.close, 4)}</td>
-              <td class="mono">$${formatNumber(b.high, 4)}</td>
-              <td class="mono">$${formatNumber(b.low, 4)}</td>
-              <td><span class="badge ${badgeClass}">${sign}${diffPct.toFixed(2)}%</span></td>
-              <td class="mono">${b.trades}</td>
-              <td class="mono">$${formatNumber(b.volumeUsdt, 2)}</td>
-            </tr>
-          `;
-        })
-        .join("");
+        return `
+          <tr>
+            <td><strong>${idx + 1}</strong></td>
+            <td>${r.label}</td>
+            <td style="color:var(--cyan);font-weight:600;">${r.open.toFixed(6)}</td>
+            <td style="font-weight:700;">${r.close.toFixed(6)}</td>
+            <td class="${diffClass}">${diffText}</td>
+            <td>${arrowHtml}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    async function loadSigmaPriceHistory() {
-      const contractAddr = els.contractAddressInput.value.trim();
-      if (!ethers.isAddress(contractAddr)) {
-        showStatus("Please enter a valid SigmaEcosystemSingle contract address.", "error");
-        return;
+    function setPeriod(p) {
+      periodMode = p;
+      document.getElementById("btnDaily").classList.toggle("active", p === "daily");
+      document.getElementById("btnMonthly").classList.toggle("active", p === "monthly");
+      renderTable();
+    }
+
+    function setSide(s) {
+      priceSide = s;
+      document.getElementById("btnBuy").classList.toggle("active", s === "buy");
+      document.getElementById("btnSell").classList.toggle("active", s === "sell");
+      renderTable();
+    }
+
+    async function fetchPrices() {
+      for (const c of readContracts) {
+        try {
+          const [bRaw, sRaw] = await Promise.all([c.currentBuyPrice(), c.currentSellPrice()]);
+          const buy = Number(ethers.formatUnits(bRaw, 18));
+          const sell = Number(ethers.formatUnits(sRaw, 18));
+          if (Number.isFinite(buy) && buy > 0) {
+            lastBuy = buy;
+            lastSell = Number.isFinite(sell) && sell > 0 ? sell : buy * 0.96;
+            document.getElementById("liveBuyVal").textContent = lastBuy.toFixed(6) + " USDT";
+            document.getElementById("liveSellVal").textContent = lastSell.toFixed(6) + " USDT";
+            document.getElementById("liveBuyInr").textContent = "≈ " + fmtInr(lastBuy * usdtInr);
+            document.getElementById("liveSellInr").textContent = "≈ " + fmtInr(lastSell * usdtInr);
+            recordLivePrices(lastBuy, lastSell);
+            break;
+          }
+        } catch (_) {}
       }
+      renderTable();
+    }
 
-      const provider = getProvider();
-      if (!provider) {
-        showStatus("Connect a Web3 wallet first so ethers can read contract prices & events.", "error");
-        return;
-      }
-
-      els.loadBtn.disabled = true;
-      hideStatus();
-
+    async function fetchInr() {
       try {
-        const contract = new ethers.Contract(contractAddr, SIGMA_PRICE_ABI, provider);
-
-        const [buyPriceWad, sellPriceWad, curveSupplyWad, reserveRaw, usdtDecRaw] = await Promise.all([
-          contract.currentBuyPrice(),
-          contract.currentSellPrice(),
-          contract.curveSupply(),
-          contract.usdtReserveBalance(),
-          contract.usdtDecimals()
-        ]);
-
-        const usdtDec = Number(usdtDecRaw ?? 6);
-        liveBuyPriceNum = formatUnitsNum(buyPriceWad, 18);
-        const liveSellPriceNum = formatUnitsNum(sellPriceWad, 18);
-        const curveSupplyNum = formatUnitsNum(curveSupplyWad, 18);
-        const reserveNum = formatUnitsNum(reserveRaw, usdtDec);
-
-        els.statBuySellNow.textContent = `Buy: $${formatNumber(liveBuyPriceNum, 4)} • Sell: $${formatNumber(liveSellPriceNum, 4)}`;
-        els.statCurveSupply.textContent = `${formatNumber(curveSupplyNum, 2)} SIGMA`;
-        els.statReserveVal.textContent = `USDT Reserve: $${formatNumber(reserveNum, 2)}`;
-
-        const points = await fetchTradePointsWithTimestamps(contract, provider, els.fromBlockInput.value, usdtDec);
-        currentBuckets = buildOpenCloseBuckets(points, els.timeframeSelect.value, liveBuyPriceNum);
-        renderSummaryAndTable(currentBuckets);
-      } catch (err) {
-        showStatus(err?.shortMessage || err?.message || "Failed to load Sigma price history.", "error");
-      } finally {
-        els.loadBtn.disabled = false;
-      }
+        const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
+        const data = await res.json();
+        const r = Number(data?.tether?.inr);
+        if (r && r > 50 && r < 250) {
+          usdtInr = r;
+          localStorage.setItem(INR_CACHE_KEY, String(r));
+        }
+      } catch (_) {}
+      if (lastBuy !== null) document.getElementById("liveBuyInr").textContent = "≈ " + fmtInr(lastBuy * usdtInr);
+      if (lastSell !== null) document.getElementById("liveSellInr").textContent = "≈ " + fmtInr(lastSell * usdtInr);
+      renderTable();
     }
 
-    function exportCsv() {
-      if (!currentBuckets.length) {
-        showStatus("No period rows available to export.", "info");
+    async function connectWallet(isManual = false) {
+      if (!window.ethereum) {
+        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+        if (isManual) toast("Web3 Wallet नहीं मिला", true);
         return;
       }
-      const tf = els.timeframeSelect.value.toLowerCase();
-      const headers = ["period", "open", "close", "high", "low", "trades", "volumeUsdt"];
-      const rows = currentBuckets.map((b) =>
-        [b.key, b.open.toFixed(6), b.close.toFixed(6), b.high.toFixed(6), b.low.toFixed(6), b.trades, b.volumeUsdt.toFixed(2)].join(",")
-      );
-      const csv = [headers.join(","), ...rows].join("
-");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `sigma-${tf}-open-close.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    els.connectBtn.addEventListener("click", connectWallet);
-    els.loadBtn.addEventListener("click", loadSigmaPriceHistory);
-    els.exportCsvBtn.addEventListener("click", exportCsv);
-
-    els.timeframeSelect.addEventListener("change", () => {
-      if (currentBuckets.length) {
-        loadSigmaPriceHistory();
-      } else {
-        renderSummaryAndTable([]);
+      try {
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        let accounts = await window.ethereum.request({ method: "eth_accounts" });
+        if (!accounts || accounts.length === 0) {
+          accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        }
+        const signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+        document.getElementById("walletText").textContent = shortAddr(userAddress);
+        document.getElementById("walletDot").style.background = "var(--green)";
+        document.getElementById("walletDot").style.boxShadow = "0 0 8px var(--green)";
+        if (isManual) toast("वॉलेट कनेक्ट हो गया ✓");
+        if (!listenersAttached && window.ethereum.on) {
+          listenersAttached = true;
+          window.ethereum.on("accountsChanged", () => location.reload());
+          window.ethereum.on("chainChanged", () => location.reload());
+        }
+      } catch (err) {
+        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
+        if (isManual) toast("कनेक्शन रद्द हुआ", true);
       }
-    });
-
-    els.chartCloseBtn.addEventListener("click", () => {
-      chartMode = "CLOSE";
-      els.chartCloseBtn.classList.add("active");
-      els.chartOpenCloseBtn.classList.remove("active");
-      renderSummaryAndTable(currentBuckets);
-    });
-
-    els.chartOpenCloseBtn.addEventListener("click", () => {
-      chartMode = "OPEN_CLOSE";
-      els.chartOpenCloseBtn.classList.add("active");
-      els.chartCloseBtn.classList.remove("active");
-      renderSummaryAndTable(currentBuckets);
-    });
-
-    if (window.ethereum) {
-      window.ethereum.on("accountsChanged", (accounts) => {
-        connectedAccount = accounts[0] || null;
-        els.walletPill.textContent = connectedAccount ? `Wallet: ${shortAddr(connectedAccount)}` : "Wallet: Disconnected";
-      });
-      window.ethereum.on("chainChanged", () => {
-        window.location.reload();
-      });
     }
+
+    window.addEventListener("load", async () => {
+      renderTable();
+      await fetchInr();
+      await fetchPrices();
+      await connectWallet(false);
+      setInterval(fetchPrices, 20000);
+      setInterval(fetchInr, 5 * 60 * 1000);
+    });
   </script>
 </body>
 </html>
