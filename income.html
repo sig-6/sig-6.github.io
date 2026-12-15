@@ -692,67 +692,110 @@
 
     async function loadSponsorBrokerage() {
       if (!userAddress) return;
-      const reader = contract || publicContracts[0];
-      if (!reader) return;
+      const logReader = publicContracts[0] || contract;
+      if (!logReader) return;
+
+      const setBox = (key, rawTotal, count, price) => {
+        const total = Number(ethers.formatUnits(rawTotal, sigmaDecimals));
+        const sigmaEl = document.getElementById(key + "BrokerSigma");
+        const valueEl = document.getElementById(key + "BrokerValue");
+        const walletEl = document.getElementById(key + "BrokerWallet");
+        const countEl = document.getElementById(key + "BrokerCount");
+        if (sigmaEl) sigmaEl.textContent = total.toFixed(4) + " SIGMA";
+        if (valueEl) valueEl.textContent = "≈ $" + (total * price).toFixed(4) + " USDT";
+        if (walletEl) walletEl.textContent = shortAddr(userAddress);
+        if (countEl) countEl.textContent = String(count);
+      };
+
       try {
-        // Use a public Polygon RPC for historical logs; browser wallet RPCs
-        // commonly reject large eth_getLogs ranges.
-        const logReader = publicContracts[0] || reader;
         const rpcProvider = logReader.runner.provider || provider;
         const latest = await rpcProvider.getBlockNumber();
-        // Sponsor brokerage history starts from the user-specified deployment/start block.
-        const SPONSOR_BROKERAGE_START_BLOCK = 99072779;
-        const fromBlock = SPONSOR_BROKERAGE_START_BLOCK;
-        if (latest < fromBlock) throw new Error("Polygon latest block is earlier than brokerage start block");
-        const chunkSize = 400;
-        const buyLogs = [], sellLogs = [], planLogs = [], sponsorMintLogs = [];
+        const START_BLOCK = 99072779;
+        if (latest < START_BLOCK) throw new Error("Latest Polygon block " + latest + " is below start block " + START_BLOCK);
 
-        // Read in small chunks to avoid RPC range/result limits.
-        for (let start = fromBlock; start <= latest; start += chunkSize) {
-          const end = Math.min(start + chunkSize - 1, latest);
-          const [b, s, p, m] = await Promise.all([
-            logReader.queryFilter(logReader.filters.Bought(null, userAddress), start, end),
-            logReader.queryFilter(logReader.filters.Sold(null, userAddress), start, end),
-            logReader.queryFilter(logReader.filters.PlanJoined(null, userAddress), start, end),
-            logReader.queryFilter(logReader.filters.Transfer(ethers.ZeroAddress, userAddress), start, end)
-          ]);
-          buyLogs.push(...b);
-          sellLogs.push(...s);
-          planLogs.push(...p);
-          sponsorMintLogs.push(...m);
-        }
-
-        const txSets = {
-          buy: new Set(buyLogs.map(ev => ev.transactionHash.toLowerCase())),
-          sell: new Set(sellLogs.map(ev => ev.transactionHash.toLowerCase())),
-          plan: new Set(planLogs.map(ev => ev.transactionHash.toLowerCase()))
-        };
         const totals = { buy: 0n, sell: 0n, plan: 0n };
         const txCounts = { buy: new Set(), sell: new Set(), plan: new Set() };
+        const eventIface = new ethers.Interface([
+          "event Transfer(address indexed from,address indexed to,uint256 value)",
+          "event Bought(address indexed buyer,address indexed sponsor,uint256 grossUsdtRaw,uint256 sigmaMinted,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)",
+          "event Sold(address indexed seller,address indexed sponsor,uint256 sigmaBurned,uint256 grossUsdtRaw,uint256 userPayoutRaw,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)",
+          "event PlanJoined(address indexed user,address indexed sponsor,uint8 planType,uint256 tokenAmount,uint256 recordedUsdtWad,uint256 newLifeCapWad)"
+        ]);
+        const zero = ethers.ZeroAddress;
+        const sponsor = ethers.getAddress(userAddress);
+        const sponsorTopic = ethers.zeroPadValue(sponsor, 32).toLowerCase();
+        const zeroTopic = ethers.zeroPadValue(zero, 32).toLowerCase();
+        const transferTopic = ethers.id("Transfer(address,address,uint256)").toLowerCase();
+        const boughtTopic = ethers.id("Bought(address,address,uint256,uint256,uint256,uint256)").toLowerCase();
+        const soldTopic = ethers.id("Sold(address,address,uint256,uint256,uint256,uint256,uint256)").toLowerCase();
+        const planTopic = ethers.id("PlanJoined(address,address,uint8,uint256,uint256,uint256)").toLowerCase();
 
-        // Sum only SIGMA mint transfers to this connected sponsor wallet,
-        // categorized by the corresponding sponsor event in the same tx.
-        for (const mintLog of sponsorMintLogs) {
-          const txHash = mintLog.transactionHash.toLowerCase();
-          const amount = BigInt(mintLog.args.value);
-          for (const type of ["buy", "sell", "plan"]) {
-            if (txSets[type].has(txHash)) {
-              totals[type] += amount;
-              txCounts[type].add(txHash);
+        // Read every SIGMA mint to this sponsor from the zero address, then
+        // classify each transaction using the contract's own business event.
+        // This captures Buy, Sell and Join Plan without estimating any amount.
+        const chunkSize = 400;
+        const mintLogs = [];
+        for (let start = START_BLOCK; start <= latest; start += chunkSize) {
+          const end = Math.min(start + chunkSize - 1, latest);
+          try {
+            const logs = await logReader.queryFilter(logReader.filters.Transfer(zero, sponsor), start, end);
+            mintLogs.push(...logs);
+          } catch (rangeError) {
+            // Retry failing ranges at smaller sizes to accommodate public RPC limits.
+            const step = Math.max(1, Math.floor((end - start + 1) / 4));
+            for (let a = start; a <= end; a += step) {
+              const b = Math.min(a + step - 1, end);
+              const logs = await logReader.queryFilter(logReader.filters.Transfer(zero, sponsor), a, b);
+              mintLogs.push(...logs);
             }
           }
         }
 
-        const price = lastBuyPrice || lastSellPrice || 0;
-        for (const [key, rawTotal] of [["buy", totals.buy], ["sell", totals.sell], ["plan", totals.plan]]) {
-          const total = Number(ethers.formatUnits(rawTotal, sigmaDecimals));
-          document.getElementById(key + "BrokerSigma").textContent = total.toFixed(4) + " SIGMA";
-          document.getElementById(key + "BrokerValue").textContent = "≈ $" + (total * price).toFixed(4) + " USDT";
-          document.getElementById(key + "BrokerWallet").textContent = shortAddr(userAddress);
-          document.getElementById(key + "BrokerCount").textContent = String(txCounts[key].size);
+        const txHashes = [...new Set(mintLogs.map(x => x.transactionHash.toLowerCase()))];
+        for (const txHash of txHashes) {
+          const receipt = await rpcProvider.getTransactionReceipt(txHash);
+          if (!receipt || receipt.status !== 1) continue;
+          let category = null;
+          let mintedForSponsor = 0n;
+          for (const log of receipt.logs || []) {
+            if (log.address.toLowerCase() !== CONTRACT_ADDRESS.toLowerCase() || !log.topics?.length) continue;
+            const topic0 = log.topics[0].toLowerCase();
+            if (topic0 === boughtTopic || topic0 === soldTopic || topic0 === planTopic) {
+              const parsedEvent = eventIface.parseLog({ topics: log.topics, data: log.data });
+              if (!parsedEvent) continue;
+              const eventSponsor = (parsedEvent.args.sponsor || parsedEvent.args[1] || "").toLowerCase();
+              if (eventSponsor !== sponsor.toLowerCase()) continue;
+              category = topic0 === boughtTopic ? "buy" : topic0 === soldTopic ? "sell" : "plan";
+            }
+            if (topic0 === transferTopic && log.topics[1]?.toLowerCase() === zeroTopic &&
+                log.topics[2]?.toLowerCase() === sponsorTopic) {
+              const parsedTransfer = eventIface.parseLog({ topics: log.topics, data: log.data });
+              if (parsedTransfer) mintedForSponsor += BigInt(parsedTransfer.args.value);
+            }
+          }
+          if (category && mintedForSponsor > 0n) {
+            totals[category] += mintedForSponsor;
+            txCounts[category].add(txHash);
+          }
         }
+
+        let price = Number(lastBuyPrice || lastSellPrice || 0);
+        if (!(price > 0)) {
+          try { price = Number(ethers.formatUnits(await logReader.currentBuyPrice(), 18)); } catch (_) {}
+        }
+        setBox("buy", totals.buy, txCounts.buy.size, price);
+        setBox("sell", totals.sell, txCounts.sell.size, price);
+        setBox("plan", totals.plan, txCounts.plan.size, price);
+        console.info("Sponsor brokerage scan complete", {
+          sponsor: userAddress, fromBlock: START_BLOCK, toBlock: latest,
+          mintLogs: mintLogs.length, buySigma: ethers.formatUnits(totals.buy, sigmaDecimals),
+          sellSigma: ethers.formatUnits(totals.sell, sigmaDecimals), planSigma: ethers.formatUnits(totals.plan, sigmaDecimals),
+          buyTx: txCounts.buy.size, sellTx: txCounts.sell.size, planTx: txCounts.plan.size
+        });
       } catch (e) {
-        console.warn("Sponsor brokerage history load failed:", e);
+        console.error("Sponsor brokerage history load failed:", e);
+        const msg = e && (e.shortMessage || e.message) ? (e.shortMessage || e.message) : "Unknown RPC error";
+        if (typeof toast === "function") toast("Brokerage history load failed: " + msg, true);
       }
     }
 
