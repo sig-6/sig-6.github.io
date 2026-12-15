@@ -327,7 +327,7 @@
       </button>
     </div>
 
-    <!-- Sponsor Brokerage Cards -->
+    <!-- Sponsor Brokerage Cards: added only; existing page sections remain unchanged -->
     <div class="claim-grid" id="sponsorBrokerageGrid">
       <div class="income-card">
         <div>
@@ -336,7 +336,7 @@
           <div class="claim-highlight">
             <div class="lbl">कुल Buy Brokerage</div>
             <div class="amt" id="buyBrokerSigma">0.0000 SIGMA</div>
-            <div class="amt-inr" id="buyBrokerValue">≈ $0.0000 USDT (₹0.00)</div>
+            <div class="amt-inr" id="buyBrokerValue">≈ $0.0000 USDT</div>
           </div>
           <div class="kv-list">
             <div class="kv-row"><span>Sponsor Wallet</span><span id="buyBrokerWallet">—</span></div>
@@ -344,7 +344,6 @@
           </div>
         </div>
       </div>
-
       <div class="income-card">
         <div>
           <h2>💸 Sell Sponsor Brokerage</h2>
@@ -352,7 +351,7 @@
           <div class="claim-highlight">
             <div class="lbl">कुल Sell Brokerage</div>
             <div class="amt" id="sellBrokerSigma">0.0000 SIGMA</div>
-            <div class="amt-inr" id="sellBrokerValue">≈ $0.0000 USDT (₹0.00)</div>
+            <div class="amt-inr" id="sellBrokerValue">≈ $0.0000 USDT</div>
           </div>
           <div class="kv-list">
             <div class="kv-row"><span>Sponsor Wallet</span><span id="sellBrokerWallet">—</span></div>
@@ -360,7 +359,6 @@
           </div>
         </div>
       </div>
-
       <div class="income-card">
         <div>
           <h2>📦 Join Plan Sponsor Brokerage</h2>
@@ -368,7 +366,7 @@
           <div class="claim-highlight">
             <div class="lbl">कुल Plan Brokerage</div>
             <div class="amt" id="planBrokerSigma">0.0000 SIGMA</div>
-            <div class="amt-inr" id="planBrokerValue">≈ $0.0000 USDT (₹0.00)</div>
+            <div class="amt-inr" id="planBrokerValue">≈ $0.0000 USDT</div>
           </div>
           <div class="kv-list">
             <div class="kv-row"><span>Sponsor Wallet</span><span id="planBrokerWallet">—</span></div>
@@ -425,20 +423,21 @@
 
   <script>
     const CONTRACT_ADDRESS = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
-    const START_BLOCK = 99072779;
     const PUBLIC_RPC_URLS = [
+      "https://polygon-rpc.com/",
       "https://polygon-bor-rpc.publicnode.com",
-      "https://polygon.drpc.org",
-      "https://137.rpc.thirdweb.com"
+      "https://polygon.drpc.org"
     ];
     const INR_CACHE_KEY = "sig6_usdt_inr_cache";
 
     const SIGMA_ABI = [
       "function decimals() view returns (uint8)",
+      "function SPONSOR_FEE_BPS() view returns (uint256)",
+      "function PLAN_SPONSOR_BPS() view returns (uint256)",
+      "event Transfer(address indexed from, address indexed to, uint256 value)",
       "function currentBuyPrice() view returns (uint256)",
       "function currentSellPrice() view returns (uint256)",
       "function balanceOf(address) view returns (uint256)",
-      "function totalSponsorMintedSigma(address) view returns (uint256)",
       "function claimablePlanUsdt(address user, uint8 planType) view returns (uint256)",
       "function plans(address user, uint8 planType) view returns (uint256 depositedTokens, uint256 recordedUsdtValue, uint256 maxCapUsdt, uint256 claimedUsdt, uint256 accruedUsdtCarry, uint256 lastCheckpoint, uint256 lastWithdrawTime, bool active)",
       "function tree(address user) view returns (bool placed, address sponsor, address parent, uint8 side, address leftChild, address rightChild, uint256 leftVolumeUsdt, uint256 rightVolumeUsdt, uint256 matchedVolumeSettledUsdt, uint256 matchingLifeCapUsdt, uint256 matchingTotalCreditedUsdt, uint256 claimableMatchingUsdt)",
@@ -448,20 +447,16 @@
       "event MatchingClaimed(address indexed member, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)",
       "event Bought(address indexed buyer, address indexed sponsor, uint256 grossUsdtRaw, uint256 sigmaMinted, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)",
       "event Sold(address indexed seller, address indexed sponsor, uint256 sigmaBurned, uint256 grossUsdtRaw, uint256 userPayoutRaw, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)",
-      "event PlanJoined(address indexed user, address indexed sponsor, uint8 planType, uint256 tokenAmount, uint256 recordedUsdtWad, uint256 newLifeCapWad, uint256 sponsorSigmaMinted)"
+      "event PlanJoined(address indexed user, address indexed sponsor, uint8 planType, uint256 tokenAmount, uint256 recordedUsdtWad, uint256 newLifeCapWad)"
     ];
 
-    const POLYGON_NETWORK = ethers.Network.from(137);
-    let publicProviders = [];
     let publicContracts = [];
     try {
       if (window.ethers) {
-        publicProviders = PUBLIC_RPC_URLS.map((url) =>
-          new ethers.JsonRpcProvider(url, POLYGON_NETWORK, { staticNetwork: POLYGON_NETWORK })
-        );
-        publicContracts = publicProviders.map((rpc) =>
-          new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, rpc)
-        );
+        publicContracts = PUBLIC_RPC_URLS.map((url) => {
+          const rpc = new ethers.JsonRpcProvider(url, 137);
+          return new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, rpc);
+        });
       }
     } catch (_) {}
 
@@ -500,28 +495,6 @@
       if (contract) list.push(contract);
       for (const c of publicContracts) list.push(c);
       return list;
-    }
-
-    async function rpcFallback(operation) {
-      const readers = [...publicContracts, contract].filter(Boolean);
-      const errors = [];
-      for (const reader of readers) {
-        try {
-          const rpcProvider = (reader.runner && reader.runner.provider) ? reader.runner.provider : provider;
-          return await operation(reader, rpcProvider);
-        } catch (err) {
-          errors.push(err?.shortMessage || err?.message || String(err));
-        }
-      }
-      throw new Error("All Polygon RPC endpoints failed: " + errors.join(" | "));
-    }
-
-    async function getSafeLatestBlock() {
-      try {
-        const bn = await rpcFallback((_, rpc) => rpc.getBlockNumber());
-        if (typeof bn === "number" && bn > 0) return bn;
-      } catch (_) {}
-      return "latest";
     }
 
     async function fetchInrRate() {
@@ -628,7 +601,6 @@
         toast("प्लान रिवॉर्ड सफलतापूर्वक क्लेम हो गया! 🎉");
         await refreshIncome();
         await loadClaimEvents();
-        await loadSponsorBrokerage();
       } catch (err) {
         toast((err.reason || err.shortMessage || err.message || "क्लेम फेल").slice(0, 95), true);
       } finally {
@@ -650,7 +622,6 @@
         toast("मैचिंग रिवॉर्ड सफलतापूर्वक क्लेम हो गया! 🎉");
         await refreshIncome();
         await loadClaimEvents();
-        await loadSponsorBrokerage();
       } catch (err) {
         toast((err.reason || err.shortMessage || err.message || "मैचिंग क्लेम फेल").slice(0, 95), true);
       } finally {
@@ -661,16 +632,14 @@
 
     async function loadClaimEvents() {
       const box = document.getElementById("claimHistoryList");
-      if (!getReadContracts().length) return;
+      const reader = contract || publicContracts[0];
+      if (!reader || !provider) return;
       try {
-        const latest = await getSafeLatestBlock();
-        const fromBlock = typeof latest === "number"
-          ? Math.max(START_BLOCK, latest - 10000)
-          : START_BLOCK;
-
+        const latest = await provider.getBlockNumber();
+        const fromBlock = Math.max(0, latest - 5000);
         const [pLogs, mLogs] = await Promise.all([
-          rpcFallback((reader) => reader.queryFilter(reader.filters.PlanClaimed(userAddress || null), fromBlock, latest)).catch(() => []),
-          rpcFallback((reader) => reader.queryFilter(reader.filters.MatchingClaimed(userAddress || null), fromBlock, latest)).catch(() => [])
+          reader.queryFilter(reader.filters.PlanClaimed(userAddress || null), fromBlock, latest).catch(() => []),
+          reader.queryFilter(reader.filters.MatchingClaimed(userAddress || null), fromBlock, latest).catch(() => [])
         ]);
 
         const items = [];
@@ -702,7 +671,7 @@
 
         items.sort((a, b) => b.blockNumber - a.blockNumber);
         if (!items.length) {
-          box.innerHTML = `<div class="claim-item"><span style="color:var(--muted);">कोई क्लेम इवेंट नहीं मिला।</span></div>`;
+          box.innerHTML = `<div class="claim-item"><span style="color:var(--muted);">पिछले ${latest - fromBlock} ब्लॉक्स में कोई क्लेम इवेंट नहीं मिला।</span></div>`;
           return;
         }
 
@@ -721,27 +690,23 @@
       } catch (e) {}
     }
 
-    async function queryLogsInChunks(eventFilter, fromBlock, toBlock, chunkSize = 2000) {
-      const results = [];
-      for (let start = fromBlock; start <= toBlock; start += chunkSize) {
-        const end = Math.min(start + chunkSize - 1, toBlock);
-        try {
-          const logs = await rpcFallback((reader) => reader.queryFilter(eventFilter, start, end));
-          results.push(...logs);
-        } catch (_) {
-          const step = Math.max(1, Math.floor((end - start + 1) / 4));
-          for (let a = start; a <= end; a += step) {
-            const b = Math.min(a + step - 1, end);
-            const logs = await rpcFallback((reader) => reader.queryFilter(eventFilter, a, b));
-            results.push(...logs);
+    async function loadSponsorBrokerage() {
+      if (!userAddress) return;
+      const readers = [...publicContracts, contract].filter(Boolean);
+      if (!readers.length) return;
+      // Public Polygon RPC endpoints may return HTTP 401/429. Retry the same
+      // read against each configured endpoint instead of failing the page.
+      async function rpcFallback(operation) {
+        const errors = [];
+        for (const reader of readers) {
+          try {
+            return await operation(reader, reader.runner && reader.runner.provider);
+          } catch (err) {
+            errors.push(err && (err.shortMessage || err.message) ? (err.shortMessage || err.message) : String(err));
           }
         }
+        throw new Error("All Polygon RPC endpoints failed: " + errors.join(" | "));
       }
-      return results;
-    }
-
-    async function loadSponsorBrokerage() {
-      if (!userAddress || !getReadContracts().length) return;
 
       const setBox = (key, rawTotal, count, price) => {
         const total = Number(ethers.formatUnits(rawTotal, sigmaDecimals));
@@ -750,90 +715,99 @@
         const walletEl = document.getElementById(key + "BrokerWallet");
         const countEl = document.getElementById(key + "BrokerCount");
         if (sigmaEl) sigmaEl.textContent = total.toFixed(4) + " SIGMA";
-        if (valueEl) {
-          const usdtApprox = total * price;
-          valueEl.textContent = `≈ $${usdtApprox.toFixed(4)} USDT (${formatInr(usdtApprox * USDT_INR)})`;
-        }
+        if (valueEl) valueEl.textContent = "≈ $" + (total * price).toFixed(4) + " USDT";
         if (walletEl) walletEl.textContent = shortAddr(userAddress);
         if (countEl) countEl.textContent = String(count);
       };
 
       try {
-        const latest = await rpcFallback((_, rpc) => rpc.getBlockNumber());
-        if (typeof latest !== "number" || latest < START_BLOCK) return;
+        const latest = await rpcFallback((reader, rpc) => rpc.getBlockNumber());
+        const START_BLOCK = 99072779;
+        if (latest < START_BLOCK) throw new Error("Latest Polygon block " + latest + " is below start block " + START_BLOCK);
 
-        const sponsorAddr = ethers.getAddress(userAddress);
-        const fromBlock = Math.max(START_BLOCK, latest - 25000);
-
-        const [boughtLogs, soldLogs, planLogs] = await Promise.all([
-          queryLogsInChunks(
-            { address: CONTRACT_ADDRESS, topics: [ethers.id("Bought(address,address,uint256,uint256,uint256,uint256)"), null, ethers.zeroPadValue(sponsorAddr, 32)] },
-            fromBlock,
-            latest
-          ),
-          queryLogsInChunks(
-            { address: CONTRACT_ADDRESS, topics: [ethers.id("Sold(address,address,uint256,uint256,uint256,uint256,uint256)"), null, ethers.zeroPadValue(sponsorAddr, 32)] },
-            fromBlock,
-            latest
-          ),
-          queryLogsInChunks(
-            { address: CONTRACT_ADDRESS, topics: [ethers.id("PlanJoined(address,address,uint8,uint256,uint256,uint256,uint256)"), null, ethers.zeroPadValue(sponsorAddr, 32)] },
-            fromBlock,
-            latest
-          )
+        const totals = { buy: 0n, sell: 0n, plan: 0n };
+        const txCounts = { buy: new Set(), sell: new Set(), plan: new Set() };
+        const eventIface = new ethers.Interface([
+          "event Transfer(address indexed from,address indexed to,uint256 value)",
+          "event Bought(address indexed buyer,address indexed sponsor,uint256 grossUsdtRaw,uint256 sigmaMinted,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)",
+          "event Sold(address indexed seller,address indexed sponsor,uint256 sigmaBurned,uint256 grossUsdtRaw,uint256 userPayoutRaw,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)",
+          "event PlanJoined(address indexed user,address indexed sponsor,uint8 planType,uint256 tokenAmount,uint256 recordedUsdtWad,uint256 newLifeCapWad)"
         ]);
+        const zero = ethers.ZeroAddress;
+        const sponsor = ethers.getAddress(userAddress);
+        const sponsorTopic = ethers.zeroPadValue(sponsor, 32).toLowerCase();
+        const zeroTopic = ethers.zeroPadValue(zero, 32).toLowerCase();
+        const transferTopic = ethers.id("Transfer(address,address,uint256)").toLowerCase();
+        const boughtTopic = ethers.id("Bought(address,address,uint256,uint256,uint256,uint256)").toLowerCase();
+        const soldTopic = ethers.id("Sold(address,address,uint256,uint256,uint256,uint256,uint256)").toLowerCase();
+        const planTopic = ethers.id("PlanJoined(address,address,uint8,uint256,uint256,uint256)").toLowerCase();
 
-        const iface = new ethers.Interface(SIGMA_ABI);
-        let buyRaw = 0n;
-        let sellRaw = 0n;
-        let planRaw = 0n;
-        let buyCount = 0;
-        let sellCount = 0;
-        let planCount = 0;
-
-        for (const log of boughtLogs) {
-          const parsed = iface.parseLog(log);
-          const minted = BigInt(parsed?.args?.sponsorSigmaMinted ?? 0n);
-          if (minted > 0n) {
-            buyRaw += minted;
-            buyCount++;
+        // Read every SIGMA mint to this sponsor from the zero address, then
+        // classify each transaction using the contract's own business event.
+        // This captures Buy, Sell and Join Plan without estimating any amount.
+        const chunkSize = 400;
+        const mintLogs = [];
+        for (let start = START_BLOCK; start <= latest; start += chunkSize) {
+          const end = Math.min(start + chunkSize - 1, latest);
+          try {
+            const logs = await rpcFallback((reader) => reader.queryFilter(reader.filters.Transfer(zero, sponsor), start, end));
+            mintLogs.push(...logs);
+          } catch (rangeError) {
+            // Retry failing ranges at smaller sizes to accommodate public RPC limits.
+            const step = Math.max(1, Math.floor((end - start + 1) / 4));
+            for (let a = start; a <= end; a += step) {
+              const b = Math.min(a + step - 1, end);
+              const logs = await rpcFallback((reader) => reader.queryFilter(reader.filters.Transfer(zero, sponsor), a, b));
+              mintLogs.push(...logs);
+            }
           }
         }
 
-        for (const log of soldLogs) {
-          const parsed = iface.parseLog(log);
-          const minted = BigInt(parsed?.args?.sponsorSigmaMinted ?? 0n);
-          if (minted > 0n) {
-            sellRaw += minted;
-            sellCount++;
+        const txHashes = [...new Set(mintLogs.map(x => x.transactionHash.toLowerCase()))];
+        for (const txHash of txHashes) {
+          const receipt = await rpcFallback((reader, rpc) => rpc.getTransactionReceipt(txHash));
+          if (!receipt || receipt.status !== 1) continue;
+          let category = null;
+          let mintedForSponsor = 0n;
+          for (const log of receipt.logs || []) {
+            if (log.address.toLowerCase() !== CONTRACT_ADDRESS.toLowerCase() || !log.topics?.length) continue;
+            const topic0 = log.topics[0].toLowerCase();
+            if (topic0 === boughtTopic || topic0 === soldTopic || topic0 === planTopic) {
+              const parsedEvent = eventIface.parseLog({ topics: log.topics, data: log.data });
+              if (!parsedEvent) continue;
+              const eventSponsor = (parsedEvent.args.sponsor || parsedEvent.args[1] || "").toLowerCase();
+              if (eventSponsor !== sponsor.toLowerCase()) continue;
+              category = topic0 === boughtTopic ? "buy" : topic0 === soldTopic ? "sell" : "plan";
+            }
+            if (topic0 === transferTopic && log.topics[1]?.toLowerCase() === zeroTopic &&
+                log.topics[2]?.toLowerCase() === sponsorTopic) {
+              const parsedTransfer = eventIface.parseLog({ topics: log.topics, data: log.data });
+              if (parsedTransfer) mintedForSponsor += BigInt(parsedTransfer.args.value);
+            }
           }
-        }
-
-        for (const log of planLogs) {
-          const parsed = iface.parseLog(log);
-          const minted = BigInt(parsed?.args?.sponsorSigmaMinted ?? 0n);
-          if (minted > 0n) {
-            planRaw += minted;
-            planCount++;
+          if (category && mintedForSponsor > 0n) {
+            totals[category] += mintedForSponsor;
+            txCounts[category].add(txHash);
           }
         }
 
         let price = Number(lastBuyPrice || lastSellPrice || 0);
         if (!(price > 0)) {
-          try {
-            price = Number(ethers.formatUnits(await rpcFallback((reader) => reader.currentBuyPrice()), 18));
-          } catch (_) {
-            price = 1;
-          }
+          try { price = Number(ethers.formatUnits(await rpcFallback((reader) => reader.currentBuyPrice()), 18)); } catch (_) {}
         }
-
-        setBox("buy", buyRaw, buyCount, price);
-        setBox("sell", sellRaw, sellCount, price);
-        setBox("plan", planRaw, planCount, price);
+        setBox("buy", totals.buy, txCounts.buy.size, price);
+        setBox("sell", totals.sell, txCounts.sell.size, price);
+        setBox("plan", totals.plan, txCounts.plan.size, price);
+        console.info("Sponsor brokerage scan complete", {
+          sponsor: userAddress, fromBlock: START_BLOCK, toBlock: latest,
+          mintLogs: mintLogs.length, buySigma: ethers.formatUnits(totals.buy, sigmaDecimals),
+          sellSigma: ethers.formatUnits(totals.sell, sigmaDecimals), planSigma: ethers.formatUnits(totals.plan, sigmaDecimals),
+          buyTx: txCounts.buy.size, sellTx: txCounts.sell.size, planTx: txCounts.plan.size
+        });
       } catch (e) {
         console.error("Sponsor brokerage history load failed:", e);
-        const msg = e?.shortMessage || e?.message || "Unknown RPC error";
-        toast("Brokerage load failed: " + msg.slice(0, 80), true);
+        const msg = e && (e.shortMessage || e.message) ? (e.shortMessage || e.message) : "Unknown RPC error";
+        if (typeof toast === "function") toast("Brokerage history load failed: " + msg, true);
       }
     }
 
@@ -845,7 +819,7 @@
           return;
         }
 
-        provider = new ethers.BrowserProvider(window.ethereum, POLYGON_NETWORK);
+        provider = new ethers.BrowserProvider(window.ethereum);
         let accounts = [];
         try { accounts = await window.ethereum.request({ method: "eth_accounts" }); } catch (_) {}
         if (!accounts || accounts.length === 0) {
@@ -864,7 +838,7 @@
               params: [{
                 chainId: "0x89",
                 chainName: "Polygon Mainnet",
-                rpcUrls: PUBLIC_RPC_URLS,
+                rpcUrls: ["https://polygon-rpc.com/"],
                 nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
                 blockExplorerUrls: ["https://polygonscan.com/"]
               }]
@@ -884,12 +858,7 @@
         await loadClaimEvents();
         await loadSponsorBrokerage();
 
-        if (!refreshInterval) {
-          refreshInterval = setInterval(async () => {
-            await refreshIncome();
-            await loadSponsorBrokerage();
-          }, 20000);
-        }
+        if (!refreshInterval) refreshInterval = setInterval(refreshIncome, 20000);
         if (!walletListenersAttached && window.ethereum.on) {
           walletListenersAttached = true;
           window.ethereum.on("accountsChanged", () => location.reload());
