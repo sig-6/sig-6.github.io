@@ -695,25 +695,32 @@
       const reader = contract || publicContracts[0];
       if (!reader) return;
       try {
-        const rpcProvider = provider || reader.runner.provider;
+        // Use a public Polygon RPC for historical logs; browser wallet RPCs
+        // commonly reject large eth_getLogs ranges.
+        const logReader = publicContracts[0] || reader;
+        const rpcProvider = logReader.runner.provider || provider;
         const latest = await rpcProvider.getBlockNumber();
-        // Keep the same recent-history window used elsewhere on this page.
-        const fromBlock = Math.max(0, latest - 5000);
+        // Sponsor brokerage history starts from the user-specified deployment/start block.
+        const SPONSOR_BROKERAGE_START_BLOCK = 99072779;
+        const fromBlock = SPONSOR_BROKERAGE_START_BLOCK;
+        if (latest < fromBlock) throw new Error("Polygon latest block is earlier than brokerage start block");
+        const chunkSize = 400;
+        const buyLogs = [], sellLogs = [], planLogs = [], sponsorMintLogs = [];
 
-        // Read the on-chain fee constants for verification. Actual income below
-        // is calculated from SIGMA mint Transfer logs, not from percentages.
-        const [buySellBps, planBps] = await Promise.all([
-          reader.SPONSOR_FEE_BPS(),
-          reader.PLAN_SPONSOR_BPS()
-        ]);
-        console.info("On-chain sponsor BPS:", Number(buySellBps), Number(planBps));
-
-        const [buyLogs, sellLogs, planLogs, sponsorMintLogs] = await Promise.all([
-          reader.queryFilter(reader.filters.Bought(null, userAddress), fromBlock, latest),
-          reader.queryFilter(reader.filters.Sold(null, userAddress), fromBlock, latest),
-          reader.queryFilter(reader.filters.PlanJoined(null, userAddress), fromBlock, latest),
-          reader.queryFilter(reader.filters.Transfer(ethers.ZeroAddress, userAddress), fromBlock, latest)
-        ]);
+        // Read in small chunks to avoid RPC range/result limits.
+        for (let start = fromBlock; start <= latest; start += chunkSize) {
+          const end = Math.min(start + chunkSize - 1, latest);
+          const [b, s, p, m] = await Promise.all([
+            logReader.queryFilter(logReader.filters.Bought(null, userAddress), start, end),
+            logReader.queryFilter(logReader.filters.Sold(null, userAddress), start, end),
+            logReader.queryFilter(logReader.filters.PlanJoined(null, userAddress), start, end),
+            logReader.queryFilter(logReader.filters.Transfer(ethers.ZeroAddress, userAddress), start, end)
+          ]);
+          buyLogs.push(...b);
+          sellLogs.push(...s);
+          planLogs.push(...p);
+          sponsorMintLogs.push(...m);
+        }
 
         const txSets = {
           buy: new Set(buyLogs.map(ev => ev.transactionHash.toLowerCase())),
@@ -723,8 +730,8 @@
         const totals = { buy: 0n, sell: 0n, plan: 0n };
         const txCounts = { buy: new Set(), sell: new Set(), plan: new Set() };
 
-        // ERC-20 Transfer(0x0, sponsor, amount) is the exact SIGMA mint.
-        // Match each mint to the corresponding transaction event type.
+        // Sum only SIGMA mint transfers to this connected sponsor wallet,
+        // categorized by the corresponding sponsor event in the same tx.
         for (const mintLog of sponsorMintLogs) {
           const txHash = mintLog.transactionHash.toLowerCase();
           const amount = BigInt(mintLog.args.value);
@@ -737,17 +744,12 @@
         }
 
         const price = lastBuyPrice || lastSellPrice || 0;
-        const values = [
-          ["buy", totals.buy, txCounts.buy.size],
-          ["sell", totals.sell, txCounts.sell.size],
-          ["plan", totals.plan, txCounts.plan.size]
-        ];
-        for (const [key, rawTotal, count] of values) {
+        for (const [key, rawTotal] of [["buy", totals.buy], ["sell", totals.sell], ["plan", totals.plan]]) {
           const total = Number(ethers.formatUnits(rawTotal, sigmaDecimals));
           document.getElementById(key + "BrokerSigma").textContent = total.toFixed(4) + " SIGMA";
           document.getElementById(key + "BrokerValue").textContent = "≈ $" + (total * price).toFixed(4) + " USDT";
           document.getElementById(key + "BrokerWallet").textContent = shortAddr(userAddress);
-          document.getElementById(key + "BrokerCount").textContent = String(count);
+          document.getElementById(key + "BrokerCount").textContent = String(txCounts[key].size);
         }
       } catch (e) {
         console.warn("Sponsor brokerage history load failed:", e);
