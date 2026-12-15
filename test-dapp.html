@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SigmaEcosystemSingle — Test dApp</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --border: #26335c;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #4f7cff;
+      --accent-hover: #3b66e6;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 920px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .sub { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+    .field { flex: 1; min-width: 200px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1428;
+      color: var(--text);
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #223059; }
+    button.secondary:hover { background: #2c3e73; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .stat {
+      background: #0d1428;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .stat .k { font-size: 12px; color: var(--muted); }
+    .stat .v { font-size: 15px; font-weight: 600; margin-top: 4px; word-break: break-all; }
+    pre {
+      background: #090e1c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 260px;
+      overflow-y: auto;
+      margin: 0;
+    }
+    .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #1e294d; color: var(--muted); }
+    .badge.ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
+    .badge.err { background: rgba(239, 68, 68, 0.15); color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>SigmaEcosystemSingle — Test dApp</h1>
+    <p class="sub">Small-amount end-to-end verification: Quote &rarr; Approve USDT &rarr; Buy SIGMA &rarr; Join Plan &rarr; Sell SIGMA</p>
+
+    <!-- Wallet & Contract Config -->
+    <div class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+        <span id="walletStatus" class="badge">Wallet Disconnected</span>
+        <div class="row" style="gap: 8px;">
+          <button id="connectBtn" type="button">Connect Wallet</button>
+          <button id="refreshBtn" class="secondary" type="button">Refresh Reads</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sigmaAddress">SigmaEcosystemSingle Contract Address</label>
+        <input id="sigmaAddress" type="text" placeholder="0x..." />
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Account</div><div id="accountVal" class="v">-</div></div>
+        <div class="stat"><div class="k">Chain ID</div><div id="chainVal" class="v">-</div></div>
+        <div class="stat"><div class="k">Buy Price (WAD)</div><div id="buyPriceVal" class="v">-</div></div>
+        <div class="stat"><div class="k">USDT Balance</div><div id="usdtBalVal" class="v">-</div></div>
+        <div class="stat"><div class="k">SIGMA Balance</div><div id="sigmaBalVal" class="v">-</div></div>
+        <div class="stat"><div class="k">Contract USDT Liquidity</div><div id="poolUsdtVal" class="v">-</div></div>
+      </div>
+    </div>
+
+    <!-- Buy & Approve -->
+    <div class="card">
+      <h3 style="margin-top: 0;">1. Quote, Approve &amp; Buy SIGMA</h3>
+      <div class="row">
+        <div class="field">
+          <label for="buySigmaAmount">SIGMA Amount (human units, e.g. 1)</label>
+          <input id="buySigmaAmount" type="text" value="1" />
+        </div>
+        <div class="field">
+          <label for="sponsorAddress">Sponsor Address (optional, defaults to ZeroAddress)</label>
+          <input id="sponsorAddress" type="text" placeholder="0x0000000000000000000000000000000000000000" />
+        </div>
+      </div>
+      <div class="row">
+        <button id="quoteBuyBtn" class="secondary" type="button">Quote USDT Needed</button>
+        <button id="approveBtn" type="button">Approve USDT (+5% Buffer)</button>
+        <button id="buyBtn" type="button">Buy SIGMA</button>
+      </div>
+      <p id="quoteOutput" style="color: var(--muted); font-size: 13px; margin: 12px 0 0;">Quote: -</p>
+    </div>
+
+    <!-- Join Plan & Sell -->
+    <div class="card">
+      <h3 style="margin-top: 0;">2. Join Plan &amp; Sell SIGMA</h3>
+      <div class="row">
+        <div class="field">
+          <label for="planSigmaAmount">Plan SIGMA Amount (human units)</label>
+          <input id="planSigmaAmount" type="text" value="1" />
+        </div>
+        <div class="field">
+          <label for="planTypeSelect">Plan Type</label>
+          <select id="planTypeSelect">
+            <option value="0">0 — Daily2x</option>
+            <option value="1">1 — Monthly2_5x</option>
+          </select>
+        </div>
+        <div class="field" style="flex: 0 0 auto; margin-bottom: 12px;">
+          <button id="joinPlanBtn" type="button">Join Plan</button>
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 14px 0;" />
+
+      <div class="row">
+        <div class="field">
+          <label for="sellSigmaAmount">Sell SIGMA Amount (human units)</label>
+          <input id="sellSigmaAmount" type="text" value="1" />
+        </div>
+        <div class="field" style="flex: 0 0 auto; margin-bottom: 12px;">
+          <button id="sellBtn" type="button">Sell SIGMA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logs -->
+    <div class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <h3 style="margin: 0;">Activity &amp; Transaction Log</h3>
+        <button id="clearLogBtn" class="secondary" type="button" style="padding: 6px 12px; font-size: 12px;">Clear</button>
+      </div>
+      <pre id="logBox">Ready. Connect wallet and enter SigmaEcosystemSingle contract address.</pre>
+    </div>
+  </div>
+
+  <script>
+    // Minimal ABI for reads + core test actions.
+    // Verify exact function signatures against your verified ABI on the block explorer.
+    const SIGMA_ABI = [
+      "function usdt() view returns (address)",
+      "function creator() view returns (address)",
+      "function usdtUnit() view returns (uint256)",
+      "function currentBuyPrice() view returns (uint256)",
+      "function balanceOf(address) view returns (uint256)",
+      "function decimals() view returns (uint8)",
+      "function quoteBuyUsdtRaw(uint256 sigmaAmount, address sponsor) view returns (uint256)",
+      "function buySigma(uint256 sigmaAmount, address sponsor)",
+      "function joinPlan(uint256 tokenAmount, uint8 planType)",
+      "function sellSigma(uint256 sigmaAmount, address sponsor)"
+    ];
+
+    const ERC20_ABI = [
+      "function balanceOf(address) view returns (uint256)",
+      "function decimals() view returns (uint8)",
+      "function allowance(address owner, address spender) view returns (uint256)",
+      "function approve(address spender, uint256 amount) returns (bool)"
+    ];
+
+    let provider, signer, account;
+    let sigmaRead, sigmaWrite, usdtRead, usdtWrite;
+    let sigmaDecimals = 18;
+    let usdtDecimals = 6;
+
+    const $ = (id) => document.getElementById(id);
+    const log = (msg) => {
+      const time = new Date().toLocaleTimeString();
+      $("logBox").textContent = `[${time}] ${msg}\n` + $("logBox").textContent;
+    };
+
+    function setBadge(text, cls = "") {
+      const el = $("walletStatus");
+      el.textContent = text;
+      el.className = `badge ${cls}`;
+    }
+
+    function getSponsor() {
+      const val = $("sponsorAddress").value.trim();
+      if (!val) return ethers.ZeroAddress;
+      if (!ethers.isAddress(val)) throw new Error("Invalid sponsor address");
+      return val;
+    }
+
+    async function initContracts() {
+      const addr = $("sigmaAddress").value.trim();
+      if (!ethers.isAddress(addr)) throw new Error("Enter a valid SigmaEcosystemSingle contract address");
+
+      sigmaRead = new ethers.Contract(addr, SIGMA_ABI, provider);
+      sigmaWrite = signer ? new ethers.Contract(addr, SIGMA_ABI, signer) : null;
+
+      try {
+        sigmaDecimals = Number(await sigmaRead.decimals());
+      } catch (_) {
+        sigmaDecimals = 18;
+      }
+
+      const usdtAddr = await sigmaRead.usdt();
+      usdtRead = new ethers.Contract(usdtAddr, ERC20_ABI, provider);
+      usdtWrite = signer ? new ethers.Contract(usdtAddr, ERC20_ABI, signer) : null;
+
+      try {
+        usdtDecimals = Number(await usdtRead.decimals());
+      } catch (_) {
+        usdtDecimals = 6;
+      }
+    }
+
+    async function refreshReads() {
+      try {
+        if (!provider) return;
+        await initContracts();
+
+        const net = await provider.getNetwork();
+        $("chainVal").textContent = `${net.chainId}`;
+        $("accountVal").textContent = account || "-";
+
+        const [buyPrice, poolUsdtRaw] = await Promise.all([
+          sigmaRead.currentBuyPrice().catch(() => 0n),
+          usdtRead.balanceOf(await sigmaRead.getAddress()).catch(() => 0n)
+        ]);
+
+        $("buyPriceVal").textContent = buyPrice.toString();
+        $("poolUsdtVal").textContent = `${ethers.formatUnits(poolUsdtRaw, usdtDecimals)} USDT`;
+
+        if (account) {
+          const [uBal, sBal] = await Promise.all([
+            usdtRead.balanceOf(account),
+            sigmaRead.balanceOf(account)
+          ]);
+          $("usdtBalVal").textContent = `${ethers.formatUnits(uBal, usdtDecimals)} USDT`;
+          $("sigmaBalVal").textContent = `${ethers.formatUnits(sBal, sigmaDecimals)} SIGMA`;
+        }
+      } catch (err) {
+        log("Read error: " + (err.shortMessage || err.message));
+      }
+    }
+
+    async function connectWallet() {
+      try {
+        if (!window.ethereum) throw new Error("No EVM wallet found (MetaMask / Rabby / etc.)");
+        provider = new ethers.BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = await provider.getSigner();
+        account = await signer.getAddress();
+        setBadge("Connected", "ok");
+        log("Connected wallet: " + account);
+        await refreshReads();
+      } catch (err) {
+        setBadge("Connection Failed", "err");
+        log("Connect error: " + (err.shortMessage || err.message));
+      }
+    }
+
+    async function quoteBuy() {
+      try {
+        await initContracts();
+        const sigmaRaw = ethers.parseUnits($("buySigmaAmount").value.trim(), sigmaDecimals);
+        const sponsor = getSponsor();
+        const quoteRaw = await sigmaRead.quoteBuyUsdtRaw(sigmaRaw, sponsor);
+        const formatted = ethers.formatUnits(quoteRaw, usdtDecimals);
+        $("quoteOutput").textContent = `Quote: ${formatted} USDT (raw: ${quoteRaw.toString()})`;
+        log(`Quoted ${$("buySigmaAmount").value} SIGMA = ${formatted} USDT`);
+        return quoteRaw;
+      } catch (err) {
+        log("Quote error: " + (err.shortMessage || err.message));
+        return null;
+      }
+    }
+
+    async function approveUsdt() {
+      try {
+        if (!sigmaWrite || !usdtWrite) throw new Error("Connect wallet first");
+        const quoteRaw = await quoteBuy();
+        if (quoteRaw === null) return;
+        const buffered = (quoteRaw * 105n) / 100n; // +5% buffer
+        const spender = await sigmaRead.getAddress();
+
+        log(`Approving ${ethers.formatUnits(buffered, usdtDecimals)} USDT...`);
+        const tx = await usdtWrite.approve(spender, buffered);
+        log("Approve tx sent: " + tx.hash);
+        await tx.wait();
+        log("Approve confirmed.");
+      } catch (err) {
+        log("Approve error: " + (err.shortMessage || err.message));
+      }
+    }
+
+    async function buySigma() {
+      try {
+        if (!sigmaWrite) throw new Error("Connect wallet first");
+        await initContracts();
+        const sigmaRaw = ethers.parseUnits($("buySigmaAmount").value.trim(), sigmaDecimals);
+        const sponsor = getSponsor();
+
+        log(`Buying ${$("buySigmaAmount").value} SIGMA...`);
+        const tx = await sigmaWrite.buySigma(sigmaRaw, sponsor);
+        log("Buy tx sent: " + tx.hash);
+        await tx.wait();
+        log("Buy confirmed!");
+        await refreshReads();
+      } catch (err) {
+        log("Buy error: " + (err.shortMessage || err.message));
+      }
+    }
+
+    async function joinPlan() {
+      try {
+        if (!sigmaWrite) throw new Error("Connect wallet first");
+        await initContracts();
+        const tokenRaw = ethers.parseUnits($("planSigmaAmount").value.trim(), sigmaDecimals);
+        const planType = Number($("planTypeSelect").value);
+
+        log(`Joining plan (${planType}) with ${$("planSigmaAmount").value} SIGMA...`);
+        const tx = await sigmaWrite.joinPlan(tokenRaw, planType);
+        log("JoinPlan tx sent: " + tx.hash);
+        await tx.wait();
+        log("JoinPlan confirmed!");
+        await refreshReads();
+      } catch (err) {
+        log("JoinPlan error: " + (err.shortMessage || err.message));
+      }
+    }
+
+    async function sellSigma() {
+      try {
+        if (!sigmaWrite) throw new Error("Connect wallet first");
+        await initContracts();
+        const sigmaRaw = ethers.parseUnits($("sellSigmaAmount").value.trim(), sigmaDecimals);
+        const sponsor = getSponsor();
+
+        log(`Selling ${$("sellSigmaAmount").value} SIGMA...`);
+        const tx = await sigmaWrite.sellSigma(sigmaRaw, sponsor);
+        log("Sell tx sent: " + tx.hash);
+        await tx.wait();
+        log("Sell confirmed!");
+        await refreshReads();
+      } catch (err) {
+        log("Sell error: " + (err.shortMessage || err.message));
+      }
+    }
+
+    $("connectBtn").addEventListener("click", connectWallet);
+    $("refreshBtn").addEventListener("click", refreshReads);
+    $("quoteBuyBtn").addEventListener("click", quoteBuy);
+    $("approveBtn").addEventListener("click", approveUsdt);
+    $("buyBtn").addEventListener("click", buySigma);
+    $("joinPlanBtn").addEventListener("click", joinPlan);
+    $("sellBtn").addEventListener("click", sellSigma);
+    $("clearLogBtn").addEventListener("click", () => { $("logBox").textContent = ""; });
+  </script>
+</body>
+</html>
