@@ -327,6 +327,55 @@
       </button>
     </div>
 
+    <!-- Sponsor Brokerage Cards: added only; existing page sections remain unchanged -->
+    <div class="claim-grid" id="sponsorBrokerageGrid">
+      <div class="income-card">
+        <div>
+          <h2>🛒 Buy Sponsor Brokerage</h2>
+          <p class="desc">Buy transaction पर 1% SIGMA sponsor brokerage</p>
+          <div class="claim-highlight">
+            <div class="lbl">कुल Buy Brokerage</div>
+            <div class="amt" id="buyBrokerSigma">0.0000 SIGMA</div>
+            <div class="amt-inr" id="buyBrokerValue">≈ $0.0000 USDT</div>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row"><span>Sponsor Wallet</span><span id="buyBrokerWallet">—</span></div>
+            <div class="kv-row"><span>Transactions</span><span id="buyBrokerCount">0</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="income-card">
+        <div>
+          <h2>💸 Sell Sponsor Brokerage</h2>
+          <p class="desc">Sell transaction पर 1% SIGMA sponsor brokerage</p>
+          <div class="claim-highlight">
+            <div class="lbl">कुल Sell Brokerage</div>
+            <div class="amt" id="sellBrokerSigma">0.0000 SIGMA</div>
+            <div class="amt-inr" id="sellBrokerValue">≈ $0.0000 USDT</div>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row"><span>Sponsor Wallet</span><span id="sellBrokerWallet">—</span></div>
+            <div class="kv-row"><span>Transactions</span><span id="sellBrokerCount">0</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="income-card">
+        <div>
+          <h2>📦 Join Plan Sponsor Brokerage</h2>
+          <p class="desc">Join Plan पर 5% SIGMA sponsor brokerage</p>
+          <div class="claim-highlight">
+            <div class="lbl">कुल Plan Brokerage</div>
+            <div class="amt" id="planBrokerSigma">0.0000 SIGMA</div>
+            <div class="amt-inr" id="planBrokerValue">≈ $0.0000 USDT</div>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row"><span>Sponsor Wallet</span><span id="planBrokerWallet">—</span></div>
+            <div class="kv-row"><span>Transactions</span><span id="planBrokerCount">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Claim History Events -->
     <div class="history-card">
       <div class="history-head">
@@ -392,7 +441,10 @@
       "function claimPlanReward(uint8 planType)",
       "function claimMatchingReward()",
       "event PlanClaimed(address indexed user, uint8 planType, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)",
-      "event MatchingClaimed(address indexed member, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)"
+      "event MatchingClaimed(address indexed member, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)",
+      "event Bought(address indexed buyer, address indexed sponsor, uint256 grossUsdtRaw, uint256 sigmaMinted, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)",
+      "event Sold(address indexed seller, address indexed sponsor, uint256 sigmaBurned, uint256 grossUsdtRaw, uint256 userPayoutRaw, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)",
+      "event PlanJoined(address indexed user, address indexed sponsor, uint8 planType, uint256 tokenAmount, uint256 recordedUsdtWad, uint256 newLifeCapWad)"
     ];
 
     let publicContracts = [];
@@ -635,6 +687,55 @@
       } catch (e) {}
     }
 
+    async function loadSponsorBrokerage() {
+      if (!userAddress) return;
+      const reader = contract || publicContracts[0];
+      if (!reader) return;
+      try {
+        const latest = await (provider || reader.runner.provider).getBlockNumber();
+        // Match the existing page's recent-history scan window; no deployment block is assumed.
+        const fromBlock = Math.max(0, latest - 5000);
+        const [buyLogs, sellLogs, planLogs] = await Promise.all([
+          reader.queryFilter(reader.filters.Bought(null, userAddress), fromBlock, latest),
+          reader.queryFilter(reader.filters.Sold(null, userAddress), fromBlock, latest),
+          reader.queryFilter(reader.filters.PlanJoined(null, userAddress), fromBlock, latest)
+        ]);
+        let buyTotal = 0, sellTotal = 0, planTotal = 0;
+        for (const ev of buyLogs) buyTotal += Number(ethers.formatUnits(ev.args.sponsorSigmaMinted, sigmaDecimals));
+        for (const ev of sellLogs) sellTotal += Number(ethers.formatUnits(ev.args.sponsorSigmaMinted, sigmaDecimals));
+        for (const ev of planLogs) {
+          const tokenAmount = ev.args.tokenAmount;
+          const recordedValue = ev.args.recordedUsdtWad;
+          // joinPlan mints (5% of recorded USDT value) / the pre-transfer live price.
+          // Reconstruct that transaction's pre-join curve price from its block state.
+          let priceWad;
+          try {
+            const blockTag = Math.max(0, ev.blockNumber - 1);
+            priceWad = await reader.currentBuyPrice({ blockTag });
+          } catch (_) {
+            priceWad = recordedValue * (10n ** 18n) / tokenAmount;
+          }
+          const brokerWad = recordedValue * 500n / 10000n;
+          const brokerTokens = priceWad > 0n ? brokerWad * (10n ** 18n) / priceWad : 0n;
+          planTotal += Number(ethers.formatUnits(brokerTokens, sigmaDecimals));
+        }
+        const price = lastBuyPrice || 0;
+        const values = [
+          ["buy", buyTotal, buyLogs.length],
+          ["sell", sellTotal, sellLogs.length],
+          ["plan", planTotal, planLogs.length]
+        ];
+        for (const [key, total, count] of values) {
+          document.getElementById(key + "BrokerSigma").textContent = total.toFixed(4) + " SIGMA";
+          document.getElementById(key + "BrokerValue").textContent = "≈ $" + (total * price).toFixed(4) + " USDT";
+          document.getElementById(key + "BrokerWallet").textContent = shortAddr(userAddress);
+          document.getElementById(key + "BrokerCount").textContent = String(count);
+        }
+      } catch (e) {
+        console.warn("Sponsor brokerage history load failed:", e);
+      }
+    }
+
     async function connectWallet(isManualClick = false) {
       try {
         if (!window.ethereum) {
@@ -680,6 +781,7 @@
 
         await refreshIncome();
         await loadClaimEvents();
+        await loadSponsorBrokerage();
 
         if (!refreshInterval) refreshInterval = setInterval(refreshIncome, 20000);
         if (!walletListenersAttached && window.ethereum.on) {
