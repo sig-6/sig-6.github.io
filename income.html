@@ -432,6 +432,9 @@
 
     const SIGMA_ABI = [
       "function decimals() view returns (uint8)",
+      "function SPONSOR_FEE_BPS() view returns (uint256)",
+      "function PLAN_SPONSOR_BPS() view returns (uint256)",
+      "event Transfer(address indexed from, address indexed to, uint256 value)",
       "function currentBuyPrice() view returns (uint256)",
       "function currentSellPrice() view returns (uint256)",
       "function balanceOf(address) view returns (uint256)",
@@ -692,40 +695,55 @@
       const reader = contract || publicContracts[0];
       if (!reader) return;
       try {
-        const latest = await (provider || reader.runner.provider).getBlockNumber();
-        // Match the existing page's recent-history scan window; no deployment block is assumed.
+        const rpcProvider = provider || reader.runner.provider;
+        const latest = await rpcProvider.getBlockNumber();
+        // Keep the same recent-history window used elsewhere on this page.
         const fromBlock = Math.max(0, latest - 5000);
-        const [buyLogs, sellLogs, planLogs] = await Promise.all([
+
+        // Read the on-chain fee constants for verification. Actual income below
+        // is calculated from SIGMA mint Transfer logs, not from percentages.
+        const [buySellBps, planBps] = await Promise.all([
+          reader.SPONSOR_FEE_BPS(),
+          reader.PLAN_SPONSOR_BPS()
+        ]);
+        console.info("On-chain sponsor BPS:", Number(buySellBps), Number(planBps));
+
+        const [buyLogs, sellLogs, planLogs, sponsorMintLogs] = await Promise.all([
           reader.queryFilter(reader.filters.Bought(null, userAddress), fromBlock, latest),
           reader.queryFilter(reader.filters.Sold(null, userAddress), fromBlock, latest),
-          reader.queryFilter(reader.filters.PlanJoined(null, userAddress), fromBlock, latest)
+          reader.queryFilter(reader.filters.PlanJoined(null, userAddress), fromBlock, latest),
+          reader.queryFilter(reader.filters.Transfer(ethers.ZeroAddress, userAddress), fromBlock, latest)
         ]);
-        let buyTotal = 0, sellTotal = 0, planTotal = 0;
-        for (const ev of buyLogs) buyTotal += Number(ethers.formatUnits(ev.args.sponsorSigmaMinted, sigmaDecimals));
-        for (const ev of sellLogs) sellTotal += Number(ethers.formatUnits(ev.args.sponsorSigmaMinted, sigmaDecimals));
-        for (const ev of planLogs) {
-          const tokenAmount = ev.args.tokenAmount;
-          const recordedValue = ev.args.recordedUsdtWad;
-          // joinPlan mints (5% of recorded USDT value) / the pre-transfer live price.
-          // Reconstruct that transaction's pre-join curve price from its block state.
-          let priceWad;
-          try {
-            const blockTag = Math.max(0, ev.blockNumber - 1);
-            priceWad = await reader.currentBuyPrice({ blockTag });
-          } catch (_) {
-            priceWad = recordedValue * (10n ** 18n) / tokenAmount;
+
+        const txSets = {
+          buy: new Set(buyLogs.map(ev => ev.transactionHash.toLowerCase())),
+          sell: new Set(sellLogs.map(ev => ev.transactionHash.toLowerCase())),
+          plan: new Set(planLogs.map(ev => ev.transactionHash.toLowerCase()))
+        };
+        const totals = { buy: 0n, sell: 0n, plan: 0n };
+        const txCounts = { buy: new Set(), sell: new Set(), plan: new Set() };
+
+        // ERC-20 Transfer(0x0, sponsor, amount) is the exact SIGMA mint.
+        // Match each mint to the corresponding transaction event type.
+        for (const mintLog of sponsorMintLogs) {
+          const txHash = mintLog.transactionHash.toLowerCase();
+          const amount = BigInt(mintLog.args.value);
+          for (const type of ["buy", "sell", "plan"]) {
+            if (txSets[type].has(txHash)) {
+              totals[type] += amount;
+              txCounts[type].add(txHash);
+            }
           }
-          const brokerWad = recordedValue * 500n / 10000n;
-          const brokerTokens = priceWad > 0n ? brokerWad * (10n ** 18n) / priceWad : 0n;
-          planTotal += Number(ethers.formatUnits(brokerTokens, sigmaDecimals));
         }
-        const price = lastBuyPrice || 0;
+
+        const price = lastBuyPrice || lastSellPrice || 0;
         const values = [
-          ["buy", buyTotal, buyLogs.length],
-          ["sell", sellTotal, sellLogs.length],
-          ["plan", planTotal, planLogs.length]
+          ["buy", totals.buy, txCounts.buy.size],
+          ["sell", totals.sell, txCounts.sell.size],
+          ["plan", totals.plan, txCounts.plan.size]
         ];
-        for (const [key, total, count] of values) {
+        for (const [key, rawTotal, count] of values) {
+          const total = Number(ethers.formatUnits(rawTotal, sigmaDecimals));
           document.getElementById(key + "BrokerSigma").textContent = total.toFixed(4) + " SIGMA";
           document.getElementById(key + "BrokerValue").textContent = "≈ $" + (total * price).toFixed(4) + " USDT";
           document.getElementById(key + "BrokerWallet").textContent = shortAddr(userAddress);
