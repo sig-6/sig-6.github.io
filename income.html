@@ -327,7 +327,7 @@
       </button>
     </div>
 
-    <!-- Sponsor Brokerage Cards: added only; existing page sections remain unchanged -->
+    <!-- Sponsor Brokerage Cards -->
     <div class="claim-grid" id="sponsorBrokerageGrid">
       <div class="income-card">
         <div>
@@ -336,7 +336,7 @@
           <div class="claim-highlight">
             <div class="lbl">कुल Buy Brokerage</div>
             <div class="amt" id="buyBrokerSigma">0.0000 SIGMA</div>
-            <div class="amt-inr" id="buyBrokerValue">≈ $0.0000 USDT</div>
+            <div class="amt-inr" id="buyBrokerValue">≈ $0.0000 USDT (₹0.00)</div>
           </div>
           <div class="kv-list">
             <div class="kv-row"><span>Sponsor Wallet</span><span id="buyBrokerWallet">—</span></div>
@@ -351,7 +351,7 @@
           <div class="claim-highlight">
             <div class="lbl">कुल Sell Brokerage</div>
             <div class="amt" id="sellBrokerSigma">0.0000 SIGMA</div>
-            <div class="amt-inr" id="sellBrokerValue">≈ $0.0000 USDT</div>
+            <div class="amt-inr" id="sellBrokerValue">≈ $0.0000 USDT (₹0.00)</div>
           </div>
           <div class="kv-list">
             <div class="kv-row"><span>Sponsor Wallet</span><span id="sellBrokerWallet">—</span></div>
@@ -366,7 +366,7 @@
           <div class="claim-highlight">
             <div class="lbl">कुल Plan Brokerage</div>
             <div class="amt" id="planBrokerSigma">0.0000 SIGMA</div>
-            <div class="amt-inr" id="planBrokerValue">≈ $0.0000 USDT</div>
+            <div class="amt-inr" id="planBrokerValue">≈ $0.0000 USDT (₹0.00)</div>
           </div>
           <div class="kv-list">
             <div class="kv-row"><span>Sponsor Wallet</span><span id="planBrokerWallet">—</span></div>
@@ -423,10 +423,11 @@
 
   <script>
     const CONTRACT_ADDRESS = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
+    const START_BLOCK = 99072779;
     const PUBLIC_RPC_URLS = [
-      "https://polygon-rpc.com/",
       "https://polygon-bor-rpc.publicnode.com",
-      "https://polygon.drpc.org"
+      "https://polygon.drpc.org",
+      "https://137.rpc.thirdweb.com"
     ];
     const INR_CACHE_KEY = "sig6_usdt_inr_cache";
 
@@ -450,13 +451,17 @@
       "event PlanJoined(address indexed user, address indexed sponsor, uint8 planType, uint256 tokenAmount, uint256 recordedUsdtWad, uint256 newLifeCapWad)"
     ];
 
+    const POLYGON_NETWORK = ethers.Network.from(137);
+    let publicProviders = [];
     let publicContracts = [];
     try {
       if (window.ethers) {
-        publicContracts = PUBLIC_RPC_URLS.map((url) => {
-          const rpc = new ethers.JsonRpcProvider(url, 137);
-          return new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, rpc);
-        });
+        publicProviders = PUBLIC_RPC_URLS.map((url) =>
+          new ethers.JsonRpcProvider(url, POLYGON_NETWORK, { staticNetwork: POLYGON_NETWORK })
+        );
+        publicContracts = publicProviders.map((rpc) =>
+          new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, rpc)
+        );
       }
     } catch (_) {}
 
@@ -495,6 +500,20 @@
       if (contract) list.push(contract);
       for (const c of publicContracts) list.push(c);
       return list;
+    }
+
+    async function rpcFallback(operation) {
+      const readers = [...publicContracts, contract].filter(Boolean);
+      const errors = [];
+      for (const reader of readers) {
+        try {
+          const rpcProvider = (reader.runner && reader.runner.provider) ? reader.runner.provider : publicProviders[0];
+          return await operation(reader, rpcProvider);
+        } catch (err) {
+          errors.push(err && (err.shortMessage || err.message) ? (err.shortMessage || err.message) : String(err));
+        }
+      }
+      throw new Error("All Polygon RPC endpoints failed: " + errors.join(" | "));
     }
 
     async function fetchInrRate() {
@@ -601,6 +620,7 @@
         toast("प्लान रिवॉर्ड सफलतापूर्वक क्लेम हो गया! 🎉");
         await refreshIncome();
         await loadClaimEvents();
+        await loadSponsorBrokerage();
       } catch (err) {
         toast((err.reason || err.shortMessage || err.message || "क्लेम फेल").slice(0, 95), true);
       } finally {
@@ -622,6 +642,7 @@
         toast("मैचिंग रिवॉर्ड सफलतापूर्वक क्लेम हो गया! 🎉");
         await refreshIncome();
         await loadClaimEvents();
+        await loadSponsorBrokerage();
       } catch (err) {
         toast((err.reason || err.shortMessage || err.message || "मैचिंग क्लेम फेल").slice(0, 95), true);
       } finally {
@@ -632,14 +653,13 @@
 
     async function loadClaimEvents() {
       const box = document.getElementById("claimHistoryList");
-      const reader = contract || publicContracts[0];
-      if (!reader || !provider) return;
+      if (!getReadContracts().length) return;
       try {
-        const latest = await provider.getBlockNumber();
-        const fromBlock = Math.max(0, latest - 5000);
+        const latest = await rpcFallback((_, rpc) => rpc.getBlockNumber());
+        const fromBlock = Math.max(START_BLOCK, latest - 10000);
         const [pLogs, mLogs] = await Promise.all([
-          reader.queryFilter(reader.filters.PlanClaimed(userAddress || null), fromBlock, latest).catch(() => []),
-          reader.queryFilter(reader.filters.MatchingClaimed(userAddress || null), fromBlock, latest).catch(() => [])
+          rpcFallback((reader) => reader.queryFilter(reader.filters.PlanClaimed(userAddress || null), fromBlock, latest)).catch(() => []),
+          rpcFallback((reader) => reader.queryFilter(reader.filters.MatchingClaimed(userAddress || null), fromBlock, latest)).catch(() => [])
         ]);
 
         const items = [];
@@ -694,19 +714,6 @@
       if (!userAddress) return;
       const readers = [...publicContracts, contract].filter(Boolean);
       if (!readers.length) return;
-      // Public Polygon RPC endpoints may return HTTP 401/429. Retry the same
-      // read against each configured endpoint instead of failing the page.
-      async function rpcFallback(operation) {
-        const errors = [];
-        for (const reader of readers) {
-          try {
-            return await operation(reader, reader.runner && reader.runner.provider);
-          } catch (err) {
-            errors.push(err && (err.shortMessage || err.message) ? (err.shortMessage || err.message) : String(err));
-          }
-        }
-        throw new Error("All Polygon RPC endpoints failed: " + errors.join(" | "));
-      }
 
       const setBox = (key, rawTotal, count, price) => {
         const total = Number(ethers.formatUnits(rawTotal, sigmaDecimals));
@@ -715,14 +722,16 @@
         const walletEl = document.getElementById(key + "BrokerWallet");
         const countEl = document.getElementById(key + "BrokerCount");
         if (sigmaEl) sigmaEl.textContent = total.toFixed(4) + " SIGMA";
-        if (valueEl) valueEl.textContent = "≈ $" + (total * price).toFixed(4) + " USDT";
+        if (valueEl) {
+          const usdtApprox = total * price;
+          valueEl.textContent = "≈ $" + usdtApprox.toFixed(4) + " USDT (" + formatInr(usdtApprox * USDT_INR) + ")";
+        }
         if (walletEl) walletEl.textContent = shortAddr(userAddress);
         if (countEl) countEl.textContent = String(count);
       };
 
       try {
-        const latest = await rpcFallback((reader, rpc) => rpc.getBlockNumber());
-        const START_BLOCK = 99072779;
+        const latest = await rpcFallback((_, rpc) => rpc.getBlockNumber());
         if (latest < START_BLOCK) throw new Error("Latest Polygon block " + latest + " is below start block " + START_BLOCK);
 
         const totals = { buy: 0n, sell: 0n, plan: 0n };
@@ -742,9 +751,6 @@
         const soldTopic = ethers.id("Sold(address,address,uint256,uint256,uint256,uint256,uint256)").toLowerCase();
         const planTopic = ethers.id("PlanJoined(address,address,uint8,uint256,uint256,uint256)").toLowerCase();
 
-        // Read every SIGMA mint to this sponsor from the zero address, then
-        // classify each transaction using the contract's own business event.
-        // This captures Buy, Sell and Join Plan without estimating any amount.
         const chunkSize = 400;
         const mintLogs = [];
         for (let start = START_BLOCK; start <= latest; start += chunkSize) {
@@ -752,8 +758,7 @@
           try {
             const logs = await rpcFallback((reader) => reader.queryFilter(reader.filters.Transfer(zero, sponsor), start, end));
             mintLogs.push(...logs);
-          } catch (rangeError) {
-            // Retry failing ranges at smaller sizes to accommodate public RPC limits.
+          } catch (_) {
             const step = Math.max(1, Math.floor((end - start + 1) / 4));
             for (let a = start; a <= end; a += step) {
               const b = Math.min(a + step - 1, end);
@@ -798,12 +803,6 @@
         setBox("buy", totals.buy, txCounts.buy.size, price);
         setBox("sell", totals.sell, txCounts.sell.size, price);
         setBox("plan", totals.plan, txCounts.plan.size, price);
-        console.info("Sponsor brokerage scan complete", {
-          sponsor: userAddress, fromBlock: START_BLOCK, toBlock: latest,
-          mintLogs: mintLogs.length, buySigma: ethers.formatUnits(totals.buy, sigmaDecimals),
-          sellSigma: ethers.formatUnits(totals.sell, sigmaDecimals), planSigma: ethers.formatUnits(totals.plan, sigmaDecimals),
-          buyTx: txCounts.buy.size, sellTx: txCounts.sell.size, planTx: txCounts.plan.size
-        });
       } catch (e) {
         console.error("Sponsor brokerage history load failed:", e);
         const msg = e && (e.shortMessage || e.message) ? (e.shortMessage || e.message) : "Unknown RPC error";
@@ -819,7 +818,7 @@
           return;
         }
 
-        provider = new ethers.BrowserProvider(window.ethereum);
+        provider = new ethers.BrowserProvider(window.ethereum, POLYGON_NETWORK);
         let accounts = [];
         try { accounts = await window.ethereum.request({ method: "eth_accounts" }); } catch (_) {}
         if (!accounts || accounts.length === 0) {
@@ -838,7 +837,7 @@
               params: [{
                 chainId: "0x89",
                 chainName: "Polygon Mainnet",
-                rpcUrls: ["https://polygon-rpc.com/"],
+                rpcUrls: PUBLIC_RPC_URLS,
                 nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
                 blockExplorerUrls: ["https://polygonscan.com/"]
               }]
@@ -858,7 +857,12 @@
         await loadClaimEvents();
         await loadSponsorBrokerage();
 
-        if (!refreshInterval) refreshInterval = setInterval(refreshIncome, 20000);
+        if (!refreshInterval) {
+          refreshInterval = setInterval(async () => {
+            await refreshIncome();
+            await loadSponsorBrokerage();
+          }, 20000);
+        }
         if (!walletListenersAttached && window.ethereum.on) {
           walletListenersAttached = true;
           window.ethereum.on("accountsChanged", () => location.reload());
