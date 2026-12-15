@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SigmaEcosystemSingle — Test dApp</title>
+  <title>SigmaEcosystemSingle — Full Event Test dApp</title>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <style>
     :root {
@@ -15,11 +15,12 @@
       --accent: #4f7cff;
       --accent-hover: #3b66e6;
       --ok: #22c55e;
+      --warn: #f59e0b;
       --err: #ef4444;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
-    .container { max-width: 920px; margin: 0 auto; }
+    .container { max-width: 1020px; margin: 0 auto; }
     h1 { margin: 0 0 6px; font-size: 24px; }
     .sub { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
     .card {
@@ -30,7 +31,7 @@
       margin-bottom: 16px;
     }
     .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
-    .field { flex: 1; min-width: 200px; margin-bottom: 12px; }
+    .field { flex: 1; min-width: 190px; margin-bottom: 12px; }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     input, select {
       width: 100%;
@@ -56,7 +57,7 @@
     button.secondary:hover { background: #2c3e73; }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
     }
     .stat {
@@ -66,7 +67,7 @@
       padding: 12px;
     }
     .stat .k { font-size: 12px; color: var(--muted); }
-    .stat .v { font-size: 15px; font-weight: 600; margin-top: 4px; word-break: break-all; }
+    .stat .v { font-size: 14px; font-weight: 600; margin-top: 4px; word-break: break-all; }
     pre {
       background: #090e1c;
       border: 1px solid var(--border);
@@ -76,10 +77,23 @@
       color: #cbd5e1;
       white-space: pre-wrap;
       word-break: break-word;
-      max-height: 260px;
+      max-height: 300px;
       overflow-y: auto;
       margin: 0;
     }
+    .event-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; }
+    .ev-item {
+      background: #090e1c;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+    }
+    .ev-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .ev-name { font-weight: 700; color: #93c5fd; font-size: 13px; }
+    .ev-meta { color: var(--muted); }
+    .ev-args { margin: 0; color: #e2e8f0; white-space: pre-wrap; word-break: break-word; }
     .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #1e294d; color: var(--muted); }
     .badge.ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
     .badge.err { background: rgba(239, 68, 68, 0.15); color: var(--err); }
@@ -87,9 +101,10 @@
 </head>
 <body>
   <div class="container">
-    <h1>SigmaEcosystemSingle — Test dApp</h1>
-    <p class="sub">Small-amount end-to-end verification: Quote &rarr; Approve USDT &rarr; Buy SIGMA &rarr; Join Plan &rarr; Sell SIGMA</p>
+    <h1>SigmaEcosystemSingle — Full Event Test dApp</h1>
+    <p class="sub">Quote &rarr; Approve USDT &rarr; Buy SIGMA &rarr; Join Plan &rarr; Claim Rewards &rarr; Sell SIGMA + Full Event Inspector</p>
 
+    <!-- Wallet & Contract Config -->
     <div class="card">
       <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
         <span id="walletStatus" class="badge">Wallet Disconnected</span>
@@ -101,28 +116,31 @@
 
       <div class="field">
         <label for="sigmaAddress">SigmaEcosystemSingle Contract Address</label>
-        <input id="sigmaAddress" type="text" placeholder="0x..." />
+        <input id="sigmaAddress" type="text" value="0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb" placeholder="0x..." />
       </div>
 
       <div class="stats">
         <div class="stat"><div class="k">Account</div><div id="accountVal" class="v">-</div></div>
         <div class="stat"><div class="k">Chain ID</div><div id="chainVal" class="v">-</div></div>
         <div class="stat"><div class="k">Buy Price (WAD)</div><div id="buyPriceVal" class="v">-</div></div>
+        <div class="stat"><div class="k">Curve Supply</div><div id="curveSupplyVal" class="v">-</div></div>
         <div class="stat"><div class="k">USDT Balance</div><div id="usdtBalVal" class="v">-</div></div>
         <div class="stat"><div class="k">SIGMA Balance</div><div id="sigmaBalVal" class="v">-</div></div>
-        <div class="stat"><div class="k">Contract USDT Liquidity</div><div id="poolUsdtVal" class="v">-</div></div>
+        <div class="stat"><div class="k">Contract USDT Reserve</div><div id="poolUsdtVal" class="v">-</div></div>
+        <div class="stat"><div class="k">Claimable Matching</div><div id="matchClaimVal" class="v">-</div></div>
       </div>
     </div>
 
+    <!-- Step 1: Quote, Approve & Buy -->
     <div class="card">
       <h3 style="margin-top: 0;">1. Quote, Approve &amp; Buy SIGMA</h3>
       <div class="row">
         <div class="field">
-          <label for="buySigmaAmount">SIGMA Amount (human units, e.g. 1)</label>
+          <label for="buySigmaAmount">SIGMA Amount (human units)</label>
           <input id="buySigmaAmount" type="text" value="1" />
         </div>
         <div class="field">
-          <label for="sponsorAddress">Sponsor Address (optional, defaults to ZeroAddress)</label>
+          <label for="sponsorAddress">Sponsor Address (optional)</label>
           <input id="sponsorAddress" type="text" placeholder="0x0000000000000000000000000000000000000000" />
         </div>
       </div>
@@ -134,11 +152,12 @@
       <p id="quoteOutput" style="color: var(--muted); font-size: 13px; margin: 12px 0 0;">Quote: -</p>
     </div>
 
+    <!-- Step 2: Join Plan, Claim & Sell -->
     <div class="card">
-      <h3 style="margin-top: 0;">2. Join Plan &amp; Sell SIGMA</h3>
+      <h3 style="margin-top: 0;">2. Join Plan, Claim Rewards &amp; Sell SIGMA</h3>
       <div class="row">
         <div class="field">
-          <label for="planSigmaAmount">Plan SIGMA Amount (human units, min ~$1 USDT)</label>
+          <label for="planSigmaAmount">Plan SIGMA Amount (min ~$1 USDT)</label>
           <input id="planSigmaAmount" type="text" value="1" />
         </div>
         <div class="field">
@@ -151,14 +170,22 @@
         <div class="field" style="flex: 0 0 auto; margin-bottom: 12px;">
           <button id="joinPlanBtn" type="button">Join Plan</button>
         </div>
+        <div class="field" style="flex: 0 0 auto; margin-bottom: 12px;">
+          <button id="claimPlanBtn" class="secondary" type="button">Claim Plan Reward</button>
+        </div>
+        <div class="field" style="flex: 0 0 auto; margin-bottom: 12px;">
+          <button id="claimMatchBtn" class="secondary" type="button">Claim Matching</button>
+        </div>
       </div>
+
+      <p id="planInfoOutput" style="color: var(--muted); font-size: 13px; margin: 4px 0 14px;">Plan Status: -</p>
 
       <hr style="border: none; border-top: 1px solid var(--border); margin: 14px 0;" />
 
       <div class="row">
         <div class="field">
           <label for="sellSigmaAmount">Sell SIGMA Amount (human units)</label>
-          <input id="sellSigmaAmount" type="text" value="1" />
+          <input id="sellSigmaAmount" type="text" value="0.5" />
         </div>
         <div class="field" style="flex: 0 0 auto; margin-bottom: 12px;">
           <button id="sellBtn" type="button">Sell SIGMA</button>
@@ -166,12 +193,50 @@
       </div>
     </div>
 
+    <!-- Full Contract Events Inspector -->
+    <div class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+        <h3 style="margin: 0;">Full Contract Events (Past + Live + Tx Decoder)</h3>
+        <div class="row" style="gap: 8px; align-items: center;">
+          <select id="eventFilterSelect" style="width: auto; min-width: 180px;">
+            <option value="ALL">All Events</option>
+            <option value="UserPlaced">UserPlaced</option>
+            <option value="Bought">Bought</option>
+            <option value="Sold">Sold</option>
+            <option value="PlanJoined">PlanJoined</option>
+            <option value="PlanClaimed">PlanClaimed</option>
+            <option value="MatchingCredited">MatchingCredited</option>
+            <option value="MatchingClaimed">MatchingClaimed</option>
+            <option value="RewardDisbursed">RewardDisbursed</option>
+            <option value="CreatorUpdated">CreatorUpdated</option>
+          </select>
+          <input id="blockLookbackInput" type="number" value="2000" min="1" max="50000" style="width: 110px;" title="Lookback blocks" />
+          <button id="loadPastEventsBtn" class="secondary" type="button">Fetch Past Events</button>
+          <button id="toggleLiveEventsBtn" type="button">Start Live Watch</button>
+          <button id="clearEventsBtn" class="secondary" type="button">Clear Events</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom: 12px;">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="txHashDecodeInput">Decode Any Transaction Hash Events</label>
+          <input id="txHashDecodeInput" type="text" placeholder="0x..." />
+        </div>
+        <button id="decodeTxBtn" class="secondary" type="button" style="margin-bottom: 0;">Decode Tx Logs</button>
+      </div>
+
+      <div id="eventFeed" class="event-list">
+        <div class="ev-item"><div class="ev-meta">No events loaded yet. Click "Fetch Past Events", "Start Live Watch", or run a transaction.</div></div>
+      </div>
+    </div>
+
+    <!-- Activity Log -->
     <div class="card">
       <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
         <h3 style="margin: 0;">Activity &amp; Transaction Log</h3>
         <button id="clearLogBtn" class="secondary" type="button" style="padding: 6px 12px; font-size: 12px;">Clear</button>
       </div>
-      <pre id="logBox">Ready. Connect wallet and enter SigmaEcosystemSingle contract address.</pre>
+      <pre id="logBox">Ready. Connect wallet or click Fetch Past Events.</pre>
     </div>
   </div>
 
@@ -180,32 +245,60 @@
       "function usdt() view returns (address)",
       "function creator() view returns (address)",
       "function usdtUnit() view returns (uint256)",
+      "function curveSupply() view returns (uint256)",
       "function currentBuyPrice() view returns (uint256)",
+      "function currentSellPrice() view returns (uint256)",
       "function balanceOf(address) view returns (uint256)",
       "function decimals() view returns (uint8)",
       "function quoteBuyUsdtRaw(uint256 sigmaAmount) view returns (uint256)",
+      "function quoteSellGrossUsdtRaw(uint256 sigmaAmount) view returns (uint256)",
+      "function claimablePlanUsdt(address user, uint8 planType) view returns (uint256)",
+      "function plans(address user, uint8 planType) view returns (uint256 depositedTokens, uint256 recordedUsdtValue, uint256 maxCapUsdt, uint256 claimedUsdt, uint256 accruedUsdtCarry, uint256 lastCheckpoint, uint256 lastWithdrawTime, bool active)",
+      "function tree(address user) view returns (bool placed, address sponsor, address parent, uint8 side, address leftChild, address rightChild, uint256 leftVolumeUsdt, uint256 rightVolumeUsdt, uint256 matchedVolumeSettledUsdt, uint256 matchingLifeCapUsdt, uint256 matchingTotalCreditedUsdt, uint256 claimableMatchingUsdt)",
       "function buySigma(uint256 sigmaAmount, address sponsor)",
       "function joinPlan(uint256 tokenAmount, uint8 planType, address sponsor)",
-      "function sellSigma(uint256 sigmaAmount, address sponsor)"
+      "function claimPlanReward(uint8 planType)",
+      "function claimMatchingReward()",
+      "function sellSigma(uint256 sigmaAmount, address sponsor)",
+
+      // All SigmaEcosystemSingle Events
+      "event CreatorUpdated(address indexed newCreator)",
+      "event UserPlaced(address indexed user, address indexed sponsor, address indexed parent, uint8 side)",
+      "event Bought(address indexed buyer, address indexed sponsor, uint256 grossUsdtRaw, uint256 sigmaMinted, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)",
+      "event Sold(address indexed seller, address indexed sponsor, uint256 sigmaBurned, uint256 grossUsdtRaw, uint256 userPayoutRaw, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)",
+      "event PlanJoined(address indexed user, address indexed sponsor, uint8 planType, uint256 tokenAmount, uint256 recordedUsdtWad, uint256 newLifeCapWad)",
+      "event PlanClaimed(address indexed user, uint8 planType, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)",
+      "event MatchingCredited(address indexed member, uint256 dayId, uint256 newlyMatchedWad, uint256 creditedWad, uint256 flushedWad)",
+      "event MatchingClaimed(address indexed member, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)",
+      "event RewardDisbursed(address indexed recipient, uint256 fromPool, uint256 mintedShortfall, uint256 totalSent)",
+      "event Paused(address account)",
+      "event Unpaused(address account)"
     ];
 
     const ERC20_ABI = [
       "function balanceOf(address) view returns (uint256)",
       "function decimals() view returns (uint8)",
-      "function allowance(address owner, address spender) view returns (uint256)",
       "function approve(address spender, uint256 amount) returns (bool)"
     ];
+
+    const iface = new ethers.Interface(SIGMA_ABI);
+    const SIDE_NAMES = ["None", "Left", "Right"];
+    const PLAN_NAMES = ["Daily2x", "Monthly2_5x"];
 
     let provider, signer, account;
     let sigmaRead, sigmaWrite, usdtRead, usdtWrite;
     let sigmaDecimals = 18;
     let usdtDecimals = 6;
+    let liveWatching = false;
+    let seenEventKeys = new Set();
+    let allEventEntries = [];
 
     const $ = (id) => document.getElementById(id);
-    const log = (msg) => {
+
+    function log(msg) {
       const time = new Date().toLocaleTimeString();
       $("logBox").textContent = `[${time}] ${msg}\n` + $("logBox").textContent;
-    };
+    }
 
     function setBadge(text, cls = "") {
       const el = $("walletStatus");
@@ -220,54 +313,146 @@
       return val;
     }
 
+    function formatArgValue(key, val) {
+      if (typeof val === "bigint") {
+        if (key.endsWith("Raw")) return `${val.toString()} (${ethers.formatUnits(val, usdtDecimals)} USDT)`;
+        if (key.endsWith("Wad") || key.endsWith("Usdt") || key.includes("Sigma") || key.includes("Amount") || key.includes("Sent") || key.includes("Pool") || key.includes("Shortfall") || key.includes("Price")) {
+          return `${val.toString()} (${ethers.formatUnits(val, 18)})`;
+        }
+        return val.toString();
+      }
+      if (key === "side") return `${val} (${SIDE_NAMES[Number(val)] ?? "Unknown"})`;
+      if (key === "planType") return `${val} (${PLAN_NAMES[Number(val)] ?? "Unknown"})`;
+      return String(val);
+    }
+
+    function formatParsedArgs(parsed) {
+      const out = {};
+      for (const input of parsed.fragment.inputs) {
+        out[input.name] = formatArgValue(input.name, parsed.args[input.name]);
+      }
+      return JSON.stringify(out, null, 2);
+    }
+
+    function renderEvents() {
+      const filter = $("eventFilterSelect").value;
+      const filtered = filter === "ALL"
+        ? allEventEntries
+        : allEventEntries.filter((e) => e.name === filter);
+
+      if (!filtered.length) {
+        $("eventFeed").innerHTML = `<div class="ev-item"><div class="ev-meta">No events match filter "${filter}".</div></div>`;
+        return;
+      }
+
+      $("eventFeed").innerHTML = filtered.map((ev) => `
+        <div class="ev-item">
+          <div class="ev-head">
+            <span class="ev-name">${ev.name}</span>
+            <span class="ev-meta">Block: ${ev.blockNumber ?? "-"} | Tx: ${ev.txHash ? `${ev.txHash.slice(0, 10)}...${ev.txHash.slice(-6)}` : "-"}</span>
+          </div>
+          <pre class="ev-args">${ev.argsJson}</pre>
+        </div>
+      `).join("");
+    }
+
+    function pushDecodedEvent(parsed, meta = {}) {
+      const key = `${meta.txHash || ""}-${meta.logIndex ?? ""}-${parsed.name}`;
+      if (seenEventKeys.has(key)) return;
+      seenEventKeys.add(key);
+
+      allEventEntries.unshift({
+        name: parsed.name,
+        blockNumber: meta.blockNumber,
+        txHash: meta.txHash,
+        argsJson: formatParsedArgs(parsed)
+      });
+      renderEvents();
+    }
+
+    async function decodeReceiptLogs(receipt) {
+      if (!receipt || !receipt.logs) return;
+      const targetAddr = (await sigmaRead.getAddress()).toLowerCase();
+      for (const l of receipt.logs) {
+        if (l.address && l.address.toLowerCase() !== targetAddr) continue;
+        try {
+          const parsed = iface.parseLog({ topics: l.topics, data: l.data });
+          if (parsed) {
+            pushDecodedEvent(parsed, {
+              blockNumber: receipt.blockNumber,
+              txHash: receipt.hash,
+              logIndex: l.index ?? l.logIndex
+            });
+            log(`Event emitted: ${parsed.name}`);
+          }
+        } catch (_) {}
+      }
+    }
+
+    async function ensureReadProvider() {
+      if (provider) return;
+      if (window.ethereum) {
+        provider = new ethers.BrowserProvider(window.ethereum);
+      } else {
+        throw new Error("Connect a wallet or provide a Web3 provider");
+      }
+    }
+
     async function initContracts() {
+      await ensureReadProvider();
       const addr = $("sigmaAddress").value.trim();
       if (!ethers.isAddress(addr)) throw new Error("Enter a valid SigmaEcosystemSingle contract address");
 
       sigmaRead = new ethers.Contract(addr, SIGMA_ABI, provider);
       sigmaWrite = signer ? new ethers.Contract(addr, SIGMA_ABI, signer) : null;
 
-      try {
-        sigmaDecimals = Number(await sigmaRead.decimals());
-      } catch (_) {
-        sigmaDecimals = 18;
-      }
+      try { sigmaDecimals = Number(await sigmaRead.decimals()); } catch (_) { sigmaDecimals = 18; }
 
       const usdtAddr = await sigmaRead.usdt();
       usdtRead = new ethers.Contract(usdtAddr, ERC20_ABI, provider);
       usdtWrite = signer ? new ethers.Contract(usdtAddr, ERC20_ABI, signer) : null;
 
-      try {
-        usdtDecimals = Number(await usdtRead.decimals());
-      } catch (_) {
-        usdtDecimals = 6;
-      }
+      try { usdtDecimals = Number(await usdtRead.decimals()); } catch (_) { usdtDecimals = 6; }
     }
 
     async function refreshReads() {
       try {
-        if (!provider) return;
         await initContracts();
-
         const net = await provider.getNetwork();
         $("chainVal").textContent = `${net.chainId}`;
         $("accountVal").textContent = account || "-";
 
-        const [buyPrice, poolUsdtRaw] = await Promise.all([
+        const [buyPrice, supply, poolUsdtRaw] = await Promise.all([
           sigmaRead.currentBuyPrice().catch(() => 0n),
+          sigmaRead.curveSupply().catch(() => 0n),
           usdtRead.balanceOf(await sigmaRead.getAddress()).catch(() => 0n)
         ]);
 
         $("buyPriceVal").textContent = buyPrice.toString();
+        $("curveSupplyVal").textContent = `${ethers.formatUnits(supply, sigmaDecimals)} SIGMA`;
         $("poolUsdtVal").textContent = `${ethers.formatUnits(poolUsdtRaw, usdtDecimals)} USDT`;
 
         if (account) {
-          const [uBal, sBal] = await Promise.all([
+          const planType = Number($("planTypeSelect").value);
+          const [uBal, sBal, pData, pClaim, tNode] = await Promise.all([
             usdtRead.balanceOf(account),
-            sigmaRead.balanceOf(account)
+            sigmaRead.balanceOf(account),
+            sigmaRead.plans(account, planType),
+            sigmaRead.claimablePlanUsdt(account, planType),
+            sigmaRead.tree(account)
           ]);
+
           $("usdtBalVal").textContent = `${ethers.formatUnits(uBal, usdtDecimals)} USDT`;
           $("sigmaBalVal").textContent = `${ethers.formatUnits(sBal, sigmaDecimals)} SIGMA`;
+          $("matchClaimVal").textContent = `${ethers.formatUnits(tNode.claimableMatchingUsdt, 18)} WAD`;
+
+          $("planInfoOutput").textContent =
+            `Plan (${PLAN_NAMES[planType]}): active=${pData.active} | ` +
+            `deposited=${ethers.formatUnits(pData.depositedTokens, sigmaDecimals)} SIGMA | ` +
+            `recorded=${ethers.formatUnits(pData.recordedUsdtValue, 18)} | ` +
+            `maxCap=${ethers.formatUnits(pData.maxCapUsdt, 18)} | ` +
+            `claimed=${ethers.formatUnits(pData.claimedUsdt, 18)} | ` +
+            `claimableNow=${ethers.formatUnits(pClaim, 18)} WAD`;
         }
       } catch (err) {
         log("Read error: " + (err.shortMessage || err.message));
@@ -333,8 +518,9 @@
         log(`Buying ${$("buySigmaAmount").value} SIGMA...`);
         const tx = await sigmaWrite.buySigma(sigmaRaw, sponsor);
         log("Buy tx sent: " + tx.hash);
-        await tx.wait();
+        const receipt = await tx.wait();
         log("Buy confirmed!");
+        await decodeReceiptLogs(receipt);
         await refreshReads();
       } catch (err) {
         log("Buy error: " + (err.shortMessage || err.message));
@@ -349,14 +535,48 @@
         const planType = Number($("planTypeSelect").value);
         const sponsor = getSponsor();
 
-        log(`Joining plan (${planType}) with ${$("planSigmaAmount").value} SIGMA...`);
+        log(`Joining plan (${PLAN_NAMES[planType]}) with ${$("planSigmaAmount").value} SIGMA...`);
         const tx = await sigmaWrite.joinPlan(tokenRaw, planType, sponsor);
         log("JoinPlan tx sent: " + tx.hash);
-        await tx.wait();
+        const receipt = await tx.wait();
         log("JoinPlan confirmed!");
+        await decodeReceiptLogs(receipt);
         await refreshReads();
       } catch (err) {
         log("JoinPlan error: " + (err.shortMessage || err.message));
+      }
+    }
+
+    async function claimPlan() {
+      try {
+        if (!sigmaWrite) throw new Error("Connect wallet first");
+        await initContracts();
+        const planType = Number($("planTypeSelect").value);
+        log(`Claiming plan reward (${PLAN_NAMES[planType]})...`);
+        const tx = await sigmaWrite.claimPlanReward(planType);
+        log("ClaimPlan tx sent: " + tx.hash);
+        const receipt = await tx.wait();
+        log("ClaimPlan confirmed!");
+        await decodeReceiptLogs(receipt);
+        await refreshReads();
+      } catch (err) {
+        log("ClaimPlan error: " + (err.shortMessage || err.message));
+      }
+    }
+
+    async function claimMatching() {
+      try {
+        if (!sigmaWrite) throw new Error("Connect wallet first");
+        await initContracts();
+        log("Claiming matching reward...");
+        const tx = await sigmaWrite.claimMatchingReward();
+        log("ClaimMatching tx sent: " + tx.hash);
+        const receipt = await tx.wait();
+        log("ClaimMatching confirmed!");
+        await decodeReceiptLogs(receipt);
+        await refreshReads();
+      } catch (err) {
+        log("ClaimMatching error: " + (err.shortMessage || err.message));
       }
     }
 
@@ -370,11 +590,89 @@
         log(`Selling ${$("sellSigmaAmount").value} SIGMA...`);
         const tx = await sigmaWrite.sellSigma(sigmaRaw, sponsor);
         log("Sell tx sent: " + tx.hash);
-        await tx.wait();
+        const receipt = await tx.wait();
         log("Sell confirmed!");
+        await decodeReceiptLogs(receipt);
         await refreshReads();
       } catch (err) {
         log("Sell error: " + (err.shortMessage || err.message));
+      }
+    }
+
+    async function fetchPastEvents() {
+      try {
+        await initContracts();
+        const lookback = Math.max(1, Number($("blockLookbackInput").value) || 2000);
+        const latest = await provider.getBlockNumber();
+        const fromBlock = Math.max(0, latest - lookback);
+        log(`Fetching events from block ${fromBlock} to ${latest}...`);
+
+        const logs = await provider.getLogs({
+          address: await sigmaRead.getAddress(),
+          fromBlock,
+          toBlock: latest
+        });
+
+        let count = 0;
+        for (const l of logs) {
+          try {
+            const parsed = iface.parseLog({ topics: l.topics, data: l.data });
+            if (parsed) {
+              pushDecodedEvent(parsed, {
+                blockNumber: l.blockNumber,
+                txHash: l.transactionHash,
+                logIndex: l.index ?? l.logIndex
+              });
+              count++;
+            }
+          } catch (_) {}
+        }
+        log(`Decoded ${count} contract event log(s).`);
+      } catch (err) {
+        log("Past events error: " + (err.shortMessage || err.message));
+      }
+    }
+
+    function toggleLiveEvents() {
+      if (!liveWatching) {
+        initContracts().then(() => {
+          sigmaRead.on("*", (evLog) => {
+            if (evLog && evLog.log) {
+              try {
+                const parsed = iface.parseLog({ topics: evLog.log.topics, data: evLog.log.data });
+                if (parsed) {
+                  pushDecodedEvent(parsed, {
+                    blockNumber: evLog.log.blockNumber,
+                    txHash: evLog.log.transactionHash,
+                    logIndex: evLog.log.index ?? evLog.log.logIndex
+                  });
+                }
+              } catch (_) {}
+            }
+          });
+          liveWatching = true;
+          $("toggleLiveEventsBtn").textContent = "Stop Live Watch";
+          log("Started live event listener.");
+        }).catch((err) => log("Live watch error: " + (err.shortMessage || err.message)));
+      } else {
+        if (sigmaRead) sigmaRead.removeAllListeners("*");
+        liveWatching = false;
+        $("toggleLiveEventsBtn").textContent = "Start Live Watch";
+        log("Stopped live event listener.");
+      }
+    }
+
+    async function decodeTxHash() {
+      try {
+        await initContracts();
+        const hash = $("txHashDecodeInput").value.trim();
+        if (!/^0x([A-Fa-f0-9]{64})$/.test(hash)) throw new Error("Enter a valid 0x transaction hash");
+        const receipt = await provider.getTransactionReceipt(hash);
+        if (!receipt) throw new Error("Transaction receipt not found");
+        await decodeReceiptLogs(receipt);
+        log("Decoded logs for tx: " + hash);
+      } catch (err) {
+        log("Decode tx error: " + (err.shortMessage || err.message));
       }
     }
 
@@ -384,7 +682,18 @@
     $("approveBtn").addEventListener("click", approveUsdt);
     $("buyBtn").addEventListener("click", buySigma);
     $("joinPlanBtn").addEventListener("click", joinPlan);
+    $("claimPlanBtn").addEventListener("click", claimPlan);
+    $("claimMatchBtn").addEventListener("click", claimMatching);
     $("sellBtn").addEventListener("click", sellSigma);
+    $("loadPastEventsBtn").addEventListener("click", fetchPastEvents);
+    $("toggleLiveEventsBtn").addEventListener("click", toggleLiveEvents);
+    $("decodeTxBtn").addEventListener("click", decodeTxHash);
+    $("eventFilterSelect").addEventListener("change", renderEvents);
+    $("clearEventsBtn").addEventListener("click", () => {
+      allEventEntries = [];
+      seenEventKeys.clear();
+      renderEvents();
+    });
     $("clearLogBtn").addEventListener("click", () => { $("logBox").textContent = ""; });
   </script>
 </body>
