@@ -110,6 +110,23 @@
     .mini-stat .v { font-size: 17px; font-weight: 800; color: var(--cyan); }
     .mini-stat .inr { font-size: 11.5px; color: var(--warn); font-weight: 600; margin-top: 3px; }
 
+    /* Scan Counter Strip */
+    .scan-strip {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      background: rgba(13,16,25,0.85); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 18px;
+    }
+    @media (min-width: 640px) { .scan-strip { grid-template-columns: repeat(4, 1fr); } }
+    .scan-metric {
+      background: var(--card); border: 1px solid rgba(42,46,66,0.75);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .scan-metric .m-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .scan-metric .m-val {
+      font-size: 13.5px; font-weight: 800; color: var(--green);
+      margin-top: 2px; font-variant-numeric: tabular-nums;
+    }
+
     /* Control Bar (Referral + Lookup) */
     .controls-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
     @media (min-width: 820px) { .controls-grid { grid-template-columns: 1.15fr 0.85fr; } }
@@ -298,7 +315,7 @@
   <!-- Market Ticker -->
   <div class="market-ticker" id="marketTicker">
     <div class="ticker-track" id="tickerTrack">
-      <div class="ticker-item"><span class="sym">Loading market data...</span></div>
+      <div class="ticker-item"><span class="sym">POLYGON MAINNET • 0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb • START BLOCK #99072779</span></div>
     </div>
   </div>
 
@@ -312,7 +329,8 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
-      <button class="btn-secondary" onclick="refreshTeam()">↻ रिफ्रेश</button>
+      <button class="btn-secondary" onclick="refreshTeam(false)">↻ रिफ्रेश</button>
+      <button class="btn-secondary" onclick="refreshTeam(true)" title="Clear node cache and rescan">⚡ Rescan</button>
       <div class="inr-pill" id="usdtInrPill">1 USDT ≈ ₹—</div>
     </div>
   </header>
@@ -323,7 +341,7 @@
     <div class="hero-card">
       <div class="brand">
         <h1>TEAM &amp; LEVEL 1–20 TREE</h1>
-        <p>SIGMA SIX • Binary Structure, Level-Wise Volume &amp; Matching Analytics</p>
+        <p>SIGMA SIX • Start Block #99072779 • Fast Binary Traversal &amp; Level Analytics</p>
       </div>
       <div class="top-summary">
         <div class="mini-stat">
@@ -346,6 +364,26 @@
           <div class="v" id="statTeamCount">0 / 0</div>
           <div class="inr" id="statTreeStatus">Not Placed</div>
         </div>
+      </div>
+    </div>
+
+    <!-- Scan Counter Strip -->
+    <div class="scan-strip">
+      <div class="scan-metric">
+        <div class="m-lbl">Scan Cycles</div>
+        <div class="m-val" id="scanCycleCount">#0</div>
+      </div>
+      <div class="scan-metric">
+        <div class="m-lbl">Nodes Probed</div>
+        <div class="m-val" style="color:var(--cyan);" id="scanNodeCount">0</div>
+      </div>
+      <div class="scan-metric">
+        <div class="m-lbl">Levels Traversed</div>
+        <div class="m-val" style="color:var(--warn);" id="scanLevelCount">0 / 20</div>
+      </div>
+      <div class="scan-metric">
+        <div class="m-lbl">Scan Duration</div>
+        <div class="m-val" id="scanDuration">—</div>
       </div>
     </div>
 
@@ -508,8 +546,8 @@
       <div class="panel-card">
         <div class="panel-head">
           <div>
-            <h2>⚡ हाल के ऑन-चेन रिकॉर्ड्स (Placed &amp; PlanJoined)</h2>
-            <div class="panel-sub">आपके Sponsor या Parent से जुड़े नवीनतम ट्रांज़ैक्शन</div>
+            <h2>⚡ हाल के ऑन-चेन रिकॉर्ड्स (From Start Block #99072779)</h2>
+            <div class="panel-sub">आपके Sponsor या Parent से जुड़े नवीनतम Placed &amp; PlanJoined इवेंट्स</div>
           </div>
         </div>
         <div class="member-list" id="teamMembersList">
@@ -562,6 +600,7 @@
       "https://137.rpc.thirdweb.com"
     ];
     const INR_CACHE_KEY = "sig6_usdt_inr_cache";
+    const NODE_CACHE_TTL_MS = 45000;
 
     const SIGMA_ABI = [
       "function decimals() view returns (uint8)",
@@ -597,6 +636,12 @@
     let refreshInterval = null;
     let walletListenersAttached = false;
 
+    // Scan Counter & Cache State
+    let scanCycleCount = 0;
+    let nodesProbedTotal = 0;
+    let levelsTraversedCount = 0;
+    const nodeCache = new Map(); // addr.toLowerCase() -> { ts, node }
+
     // Level 1-20 State
     let levelStatsData = [];
     let allLevelMembers = [];
@@ -628,6 +673,20 @@
       t.style.color = isError ? "var(--pink)" : "var(--green)";
       t.classList.add("show");
       setTimeout(() => t.classList.remove("show"), 3400);
+    }
+
+    function updateScanCounterUI(durationMs = null) {
+      const cEl = document.getElementById("scanCycleCount");
+      const nEl = document.getElementById("scanNodeCount");
+      const lEl = document.getElementById("scanLevelCount");
+      const dEl = document.getElementById("scanDuration");
+
+      if (cEl) cEl.textContent = `#${scanCycleCount}`;
+      if (nEl) nEl.textContent = nodesProbedTotal.toLocaleString("en-IN");
+      if (lEl) lEl.textContent = `${levelsTraversedCount} / ${MAX_LEVELS}`;
+      if (dEl && durationMs !== null) {
+        dEl.textContent = `${(durationMs / 1000).toFixed(2)}s`;
+      }
     }
 
     function switchTab(tabId, btnEl) {
@@ -735,7 +794,7 @@
       const raw = addrOverride || (document.getElementById("lookupAddrInput").value || "").trim();
       if (!raw) {
         inspectedAddress = userAddress || null;
-        await refreshTeam();
+        await refreshTeam(false);
         return;
       }
       if (!ethers.isAddress(raw)) {
@@ -743,14 +802,14 @@
       }
       inspectedAddress = ethers.getAddress(raw);
       document.getElementById("lookupAddrInput").value = inspectedAddress;
-      await refreshTeam();
+      await refreshTeam(false);
     }
 
     async function resetToOwnWallet() {
       if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
       inspectedAddress = userAddress;
       document.getElementById("lookupAddrInput").value = "";
-      await refreshTeam();
+      await refreshTeam(false);
     }
 
     function inspectChild(side) {
@@ -761,14 +820,29 @@
       lookupAddress(target);
     }
 
-    // Fetch single tree node with RPC fallback
-    async function fetchTreeNode(addr) {
-      return await rpcFallback((reader) => reader.tree(addr));
+    // Cached + RPC-backed tree node reader
+    async function fetchTreeNode(addr, bypassCache = false) {
+      const key = addr.toLowerCase();
+      const cached = nodeCache.get(key);
+      if (!bypassCache && cached && (Date.now() - cached.ts) < NODE_CACHE_TTL_MS) {
+        return cached.node;
+      }
+
+      const node = await rpcFallback((reader) => reader.tree(addr));
+      nodesProbedTotal += 1;
+      updateScanCounterUI();
+      nodeCache.set(key, { ts: Date.now(), node });
+      return node;
     }
 
-    // Level 1 to 20 BFS Traversal
-    async function buildLevel1To20Data(rootAddress) {
+    // Level 1 to 20 Fast BFS Traversal
+    async function buildLevel1To20Data(rootAddress, bypassCache = false) {
       const scanId = ++activeScanId;
+      scanCycleCount += 1;
+      levelsTraversedCount = 0;
+      const startTime = performance.now();
+      updateScanCounterUI();
+
       const badge = document.getElementById("scanStatusBadge");
       if (badge) badge.textContent = "⏳ Scanning Levels 1–20...";
 
@@ -783,7 +857,7 @@
       }));
       const membersCollected = [];
 
-      const rootNode = await fetchTreeNode(rootAddress);
+      const rootNode = await fetchTreeNode(rootAddress, bypassCache);
       let currentFrontier = [];
 
       if (!isZero(rootNode.leftChild)) {
@@ -793,11 +867,11 @@
         currentFrontier.push({ address: rootNode.rightChild, leg: "right" });
       }
 
-      const BATCH_SIZE = 15;
-      const MAX_NODES_PER_LEVEL = 400; // Safety cap to avoid RPC throttling on deep dense trees
+      const BATCH_SIZE = 24;
+      const MAX_NODES_PER_LEVEL = 500;
 
       for (let lvl = 1; lvl <= MAX_LEVELS; lvl++) {
-        if (scanId !== activeScanId) return; // Cancelled by newer scan
+        if (scanId !== activeScanId) return;
         if (currentFrontier.length === 0) break;
 
         const sliceToScan = currentFrontier.slice(0, MAX_NODES_PER_LEVEL);
@@ -810,7 +884,7 @@
           const results = await Promise.all(
             batch.map(async (item) => {
               try {
-                const n = await fetchTreeNode(item.address);
+                const n = await fetchTreeNode(item.address, bypassCache);
                 return { item, node: n };
               } catch (_) {
                 return null;
@@ -856,6 +930,8 @@
           }
         }
 
+        levelsTraversedCount = lvl;
+        updateScanCounterUI();
         levelStatsData = stats;
         allLevelMembers = membersCollected;
         renderLevelTable(stats);
@@ -864,6 +940,9 @@
       }
 
       if (scanId === activeScanId) {
+        const elapsed = performance.now() - startTime;
+        updateScanCounterUI(elapsed);
+
         levelStatsData = stats;
         allLevelMembers = membersCollected;
         renderLevelTable(stats);
@@ -873,7 +952,7 @@
         const totalMembers = membersCollected.length;
         const directCount = (!isZero(rootNode.leftChild) ? 1 : 0) + (!isZero(rootNode.rightChild) ? 1 : 0);
         document.getElementById("statTeamCount").textContent = `${totalMembers} / ${directCount}`;
-        if (badge) badge.textContent = `✓ Scanned (${totalMembers} Members)`;
+        if (badge) badge.textContent = `✓ Scanned (${totalMembers} Members • ${(elapsed / 1000).toFixed(2)}s)`;
       }
     }
 
@@ -1029,6 +1108,19 @@
       `).join("");
     }
 
+    async function queryEventsFromStartBlock(filterObj, fromBlock, toBlock) {
+      const CHUNK_SIZE = 25000;
+      const allLogs = [];
+      for (let start = fromBlock; start <= toBlock; start += CHUNK_SIZE) {
+        const end = Math.min(toBlock, start + CHUNK_SIZE - 1);
+        try {
+          const logs = await rpcFallback((reader) => reader.queryFilter(filterObj, start, end));
+          if (Array.isArray(logs) && logs.length) allLogs.push(...logs);
+        } catch (_) {}
+      }
+      return allLogs;
+    }
+
     async function loadTeamEvents(targetAddr) {
       const listEl = document.getElementById("teamMembersList");
       if (!targetAddr || !getReadContracts().length) return;
@@ -1036,12 +1128,13 @@
       try {
         const latest = await rpcFallback((_, rpc) => rpc.getBlockNumber());
         if (typeof latest !== "number" || latest < START_BLOCK) return;
-        const fromBlock = Math.max(START_BLOCK, latest - 20000);
+        const fromBlock = START_BLOCK;
 
+        const baseReader = getReadContracts()[0];
         const [bySponsorLogs, byParentLogs, planLogs] = await Promise.all([
-          rpcFallback((reader) => reader.queryFilter(reader.filters.Placed(null, targetAddr, null), fromBlock, latest)).catch(() => []),
-          rpcFallback((reader) => reader.queryFilter(reader.filters.Placed(null, null, targetAddr), fromBlock, latest)).catch(() => []),
-          rpcFallback((reader) => reader.queryFilter(reader.filters.PlanJoined(null, targetAddr), fromBlock, latest)).catch(() => [])
+          queryEventsFromStartBlock(baseReader.filters.Placed(null, targetAddr, null), fromBlock, latest),
+          queryEventsFromStartBlock(baseReader.filters.Placed(null, null, targetAddr), fromBlock, latest),
+          queryEventsFromStartBlock(baseReader.filters.PlanJoined(null, targetAddr), fromBlock, latest)
         ]);
 
         const planByUser = new Map();
@@ -1073,11 +1166,11 @@
         const rows = Array.from(merged.values()).sort((a, b) => b.blockNumber - a.blockNumber);
 
         if (!rows.length) {
-          listEl.innerHTML = `<div class="member-item"><span style="color:var(--muted);">पिछले 20,000 ब्लॉक्स में कोई नया रेफरल/प्लेस्ड इवेंट नहीं मिला।</span></div>`;
+          listEl.innerHTML = `<div class="member-item"><span style="color:var(--muted);">Start Block #${START_BLOCK} से कोई रेफरल/प्लेस्ड इवेंट नहीं मिला।</span></div>`;
           return;
         }
 
-        listEl.innerHTML = rows.slice(0, 30).map((r) => `
+        listEl.innerHTML = rows.slice(0, 40).map((r) => `
           <div class="member-item">
             <div>
               <span class="tag ${r.side === 1 ? "right" : ""}">${r.side === 1 ? "Right Leg" : "Left Leg"}</span>
@@ -1094,13 +1187,17 @@
       } catch (_) {}
     }
 
-    async function refreshTeam() {
+    async function refreshTeam(bypassCache = false) {
+      if (bypassCache) {
+        nodeCache.clear();
+        toast("Node cache cleared • Fresh rescan...");
+      }
       await loadPrices();
       const target = inspectedAddress || userAddress;
       if (!target || !getReadContracts().length) return;
 
       try {
-        const node = await fetchTreeNode(target);
+        const node = await fetchTreeNode(target, bypassCache);
         const leftVol = Number(ethers.formatUnits(node.leftVolumeUsdt, 18));
         const rightVol = Number(ethers.formatUnits(node.rightVolumeUsdt, 18));
         const matchClaim = Number(ethers.formatUnits(node.claimableMatchingUsdt, 18));
@@ -1134,9 +1231,8 @@
         document.getElementById("infoSettledVol").textContent = `$${settledVol.toFixed(4)}`;
         document.getElementById("infoMatchCap").textContent = `$${lifeCap.toFixed(2)} / $${totalCred.toFixed(2)}`;
 
-        // Run Level 1-20 traversal & recent events concurrently
         await Promise.all([
-          buildLevel1To20Data(target),
+          buildLevel1To20Data(target, bypassCache),
           loadTeamEvents(target)
         ]);
       } catch (err) {
@@ -1189,9 +1285,9 @@
         updateReferralLink();
         if (isManualClick) toast("वॉलेट कनेक्ट हो गया ✓");
 
-        await refreshTeam();
+        await refreshTeam(false);
 
-        if (!refreshInterval) refreshInterval = setInterval(refreshTeam, 30000);
+        if (!refreshInterval) refreshInterval = setInterval(() => refreshTeam(false), 30000);
         if (!walletListenersAttached && window.ethereum.on) {
           walletListenersAttached = true;
           window.ethereum.on("accountsChanged", () => location.reload());
@@ -1223,7 +1319,8 @@
 
     window.addEventListener("load", async () => {
       populateLevelDropdown();
-      // Initialize empty 1-20 chart & table immediately
+      updateScanCounterUI();
+
       const emptyStats = Array.from({ length: MAX_LEVELS }, (_, idx) => ({
         level: idx + 1, members: 0, leftLegCount: 0, rightLegCount: 0, leftVol: 0, rightVol: 0, totalVol: 0
       }));
