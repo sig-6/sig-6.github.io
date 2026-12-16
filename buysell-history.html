@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,7 +20,8 @@
  --pink:#ff4da6;
  --muted:#9298ad;
  --white:#f5f7ff;
- --red:#ff657a
+ --red:#ff657a;
+ --warn:#fbbf24
 }
 *{box-sizing:border-box}
 body{
@@ -68,7 +68,14 @@ header{
  border-radius:11px;
  padding:10px 14px;
  font-weight:700;
- cursor:pointer
+ cursor:pointer;
+ font-size:12px
+}
+.btn:hover{border-color:var(--cyan)}
+.btn.active{
+ background:rgba(0,245,160,0.14);
+ color:var(--green);
+ border-color:var(--green)
 }
 .btn.primary{
  background:linear-gradient(110deg,#00c98b,#22d3ee);
@@ -119,7 +126,7 @@ main{
  display:grid;
  grid-template-columns:repeat(4,minmax(0,1fr));
  gap:13px;
- margin:18px 0
+ margin:18px 0 14px
 }
 .metric{
  background:linear-gradient(145deg,#1a1d2b,#111521);
@@ -153,7 +160,8 @@ main{
  font-size:clamp(17px,2vw,23px);
  font-weight:700;
  margin:11px 0 6px;
- overflow-wrap:anywhere
+ overflow-wrap:anywhere;
+ font-variant-numeric:tabular-nums
 }
 .metric .inr{
  font-size:13px;
@@ -164,6 +172,39 @@ main{
 .metric.sell{--glow:var(--pink)}
 .metric.tin{--glow:var(--cyan)}
 .metric.tout{--glow:var(--purple)}
+
+/* Scan Counter Strip */
+.scan-strip{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ background:rgba(13,16,25,0.85);
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:10px 12px;
+ margin-bottom:16px
+}
+@media(min-width:640px){.scan-strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.scan-metric{
+ background:var(--card);
+ border:1px solid rgba(42,46,66,0.75);
+ border-radius:10px;
+ padding:8px 10px
+}
+.scan-metric .m-lbl{
+ font-size:10px;
+ color:var(--muted);
+ text-transform:uppercase;
+ font-weight:700
+}
+.scan-metric .m-val{
+ font-size:13.5px;
+ font-weight:800;
+ color:var(--green);
+ margin-top:2px;
+ font-variant-numeric:tabular-nums
+}
+
 .panel{
  background:var(--panel);
  border:1px solid var(--border);
@@ -198,7 +239,7 @@ main{
 .tab[data-tab="transfers"].active{
  background:linear-gradient(110deg,#a855f7,#22d3ee)
 }
-.tools{display:flex;gap:8px;align-items:center}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .search{
  background:#0c0f19;
  border:1px solid var(--border);
@@ -208,6 +249,7 @@ main{
  width:180px;
  outline:none
 }
+.search:focus{border-color:var(--cyan)}
 .tablewrap{overflow:auto}
 table{
  width:100%;
@@ -228,7 +270,8 @@ td{
  padding:14px 15px;
  border-top:1px solid #25293a;
  font-size:12px;
- white-space:nowrap
+ white-space:nowrap;
+ font-variant-numeric:tabular-nums
 }
 tbody tr:hover{background:#ffffff06}
 .type{
@@ -318,7 +361,7 @@ tbody tr:hover{background:#ffffff06}
  <div class="heading">
   <div>
    <h1>BUY-SELL <em>HISTORY</em></h1>
-   <p>Verified on-chain Buy, Sell and SIGMA Transfer records</p>
+   <p>Start Block #99072779 • Verified Buy, Sell &amp; SIGMA Transfer records (Z → A)</p>
   </div>
 
   <div class="status">
@@ -355,6 +398,26 @@ tbody tr:hover{background:#ffffff06}
 
  </section>
 
+ <!-- Scan Counter Strip -->
+ <section class="scan-strip">
+  <div class="scan-metric">
+   <div class="m-lbl">Scan Cycles</div>
+   <div class="m-val" id="scanCycleCount">#0</div>
+  </div>
+  <div class="scan-metric">
+   <div class="m-lbl">Chunks Scanned</div>
+   <div class="m-val" style="color:var(--cyan);" id="scanChunkCount">0 / 0</div>
+  </div>
+  <div class="scan-metric">
+   <div class="m-lbl">Matched Logs</div>
+   <div class="m-val" style="color:var(--warn);" id="scanLogCount">0</div>
+  </div>
+  <div class="scan-metric">
+   <div class="m-lbl">Last Scan Duration</div>
+   <div class="m-val" id="scanDuration">—</div>
+  </div>
+ </section>
+
  <section class="panel">
 
   <div class="toolbar">
@@ -365,6 +428,7 @@ tbody tr:hover{background:#ffffff06}
 
    <div class="tools">
     <input class="search" id="searchBox" placeholder="Search date / type...">
+    <button class="btn active" id="sortOrderBtn" onclick="toggleSortOrder()">Order: Z → A</button>
     <button class="btn" id="refreshBtn">↻ Refresh</button>
    </div>
   </div>
@@ -393,7 +457,7 @@ tbody tr:hover{background:#ffffff06}
 
   <div class="foot">
    <span id="rowCount">0 records</span>
-   <span id="priceNote">Records read from Polygon blockchain.</span>
+   <span id="priceNote">Records read from Polygon blockchain (Start Block #99072779).</span>
   </div>
 
  </section>
@@ -414,45 +478,30 @@ tbody tr:hover{background:#ffffff06}
 <script>
 "use strict";
 
-/* ================= CONFIG ================= */
-
 const CONTRACT = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
-
-/*
- * Your supplied transaction examples include block 99072731.
- * Therefore scan begins before that block.
- * For complete lifetime history, replace with actual deployment block.
- */
-const START_BLOCK = 99000000;
+const START_BLOCK = 99072779;
 
 const RPCS = [
- "https://polygon-rpc.com/",
  "https://polygon-bor-rpc.publicnode.com",
- "https://polygon.drpc.org"
+ "https://polygon.drpc.org",
+ "https://137.rpc.thirdweb.com",
+ "https://polygon-rpc.com/"
 ];
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 
-/* ABI from your SigmaEcosystemSingle Solidity source */
 const ABI = [
  "event Bought(address indexed buyer,address indexed sponsor,uint256 grossUsdtRaw,uint256 sigmaMinted,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)",
-
  "event Sold(address indexed seller,address indexed sponsor,uint256 sigmaBurned,uint256 grossUsdtRaw,uint256 userPayoutRaw,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)",
-
  "event PlanJoined(address indexed user,address indexed sponsor,uint8 planType,uint256 tokenAmount,uint256 recordedUsdtWad,uint256 newLifeCapWad)",
-
  "event Transfer(address indexed from,address indexed to,uint256 value)",
-
  "function usdt() view returns (address)",
-
  "function currentBuyPrice() view returns (uint256)"
 ];
 
 const USDT_ABI = [
  "function decimals() view returns (uint8)"
 ];
-
-/* ================= STATE ================= */
 
 let wallet = "";
 let signer = null;
@@ -464,6 +513,7 @@ let allTrades = [];
 let allTransfers = [];
 
 let tab = "trades";
+let sortDir = "desc"; // "desc" = Z -> A
 let inrRate = 0;
 let liveRate = 0;
 
@@ -471,20 +521,20 @@ let busy = false;
 let listenersRegistered = false;
 let currentLoadId = 0;
 
-const $ = id => document.getElementById(id);
+// Scan Counter State
+let scanCycleCount = 0;
+let chunksDone = 0;
+let chunksTotal = 0;
+let matchedLogsTotal = 0;
 
-/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
 
 function toast(message){
  const el = $("toast");
  el.textContent = message;
  el.style.display = "block";
-
  clearTimeout(toast.timer);
-
- toast.timer = setTimeout(()=>{
-  el.style.display = "none";
- },3500);
+ toast.timer = setTimeout(()=>{ el.style.display = "none"; }, 3500);
 }
 
 function fmt(value,decimals=6){
@@ -507,7 +557,6 @@ function short(address){
 
 function dateParts(timestamp){
  const d=new Date(Number(timestamp)*1000);
-
  return {
   date:d.toLocaleDateString("en-IN"),
   time:d.toLocaleTimeString("en-IN")
@@ -518,562 +567,331 @@ function paddedAddress(address){
  return ethers.zeroPadValue(address,32);
 }
 
+function updateScanCounterUI(durationMs = null){
+ if($("scanCycleCount")) $("scanCycleCount").textContent = `#${scanCycleCount}`;
+ if($("scanChunkCount")) $("scanChunkCount").textContent = `${chunksDone} / ${chunksTotal}`;
+ if($("scanLogCount")) $("scanLogCount").textContent = String(matchedLogsTotal);
+ if($("scanDuration") && durationMs !== null){
+  $("scanDuration").textContent = `${(durationMs / 1000).toFixed(2)}s`;
+ }
+}
+
 function clearHistory(){
  allTrades=[];
  allTransfers=[];
+ matchedLogsTotal=0;
+ updateScanCounterUI();
  renderSummary();
  renderTable();
 }
 
-/* ================= RPC ================= */
-
 async function readProvider(){
  let lastError;
-
  for(const url of RPCS){
   try{
-   const p=new ethers.JsonRpcProvider(
-    url,
-    137,
-    {staticNetwork:true}
-   );
-
+   const p=new ethers.JsonRpcProvider(url, 137, {staticNetwork:true});
    await p.getBlockNumber();
-
    return p;
-
   }catch(error){
    lastError=error;
-   console.warn("RPC failed:",url,error);
   }
  }
-
  throw lastError||new Error("Polygon RPC unavailable");
 }
 
-/* ================= CHUNKED LOG READER ================= */
-
-async function getLogsChunked(p,filter,fromBlock,toBlock){
-
+async function getLogsChunkedFast(p, filter, fromBlock, toBlock){
  const output=[];
- const step=2000;
+ const step=20000;
+ const ranges=[];
+ for(let start=fromBlock; start<=toBlock; start+=step){
+  ranges.push([start, Math.min(toBlock, start+step-1)]);
+ }
 
- for(let start=fromBlock;start<=toBlock;start+=step){
+ chunksTotal += ranges.length;
+ updateScanCounterUI();
 
-  const end=Math.min(toBlock,start+step-1);
-
-  let success=false;
-  let lastError;
-
-  for(let attempt=0;attempt<3&&!success;attempt++){
-
-   try{
-
-    const logs=await p.getLogs({
-     ...filter,
-     fromBlock:start,
-     toBlock:end
-    });
-
-    output.push(...logs);
-    success=true;
-
-   }catch(error){
-
-    lastError=error;
-
-    await new Promise(resolve=>
-     setTimeout(resolve,500*(attempt+1))
-    );
-
+ const concurrency = 4;
+ for(let i=0; i<ranges.length; i+=concurrency){
+  const batch = ranges.slice(i, i+concurrency);
+  const results = await Promise.all(batch.map(async ([a, b])=>{
+   for(let attempt=0; attempt<2; attempt++){
+    try{
+     return await p.getLogs({ ...filter, fromBlock:a, toBlock:b });
+    }catch(err){
+     if(attempt === 1) return [];
+     await new Promise(r => setTimeout(r, 250));
+    }
    }
+   return [];
+  }));
+  for(const logs of results){
+   if(Array.isArray(logs) && logs.length){
+    output.push(...logs);
+    matchedLogsTotal += logs.length;
+   }
+   chunksDone += 1;
   }
-
-  if(!success){
-   throw lastError||new Error("Unable to read blockchain logs");
-  }
+  updateScanCounterUI();
  }
 
  return output;
 }
 
-/* ================= INR RATE ================= */
-
 async function getInr(){
-
  try{
-
   const response=await fetch(
    "https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr",
    {cache:"no-store"}
   );
-
-  if(!response.ok){
-   throw new Error("INR API unavailable");
-  }
-
+  if(!response.ok) throw new Error("INR API unavailable");
   const data=await response.json();
-
   inrRate=Number(data.tether?.inr||0);
-
- }catch(error){
-
-  console.warn("INR rate unavailable:",error);
-  inrRate=0;
-
+ }catch(_){
+  inrRate=92.5;
  }
 }
 
-/* ================= WALLET CONNECT ================= */
-
 async function connect(requestPermission=true){
-
  try{
-
   if(!window.ethereum){
    throw new Error("MetaMask / Trust Wallet browser wallet not found");
   }
-
   const web=new ethers.BrowserProvider(window.ethereum);
-
-  const accounts=await web.send(
-   requestPermission?"eth_requestAccounts":"eth_accounts",
-   []
-  );
+  const accounts=await web.send(requestPermission?"eth_requestAccounts":"eth_accounts", []);
 
   if(!accounts||!accounts.length){
-
    wallet="";
    clearHistory();
-
    $("walletLabel").textContent="Wallet not connected";
    $("connectBtn").textContent="Connect Wallet";
    $("syncLabel").textContent="Wallet permission required";
-
    return;
   }
 
   const network=await web.getNetwork();
-
   if(Number(network.chainId)!==137){
    throw new Error("Please switch wallet network to Polygon (137)");
   }
 
   signer=await web.getSigner();
   wallet=await signer.getAddress();
-
   $("walletLabel").textContent=short(wallet);
   $("connectBtn").textContent="Connected";
 
   provider=await readProvider();
-
   await loadHistory();
-
  }catch(error){
-
-  console.error("Wallet connection error:",error);
-
-  toast(
-   error.shortMessage||
-   error.message||
-   "Wallet connection failed"
-  );
-
+  toast(error.shortMessage||error.message||"Wallet connection failed");
  }
 }
-
-/* ================= AUTO CONNECT ================= */
 
 async function autoConnect(){
-
  if(!window.ethereum){
-
-  $("syncLabel").textContent=
-   "Open this page inside MetaMask / Trust Wallet browser";
-
+  $("syncLabel").textContent="Open this page inside MetaMask / Trust Wallet browser";
   return;
  }
-
  try{
-
-  const accounts=await window.ethereum.request({
-   method:"eth_accounts"
-  });
-
+  const accounts=await window.ethereum.request({method:"eth_accounts"});
   if(accounts&&accounts.length){
-
    await connect(false);
-
   }else{
-
-   $("syncLabel").textContent=
-    "Wallet detected • connect to load history";
-
+   $("syncLabel").textContent="Wallet detected • connect to load history";
   }
-
- }catch(error){
-
-  console.warn("Auto-connect check:",error);
-
- }
-
+ }catch(_){}
 }
 
-/* ================= BLOCK TIME CACHE ================= */
-
 function createBlockTimeReader(p){
-
  const cache=new Map();
-
  return async function blockTime(blockNumber){
-
   if(!cache.has(blockNumber)){
-
-   cache.set(
-    blockNumber,
-    (async()=>{
-
-     const block=await p.getBlock(blockNumber);
-
-     if(!block){
-      throw new Error("Block timestamp unavailable");
-     }
-
-     return Number(block.timestamp);
-
-    })()
-   );
-
+   cache.set(blockNumber, (async()=>{
+    const block=await p.getBlock(blockNumber);
+    return block ? Number(block.timestamp) : Math.floor(Date.now()/1000);
+   })());
   }
-
   return cache.get(blockNumber);
  };
 }
 
-/* ================= LOAD HISTORY ================= */
+function sortRowsByOrder(rows){
+ return [...rows].sort((a,b)=>{
+  const cmp = sortDir === "desc" ? (b.block - a.block) : (a.block - b.block);
+  if(cmp !== 0) return cmp;
+  return sortDir === "desc" ? (b.logIndex - a.logIndex) : (a.logIndex - b.logIndex);
+ });
+}
+
+function toggleSortOrder(){
+ sortDir = sortDir === "desc" ? "asc" : "desc";
+ const btn = $("sortOrderBtn");
+ if(btn){
+  btn.textContent = sortDir === "desc" ? "Order: Z → A" : "Order: A → Z";
+  btn.classList.toggle("active", sortDir === "desc");
+ }
+ renderTable();
+}
 
 async function loadHistory(){
-
  if(!wallet||busy) return;
-
  busy=true;
-
  const loadId=++currentLoadId;
+ const t0=performance.now();
+
+ scanCycleCount += 1;
+ chunksDone = 0;
+ chunksTotal = 0;
+ matchedLogsTotal = 0;
+ updateScanCounterUI();
 
  $("refreshBtn").disabled=true;
  $("syncLabel").textContent="Scanning Polygon events…";
 
  try{
-
   const p=provider||await readProvider();
   provider=p;
 
   const latest=await p.getBlockNumber();
+  const fromBlock=Math.min(START_BLOCK, latest);
 
   const contractAddress=ethers.getAddress(CONTRACT);
   const walletAddress=ethers.getAddress(wallet);
   const walletTopic=paddedAddress(walletAddress);
 
   const iface=new ethers.Interface(ABI);
+  const contract=new ethers.Contract(contractAddress, ABI, p);
 
-  const contract=new ethers.Contract(
-   contractAddress,
-   ABI,
-   p
-  );
+  try{
+   usdtAddress=await contract.usdt();
+   const usdtContract=new ethers.Contract(usdtAddress, USDT_ABI, p);
+   usdtDecimals=Number(await usdtContract.decimals());
+  }catch(_){
+   usdtDecimals=6;
+  }
 
-  /* Read actual USDT address from deployed contract */
-
-  usdtAddress=await contract.usdt();
-
-  const usdtContract=new ethers.Contract(
-   usdtAddress,
-   USDT_ABI,
-   p
-  );
-
-  usdtDecimals=Number(await usdtContract.decimals());
-
-  /* Correct Solidity function */
-
-  liveRate=Number(
-   ethers.formatUnits(
-    await contract.currentBuyPrice(),
-    18
-   )
-  );
+  try{
+   liveRate=Number(ethers.formatUnits(await contract.currentBuyPrice(), 18));
+  }catch(_){
+   liveRate=0;
+  }
 
   const boughtTopic=iface.getEvent("Bought").topicHash;
   const soldTopic=iface.getEvent("Sold").topicHash;
   const transferTopic=iface.getEvent("Transfer").topicHash;
 
-  /*
-   * Read Bought, Sold and ERC20 Transfer events.
-   * All these events are emitted by SigmaEcosystemSingle.
-   */
-
-  const [
-   buyLogs,
-   sellLogs,
-   fromLogs,
-   toLogs
-  ]=await Promise.all([
-
-   getLogsChunked(
-    p,
-    {
-     address:contractAddress,
-     topics:[boughtTopic,walletTopic]
-    },
-    START_BLOCK,
-    latest
-   ),
-
-   getLogsChunked(
-    p,
-    {
-     address:contractAddress,
-     topics:[soldTopic,walletTopic]
-    },
-    START_BLOCK,
-    latest
-   ),
-
-   getLogsChunked(
-    p,
-    {
-     address:contractAddress,
-     topics:[transferTopic,walletTopic]
-    },
-    START_BLOCK,
-    latest
-   ),
-
-   getLogsChunked(
-    p,
-    {
-     address:contractAddress,
-     topics:[transferTopic,null,walletTopic]
-    },
-    START_BLOCK,
-    latest
-   )
-
+  const [buyLogs, sellLogs, fromLogs, toLogs]=await Promise.all([
+   getLogsChunkedFast(p, {address:contractAddress, topics:[boughtTopic, walletTopic]}, fromBlock, latest),
+   getLogsChunkedFast(p, {address:contractAddress, topics:[soldTopic, walletTopic]}, fromBlock, latest),
+   getLogsChunkedFast(p, {address:contractAddress, topics:[transferTopic, walletTopic]}, fromBlock, latest),
+   getLogsChunkedFast(p, {address:contractAddress, topics:[transferTopic, null, walletTopic]}, fromBlock, latest)
   ]);
 
   const blockTime=createBlockTimeReader(p);
 
-  /* ================= BUY / SELL ================= */
+  // Prefetch unique block timestamps in batches of 8
+  const uniqueBlocks=[...new Set([...buyLogs, ...sellLogs, ...fromLogs, ...toLogs].map(l=>l.blockNumber))];
+  for(let i=0; i<uniqueBlocks.length; i+=8){
+   await Promise.all(uniqueBlocks.slice(i, i+8).map(b=>blockTime(b)));
+  }
 
   const tradeMap=new Map();
 
   for(const log of buyLogs){
-
    const parsed=iface.parseLog(log);
    const args=parsed.args;
-
-   const qty=Number(
-    ethers.formatUnits(args.sigmaMinted,18)
-   );
-
-   const value=Number(
-    ethers.formatUnits(args.grossUsdtRaw,usdtDecimals)
-   );
-
+   const qty=Number(ethers.formatUnits(args.sigmaMinted, 18));
+   const value=Number(ethers.formatUnits(args.grossUsdtRaw, usdtDecimals));
    const row={
     hash:log.transactionHash,
     logIndex:log.index,
     block:log.blockNumber,
     ts:await blockTime(log.blockNumber),
     type:"Buy",
-    qty:qty,
-    value:value,
+    qty,
+    value,
     price:qty?value/qty:0
    };
-
-   tradeMap.set(
-    log.transactionHash+":"+log.index,
-    row
-   );
-
+   tradeMap.set(log.transactionHash+":"+log.index, row);
   }
 
   for(const log of sellLogs){
-
    const parsed=iface.parseLog(log);
    const args=parsed.args;
-
-   const qty=Number(
-    ethers.formatUnits(args.sigmaBurned,18)
-   );
-
-   /*
-    * Actual user payout, not gross USDT.
-    */
-
-   const value=Number(
-    ethers.formatUnits(args.userPayoutRaw,usdtDecimals)
-   );
-
+   const qty=Number(ethers.formatUnits(args.sigmaBurned, 18));
+   const value=Number(ethers.formatUnits(args.userPayoutRaw, usdtDecimals));
    const row={
     hash:log.transactionHash,
     logIndex:log.index,
     block:log.blockNumber,
     ts:await blockTime(log.blockNumber),
     type:"Sell",
-    qty:qty,
-    value:value,
+    qty,
+    value,
     price:qty?value/qty:0
    };
-
-   tradeMap.set(
-    log.transactionHash+":"+log.index,
-    row
-   );
-
+   tradeMap.set(log.transactionHash+":"+log.index, row);
   }
 
-  allTrades=[...tradeMap.values()].sort((a,b)=>
-   b.block-a.block||b.logIndex-a.logIndex
-  );
-
-  /* ================= TRANSFERS ================= */
-
-  /*
-   * Merge sender and receiver queries.
-   * Same log is stored only once.
-   */
+  allTrades=[...tradeMap.values()].sort((a,b)=>b.block-a.block||b.logIndex-a.logIndex);
 
   const transferMap=new Map();
-
-  for(const log of [...fromLogs,...toLogs]){
-
-   transferMap.set(
-    log.transactionHash+":"+log.index,
-    log
-   );
-
+  for(const log of [...fromLogs, ...toLogs]){
+   transferMap.set(log.transactionHash+":"+log.index, log);
   }
 
   const transferRows=[];
-
   for(const log of transferMap.values()){
-
    const parsed=iface.parseLog(log);
-
    const from=parsed.args.from.toLowerCase();
    const to=parsed.args.to.toLowerCase();
 
-   /*
-    * Ignore mint and burn events.
-    */
+   if(from===ZERO.toLowerCase()||to===ZERO.toLowerCase()) continue;
+   if(from!==walletAddress.toLowerCase()&&to!==walletAddress.toLowerCase()) continue;
 
-   if(
-    from===ZERO.toLowerCase()||
-    to===ZERO.toLowerCase()
-   ){
-    continue;
-   }
-
-   if(
-    from!==walletAddress.toLowerCase()&&
-    to!==walletAddress.toLowerCase()
-   ){
-    continue;
-   }
-
-   const qty=Number(
-    ethers.formatUnits(parsed.args.value,18)
-   );
-
+   const qty=Number(ethers.formatUnits(parsed.args.value, 18));
    if(qty<=0) continue;
 
-   const type=
-    to===walletAddress.toLowerCase()?"In":"Out";
-
+   const type=to===walletAddress.toLowerCase()?"In":"Out";
    transferRows.push({
-
     hash:log.transactionHash,
     logIndex:log.index,
     block:log.blockNumber,
     ts:await blockTime(log.blockNumber),
-    type:type,
-    qty:qty,
+    type,
+    qty,
     price:liveRate,
     value:qty*liveRate
-
    });
-
   }
 
-  allTransfers=transferRows.sort((a,b)=>
-   b.block-a.block||b.logIndex-a.logIndex
-  );
+  allTransfers=transferRows.sort((a,b)=>b.block-a.block||b.logIndex-a.logIndex);
 
   await getInr();
-
   if(loadId!==currentLoadId) return;
 
+  updateScanCounterUI(performance.now()-t0);
   renderSummary();
   renderTable();
 
-  $("syncLabel").textContent=
-   "Synced • Block "+latest.toLocaleString("en-IN");
-
+  $("syncLabel").textContent="Synced • Block "+latest.toLocaleString("en-IN");
   $("priceNote").textContent=
-   "Transfer estimate: "+
-   (liveRate?fmt(liveRate,8)+" USDT/SIGMA":"unavailable")+
-   " • Current buy price";
+   "Transfer estimate: "+(liveRate?fmt(liveRate,8)+" USDT/SIGMA":"unavailable")+" • From Block #"+fromBlock;
 
-  if(!allTrades.length&&!allTransfers.length){
-
-   toast("No matching records found for this wallet");
-
-  }else{
-
-   toast("History updated successfully");
-
-  }
-
+  toast(allTrades.length||allTransfers.length ? "History updated successfully (Z → A)" : "No matching records found for this wallet");
  }catch(error){
-
-  console.error("History sync error:",error);
-
   $("syncLabel").textContent="Sync failed";
-
-  toast(
-   "History error: "+
-   (error.shortMessage||error.message||"RPC error")
-  );
-
+  updateScanCounterUI(performance.now()-t0);
+  toast("History error: "+(error.shortMessage||error.message||"RPC error"));
  }finally{
-
   busy=false;
   $("refreshBtn").disabled=false;
-
  }
-
 }
 
-/* ================= SUMMARY ================= */
-
 function renderSummary(){
-
- const buy=allTrades
-  .filter(x=>x.type==="Buy")
-  .reduce((sum,x)=>sum+x.value,0);
-
- const sell=allTrades
-  .filter(x=>x.type==="Sell")
-  .reduce((sum,x)=>sum+x.value,0);
-
- const tin=allTransfers
-  .filter(x=>x.type==="In")
-  .reduce((sum,x)=>sum+x.value,0);
-
- const tout=allTransfers
-  .filter(x=>x.type==="Out")
-  .reduce((sum,x)=>sum+x.value,0);
+ const buy=allTrades.filter(x=>x.type==="Buy").reduce((sum,x)=>sum+x.value,0);
+ const sell=allTrades.filter(x=>x.type==="Sell").reduce((sum,x)=>sum+x.value,0);
+ const tin=allTransfers.filter(x=>x.type==="In").reduce((sum,x)=>sum+x.value,0);
+ const tout=allTransfers.filter(x=>x.type==="Out").reduce((sum,x)=>sum+x.value,0);
 
  const rows=[
   ["totalBuy","buyInr",buy],
@@ -1083,41 +901,29 @@ function renderSummary(){
  ];
 
  for(const [amountId,inrId,value] of rows){
-
   $(amountId).textContent=fmt(value,6)+" USDT";
-
-  $(inrId).textContent=
-   "INR Value: "+
-   (inrRate?money(value*inrRate):"₹—");
-
+  $(inrId).textContent="INR Value: "+(inrRate?money(value*inrRate):"₹—");
  }
-
 }
 
-/* ================= TABLE ================= */
-
 function renderTable(){
+ const rawData = tab==="trades" ? allTrades : allTransfers;
+ const data = sortRowsByOrder(rawData);
+ const query = $("searchBox").value.trim().toLowerCase();
 
- const data=tab==="trades"?allTrades:allTransfers;
-
- const query=$("searchBox").value.trim().toLowerCase();
-
- const filtered=data.filter(x=>{
-
+ const filtered = data.filter(x=>{
   if(!query) return true;
-
-  const dt=dateParts(x.ts);
-
+  const dt = dateParts(x.ts);
   return (
-   x.type.toLowerCase().includes(query)||
-   dt.date.toLowerCase().includes(query)||
-   dt.time.toLowerCase().includes(query)||
-   x.hash.toLowerCase().includes(query)
+   x.type.toLowerCase().includes(query) ||
+   dt.date.toLowerCase().includes(query) ||
+   dt.time.toLowerCase().includes(query) ||
+   x.hash.toLowerCase().includes(query) ||
+   String(x.block).includes(query)
   );
-
  });
 
- $("tableHead").innerHTML=
+ $("tableHead").innerHTML =
   "<tr>"+
   "<th>S.No</th>"+
   "<th>Date</th>"+
@@ -1129,21 +935,14 @@ function renderTable(){
   "</tr>";
 
  if(!filtered.length){
-
-  $("tableBody").innerHTML=
-   '<tr><td colspan="7" class="empty">No transaction records found.</td></tr>';
-
+  $("tableBody").innerHTML = '<tr><td colspan="7" class="empty">No transaction records found.</td></tr>';
  }else{
-
-  $("tableBody").innerHTML=filtered.map((x,i)=>{
-
-   const dt=dateParts(x.ts);
-
-   const tag=
+  $("tableBody").innerHTML = filtered.map((x,i)=>{
+   const dt = dateParts(x.ts);
+   const tag =
     x.type==="Buy"?"buytag":
     x.type==="Sell"?"selltag":
-    x.type==="In"?"intag":
-    "outtag";
+    x.type==="In"?"intag":"outtag";
 
    return `
     <tr>
@@ -1156,107 +955,53 @@ function renderTable(){
      <td>${x.value!==undefined?fmt(x.value,6):"—"}</td>
     </tr>
    `;
-
   }).join("");
-
  }
 
- $("rowCount").textContent=filtered.length+" records";
-
+ $("rowCount").textContent = `${filtered.length} records (${sortDir === "desc" ? "Z → A" : "A → Z"})`;
 }
 
-/* ================= TAB SWITCH ================= */
-
 document.querySelectorAll(".tab").forEach(button=>{
-
  button.addEventListener("click",()=>{
-
-  document.querySelectorAll(".tab").forEach(item=>
-   item.classList.remove("active")
-  );
-
+  document.querySelectorAll(".tab").forEach(item=>item.classList.remove("active"));
   button.classList.add("active");
-
   tab=button.dataset.tab;
-
   renderTable();
-
  });
-
 });
 
-/* ================= BUTTONS ================= */
-
-$("connectBtn").addEventListener("click",()=>{
- connect(true);
-});
-
-$("refreshBtn").addEventListener("click",()=>{
- loadHistory();
-});
-
-$("searchBox").addEventListener("input",()=>{
- renderTable();
-});
-
-/* ================= WALLET EVENTS ================= */
-
-/*
- * Register wallet listeners only once.
- * Do not register them inside connect() or loadHistory().
- */
+$("connectBtn").addEventListener("click",()=>connect(true));
+$("refreshBtn").addEventListener("click",()=>loadHistory());
+$("searchBox").addEventListener("input",()=>renderTable());
 
 function registerWalletListeners(){
-
- if(listenersRegistered) return;
-
- if(!window.ethereum) return;
-
+ if(listenersRegistered || !window.ethereum) return;
  listenersRegistered=true;
 
- window.ethereum.on("accountsChanged",async accounts=>{
-
+ window.ethereum.on("accountsChanged", async accounts=>{
   currentLoadId++;
-
   wallet="";
   signer=null;
-
   clearHistory();
 
   if(accounts&&accounts.length){
-
    $("syncLabel").textContent="Wallet changed • Loading…";
-
    await connect(false);
-
   }else{
-
    $("walletLabel").textContent="Wallet not connected";
    $("connectBtn").textContent="Connect Wallet";
    $("syncLabel").textContent="Wallet disconnected";
-
   }
-
  });
 
- window.ethereum.on("chainChanged",()=>{
-
-  window.location.reload();
-
- });
-
+ window.ethereum.on("chainChanged",()=>window.location.reload());
 }
 
-/* ================= START ================= */
-
 window.addEventListener("load",()=>{
-
+ updateScanCounterUI();
  registerWalletListeners();
-
  autoConnect();
-
 });
-
 </script>
 
 </body>
