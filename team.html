@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGMA SIX • टीम / ट्री (Team &amp; Binary Tree)</title>
+  <title>SIGMA SIX • टीम / ट्री (Level 1–20 Analytics &amp; Binary Tree)</title>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
 
   <style>
@@ -15,7 +16,7 @@
       --border: #2a2e42;
       --green: #00f5a0;
       --green-dim: #00c47a;
-      --pink: #a855f7;
+      --pink: #f43f5e;
       --purple: #a855f7;
       --cyan: #22d3ee;
       --text: #e2e8f0;
@@ -29,29 +30,31 @@
       color: var(--text);
       min-height: 100vh;
       background-image:
-        linear-gradient(rgba(0,245,160,0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34,211,238,0.035) 1px, transparent 1px);
+        linear-gradient(rgba(0,245,160,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.03) 1px, transparent 1px);
       background-size: 40px 40px;
     }
 
+    /* Ticker */
     .market-ticker {
       position: sticky; top: 0; z-index: 200;
       background: linear-gradient(90deg, #0a0b12 0%, #12141f 50%, #0a0b12 100%);
-      border-bottom: 1px solid #2a2e42; overflow: hidden; height: 38px;
+      border-bottom: 1px solid var(--border); overflow: hidden; height: 38px;
       display: flex; align-items: center; font-size: 13px; font-weight: 500;
-      color: #e2e8f0; box-shadow: 0 2px 12px rgba(0,0,0,0.45);
+      color: var(--text); box-shadow: 0 2px 12px rgba(0,0,0,0.45);
     }
     .ticker-track { display: flex; white-space: nowrap; animation: ticker-scroll 55s linear infinite; will-change: transform; }
     .ticker-track:hover { animation-play-state: paused; }
     @keyframes ticker-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-    .ticker-item { display: inline-flex; align-items: center; gap: 7px; padding: 0 18px; border-right: 1px solid #2a2e42; }
-    .ticker-item .sym { color: #94a3b8; font-weight: 600; letter-spacing: 0.4px; font-size: 12px; }
-    .ticker-item .price { color: #e2e8f0; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; }
+    .ticker-item { display: inline-flex; align-items: center; gap: 7px; padding: 0 18px; border-right: 1px solid var(--border); }
+    .ticker-item .sym { color: var(--muted); font-weight: 600; letter-spacing: 0.4px; font-size: 12px; }
+    .ticker-item .price { color: var(--text); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; }
 
+    /* Header */
     .header {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 24px; border-bottom: 1px solid var(--border);
-      background: rgba(10,11,18,0.9); backdrop-filter: blur(12px);
+      padding: 12px 24px; border-bottom: 1px solid var(--border);
+      background: rgba(10,11,18,0.92); backdrop-filter: blur(12px);
       position: sticky; top: 38px; z-index: 100; gap: 10px;
     }
     .header-left { display: flex; align-items: center; gap: 10px; }
@@ -62,10 +65,10 @@
     }
     .back-btn:hover { background: rgba(34,211,238,0.18); }
     .wallet-chip {
-      display: flex; align-items: center; gap: 10px;
+      display: flex; align-items: center; gap: 9px;
       background: linear-gradient(135deg, #0f172a, #1e293b);
       border: 1px solid var(--green); border-radius: 999px;
-      padding: 8px 16px; font-size: 13px; font-weight: 600;
+      padding: 8px 15px; font-size: 13px; font-weight: 600;
       color: var(--green); cursor: pointer; transition: all 0.2s;
     }
     .wallet-chip:hover { box-shadow: 0 0 20px rgba(0,245,160,0.25); }
@@ -76,8 +79,10 @@
       padding: 6px 12px; border-radius: 999px;
     }
 
-    .container { max-width: 820px; margin: 0 auto; padding: 18px 14px 55px; width: 100%; }
+    /* Container */
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px 14px 60px; width: 100%; }
 
+    /* Hero Card */
     .hero-card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 20px; padding: 22px; position: relative;
@@ -87,40 +92,43 @@
       content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
     }
-    .brand { text-align: center; margin-bottom: 16px; }
+    .brand { text-align: center; margin-bottom: 18px; }
     .brand h1 {
-      font-family: 'Orbitron', sans-serif; font-size: 25px; font-weight: 700; letter-spacing: 2px;
+      font-family: 'Orbitron', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 1.5px;
       background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px;
     }
-    .brand p { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .brand p { color: var(--muted); font-size: 12.5px; font-weight: 500; }
 
-    .top-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (min-width: 600px) { .top-summary { grid-template-columns: repeat(4, 1fr); } }
+    .top-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 720px) { .top-summary { grid-template-columns: repeat(4, 1fr); } }
     .mini-stat {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; text-align: center;
+      border-radius: 14px; padding: 13px; text-align: center;
     }
-    .mini-stat .k { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .mini-stat .v { font-size: 15px; font-weight: 800; color: var(--cyan); }
-    .mini-stat .inr { font-size: 11px; color: var(--warn); font-weight: 600; margin-top: 3px; }
+    .mini-stat .k { font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .mini-stat .v { font-size: 17px; font-weight: 800; color: var(--cyan); }
+    .mini-stat .inr { font-size: 11.5px; color: var(--warn); font-weight: 600; margin-top: 3px; }
+
+    /* Control Bar (Referral + Lookup) */
+    .controls-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+    @media (min-width: 820px) { .controls-grid { grid-template-columns: 1.15fr 0.85fr; } }
 
     .panel-card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 18px; padding: 18px; margin-bottom: 18px;
     }
+    .controls-grid .panel-card { margin-bottom: 0; }
     .panel-head {
       display: flex; justify-content: space-between; align-items: center;
       gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
     }
-    .panel-head h2 { font-size: 15.5px; font-weight: 800; color: var(--text); }
-    .panel-sub { font-size: 12px; color: var(--muted); }
+    .panel-head h2 { font-size: 15px; font-weight: 800; color: var(--text); }
+    .panel-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    .ref-box {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;
-    }
+    .ref-box { display: flex; gap: 8px; flex-wrap: wrap; }
     .ref-input {
-      flex: 1; min-width: 220px; background: var(--card); border: 1px solid var(--border);
+      flex: 1; min-width: 180px; background: var(--card); border: 1px solid var(--border);
       color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 12px;
       font-family: monospace; outline: none;
     }
@@ -130,38 +138,100 @@
       border: none; border-radius: 10px; padding: 10px 14px;
       font-size: 12.5px; font-weight: 800; cursor: pointer;
       background: linear-gradient(95deg, var(--green), var(--cyan));
-      color: #031a12; transition: all 0.2s;
+      color: #031a12; transition: all 0.2s; white-space: nowrap;
     }
-    .btn-action:hover { filter: brightness(1.06); }
+    .btn-action:hover { filter: brightness(1.08); }
     .btn-secondary {
       background: var(--card); color: var(--cyan); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 10px; padding: 9px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: all 0.2s;
     }
-    .btn-secondary:hover { border-color: var(--cyan); }
+    .btn-secondary:hover { border-color: var(--cyan); background: rgba(34,211,238,0.08); }
 
     .side-toggle { display: inline-flex; gap: 6px; }
     .side-btn {
       background: var(--card); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 9px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .side-btn.active {
       background: rgba(0,245,160,0.14); color: var(--green); border-color: var(--green);
     }
 
+    /* Navigation Tabs */
+    .tabs-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      margin-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      border-bottom: none; border-radius: 12px 12px 0 0; padding: 11px 16px;
+      font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: linear-gradient(180deg, rgba(34,211,238,0.16), var(--panel));
+      color: var(--cyan); border-color: var(--cyan);
+    }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* Chart Box */
+    .chart-wrapper {
+      position: relative; height: 290px; width: 100%;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 16px;
+    }
+    .scan-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 700; color: var(--warn);
+      background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.28);
+      padding: 5px 11px; border-radius: 999px;
+    }
+
+    /* Level Table (1 to 20) */
+    .table-wrap {
+      overflow-x: auto; border: 1px solid var(--border);
+      border-radius: 14px; background: var(--card);
+    }
+    table.level-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left;
+    }
+    .level-table th {
+      background: #141724; color: var(--muted); font-weight: 700;
+      padding: 11px 12px; border-bottom: 1px solid var(--border);
+      white-space: nowrap; font-size: 11.5px; text-transform: uppercase;
+    }
+    .level-table td {
+      padding: 10px 12px; border-bottom: 1px solid rgba(42,46,66,0.65);
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .level-table tr:last-child td { border-bottom: none; }
+    .level-table tbody tr:hover { background: rgba(34,211,238,0.06); cursor: pointer; }
+    .lvl-pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-weight: 800; font-size: 11.5px;
+      background: rgba(34,211,238,0.12); color: var(--cyan);
+    }
+    .lvl-pill.active-lvl {
+      background: rgba(0,245,160,0.16); color: var(--green);
+    }
+
+    /* Binary Tree Node Grid */
     .tree-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
-    @media (min-width: 620px) { .tree-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 660px) { .tree-grid { grid-template-columns: repeat(3, 1fr); } }
     .node-box {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px;
+      border-radius: 14px; padding: 15px;
     }
     .node-box.center { border-top: 3px solid var(--cyan); }
     .node-box.left { border-top: 3px solid var(--green); }
     .node-box.right { border-top: 3px solid var(--purple); }
-    .node-title { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
-    .node-addr { font-size: 14px; font-weight: 800; color: var(--text); word-break: break-all; }
-    .node-meta { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .node-title { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+    .node-addr { font-size: 14px; font-weight: 800; color: var(--text); word-break: break-all; font-family: monospace; }
+    .node-meta { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
 
-    .kv-list { display: grid; grid-template-columns: 1fr; gap: 8px; font-size: 12.5px; margin-top: 12px; }
+    .kv-list { display: grid; grid-template-columns: 1fr; gap: 8px; font-size: 12.5px; margin-top: 14px; }
     @media (min-width: 600px) { .kv-list { grid-template-columns: 1fr 1fr; } }
     .kv-row {
       display: flex; justify-content: space-between; gap: 10px;
@@ -171,7 +241,13 @@
     .kv-row span:first-child { color: var(--muted); }
     .kv-row span:last-child { font-weight: 700; color: var(--text); text-align: right; }
 
-    .member-list { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+    /* Member List */
+    .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    select.lvl-select {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; outline: none;
+    }
+    .member-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; max-height: 460px; overflow-y: auto; }
     .member-item {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; font-size: 12px;
@@ -186,16 +262,17 @@
     .meta { color: var(--muted); font-size: 11px; margin-top: 4px; }
     .right-val { text-align: right; font-weight: 700; color: var(--text); }
 
-    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (min-width: 560px) { .menu-grid { grid-template-columns: 1fr 1fr 1fr; } }
+    /* Quick Nav */
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(6, 1fr); } }
     .menu-item {
       text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px 10px; display: flex; flex-direction: column; align-items: center;
+      border-radius: 14px; padding: 13px 8px; display: flex; flex-direction: column; align-items: center;
       gap: 6px; transition: all 0.2s; text-align: center;
     }
     .menu-item:hover { border-color: var(--purple); background: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(168,85,247,0.10)); transform: translateY(-2px); }
     .menu-item .icon { font-size: 20px; }
-    .menu-item h3 { font-size: 12.5px; font-weight: 600; }
+    .menu-item h3 { font-size: 12px; font-weight: 600; }
 
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
@@ -207,22 +284,25 @@
     .toast.show { opacity: 1; }
 
     @media (max-width: 600px) {
-      .header { padding: 12px 14px; top: 36px; }
+      .header { padding: 11px 14px; top: 36px; }
       .market-ticker { font-size: 12px; height: 36px; }
       .wallet-chip { font-size: 12px; padding: 7px 12px; }
       .inr-pill { display: none; }
-      .brand h1 { font-size: 21px; }
+      .brand h1 { font-size: 20px; }
+      .chart-wrapper { height: 240px; }
     }
   </style>
 </head>
 <body>
 
+  <!-- Market Ticker -->
   <div class="market-ticker" id="marketTicker">
     <div class="ticker-track" id="tickerTrack">
       <div class="ticker-item"><span class="sym">Loading market data...</span></div>
     </div>
   </div>
 
+  <!-- Header -->
   <header class="header">
     <div class="header-left">
       <a href="index.html" class="back-btn">← मुख्य पेज</a>
@@ -231,16 +311,19 @@
         <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
       </div>
     </div>
-    <div class="inr-pill" id="usdtInrPill">1 USDT ≈ ₹—</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="btn-secondary" onclick="refreshTeam()">↻ रिफ्रेश</button>
+      <div class="inr-pill" id="usdtInrPill">1 USDT ≈ ₹—</div>
+    </div>
   </header>
 
   <div class="container">
 
-    <!-- Overview Header -->
+    <!-- Top Summary Card -->
     <div class="hero-card">
       <div class="brand">
-        <h1>TEAM &amp; BINARY TREE</h1>
-        <p>SIGMA SIX • Referral Link, Legs &amp; Matching Volume</p>
+        <h1>TEAM &amp; LEVEL 1–20 TREE</h1>
+        <p>SIGMA SIX • Binary Structure, Level-Wise Volume &amp; Matching Analytics</p>
       </div>
       <div class="top-summary">
         <div class="mini-stat">
@@ -259,85 +342,180 @@
           <div class="inr" id="statMatchClaimInr">≈ ₹0.00</div>
         </div>
         <div class="mini-stat">
-          <div class="k">Direct / Placed Team</div>
+          <div class="k">Team (L1–20) / Direct</div>
           <div class="v" id="statTeamCount">0 / 0</div>
           <div class="inr" id="statTreeStatus">Not Placed</div>
         </div>
       </div>
     </div>
 
-    <!-- Referral Link Generator -->
-    <div class="panel-card">
-      <div class="panel-head">
-        <div>
-          <h2>🔗 रेफरल लिंक (Sponsor &amp; Side)</h2>
-          <div class="panel-sub">अपना रेफरल लिंक कॉपी करें या Left / Right leg चुनें</div>
+    <!-- Referral & Address Lookup Grid -->
+    <div class="controls-grid">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>🔗 रेफरल लिंक (Sponsor &amp; Side)</h2>
+            <div class="panel-sub">Left या Right leg चुनकर लिंक शेयर करें</div>
+          </div>
+          <div class="side-toggle">
+            <button class="side-btn active" id="sideLeftBtn" onclick="setRefSide(0)">Left (0)</button>
+            <button class="side-btn" id="sideRightBtn" onclick="setRefSide(1)">Right (1)</button>
+          </div>
         </div>
-        <div class="side-toggle">
-          <button class="side-btn active" id="sideLeftBtn" onclick="setRefSide(0)">Left Leg (0)</button>
-          <button class="side-btn" id="sideRightBtn" onclick="setRefSide(1)">Right Leg (1)</button>
+        <div class="ref-box">
+          <input type="text" class="ref-input" id="refLinkInput" readonly value="वॉलेट कनेक्ट होने के बाद रेफरल लिंक बनेगा..." />
+          <button class="btn-action" onclick="copyRefLink()">📋 कॉपी</button>
         </div>
       </div>
-      <div class="ref-box">
-        <input type="text" class="ref-input" id="refLinkInput" readonly value="वॉलेट कनेक्ट होने के बाद रेफरल लिंक बनेगा..." />
-        <button class="btn-action" onclick="copyRefLink()">📋 कॉपी करें</button>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>🔍 एड्रेस ट्री सर्च (Inspect Node)</h2>
+            <div class="panel-sub">किसी भी वॉलेट का Level 1–20 डेटा देखें</div>
+          </div>
+          <button class="btn-secondary" onclick="resetToOwnWallet()">मेरा वॉलेट</button>
+        </div>
+        <div class="ref-box">
+          <input type="text" class="ref-input" id="lookupAddrInput" placeholder="0x... एड्रेस डालें" />
+          <button class="btn-secondary" onclick="lookupAddress()">देखें</button>
+        </div>
       </div>
     </div>
 
-    <!-- Tree Node & Direct Left/Right Children -->
-    <div class="panel-card">
-      <div class="panel-head">
-        <div>
-          <h2>🌳 बाइनरी ट्री नोड (Tree Overview)</h2>
-          <div class="panel-sub">किसी भी एड्रेस को सर्च करके उसका ट्री स्टेटस देखें</div>
-        </div>
-        <button class="btn-secondary" onclick="refreshTeam()">↻ रिफ्रेश</button>
-      </div>
+    <!-- Organized Navigation Tabs -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab('tab-levels', this)">📊 Level 1–20 चार्ट &amp; डेटा</button>
+      <button class="tab-btn" onclick="switchTab('tab-tree', this)">🌳 बाइनरी ट्री नोड</button>
+      <button class="tab-btn" onclick="switchTab('tab-members', this)">👥 Level-Wise मेंबर्स</button>
+      <button class="tab-btn" onclick="switchTab('tab-events', this)">⚡ हाल के ऑन-चेन रिकॉर्ड्स</button>
+    </div>
 
-      <div class="ref-box" style="margin-top:0; margin-bottom:12px;">
-        <input type="text" class="ref-input" id="lookupAddrInput" placeholder="0x... एड्रेस डालें (खाली छोड़ने पर अपना वॉलेट)" />
-        <button class="btn-secondary" onclick="lookupAddress()">🔍 देखें</button>
-      </div>
-
-      <div class="tree-grid">
-        <div class="node-box left">
-          <div class="node-title">⬅️ LEFT CHILD</div>
-          <div class="node-addr" id="leftChildAddr">—</div>
-          <div class="node-meta" id="leftChildMeta">Volume: $0.00</div>
-        </div>
-
-        <div class="node-box center">
-          <div class="node-title">👤 ACTIVE NODE</div>
-          <div class="node-addr" id="activeNodeAddr">—</div>
-          <div class="node-meta" id="activeNodeMeta">Placed: No • Side: —</div>
+    <!-- TAB 1: Level 1 to 20 Chart & Table -->
+    <div id="tab-levels" class="tab-section active">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>📈 Level 1 से Level 20 ग्रोथ चार्ट</h2>
+            <div class="panel-sub">प्रत्येक लेवल पर Left/Right बिज़नेस वॉल्यूम और मेंबर्स की संख्या</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="scan-badge" id="scanStatusBadge">⏳ Ready</span>
+            <div class="side-toggle">
+              <button class="side-btn active" id="chartModeVolBtn" onclick="setChartMode('volume')">Volume ($)</button>
+              <button class="side-btn" id="chartModeMemBtn" onclick="setChartMode('members')">Members</button>
+            </div>
+          </div>
         </div>
 
-        <div class="node-box right">
-          <div class="node-title">➡️ RIGHT CHILD</div>
-          <div class="node-addr" id="rightChildAddr">—</div>
-          <div class="node-meta" id="rightChildMeta">Volume: $0.00</div>
+        <div class="chart-wrapper">
+          <canvas id="levelChart"></canvas>
         </div>
-      </div>
 
-      <div class="kv-list">
-        <div class="kv-row"><span>Sponsor</span><span id="infoSponsor">—</span></div>
-        <div class="kv-row"><span>Parent (Placement)</span><span id="infoParent">—</span></div>
-        <div class="kv-row"><span>Settled Matched Volume</span><span id="infoSettledVol">$0.0000</span></div>
-        <div class="kv-row"><span>Matching Life Cap / Credited</span><span id="infoMatchCap">$0.00 / $0.00</span></div>
+        <div class="panel-head" style="margin-top:14px;">
+          <div>
+            <h2>📋 Level 1 to 20 विस्तृत रिपोर्ट</h2>
+            <div class="panel-sub">किसी भी लेवल पर क्लिक करके उस लेवल के सभी मेंबर्स देखें</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="level-table">
+            <thead>
+              <tr>
+                <th>Level</th>
+                <th>Members</th>
+                <th>Left / Right</th>
+                <th>Left Vol (USDT)</th>
+                <th>Right Vol (USDT)</th>
+                <th>Total Vol (USDT)</th>
+                <th>INR Value (≈)</th>
+              </tr>
+            </thead>
+            <tbody id="levelTableBody">
+              <tr>
+                <td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">
+                  वॉलेट कनेक्ट होने के बाद Level 1–20 डेटा लोड होगा...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <!-- Team / Referral Members List from Events -->
-    <div class="panel-card">
-      <div class="panel-head">
-        <div>
-          <h2>👥 रेफरल और प्लेस्ड टीम (Recent On-Chain Records)</h2>
-          <div class="panel-sub">हाल के ब्लॉक्स से आपके sponsor/parent से जुड़े सदस्य</div>
+    <!-- TAB 2: Binary Tree Overview -->
+    <div id="tab-tree" class="tab-section">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>🌳 बाइनरी ट्री स्ट्रक्चर (Active Node &amp; Direct Legs)</h2>
+            <div class="panel-sub">Left या Right Child पर क्लिक करके उनके डाउनलाइन में जाएं</div>
+          </div>
+        </div>
+
+        <div class="tree-grid">
+          <div class="node-box left" id="leftChildBox" style="cursor:pointer;" onclick="inspectChild('left')">
+            <div class="node-title">⬅️ LEFT CHILD (क्लिक करें)</div>
+            <div class="node-addr" id="leftChildAddr">—</div>
+            <div class="node-meta" id="leftChildMeta">Volume: $0.00</div>
+          </div>
+
+          <div class="node-box center">
+            <div class="node-title">👤 ACTIVE NODE</div>
+            <div class="node-addr" id="activeNodeAddr">—</div>
+            <div class="node-meta" id="activeNodeMeta">Placed: No • Side: —</div>
+          </div>
+
+          <div class="node-box right" id="rightChildBox" style="cursor:pointer;" onclick="inspectChild('right')">
+            <div class="node-title">➡️ RIGHT CHILD (क्लिक करें)</div>
+            <div class="node-addr" id="rightChildAddr">—</div>
+            <div class="node-meta" id="rightChildMeta">Volume: $0.00</div>
+          </div>
+        </div>
+
+        <div class="kv-list">
+          <div class="kv-row"><span>Sponsor</span><span id="infoSponsor">—</span></div>
+          <div class="kv-row"><span>Parent (Placement)</span><span id="infoParent">—</span></div>
+          <div class="kv-row"><span>Settled Matched Volume</span><span id="infoSettledVol">$0.0000</span></div>
+          <div class="kv-row"><span>Matching Life Cap / Credited</span><span id="infoMatchCap">$0.00 / $0.00</span></div>
         </div>
       </div>
-      <div class="member-list" id="teamMembersList">
-        <div class="member-item">
-          <span style="color:var(--muted);">वॉलेट कनेक्ट होने के बाद टीम लिस्ट लोड होगी...</span>
+    </div>
+
+    <!-- TAB 3: Level-Wise Member Directory -->
+    <div id="tab-members" class="tab-section">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>👥 Level 1–20 मेंबर्स डायरेक्टरी</h2>
+            <div class="panel-sub">लेवल के अनुसार फ़िल्टर करें (किसी भी एड्रेस पर क्लिक करके उसका ट्री देखें)</div>
+          </div>
+          <div class="filter-row">
+            <select id="levelFilterSelect" class="lvl-select" onchange="renderFilteredMembers()">
+              <option value="all">सभी लेवल्स (Level 1–20)</option>
+            </select>
+          </div>
+        </div>
+        <div class="member-list" id="levelMembersList">
+          <div class="member-item"><span style="color:var(--muted);">डेटा लोड हो रहा है...</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Recent On-Chain Events -->
+    <div id="tab-events" class="tab-section">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>⚡ हाल के ऑन-चेन रिकॉर्ड्स (Placed &amp; PlanJoined)</h2>
+            <div class="panel-sub">आपके Sponsor या Parent से जुड़े नवीनतम ट्रांज़ैक्शन</div>
+          </div>
+        </div>
+        <div class="member-list" id="teamMembersList">
+          <div class="member-item">
+            <span style="color:var(--muted);">वॉलेट कनेक्ट होने के बाद टीम इवेंट्स लोड होंगे...</span>
+          </div>
         </div>
       </div>
     </div>
@@ -377,6 +555,7 @@
   <script>
     const CONTRACT_ADDRESS = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
     const START_BLOCK = 99072779;
+    const MAX_LEVELS = 20;
     const PUBLIC_RPC_URLS = [
       "https://polygon-bor-rpc.publicnode.com",
       "https://polygon.drpc.org",
@@ -408,6 +587,8 @@
     } catch (_) {}
 
     let provider, signer, contract, userAddress, inspectedAddress;
+    let currentLeftChild = null;
+    let currentRightChild = null;
     let sigmaDecimals = 18;
     let USDT_INR = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
     let lastBuyPrice = null;
@@ -415,6 +596,13 @@
     let selectedSide = 0;
     let refreshInterval = null;
     let walletListenersAttached = false;
+
+    // Level 1-20 State
+    let levelStatsData = [];
+    let allLevelMembers = [];
+    let levelChartInstance = null;
+    let currentChartMode = "volume"; // 'volume' | 'members'
+    let activeScanId = 0;
 
     function formatInr(amount) {
       if (!Number.isFinite(amount)) return "₹—";
@@ -425,12 +613,12 @@
     }
 
     function shortAddr(a) {
-      if (!a || (window.ethers && a === ethers.ZeroAddress)) return "—";
+      if (!a || isZero(a)) return "—";
       return a.slice(0, 6) + "..." + a.slice(-4);
     }
 
     function isZero(a) {
-      return !a || (window.ethers && a === ethers.ZeroAddress);
+      return !a || a === "0x0000000000000000000000000000000000000000" || (window.ethers && a === ethers.ZeroAddress);
     }
 
     function toast(msg, isError = false) {
@@ -440,6 +628,23 @@
       t.style.color = isError ? "var(--pink)" : "var(--green)";
       t.classList.add("show");
       setTimeout(() => t.classList.remove("show"), 3400);
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function populateLevelDropdown() {
+      const sel = document.getElementById("levelFilterSelect");
+      if (!sel) return;
+      let opts = `<option value="all">सभी लेवल्स (Level 1–20)</option>`;
+      for (let i = 1; i <= MAX_LEVELS; i++) {
+        opts += `<option value="${i}">Level ${i}</option>`;
+      }
+      sel.innerHTML = opts;
     }
 
     function getReadContracts() {
@@ -526,8 +731,8 @@
       }
     }
 
-    async function lookupAddress() {
-      const raw = (document.getElementById("lookupAddrInput").value || "").trim();
+    async function lookupAddress(addrOverride = null) {
+      const raw = addrOverride || (document.getElementById("lookupAddrInput").value || "").trim();
       if (!raw) {
         inspectedAddress = userAddress || null;
         await refreshTeam();
@@ -537,7 +742,291 @@
         return toast("सही 0x वॉलेट एड्रेस डालें", true);
       }
       inspectedAddress = ethers.getAddress(raw);
+      document.getElementById("lookupAddrInput").value = inspectedAddress;
       await refreshTeam();
+    }
+
+    async function resetToOwnWallet() {
+      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
+      inspectedAddress = userAddress;
+      document.getElementById("lookupAddrInput").value = "";
+      await refreshTeam();
+    }
+
+    function inspectChild(side) {
+      const target = side === "left" ? currentLeftChild : currentRightChild;
+      if (!target || isZero(target)) {
+        return toast("इस लेग में अभी कोई मेंबर नहीं है", true);
+      }
+      lookupAddress(target);
+    }
+
+    // Fetch single tree node with RPC fallback
+    async function fetchTreeNode(addr) {
+      return await rpcFallback((reader) => reader.tree(addr));
+    }
+
+    // Level 1 to 20 BFS Traversal
+    async function buildLevel1To20Data(rootAddress) {
+      const scanId = ++activeScanId;
+      const badge = document.getElementById("scanStatusBadge");
+      if (badge) badge.textContent = "⏳ Scanning Levels 1–20...";
+
+      const stats = Array.from({ length: MAX_LEVELS }, (_, idx) => ({
+        level: idx + 1,
+        members: 0,
+        leftLegCount: 0,
+        rightLegCount: 0,
+        leftVol: 0,
+        rightVol: 0,
+        totalVol: 0
+      }));
+      const membersCollected = [];
+
+      const rootNode = await fetchTreeNode(rootAddress);
+      let currentFrontier = [];
+
+      if (!isZero(rootNode.leftChild)) {
+        currentFrontier.push({ address: rootNode.leftChild, leg: "left" });
+      }
+      if (!isZero(rootNode.rightChild)) {
+        currentFrontier.push({ address: rootNode.rightChild, leg: "right" });
+      }
+
+      const BATCH_SIZE = 15;
+      const MAX_NODES_PER_LEVEL = 400; // Safety cap to avoid RPC throttling on deep dense trees
+
+      for (let lvl = 1; lvl <= MAX_LEVELS; lvl++) {
+        if (scanId !== activeScanId) return; // Cancelled by newer scan
+        if (currentFrontier.length === 0) break;
+
+        const sliceToScan = currentFrontier.slice(0, MAX_NODES_PER_LEVEL);
+        const nextFrontier = [];
+
+        for (let i = 0; i < sliceToScan.length; i += BATCH_SIZE) {
+          if (scanId !== activeScanId) return;
+          const batch = sliceToScan.slice(i, i + BATCH_SIZE);
+
+          const results = await Promise.all(
+            batch.map(async (item) => {
+              try {
+                const n = await fetchTreeNode(item.address);
+                return { item, node: n };
+              } catch (_) {
+                return null;
+              }
+            })
+          );
+
+          for (const res of results) {
+            if (!res || !res.node) continue;
+            const { item, node } = res;
+            const lVol = Number(ethers.formatUnits(node.leftVolumeUsdt || 0n, 18));
+            const rVol = Number(ethers.formatUnits(node.rightVolumeUsdt || 0n, 18));
+            const nodeVol = lVol + rVol;
+
+            const s = stats[lvl - 1];
+            s.members += 1;
+            if (item.leg === "left") {
+              s.leftLegCount += 1;
+              s.leftVol += nodeVol;
+            } else {
+              s.rightLegCount += 1;
+              s.rightVol += nodeVol;
+            }
+            s.totalVol += nodeVol;
+
+            membersCollected.push({
+              level: lvl,
+              address: item.address,
+              leg: item.leg,
+              sponsor: node.sponsor,
+              parent: node.parent,
+              leftVol: lVol,
+              rightVol: rVol,
+              totalVol: nodeVol
+            });
+
+            if (!isZero(node.leftChild)) {
+              nextFrontier.push({ address: node.leftChild, leg: item.leg });
+            }
+            if (!isZero(node.rightChild)) {
+              nextFrontier.push({ address: node.rightChild, leg: item.leg });
+            }
+          }
+        }
+
+        levelStatsData = stats;
+        allLevelMembers = membersCollected;
+        renderLevelTable(stats);
+        renderLevelChart(stats);
+        currentFrontier = nextFrontier;
+      }
+
+      if (scanId === activeScanId) {
+        levelStatsData = stats;
+        allLevelMembers = membersCollected;
+        renderLevelTable(stats);
+        renderLevelChart(stats);
+        renderFilteredMembers();
+
+        const totalMembers = membersCollected.length;
+        const directCount = (!isZero(rootNode.leftChild) ? 1 : 0) + (!isZero(rootNode.rightChild) ? 1 : 0);
+        document.getElementById("statTeamCount").textContent = `${totalMembers} / ${directCount}`;
+        if (badge) badge.textContent = `✓ Scanned (${totalMembers} Members)`;
+      }
+    }
+
+    function setChartMode(mode) {
+      currentChartMode = mode;
+      document.getElementById("chartModeVolBtn").classList.toggle("active", mode === "volume");
+      document.getElementById("chartModeMemBtn").classList.toggle("active", mode === "members");
+      renderLevelChart(levelStatsData);
+    }
+
+    function renderLevelChart(stats) {
+      const ctx = document.getElementById("levelChart");
+      if (!ctx || !window.Chart) return;
+
+      const labels = stats.map(s => `L${s.level}`);
+      const isVol = currentChartMode === "volume";
+
+      const datasets = isVol
+        ? [
+            {
+              label: "Left Leg Vol ($)",
+              data: stats.map(s => Number(s.leftVol.toFixed(2))),
+              backgroundColor: "rgba(0, 245, 160, 0.78)",
+              borderColor: "#00f5a0",
+              borderWidth: 1,
+              borderRadius: 5
+            },
+            {
+              label: "Right Leg Vol ($)",
+              data: stats.map(s => Number(s.rightVol.toFixed(2))),
+              backgroundColor: "rgba(168, 85, 247, 0.78)",
+              borderColor: "#a855f7",
+              borderWidth: 1,
+              borderRadius: 5
+            }
+          ]
+        : [
+            {
+              label: "Left Leg Members",
+              data: stats.map(s => s.leftLegCount),
+              backgroundColor: "rgba(34, 211, 238, 0.8)",
+              borderColor: "#22d3ee",
+              borderWidth: 1,
+              borderRadius: 5
+            },
+            {
+              label: "Right Leg Members",
+              data: stats.map(s => s.rightLegCount),
+              backgroundColor: "rgba(251, 191, 36, 0.8)",
+              borderColor: "#fbbf24",
+              borderWidth: 1,
+              borderRadius: 5
+            }
+          ];
+
+      if (levelChartInstance) {
+        levelChartInstance.data.labels = labels;
+        levelChartInstance.data.datasets = datasets;
+        levelChartInstance.update();
+        return;
+      }
+
+      levelChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: "#e2e8f0", font: { size: 12, weight: "600" } }
+            },
+            tooltip: {
+              backgroundColor: "#12141f",
+              titleColor: "#22d3ee",
+              bodyColor: "#e2e8f0",
+              borderColor: "#2a2e42",
+              borderWidth: 1
+            }
+          },
+          scales: {
+            x: {
+              stacked: false,
+              ticks: { color: "#94a3b8", font: { size: 11 } },
+              grid: { color: "rgba(42,46,66,0.35)" }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: "#94a3b8", font: { size: 11 } },
+              grid: { color: "rgba(42,46,66,0.45)" }
+            }
+          }
+        }
+      });
+    }
+
+    function renderLevelTable(stats) {
+      const tbody = document.getElementById("levelTableBody");
+      if (!tbody) return;
+
+      tbody.innerHTML = stats.map(s => `
+        <tr onclick="openLevelMembers(${s.level})" title="Level ${s.level} के मेंबर्स देखने के लिए क्लिक करें">
+          <td><span class="lvl-pill ${s.members > 0 ? "active-lvl" : ""}">Level ${s.level}</span></td>
+          <td style="font-weight:700; color:${s.members > 0 ? "var(--text)" : "var(--muted)"};">${s.members}</td>
+          <td>
+            <span style="color:var(--green); font-weight:700;">L: ${s.leftLegCount}</span> / 
+            <span style="color:#e9d5ff; font-weight:700;">R: ${s.rightLegCount}</span>
+          </td>
+          <td style="color:var(--green); font-weight:600;">$${s.leftVol.toFixed(2)}</td>
+          <td style="color:#e9d5ff; font-weight:600;">$${s.rightVol.toFixed(2)}</td>
+          <td style="color:var(--cyan); font-weight:800;">$${s.totalVol.toFixed(2)}</td>
+          <td style="color:var(--warn); font-weight:600;">${formatInr(s.totalVol * USDT_INR)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function openLevelMembers(levelNum) {
+      const sel = document.getElementById("levelFilterSelect");
+      if (sel) sel.value = String(levelNum);
+      renderFilteredMembers();
+      const memberTabBtn = document.querySelectorAll(".tab-btn")[2];
+      switchTab("tab-members", memberTabBtn);
+    }
+
+    function renderFilteredMembers() {
+      const listEl = document.getElementById("levelMembersList");
+      const filterVal = document.getElementById("levelFilterSelect")?.value || "all";
+      if (!listEl) return;
+
+      const filtered = filterVal === "all"
+        ? allLevelMembers
+        : allLevelMembers.filter(m => m.level === Number(filterVal));
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="member-item"><span style="color:var(--muted);">इस लेवल पर कोई मेंबर नहीं मिला।</span></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.slice(0, 150).map(m => `
+        <div class="member-item" style="cursor:pointer;" onclick="lookupAddress('${m.address}')" title="इस मेंबर का ट्री देखने के लिए क्लिक करें">
+          <div>
+            <span class="tag direct">Level ${m.level}</span>
+            <span class="tag ${m.leg === "right" ? "right" : ""}" style="margin-left:4px;">${m.leg === "right" ? "Right Leg" : "Left Leg"}</span>
+            <strong style="margin-left:8px; font-family:monospace;">${m.address}</strong>
+            <div class="meta">Sponsor: ${shortAddr(m.sponsor)} • Parent: ${shortAddr(m.parent)}</div>
+          </div>
+          <div class="right-val">
+            Downline Vol: $${m.totalVol.toFixed(2)}
+            <div class="meta" style="margin-top:2px;">L: $${m.leftVol.toFixed(2)} | R: $${m.rightVol.toFixed(2)} (${formatInr(m.totalVol * USDT_INR)})</div>
+          </div>
+        </div>
+      `).join("");
     }
 
     async function loadTeamEvents(targetAddr) {
@@ -547,7 +1036,7 @@
       try {
         const latest = await rpcFallback((_, rpc) => rpc.getBlockNumber());
         if (typeof latest !== "number" || latest < START_BLOCK) return;
-        const fromBlock = Math.max(START_BLOCK, latest - 25000);
+        const fromBlock = Math.max(START_BLOCK, latest - 20000);
 
         const [bySponsorLogs, byParentLogs, planLogs] = await Promise.all([
           rpcFallback((reader) => reader.queryFilter(reader.filters.Placed(null, targetAddr, null), fromBlock, latest)).catch(() => []),
@@ -582,14 +1071,13 @@
         }
 
         const rows = Array.from(merged.values()).sort((a, b) => b.blockNumber - a.blockNumber);
-        document.getElementById("statTeamCount").textContent = `${bySponsorLogs.length} / ${rows.length}`;
 
         if (!rows.length) {
-          listEl.innerHTML = `<div class="member-item"><span style="color:var(--muted);">पिछले ब्लॉक्स में कोई रेफरल/प्लेस्ड सदस्य नहीं मिला।</span></div>`;
+          listEl.innerHTML = `<div class="member-item"><span style="color:var(--muted);">पिछले 20,000 ब्लॉक्स में कोई नया रेफरल/प्लेस्ड इवेंट नहीं मिला।</span></div>`;
           return;
         }
 
-        listEl.innerHTML = rows.slice(0, 25).map((r) => `
+        listEl.innerHTML = rows.slice(0, 30).map((r) => `
           <div class="member-item">
             <div>
               <span class="tag ${r.side === 1 ? "right" : ""}">${r.side === 1 ? "Right Leg" : "Left Leg"}</span>
@@ -612,13 +1100,16 @@
       if (!target || !getReadContracts().length) return;
 
       try {
-        const node = await rpcFallback((reader) => reader.tree(target));
+        const node = await fetchTreeNode(target);
         const leftVol = Number(ethers.formatUnits(node.leftVolumeUsdt, 18));
         const rightVol = Number(ethers.formatUnits(node.rightVolumeUsdt, 18));
         const matchClaim = Number(ethers.formatUnits(node.claimableMatchingUsdt, 18));
         const settledVol = Number(ethers.formatUnits(node.matchedVolumeSettledUsdt, 18));
         const lifeCap = Number(ethers.formatUnits(node.matchingLifeCapUsdt, 18));
         const totalCred = Number(ethers.formatUnits(node.matchingTotalCreditedUsdt, 18));
+
+        currentLeftChild = node.leftChild;
+        currentRightChild = node.rightChild;
 
         document.getElementById("statLeftVol").textContent = `$${leftVol.toFixed(2)}`;
         document.getElementById("statLeftInr").textContent = `≈ ${formatInr(leftVol * USDT_INR)}`;
@@ -643,7 +1134,11 @@
         document.getElementById("infoSettledVol").textContent = `$${settledVol.toFixed(4)}`;
         document.getElementById("infoMatchCap").textContent = `$${lifeCap.toFixed(2)} / $${totalCred.toFixed(2)}`;
 
-        await loadTeamEvents(target);
+        // Run Level 1-20 traversal & recent events concurrently
+        await Promise.all([
+          buildLevel1To20Data(target),
+          loadTeamEvents(target)
+        ]);
       } catch (err) {
         toast("ट्री डेटा लोड नहीं हो पाया", true);
       }
@@ -696,7 +1191,7 @@
 
         await refreshTeam();
 
-        if (!refreshInterval) refreshInterval = setInterval(refreshTeam, 20000);
+        if (!refreshInterval) refreshInterval = setInterval(refreshTeam, 30000);
         if (!walletListenersAttached && window.ethereum.on) {
           walletListenersAttached = true;
           window.ethereum.on("accountsChanged", () => location.reload());
@@ -727,6 +1222,15 @@
     }
 
     window.addEventListener("load", async () => {
+      populateLevelDropdown();
+      // Initialize empty 1-20 chart & table immediately
+      const emptyStats = Array.from({ length: MAX_LEVELS }, (_, idx) => ({
+        level: idx + 1, members: 0, leftLegCount: 0, rightLegCount: 0, leftVol: 0, rightVol: 0, totalVol: 0
+      }));
+      levelStatsData = emptyStats;
+      renderLevelChart(emptyStats);
+      renderLevelTable(emptyStats);
+
       await fetchInrRate();
       await loadPrices();
       updateTicker();
