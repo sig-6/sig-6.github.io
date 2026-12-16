@@ -436,15 +436,40 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
   .btn,.ghost,.ghost-back{width:100%}
   .hero-actions,.header-actions{flex-direction:column;width:100%}
 }
-</style>
+
+/* Refined SIGMA introduction, business segments and vision cards */
+.lead-line{color:#9effed!important;font-weight:900;letter-spacing:1.5px;font-size:13px;margin:10px 0 16px!important}
+.section-head>p{max-width:850px;margin:8px auto 0}
+.intro-showcase{position:relative;overflow:hidden}
+.intro-showcase:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#00ffcc,#9d4edd,#ffd166)}
+.intro-point{min-height:112px;line-height:1.65}
+.intro-point strong{display:inline-block;margin-bottom:5px;color:#9effed}
+.intro-tagline{letter-spacing:1px}
+.segment-no{display:inline-block;margin-top:8px;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.5px}
+.alloc{min-height:230px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.alloc:hover,.income:hover,.vision-card:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(0,0,0,.28)}
+.alloc h3{font-size:21px;letter-spacing:.4px}
+.alloc small{display:block;margin-top:14px;color:var(--muted);font-size:13px;line-height:1.6}
+.income{min-height:218px;transition:transform .25s,box-shadow .25s}
+.income h3{line-height:1.3}
+.vision-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.vision-card{padding:20px;border-radius:17px;background:linear-gradient(150deg,#17243a,#0b1322);border:1px solid var(--line);min-height:145px;transition:transform .25s,box-shadow .25s}
+.vision-card span{color:var(--gold);font-size:12px;font-weight:900;letter-spacing:1.5px}
+.vision-card h3{margin:8px 0 5px;font-size:17px;color:#eafdf9}
+.vision-card p{margin:0;color:var(--muted);font-size:13px}
+.vision-signoff{margin-top:22px;padding:25px;text-align:center;border:1px solid rgba(0,255,204,.28);border-radius:18px;background:linear-gradient(110deg,rgba(0,255,204,.09),rgba(157,78,221,.10))}
+.vision-signoff strong{color:#9effed;letter-spacing:1.4px;font-size:clamp(16px,2.5vw,22px)}
+.vision-signoff p{color:var(--muted);margin:8px 0 0}
+@media(max-width:760px){.vision-grid{grid-template-columns:1fr}.intro-point{min-height:0}.alloc{min-height:0}}
+\n</style>
 </head>
 <body>
 <header>
   <div class="wrap nav">
     <a class="brand" href="https://sig-6.github.io/"><span class="mark">Σ6</span><span>SIGMA SIX<small>STABLE ALGORITHM WEB3 ECOSYSTEM</small></span></a>
     <nav class="navlinks">
-      <a href="#about">परिचय</a><a href="#allocation">Allocation</a>
-      <a href="#income">6 Income Models</a><a href="#start">कैसे शुरू करें</a>
+      <a href="#about">परिचय</a><a href="#allocation">3 Segments</a>
+      <a href="#income">6 Opportunities</a><a href="#vision">Our Vision</a>
       <a href="#calculator">Calculator</a>
     </nav>
     <div class="header-actions">
@@ -462,8 +487,8 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
     <p class="sub">Buy • Hold • Sell • Stake</p>
     <p class="sub"><strong>Polygon Network</strong> और <strong>Blockchain Technology</strong> पर आधारित एक आधुनिक <strong>Web3 Ecosystem</strong> — जो देता है तेज़, पारदर्शी और आसान डिजिटल अनुभव।</p>
     <div class="hero-actions">
-      <a class="btn" href="#income">6 Income Models समझें</a>
-      <a class="ghost" href="#allocation">Allocation जानें</a>
+      <a class="btn" href="#income">6 Income Opportunities देखें</a>
+      <a class="ghost" href="#allocation">3 Segments जानें</a>
     </div>
     <div class="pills">
       <span>Polygon Network</span><span>Pure Web3 Experience</span><span>आसान Buy &amp; Sell</span><span>MetaMask • Trust Wallet • SafePal</span>
@@ -474,9 +499,12 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
   <div class="wrap">
     <div class="section-head">
       <div class="kicker">THE SIGMA JOURNEY</div>
-      <h2>पहले समझें, फिर सोच-समझकर भाग लें</h2>
-      <p>SIGMA SIX में डिजिटल एसेट खरीद-बिक्री, Daily/Monthly Plan और Community Building से जुड़े अलग-अलग मॉडल शामिल हैं।</p>
+      <h2>SIGMA COIN – Introduction</h2>
+      <p class="lead-line">A NEW-AGE DIGITAL ASSET &amp; WEB3 ECOSYSTEM</p>
+      <p>SIGMA COIN एक Blockchain-based Digital Asset है, जो Polygon Network पर विकसित किया गया है। इसका उद्देश्य Blockchain Technology, Web3 Innovation, Digital Trading और Community Building को एक ही Digital Ecosystem में जोड़ना है।</p>
+      <p>SIGMA का Vision केवल एक Digital Coin तक सीमित नहीं है, बल्कि एक ऐसा Global Digital Ecosystem विकसित करना है जहाँ लोग Digital Assets, Trading और Community Participation के माध्यम से जुड़ सकें।</p>
     </div>
+
     <div class="about-banner">
       <img src="https://sig-6.github.io/sigma-banner.jpg"
            alt="SIGMA SIX digital token and Web3 ecosystem"
@@ -485,76 +513,119 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
 
     <div class="intro-showcase">
       <div class="intro-showcase-head">
-        <h3>SIGMA COIN — Next-Gen Web3 Ecosystem 🌐</h3>
-        <p><strong>Polygon Network</strong> और <strong>Blockchain Technology</strong> पर आधारित एक आधुनिक <strong>Web3 Ecosystem</strong> — जो देता है तेज़, पारदर्शी और आसान डिजिटल अनुभव।</p>
+        <span class="kicker">WHY SIGMA?</span>
+        <h3>SIGMA क्यों खरीदें?</h3>
+        <p>एक Digital Asset और Web3 Ecosystem को समझें। कोई भी निर्णय लेने से पहले इसके उपयोग, नियम और जोखिमों की जानकारी जरूर लें।</p>
       </div>
       <div class="intro-points">
-        <div class="intro-point">⚡ <strong>Polygon Network:</strong> तेज़ ट्रांजैक्शन और बेहद कम गैस फीस।</div>
-        <div class="intro-point">🔗 <strong>Pure Web3 Experience:</strong> डिसेंट्रलाइज्ड और स्मार्ट इकोसिस्टम।</div>
-        <div class="intro-point">🛒 <strong>आसान Buy &amp; Sell:</strong> सीधे अपने वॉलेट से तुरंत खरीदें और बेचें।</div>
-        <div class="intro-point">👛 <strong>Multi-Wallet Support:</strong> <strong>MetaMask, Trust Wallet, TokenPocket, SafePal</strong> और अन्य Web3 वॉलेट्स के साथ कंपैटिबल।</div>
+        <div class="intro-point"><strong>01 · Blockchain Technology</strong><br>Polygon Blockchain पर आधारित Digital Asset Ecosystem का हिस्सा बनने के लिए।</div>
+        <div class="intro-point"><strong>02 · Web3 Revolution</strong><br>तेजी से विकसित हो रही Decentralized Digital Economy को समझने और उसमें भाग लेने के लिए।</div>
+        <div class="intro-point"><strong>03 · Buy &amp; Sell Opportunities</strong><br>SIGMA की खरीद और बिक्री के माध्यम से संभावित Trading Profit के अवसर तलाशने के लिए।</div>
+        <div class="intro-point"><strong>04 · Multiple Earning Opportunities</strong><br>Buy-Sell, Brokerage और Join Plan से जुड़े Income Programs में लागू पात्रता के अनुसार भाग लेने के लिए।</div>
+        <div class="intro-point"><strong>05 · Community Building</strong><br>अपनी Community विकसित करने और निर्धारित नियमों के अनुसार Matching Benefits पाने के अवसर के लिए।</div>
+        <div class="intro-point"><strong>06 · Global Digital Ecosystem</strong><br>Global Community और Digital Innovation के Vision वाले Platform से जुड़ने के लिए।</div>
       </div>
-      <div class="intro-tagline">Sigma Coin के साथ जुड़ें — Simple, Fast &amp; Connected! 🚀</div>
+      <div class="intro-tagline">UNDERSTAND THE TECHNOLOGY · EXPLORE THE ECOSYSTEM · DECIDE WISELY</div>
     </div>
   </div>
 </section>
 <section id="allocation">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">SMART ALLOCATION</div>
-      <h2>अपनी SIGMA को तीन हिस्सों में समझें</h2>
-      <p>अपनी जरूरत, बजट और जोखिम क्षमता के अनुसार Allocation की योजना बनाएं।</p>
+      <div class="kicker">THREE BUSINESS SEGMENTS</div>
+      <h2>SIGMA COIN – 3 Business Segments</h2>
+      <p>SIGMA Ecosystem के तीन मुख्य हिस्से — Digital Asset Trading, Join Plans और Community Building.</p>
     </div>
     <div class="allocation">
-      <article class="alloc alloc-cyan"><div class="symbol">↗️</div><h3>1. Buy-Sell Allocation</h3><p>खरीद-बिक्री और ट्रेडिंग के लिए अलग SIGMA रखें। बाजार की कीमत और लागू Fees को समझकर निर्णय लें।</p></article>
-      <article class="alloc alloc-gold"><div class="symbol">☀️</div><h3>2. Daily/Monthly Join Plan</h3><p>Daily/Monthly plan Plan में भाग लेने के लिए SIGMA Allocate करें। आय Plan की पात्रता और Contract Rules पर निर्भर है।</p></article>
-      <article class="alloc alloc-purple"><div class="symbol">🔄</div><h3>3. Turnover Matching</h3><p>Turnover Matching के लिए अलग SIGMA या नेटवर्क रणनीति समझें। लागू अवधि, सीमा और शर्तें पहले जांचें।</p></article>
+      <article class="alloc alloc-cyan">
+        <div class="symbol">↗</div>
+        <span class="segment-no">SEGMENT 01</span>
+        <h3>BUY – SELL</h3>
+        <p>Digital Asset Trading &amp; Brokerage</p>
+        <small>SIGMA की खरीद-बिक्री और उससे जुड़े Brokerage Model को समझें।</small>
+      </article>
+      <article class="alloc alloc-gold">
+        <div class="symbol">◈</div>
+        <span class="segment-no">SEGMENT 02</span>
+        <h3>JOIN PLAN</h3>
+        <p>Daily, Monthly Plan &amp; Brokerage Opportunities</p>
+        <small>लागू शर्तों और पात्रता के अनुसार Daily एवं Monthly Plan से जुड़े मॉडल।</small>
+      </article>
+      <article class="alloc alloc-purple">
+        <div class="symbol">◎</div>
+        <span class="segment-no">SEGMENT 03</span>
+        <h3>COMMUNITY BUILDING</h3>
+        <p>Community Growth &amp; Matching Benefits</p>
+        <small>Community विकसित करना और निर्धारित नियमों के अनुसार Matching Benefits को समझना।</small>
+      </article>
     </div>
   </div>
 </section>
 <section id="income">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">SIX INCOME MODELS</div>
-      <h2>SIGMA SIX के 6 मॉडल</h2>
-      <p>हर मॉडल का आधार और जोखिम अलग है। Brokerage और Daily/Monthly plan की शर्तें लागू नियमों से तय होती हैं।</p>
+      <div class="kicker">SIX INCOME OPPORTUNITIES</div>
+      <h2>SIGMA COIN – 6 Income Opportunities</h2>
+      <p>तीन Business Segments के अंतर्गत छह अलग-अलग अवसर। प्रत्येक की शर्तें, पात्रता और जोखिम अलग हो सकते हैं।</p>
     </div>
     <div class="income-grid">
       <article class="income m-cyan">
-        <div class="n">MODEL 01</div>
-        <h3>Buy-Sell Profit</h3>
-        <p>SIGMA Coin को कम कीमत (Dip) पर खरीदें। कीमत गिरने पर Hold करें और जरूरत के अनुसार Add करके Average Price कम करें। बाजार में तेजी आने पर बेचकर मुनाफा कमाएं या Passive Income के लिए Join Plan करें।</p>
+        <div class="n">OPPORTUNITY 01 · BUY–SELL</div>
+        <h3>Buy &amp; Sell Trading Profit</h3>
+        <p>SIGMA की खरीद और बिक्री के दौरान बाजार की कीमत में होने वाले बदलाव से संभावित Trading Profit का अवसर। कीमत घट भी सकती है और बढ़ भी सकती है।</p>
       </article>
-      
       <article class="income m-gold">
-        <div class="n">MODEL 02</div>
-        <h3>Daily Join Plan Income</h3>
-        <p>Cash Flow बढ़ाएं, Financially Fit बनें और SIGMA Coin पर अपना Confidence मजबूत करें। बेहतर Financial Growth के लिए इसे एक बार जरूर आजमाएं!</p>
+        <div class="n">OPPORTUNITY 02 · BUY–SELL</div>
+        <h3>Buy &amp; Sell Brokerage Earnings</h3>
+        <p>पात्र Referral या Transaction पर लागू नियमों के अनुसार Buy-Sell Brokerage Earnings का अवसर।</p>
       </article>
-
       <article class="income m-purple">
-        <div class="n">MODEL 03</div>
-        <h3>Monthly Join Plan Income</h3>
-        <p>नियमित Monthly Join Plan Income से आर्थिक मजबूती बढ़ाएं, बेहतर Lifestyle की ओर कदम बढ़ाएं और समृद्ध भविष्य की दिशा में आगे बढ़ें।</p>
+        <div class="n">OPPORTUNITY 03 · JOIN PLAN</div>
+        <h3>Daily Plan Income</h3>
+        <p>Daily Join Plan में भागीदारी के माध्यम से Contract Rules, eligible days और उपलब्ध फंड के अधीन संभावित Daily Income।</p>
       </article>
-
       <article class="income m-blue">
-        <div class="n">MODEL 04</div>
-        <h3>Buy-Sell Brokerage</h3>
-        <p>हर व्यक्ति के पास 24 घंटे ही होते हैं। बड़े सपनों को पूरा करने के लिए अपने समय को बेहतर तरीके से इस्तेमाल करें। खुद की Buy-Sell के साथ दूसरों की Buy-Sell से भी Brokerage Income कमाने की रणनीति बनाएं।</p>
+        <div class="n">OPPORTUNITY 04 · JOIN PLAN</div>
+        <h3>Monthly Plan Income</h3>
+        <p>Monthly Join Plan के नियमों और पात्रता के अनुसार संभावित Monthly Income का अवसर।</p>
       </article>
-
       <article class="income m-pink">
-        <div class="n">MODEL 05</div>
-        <h3>Join Plan Brokerage</h3>
-        <p>Multiple Sources of Income बनाएं और मजबूत Planning के साथ अपने Financial Milestones को तेजी से पूरा करने की दिशा में आगे बढ़ें। खुद की Join Plan के साथ टीम की Join Plan से भी Brokerage Income कमाएं।</p>
+        <div class="n">OPPORTUNITY 05 · JOIN PLAN</div>
+        <h3>Plan Joining Brokerage Earnings</h3>
+        <p>पात्र Plan Joining Transactions पर लागू Brokerage Rules के अनुसार Brokerage Earnings का अवसर।</p>
       </article>
-
       <article class="income m-emerald">
-        <div class="n">MODEL 06</div>
-        <h3>Turnover Matching Brokerage</h3>
-        <p>बड़े Empire की नींव मजबूत Relationships और Teamwork से बनती है। अकेले शुरुआत होती है, लेकिन बड़ी मंजिलें एक मजबूत Team के साथ हासिल होती हैं। लोगों से जुड़ें, उन्हें समझें और Team Building की कला सीखें, क्योंकि <strong>पैसा बोलता है!</strong> आपकी मेहनत एक दिन दूसरों के लिए मिसाल बनेगी।</p>
+        <div class="n">OPPORTUNITY 06 · COMMUNITY</div>
+        <h3>Community Matching Benefits</h3>
+        <p>Community Building के अंतर्गत Left और Right Team Business Volume तथा लागू Matching Rules के आधार पर Matching Benefits का अवसर।</p>
       </article>
+    </div>
+  </div>
+</section>
+
+<section id="vision">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">OUR VISION &amp; LIFESTYLE</div>
+      <h2>SIGMA COIN – Vision &amp; Lifestyle</h2>
+      <p>Building a Digital Future, Creating a Wealthy Lifestyle</p>
+    </div>
+    <div class="vision-grid">
+      <article class="vision-card"><span>01</span><h3>Blockchain Technology</h3><p>Powered by Blockchain Innovation.</p></article>
+      <article class="vision-card"><span>02</span><h3>Web3 Revolution</h3><p>Be a Part of the Decentralized Digital World.</p></article>
+      <article class="vision-card"><span>03</span><h3>Digital Ecosystem</h3><p>Building a Strong &amp; Sustainable Digital Ecosystem.</p></article>
+      <article class="vision-card"><span>04</span><h3>Digital Wealth Creation</h3><p>Explore New-Age Digital Wealth Opportunities.</p></article>
+      <article class="vision-card"><span>05</span><h3>Global Opportunities</h3><p>Connect with a Worldwide Digital Community.</p></article>
+      <article class="vision-card"><span>06</span><h3>Royal Lifestyle</h3><p>Aspire to a Royal Lifestyle &amp; Financial Freedom.</p></article>
+      <article class="vision-card"><span>07</span><h3>Strong Financial Future</h3><p>Build a Stronger Financial Foundation.</p></article>
+      <article class="vision-card"><span>08</span><h3>Build a Big Empire</h3><p>Dream Big, Build Bigger.</p></article>
+      <article class="vision-card"><span>09</span><h3>Achieve Milestones</h3><p>Set Goals, Celebrate Every Achievement.</p></article>
+      <article class="vision-card"><span>10</span><h3>Successful Life</h3><p>Move Towards a Successful &amp; Rewarding Life.</p></article>
+      <article class="vision-card"><span>11</span><h3>Luxury Lifestyle</h3><p>Aspire to Premium Living &amp; Luxury Experiences.</p></article>
+    </div>
+    <div class="vision-signoff">
+      <strong>DREAM BIG · BUILD BIG · GROW GLOBAL</strong>
+      <p>One Digital Asset. Three Business Segments. Six Income Opportunities. One Global Vision.</p>
     </div>
   </div>
 </section>
@@ -831,7 +902,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
   </div>
 </section>
 </main>
-<footer><div class="wrap">© SIGMA SIX · Stable Algorithm Web3 Ecosystem · Polygon Network</div></footer>
+<footer><div class="wrap">© SIGMA SIX · Stable Algorithm Web3 Ecosystem · Polygon Network<br><span style="display:block;max-width:900px;margin:10px auto 0;color:#8f9bb0">Digital assets involve risk and market prices can fall. Trading profit and plan, brokerage or matching benefits are not guaranteed and depend on applicable contract rules, eligibility and available funds. Review all terms before participating.</span></div></footer>
 
 <div class="toast" id="toast">✅ प्लान कॉपी हो गया! WhatsApp पर पेस्ट करें।</div>
 
