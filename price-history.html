@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGMA SIX • On-Chain Price History (Z–A)</title>
+  <title>SIGMA SIX • On-Chain Price History (Z–A Fast Sync)</title>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
 
@@ -207,7 +207,7 @@
   <div class="market-ticker">
     <div class="ticker-track" id="tickerTrack">
       <div class="ticker-item">
-        <span class="sym">POLYGON MAINNET • 0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb • Z–A ON-CHAIN PRICE HISTORY</span>
+        <span class="sym">POLYGON MAINNET • 0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb • START BLOCK #99072779 • Z–A FAST SYNC</span>
       </div>
     </div>
   </div>
@@ -229,7 +229,7 @@
     <section class="history-card">
       <div class="brand">
         <h1>ON-CHAIN PRICE HISTORY</h1>
-        <p>Original Polygon Contract Data • Sorted Z → A (Latest First)</p>
+        <p>Start Block #99072779 • Fast Block Estimation + Cache • Sorted Z → A</p>
       </div>
 
       <!-- Live Buy & Sell Boxes -->
@@ -276,13 +276,14 @@
           <button type="button" class="tab-btn side-btn active" id="btnBuy" onclick="setSide('buy')">Buy</button>
           <button type="button" class="tab-btn side-btn sell" id="btnSell" onclick="setSide('sell')">Sell</button>
           <button type="button" class="tab-btn side-btn" id="btnSortOrder" onclick="toggleSortOrder()">Order: Z → A</button>
-          <button type="button" class="tab-btn side-btn" onclick="loadOriginalOnChainHistory(true)">↻ Sync Chain</button>
+          <button type="button" class="tab-btn side-btn" onclick="loadOriginalOnChainHistory(true, false)">↻ Sync Chain</button>
+          <button type="button" class="tab-btn side-btn" onclick="loadOriginalOnChainHistory(true, true)" title="Clear cache and rescan from Start Block">⚡ Force Rescan</button>
         </div>
       </div>
 
       <!-- Status Banner -->
       <div class="status-banner" id="chainStatusBanner">
-        <span id="chainStatusText">Polygon blocks और contract price state पढ़ा जा रहा है...</span>
+        <span id="chainStatusText">Start Block #99072779 से fast on-chain sync शुरू हो रहा है...</span>
         <span id="chainSourceRpc" style="color:var(--muted);">RPC: —</span>
       </div>
 
@@ -331,26 +332,32 @@
 
   <script>
     const CONTRACT_ADDRESS = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
+    const START_BLOCK = 99072779;
 
     const PUBLIC_RPC_URLS = [
-      "https://polygon-rpc.com/",
       "https://polygon-bor-rpc.publicnode.com",
-      "https://polygon.drpc.org"
+      "https://polygon.drpc.org",
+      "https://polygon-rpc.com/"
     ];
 
     const INR_CACHE_KEY = "sig6_usdt_inr_cache";
+    const START_TIME_CACHE_KEY = `sig6_start_ts_${CONTRACT_ADDRESS.toLowerCase()}_${START_BLOCK}`;
+    const HISTORY_CACHE_KEY = `sig6_price_hist_cache_v1_${CONTRACT_ADDRESS.toLowerCase()}`;
 
     const SIGMA_ABI = [
       "function currentBuyPrice() view returns (uint256)",
       "function currentSellPrice() view returns (uint256)"
     ];
 
+    const POLYGON_NETWORK = ethers.Network.from(137);
     let providers = [];
     let contracts = [];
 
     try {
       if (window.ethers) {
-        providers = PUBLIC_RPC_URLS.map(url => new ethers.JsonRpcProvider(url, 137));
+        providers = PUBLIC_RPC_URLS.map(url =>
+          new ethers.JsonRpcProvider(url, POLYGON_NETWORK, { staticNetwork: POLYGON_NETWORK })
+        );
         contracts = providers.map(p => new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, p));
       }
     } catch (_) {}
@@ -371,8 +378,6 @@
     let blocksProbedTotal = 0;
     let windowsCompleted = 0;
     let windowsTotal = 0;
-
-    const blockTimeCache = new Map();
 
     let onChainData = {
       daily: [],
@@ -442,41 +447,50 @@
       throw new Error("Polygon RPC उपलब्ध नहीं है");
     }
 
-    async function findBlockByTimestamp(provider, targetSec, minBlock, maxBlock) {
-      const cacheKey = `${targetSec}_${minBlock}_${maxBlock}`;
-      if (blockTimeCache.has(cacheKey)) return blockTimeCache.get(cacheKey);
+    // Start Block (99072779) timestamp cached once in localStorage
+    async function getStartBlockTimestamp(provider) {
+      const cached = Number(localStorage.getItem(START_TIME_CACHE_KEY));
+      if (cached && cached > 1700000000) return cached;
 
-      let lo = minBlock;
-      let hi = maxBlock;
-      let bestBlock = lo;
+      const blk = await provider.getBlock(START_BLOCK);
+      blocksProbedTotal += 1;
+      updateScanCounterUI();
 
-      for (let step = 0; step < 26 && lo <= hi; step++) {
-        const mid = Math.floor((lo + hi) / 2);
-        const blk = await provider.getBlock(mid);
-        blocksProbedTotal += 1;
-        updateScanCounterUI();
-
-        if (!blk || typeof blk.timestamp !== "number") break;
-
-        bestBlock = mid;
-
-        if (blk.timestamp < targetSec) {
-          lo = mid + 1;
-        } else if (blk.timestamp > targetSec) {
-          hi = mid - 1;
-        } else {
-          bestBlock = mid;
-          break;
-        }
+      if (blk && typeof blk.timestamp === "number") {
+        localStorage.setItem(START_TIME_CACHE_KEY, String(blk.timestamp));
+        return blk.timestamp;
       }
+      return null;
+    }
 
-      blockTimeCache.set(cacheKey, bestBlock);
-      return bestBlock;
+    // Fast block estimation using START_BLOCK -> latestBlock ratio (0 extra getBlock calls!)
+    function estimateBlockFast(targetSec, startBlock, startSec, latestBlock, latestSec) {
+      if (targetSec <= startSec) return startBlock;
+      if (targetSec >= latestSec) return latestBlock;
+
+      const totalBlocks = Math.max(1, latestBlock - startBlock);
+      const totalSeconds = Math.max(1, latestSec - startSec);
+      const ratio = (targetSec - startSec) / totalSeconds;
+
+      return Math.min(latestBlock, Math.max(startBlock, Math.floor(startBlock + ratio * totalBlocks)));
+    }
+
+    function getClosedWindowCache() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_CACHE_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveClosedWindowCache(cacheObj) {
+      try {
+        localStorage.setItem(HISTORY_CACHE_KEY, JSON.stringify(cacheObj));
+      } catch (_) {}
     }
 
     async function readPriceAtBlock(provider, blockNumber) {
       const iface = new ethers.Interface(SIGMA_ABI);
-
       const buyData = iface.encodeFunctionData("currentBuyPrice", []);
       const sellData = iface.encodeFunctionData("currentSellPrice", []);
 
@@ -484,6 +498,9 @@
         provider.call({ to: CONTRACT_ADDRESS, data: buyData }, blockNumber),
         provider.call({ to: CONTRACT_ADDRESS, data: sellData }, blockNumber)
       ]);
+
+      blocksProbedTotal += 1;
+      updateScanCounterUI();
 
       const buyRaw = iface.decodeFunctionResult("currentBuyPrice", buyHex)[0];
       const sellRaw = iface.decodeFunctionResult("currentSellPrice", sellHex)[0];
@@ -518,7 +535,6 @@
     // Z -> A order: d = 0 (today) first down to d = 7
     function makeDailyWindows(nowDate, nowSec) {
       const windows = [];
-
       for (let d = 0; d <= 7; d++) {
         const startDate = new Date(
           nowDate.getFullYear(),
@@ -526,7 +542,6 @@
           nowDate.getDate() - d,
           0, 0, 0
         );
-
         const endDate = d === 0
           ? nowDate
           : new Date(
@@ -556,21 +571,18 @@
           sortOrderKey: startSec
         });
       }
-
       return windows;
     }
 
     // Z -> A order: m = 0 (current month) first down to m = 3
     function makeMonthlyWindows(nowDate, nowSec) {
       const windows = [];
-
       for (let m = 0; m <= 3; m++) {
         const startDate = new Date(
           nowDate.getFullYear(),
           nowDate.getMonth() - m,
           1, 0, 0, 0
         );
-
         const endDate = m === 0
           ? nowDate
           : new Date(
@@ -597,24 +609,50 @@
           sortOrderKey: startSec
         });
       }
-
       return windows;
     }
 
-    async function loadWindow(windowItem, provider, minBlock, maxBlock, currentPrices) {
-      try {
-        const [openBlock, closeBlock] = await Promise.all([
-          findBlockByTimestamp(provider, windowItem.startSec, minBlock, maxBlock),
-          windowItem.isCurrent
-            ? Promise.resolve(maxBlock)
-            : findBlockByTimestamp(provider, windowItem.endSec, minBlock, maxBlock)
-        ]);
+    async function loadWindowFast(windowItem, provider, startSec, latestBlock, latestSec, currentPrices, forceRescan) {
+      const cache = getClosedWindowCache();
+      const cacheKey = `${periodMode}_${windowItem.key}`;
 
+      if (!forceRescan && !windowItem.isCurrent && cache[cacheKey] && cache[cacheKey].hasData) {
+        windowsCompleted += 1;
+        updateScanCounterUI();
+        return cache[cacheKey];
+      }
+
+      if (startSec && windowItem.endSec < startSec) {
+        windowsCompleted += 1;
+        updateScanCounterUI();
+        return {
+          key: windowItem.key,
+          shortLabel: windowItem.shortLabel,
+          label: windowItem.label,
+          sortOrderKey: windowItem.sortOrderKey,
+          openBuy: null,
+          closeBuy: null,
+          openSell: null,
+          closeSell: null,
+          hasData: false
+        };
+      }
+
+      const effectiveStartSec = startSec ? Math.max(startSec, windowItem.startSec) : windowItem.startSec;
+      const openBlock = startSec
+        ? estimateBlockFast(effectiveStartSec, START_BLOCK, startSec, latestBlock, latestSec)
+        : Math.max(START_BLOCK, latestBlock - 3000000);
+
+      const closeBlock = windowItem.isCurrent
+        ? latestBlock
+        : (startSec
+            ? estimateBlockFast(windowItem.endSec, START_BLOCK, startSec, latestBlock, latestSec)
+            : latestBlock);
+
+      try {
         const [openPrice, closePrice] = await Promise.all([
           readPriceAtBlock(provider, openBlock),
-          windowItem.isCurrent
-            ? Promise.resolve(currentPrices)
-            : readPriceAtBlock(provider, closeBlock)
+          windowItem.isCurrent ? Promise.resolve(currentPrices) : readPriceAtBlock(provider, closeBlock)
         ]);
 
         const valid =
@@ -626,7 +664,7 @@
         windowsCompleted += 1;
         updateScanCounterUI();
 
-        return {
+        const record = {
           key: windowItem.key,
           shortLabel: windowItem.shortLabel,
           label: windowItem.label,
@@ -637,6 +675,13 @@
           closeSell: closePrice.sell,
           hasData: valid
         };
+
+        if (!windowItem.isCurrent && valid) {
+          cache[cacheKey] = record;
+          saveClosedWindowCache(cache);
+        }
+
+        return record;
       } catch (err) {
         windowsCompleted += 1;
         updateScanCounterUI();
@@ -655,16 +700,21 @@
       }
     }
 
-    async function loadOriginalOnChainHistory(showToastMsg = false) {
+    async function loadOriginalOnChainHistory(showToastMsg = false, forceRescan = false) {
       if (isSyncingChain) return;
       isSyncingChain = true;
       const startTime = performance.now();
       scanCycleCount += 1;
 
+      if (forceRescan) {
+        localStorage.removeItem(HISTORY_CACHE_KEY);
+        localStorage.removeItem(START_TIME_CACHE_KEY);
+      }
+
       const statusText = document.getElementById("chainStatusText");
       const rpcBadge = document.getElementById("chainSourceRpc");
 
-      statusText.textContent = "Original on-chain block prices (Z → A) पढ़े जा रहे हैं...";
+      statusText.textContent = `Start Block #${START_BLOCK} से fast on-chain sync (Z → A)...`;
 
       try {
         const { provider, contract, latestBlock, rpcUrl } =
@@ -672,9 +722,10 @@
 
         rpcBadge.textContent = "RPC: " + new URL(rpcUrl).hostname;
 
-        const [curBuyRaw, curSellRaw] = await Promise.all([
+        const [curBuyRaw, curSellRaw, startSec] = await Promise.all([
           contract.currentBuyPrice(),
-          contract.currentSellPrice()
+          contract.currentSellPrice(),
+          getStartBlockTimestamp(provider)
         ]);
 
         const curBuy = Number(ethers.formatUnits(curBuyRaw, 18));
@@ -690,8 +741,6 @@
 
         const nowSec = latestBlock.timestamp;
         const maxBlock = latestBlock.number;
-        const minBlock = Math.max(1, maxBlock - 4500000);
-
         const nowDate = new Date(nowSec * 1000);
         const currentPrices = { buy: curBuy, sell: curSell };
 
@@ -702,22 +751,24 @@
         windowsTotal = dailyWindows.length + monthlyWindows.length;
         updateScanCounterUI();
 
-        statusText.textContent = `Scanning ${windowsTotal} windows (Day + Month) on Polygon...`;
+        statusText.textContent = `Fast syncing ${windowsTotal} windows (Start Block #${START_BLOCK} → #${maxBlock})...`;
 
         const allJobs = [
           ...dailyWindows.map(item => ({ type: "daily", item })),
           ...monthlyWindows.map(item => ({ type: "monthly", item }))
         ];
 
-        const allResults = await mapLimit(allJobs, 4, async job => {
+        const allResults = await mapLimit(allJobs, 6, async job => {
           return {
             type: job.type,
-            result: await loadWindow(
+            result: await loadWindowFast(
               job.item,
               provider,
-              minBlock,
+              startSec,
               maxBlock,
-              currentPrices
+              nowSec,
+              currentPrices,
+              forceRescan
             )
           };
         });
@@ -733,7 +784,6 @@
           }
         }
 
-        // Sort Z -> A (latest timestamp first)
         dailyItems.sort((a, b) => b.sortOrderKey - a.sortOrderKey);
         monthlyItems.sort((a, b) => b.sortOrderKey - a.sortOrderKey);
 
@@ -745,10 +795,10 @@
 
         const elapsed = performance.now() - startTime;
         updateScanCounterUI(elapsed);
-        statusText.textContent = `Scan #${scanCycleCount} complete • Data sorted Z → A (${(elapsed / 1000).toFixed(2)}s) ✓`;
+        statusText.textContent = `Scan #${scanCycleCount} complete in ${(elapsed / 1000).toFixed(2)}s • Sorted Z → A ✓`;
 
         if (showToastMsg) {
-          toast("Original on-chain price history (Z → A) अपडेट हो गई ✓");
+          toast(forceRescan ? "Fresh rescan complete ✓" : "Fast on-chain sync complete ✓");
         }
       } catch (err) {
         console.error("On-chain history error:", err);
@@ -833,7 +883,6 @@
           periodMode === "daily" ? "DAY" : "MONTH"
         } (${priceSide.toUpperCase()} • ${orderTag})`;
 
-      // Plot left-to-right chronologically so curves flow smoothly
       const series = [...rows]
         .filter(d => d.valid)
         .sort((a, b) => a.sortOrderKey - b.sortOrderKey);
@@ -1128,10 +1177,10 @@
     window.addEventListener("load", () => {
       updateScanCounterUI();
       fetchInr();
-      loadOriginalOnChainHistory(false);
+      loadOriginalOnChainHistory(false, false);
       connectWallet(false);
 
-      setInterval(() => loadOriginalOnChainHistory(false), 60000);
+      setInterval(() => loadOriginalOnChainHistory(false, false), 60000);
       setInterval(fetchInr, 5 * 60 * 1000);
     });
   </script>
