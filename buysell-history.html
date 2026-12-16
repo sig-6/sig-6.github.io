@@ -122,11 +122,35 @@ main{
  text-align:right;
  line-height:1.8
 }
+.addr-bar{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:12px 14px;
+ display:flex;
+ gap:8px;
+ align-items:center;
+ flex-wrap:wrap;
+ margin-bottom:14px
+}
+.addr-input{
+ flex:1;
+ min-width:240px;
+ background:#0c0f19;
+ border:1px solid var(--border);
+ border-radius:10px;
+ color:#fff;
+ padding:10px 12px;
+ font-size:12px;
+ font-family:monospace;
+ outline:none
+}
+.addr-input:focus{border-color:var(--cyan)}
 .summary{
  display:grid;
  grid-template-columns:repeat(4,minmax(0,1fr));
  gap:13px;
- margin:18px 0 14px
+ margin:14px 0
 }
 .metric{
  background:linear-gradient(145deg,#1a1d2b,#111521);
@@ -361,13 +385,20 @@ tbody tr:hover{background:#ffffff06}
  <div class="heading">
   <div>
    <h1>BUY-SELL <em>HISTORY</em></h1>
-   <p>Start Block #99072779 • Verified Buy, Sell &amp; SIGMA Transfer records (Z → A)</p>
+   <p>Start Block #99072779 • Buy, Sell &amp; SIGMA Transfer records (Z → A)</p>
   </div>
 
   <div class="status">
    <div>Polygon • Chain ID 137</div>
-   <div id="syncLabel">Connect wallet to load history</div>
+   <div id="syncLabel">Ready • Enter address or connect wallet</div>
   </div>
+ </div>
+
+ <!-- Target Address Inspect Bar -->
+ <div class="addr-bar">
+  <input class="addr-input" id="targetAddrInput" placeholder="0x... Wallet address (apna ya kisi bhi member ka address daalein)">
+  <button class="btn primary" id="checkAddrBtn">Check Address</button>
+  <button class="btn" id="useConnectedBtn">Use Connected Wallet</button>
  </div>
 
  <section class="summary">
@@ -427,7 +458,7 @@ tbody tr:hover{background:#ffffff06}
    </div>
 
    <div class="tools">
-    <input class="search" id="searchBox" placeholder="Search date / type...">
+    <input class="search" id="searchBox" placeholder="Search date / type / hash...">
     <button class="btn active" id="sortOrderBtn" onclick="toggleSortOrder()">Order: Z → A</button>
     <button class="btn" id="refreshBtn">↻ Refresh</button>
    </div>
@@ -449,7 +480,7 @@ tbody tr:hover{background:#ffffff06}
 
     <tbody id="tableBody">
      <tr>
-      <td colspan="7" class="empty">Connect your wallet to view transactions.</td>
+      <td colspan="7" class="empty">Enter a wallet address above or connect wallet to view transactions.</td>
      </tr>
     </tbody>
    </table>
@@ -504,6 +535,7 @@ const USDT_ABI = [
 ];
 
 let wallet = "";
+let inspectedWallet = "";
 let signer = null;
 let provider = null;
 let usdtAddress = "";
@@ -514,7 +546,7 @@ let allTransfers = [];
 
 let tab = "trades";
 let sortDir = "desc"; // "desc" = Z -> A
-let inrRate = 0;
+let inrRate = 92.5;
 let liveRate = 0;
 
 let busy = false;
@@ -552,6 +584,7 @@ function money(value){
 }
 
 function short(address){
+ if(!address) return "—";
  return address.slice(0,6)+"…"+address.slice(-4);
 }
 
@@ -561,10 +594,6 @@ function dateParts(timestamp){
   date:d.toLocaleDateString("en-IN"),
   time:d.toLocaleTimeString("en-IN")
  };
-}
-
-function paddedAddress(address){
- return ethers.zeroPadValue(address,32);
 }
 
 function updateScanCounterUI(durationMs = null){
@@ -601,7 +630,7 @@ async function readProvider(){
 
 async function getLogsChunkedFast(p, filter, fromBlock, toBlock){
  const output=[];
- const step=20000;
+ const step=25000;
  const ranges=[];
  for(let start=fromBlock; start<=toBlock; start+=step){
   ranges.push([start, Math.min(toBlock, start+step-1)]);
@@ -645,10 +674,9 @@ async function getInr(){
   );
   if(!response.ok) throw new Error("INR API unavailable");
   const data=await response.json();
-  inrRate=Number(data.tether?.inr||0);
- }catch(_){
-  inrRate=92.5;
- }
+  const r=Number(data.tether?.inr||0);
+  if(r > 50 && r < 250) inrRate = r;
+ }catch(_){}
 }
 
 async function connect(requestPermission=true){
@@ -661,22 +689,21 @@ async function connect(requestPermission=true){
 
   if(!accounts||!accounts.length){
    wallet="";
-   clearHistory();
    $("walletLabel").textContent="Wallet not connected";
    $("connectBtn").textContent="Connect Wallet";
-   $("syncLabel").textContent="Wallet permission required";
+   if(!inspectedWallet) $("syncLabel").textContent="Enter address or connect wallet";
    return;
-  }
-
-  const network=await web.getNetwork();
-  if(Number(network.chainId)!==137){
-   throw new Error("Please switch wallet network to Polygon (137)");
   }
 
   signer=await web.getSigner();
   wallet=await signer.getAddress();
   $("walletLabel").textContent=short(wallet);
   $("connectBtn").textContent="Connected";
+
+  if(!inspectedWallet){
+   inspectedWallet = wallet;
+   $("targetAddrInput").value = inspectedWallet;
+  }
 
   provider=await readProvider();
   await loadHistory();
@@ -686,8 +713,9 @@ async function connect(requestPermission=true){
 }
 
 async function autoConnect(){
+ provider=await readProvider().catch(()=>null);
  if(!window.ethereum){
-  $("syncLabel").textContent="Open this page inside MetaMask / Trust Wallet browser";
+  $("syncLabel").textContent="Enter any 0x address to check history";
   return;
  }
  try{
@@ -695,7 +723,7 @@ async function autoConnect(){
   if(accounts&&accounts.length){
    await connect(false);
   }else{
-   $("syncLabel").textContent="Wallet detected • connect to load history";
+   $("syncLabel").textContent="Wallet detected • connect or enter address";
   }
  }catch(_){}
 }
@@ -731,8 +759,27 @@ function toggleSortOrder(){
  renderTable();
 }
 
+function topicMatchesAddress(topicHex, addrLower){
+ if(!topicHex || !addrLower) return false;
+ const clean = topicHex.toLowerCase();
+ return clean.endsWith(addrLower.slice(2));
+}
+
 async function loadHistory(){
- if(!wallet||busy) return;
+ const rawTarget = ($("targetAddrInput").value || inspectedWallet || wallet || "").trim();
+ if(!rawTarget){
+  toast("कृपया 0x वॉलेट एड्रेस डालें या वॉलेट कनेक्ट करें");
+  return;
+ }
+ if(!ethers.isAddress(rawTarget)){
+  toast("सही 0x वॉलेट एड्रेस डालें");
+  return;
+ }
+
+ inspectedWallet = ethers.getAddress(rawTarget);
+ $("targetAddrInput").value = inspectedWallet;
+
+ if(busy) return;
  busy=true;
  const loadId=++currentLoadId;
  const t0=performance.now();
@@ -754,8 +801,7 @@ async function loadHistory(){
   const fromBlock=Math.min(START_BLOCK, latest);
 
   const contractAddress=ethers.getAddress(CONTRACT);
-  const walletAddress=ethers.getAddress(wallet);
-  const walletTopic=paddedAddress(walletAddress);
+  const targetLower=inspectedWallet.toLowerCase();
 
   const iface=new ethers.Interface(ABI);
   const contract=new ethers.Contract(contractAddress, ABI, p);
@@ -778,89 +824,97 @@ async function loadHistory(){
   const soldTopic=iface.getEvent("Sold").topicHash;
   const transferTopic=iface.getEvent("Transfer").topicHash;
 
-  const [buyLogs, sellLogs, fromLogs, toLogs]=await Promise.all([
-   getLogsChunkedFast(p, {address:contractAddress, topics:[boughtTopic, walletTopic]}, fromBlock, latest),
-   getLogsChunkedFast(p, {address:contractAddress, topics:[soldTopic, walletTopic]}, fromBlock, latest),
-   getLogsChunkedFast(p, {address:contractAddress, topics:[transferTopic, walletTopic]}, fromBlock, latest),
-   getLogsChunkedFast(p, {address:contractAddress, topics:[transferTopic, null, walletTopic]}, fromBlock, latest)
+  // Broad scan by event topic so non-indexed or differently-indexed address slots are not missed
+  const [buyLogs, sellLogs, transferLogs]=await Promise.all([
+   getLogsChunkedFast(p, {address:contractAddress, topics:[boughtTopic]}, fromBlock, latest),
+   getLogsChunkedFast(p, {address:contractAddress, topics:[soldTopic]}, fromBlock, latest),
+   getLogsChunkedFast(p, {address:contractAddress, topics:[transferTopic]}, fromBlock, latest)
   ]);
 
-  const blockTime=createBlockTimeReader(p);
+  const matchedBuyLogs = buyLogs.filter(l =>
+   topicMatchesAddress(l.topics?.[1], targetLower) || topicMatchesAddress(l.topics?.[2], targetLower)
+  );
+  const matchedSellLogs = sellLogs.filter(l =>
+   topicMatchesAddress(l.topics?.[1], targetLower) || topicMatchesAddress(l.topics?.[2], targetLower)
+  );
+  const matchedTransferLogs = transferLogs.filter(l =>
+   topicMatchesAddress(l.topics?.[1], targetLower) || topicMatchesAddress(l.topics?.[2], targetLower)
+  );
 
-  // Prefetch unique block timestamps in batches of 8
-  const uniqueBlocks=[...new Set([...buyLogs, ...sellLogs, ...fromLogs, ...toLogs].map(l=>l.blockNumber))];
+  const blockTime=createBlockTimeReader(p);
+  const uniqueBlocks=[...new Set([...matchedBuyLogs, ...matchedSellLogs, ...matchedTransferLogs].map(l=>l.blockNumber))];
   for(let i=0; i<uniqueBlocks.length; i+=8){
    await Promise.all(uniqueBlocks.slice(i, i+8).map(b=>blockTime(b)));
   }
 
   const tradeMap=new Map();
 
-  for(const log of buyLogs){
-   const parsed=iface.parseLog(log);
-   const args=parsed.args;
-   const qty=Number(ethers.formatUnits(args.sigmaMinted, 18));
-   const value=Number(ethers.formatUnits(args.grossUsdtRaw, usdtDecimals));
-   const row={
-    hash:log.transactionHash,
-    logIndex:log.index,
-    block:log.blockNumber,
-    ts:await blockTime(log.blockNumber),
-    type:"Buy",
-    qty,
-    value,
-    price:qty?value/qty:0
-   };
-   tradeMap.set(log.transactionHash+":"+log.index, row);
+  for(const log of matchedBuyLogs){
+   try{
+    const parsed=iface.parseLog(log);
+    const args=parsed.args;
+    const qty=Number(ethers.formatUnits(args.sigmaMinted || args[3] || 0n, 18));
+    const value=Number(ethers.formatUnits(args.grossUsdtRaw || args[2] || 0n, usdtDecimals));
+    tradeMap.set(log.transactionHash+":"+log.index, {
+     hash:log.transactionHash,
+     logIndex:log.index,
+     block:log.blockNumber,
+     ts:await blockTime(log.blockNumber),
+     type:"Buy",
+     qty,
+     value,
+     price:qty?value/qty:0
+    });
+   }catch(_){}
   }
 
-  for(const log of sellLogs){
-   const parsed=iface.parseLog(log);
-   const args=parsed.args;
-   const qty=Number(ethers.formatUnits(args.sigmaBurned, 18));
-   const value=Number(ethers.formatUnits(args.userPayoutRaw, usdtDecimals));
-   const row={
-    hash:log.transactionHash,
-    logIndex:log.index,
-    block:log.blockNumber,
-    ts:await blockTime(log.blockNumber),
-    type:"Sell",
-    qty,
-    value,
-    price:qty?value/qty:0
-   };
-   tradeMap.set(log.transactionHash+":"+log.index, row);
+  for(const log of matchedSellLogs){
+   try{
+    const parsed=iface.parseLog(log);
+    const args=parsed.args;
+    const qty=Number(ethers.formatUnits(args.sigmaBurned || args[2] || 0n, 18));
+    const rawPayout = args.userPayoutRaw ?? args[4] ?? args.grossUsdtRaw ?? args[3] ?? 0n;
+    const value=Number(ethers.formatUnits(rawPayout, usdtDecimals));
+    tradeMap.set(log.transactionHash+":"+log.index, {
+     hash:log.transactionHash,
+     logIndex:log.index,
+     block:log.blockNumber,
+     ts:await blockTime(log.blockNumber),
+     type:"Sell",
+     qty,
+     value,
+     price:qty?value/qty:0
+    });
+   }catch(_){}
   }
 
   allTrades=[...tradeMap.values()].sort((a,b)=>b.block-a.block||b.logIndex-a.logIndex);
 
-  const transferMap=new Map();
-  for(const log of [...fromLogs, ...toLogs]){
-   transferMap.set(log.transactionHash+":"+log.index, log);
-  }
-
   const transferRows=[];
-  for(const log of transferMap.values()){
-   const parsed=iface.parseLog(log);
-   const from=parsed.args.from.toLowerCase();
-   const to=parsed.args.to.toLowerCase();
+  for(const log of matchedTransferLogs){
+   try{
+    const parsed=iface.parseLog(log);
+    const from=(parsed.args.from || parsed.args[0] || "").toLowerCase();
+    const to=(parsed.args.to || parsed.args[1] || "").toLowerCase();
 
-   if(from===ZERO.toLowerCase()||to===ZERO.toLowerCase()) continue;
-   if(from!==walletAddress.toLowerCase()&&to!==walletAddress.toLowerCase()) continue;
+    if(from===ZERO.toLowerCase()||to===ZERO.toLowerCase()) continue;
+    if(from!==targetLower && to!==targetLower) continue;
 
-   const qty=Number(ethers.formatUnits(parsed.args.value, 18));
-   if(qty<=0) continue;
+    const qty=Number(ethers.formatUnits(parsed.args.value || parsed.args[2] || 0n, 18));
+    if(qty<=0) continue;
 
-   const type=to===walletAddress.toLowerCase()?"In":"Out";
-   transferRows.push({
-    hash:log.transactionHash,
-    logIndex:log.index,
-    block:log.blockNumber,
-    ts:await blockTime(log.blockNumber),
-    type,
-    qty,
-    price:liveRate,
-    value:qty*liveRate
-   });
+    const type=to===targetLower?"In":"Out";
+    transferRows.push({
+     hash:log.transactionHash,
+     logIndex:log.index,
+     block:log.blockNumber,
+     ts:await blockTime(log.blockNumber),
+     type,
+     qty,
+     price:liveRate,
+     value:qty*liveRate
+    });
+   }catch(_){}
   }
 
   allTransfers=transferRows.sort((a,b)=>b.block-a.block||b.logIndex-a.logIndex);
@@ -872,11 +926,11 @@ async function loadHistory(){
   renderSummary();
   renderTable();
 
-  $("syncLabel").textContent="Synced • Block "+latest.toLocaleString("en-IN");
+  $("syncLabel").textContent=`Synced (${short(inspectedWallet)}) • Block ${latest.toLocaleString("en-IN")}`;
   $("priceNote").textContent=
-   "Transfer estimate: "+(liveRate?fmt(liveRate,8)+" USDT/SIGMA":"unavailable")+" • From Block #"+fromBlock;
+   `Address: ${short(inspectedWallet)} • Transfer est: ${liveRate?fmt(liveRate,8)+" USDT/SIGMA":"unavailable"} • From #${fromBlock}`;
 
-  toast(allTrades.length||allTransfers.length ? "History updated successfully (Z → A)" : "No matching records found for this wallet");
+  toast(allTrades.length||allTransfers.length ? "History updated successfully (Z → A)" : "No matching records found for this address");
  }catch(error){
   $("syncLabel").textContent="Sync failed";
   updateScanCounterUI(performance.now()-t0);
@@ -972,6 +1026,19 @@ document.querySelectorAll(".tab").forEach(button=>{
 
 $("connectBtn").addEventListener("click",()=>connect(true));
 $("refreshBtn").addEventListener("click",()=>loadHistory());
+$("checkAddrBtn").addEventListener("click",()=>{
+ inspectedWallet = ($("targetAddrInput").value || "").trim();
+ loadHistory();
+});
+$("useConnectedBtn").addEventListener("click",()=>{
+ if(!wallet){
+  toast("पहले वॉलेट कनेक्ट करें");
+  return;
+ }
+ inspectedWallet = wallet;
+ $("targetAddrInput").value = wallet;
+ loadHistory();
+});
 $("searchBox").addEventListener("input",()=>renderTable());
 
 function registerWalletListeners(){
@@ -982,7 +1049,6 @@ function registerWalletListeners(){
   currentLoadId++;
   wallet="";
   signer=null;
-  clearHistory();
 
   if(accounts&&accounts.length){
    $("syncLabel").textContent="Wallet changed • Loading…";
@@ -990,7 +1056,6 @@ function registerWalletListeners(){
   }else{
    $("walletLabel").textContent="Wallet not connected";
    $("connectBtn").textContent="Connect Wallet";
-   $("syncLabel").textContent="Wallet disconnected";
   }
  });
 
