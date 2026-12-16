@@ -517,8 +517,6 @@ const RPCS = [
 const ZERO = "0x0000000000000000000000000000000000000000";
 
 const ABI = [
- "event Bought(address indexed buyer,address indexed sponsor,uint256 grossUsdtRaw,uint256 sigmaMinted,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)",
- "event Sold(address indexed seller,address indexed sponsor,uint256 sigmaBurned,uint256 grossUsdtRaw,uint256 userPayoutRaw,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)",
  "event Transfer(address indexed from,address indexed to,uint256 value)",
  "function decimals() view returns (uint8)",
  "function currentBuyPrice() view returns (uint256)",
@@ -528,7 +526,7 @@ const ABI = [
 let wallet = "";
 let inspectedWallet = "";
 let signer = null;
-let readRpc = null;
+let providers = [];
 let sigmaDecimals = 18;
 
 let allTrades = [];
@@ -543,6 +541,7 @@ let sellPrice = 0;
 let busy = false;
 let listenersRegistered = false;
 let currentLoadId = 0;
+let lastRpcError = "";
 
 // Scan Counter State
 let scanCycleCount = 0;
@@ -551,6 +550,27 @@ let chunksTotal = 0;
 let rawTransferLogsTotal = 0;
 
 const $ = id => document.getElementById(id);
+
+function getProviders(){
+ if(!providers.length && window.ethers){
+  providers = RPCS.map(url => new ethers.JsonRpcProvider(url, 137, { staticNetwork: true }));
+ }
+ return providers;
+}
+
+async function rpcCall(fn){
+ const list = getProviders();
+ let lastErr = null;
+ for(const p of list){
+  try{
+   return await fn(p);
+  }catch(err){
+   lastErr = err;
+  }
+ }
+ lastRpcError = lastErr?.shortMessage || lastErr?.message || "RPC error";
+ throw lastErr || new Error("All Polygon RPCs failed");
+}
 
 function toast(message){
  const el = $("toast");
@@ -596,20 +616,9 @@ function updateScanCounterUI(durationMs = null){
  }
 }
 
-async function readProvider(){
- for(const url of RPCS){
-  try{
-   const p=new ethers.JsonRpcProvider(url, 137, {staticNetwork:true});
-   await p.getBlockNumber();
-   return p;
-  }catch(_){}
- }
- throw new Error("Polygon RPC unavailable");
-}
-
-async function getLogsChunkedFast(p, filter, fromBlock, toBlock){
+async function getLogsChunkedFast(filter, fromBlock, toBlock){
  const output=[];
- const step=25000;
+ const step=5000;
  const ranges=[];
  for(let start=fromBlock; start<=toBlock; start+=step){
   ranges.push([start, Math.min(toBlock, start+step-1)]);
@@ -618,20 +627,15 @@ async function getLogsChunkedFast(p, filter, fromBlock, toBlock){
  chunksTotal += ranges.length;
  updateScanCounterUI();
 
- const concurrency = 4;
+ const concurrency = 3;
  for(let i=0; i<ranges.length; i+=concurrency){
   const batch = ranges.slice(i, i+concurrency);
   const results = await Promise.all(batch.map(async ([a, b])=>{
-   for(let attempt=0; attempt<2; attempt++){
-    try{
-     const logs = await p.getLogs({ ...filter, fromBlock:a, toBlock:b });
-     return logs;
-    }catch(_){
-     if(attempt === 1) return [];
-     await new Promise(r => setTimeout(r, 250));
-    }
+   try{
+    return await rpcCall(p => p.getLogs({ ...filter, fromBlock:a, toBlock:b }));
+   }catch(_){
+    return [];
    }
-   return [];
   }));
   for(const logs of results){
    if(Array.isArray(logs) && logs.length){
@@ -685,7 +689,6 @@ async function connect(requestPermission=true){
    $("targetAddrInput").value = inspectedWallet;
   }
 
-  if(!readRpc) readRpc = await readProvider();
   await loadHistory();
  }catch(error){
   toast(error.shortMessage||error.message||"Wallet connection failed");
@@ -693,7 +696,6 @@ async function connect(requestPermission=true){
 }
 
 async function autoConnect(){
- readRpc = await readProvider().catch(()=>null);
  if(!window.ethereum){
   $("syncLabel").textContent="Enter any 0x address to check history";
   return;
@@ -708,13 +710,17 @@ async function autoConnect(){
  }catch(_){}
 }
 
-function createBlockTimeReader(p){
+function createBlockTimeReader(){
  const cache=new Map();
  return async function blockTime(blockNumber){
   if(!cache.has(blockNumber)){
    cache.set(blockNumber, (async()=>{
-    const block=await p.getBlock(blockNumber);
-    return block ? Number(block.timestamp) : Math.floor(Date.now()/1000);
+    try{
+     const block=await rpcCall(p => p.getBlock(blockNumber));
+     return block ? Number(block.timestamp) : Math.floor(Date.now()/1000);
+    }catch(_){
+     return Math.floor(Date.now()/1000);
+    }
    })());
   }
   return cache.get(blockNumber);
@@ -762,6 +768,7 @@ async function loadHistory(){
  busy=true;
  const loadId=++currentLoadId;
  const t0=performance.now();
+ lastRpcError="";
 
  scanCycleCount += 1;
  chunksDone = 0;
@@ -773,24 +780,30 @@ async function loadHistory(){
  $("syncLabel").textContent="Scanning Polygon events…";
 
  try{
-  const p = readRpc || await readProvider();
-  readRpc = p;
-
-  const latest = await p.getBlockNumber();
+  const latest = await rpcCall(p => p.getBlockNumber());
   const fromBlock = Math.min(START_BLOCK, latest);
   const contractAddress = ethers.getAddress(CONTRACT);
   const targetLower = inspectedWallet.toLowerCase();
 
   const iface = new ethers.Interface(ABI);
-  const cRead = new ethers.Contract(contractAddress, ABI, p);
 
-  try{ sigmaDecimals = Number(await cRead.decimals()); }catch(_){ sigmaDecimals = 18; }
-  try{ buyPrice = Number(ethers.formatUnits(await cRead.currentBuyPrice(), 18)); }catch(_){ buyPrice = 0; }
-  try{ sellPrice = Number(ethers.formatUnits(await cRead.currentSellPrice(), 18)); }catch(_){ sellPrice = buyPrice; }
+  try{
+   const decRaw = await rpcCall(p => new ethers.Contract(contractAddress, ABI, p).decimals());
+   sigmaDecimals = Number(decRaw) || 18;
+  }catch(_){ sigmaDecimals = 18; }
+
+  try{
+   const bRaw = await rpcCall(p => new ethers.Contract(contractAddress, ABI, p).currentBuyPrice());
+   buyPrice = Number(ethers.formatUnits(bRaw, 18));
+  }catch(_){ buyPrice = 0; }
+
+  try{
+   const sRaw = await rpcCall(p => new ethers.Contract(contractAddress, ABI, p).currentSellPrice());
+   sellPrice = Number(ethers.formatUnits(sRaw, 18));
+  }catch(_){ sellPrice = buyPrice; }
 
   const transferTopic = iface.getEvent("Transfer").topicHash;
   const transferLogs = await getLogsChunkedFast(
-   p,
    { address: contractAddress, topics: [transferTopic] },
    fromBlock,
    latest
@@ -805,7 +818,7 @@ async function loadHistory(){
    }
   }
 
-  const blockTime = createBlockTimeReader(p);
+  const blockTime = createBlockTimeReader();
   const uniqueBlocks = [...new Set(relevantLogs.map(x => x.log.blockNumber))];
   for(let i=0; i<uniqueBlocks.length; i+=8){
    await Promise.all(uniqueBlocks.slice(i, i+8).map(b => blockTime(b)));
@@ -830,7 +843,6 @@ async function loadHistory(){
 
    const ts = await blockTime(log.blockNumber);
 
-   // Mint (0x0 -> target) = Buy; Burn (target -> 0x0) = Sell
    if(fromAddr === zeroLower && toAddr === targetLower){
     const unitP = buyPrice || sellPrice || 0;
     trades.push({
@@ -881,13 +893,14 @@ async function loadHistory(){
   renderSummary();
   renderTable();
 
-  $("syncLabel").textContent=`Synced (${short(inspectedWallet)}) • Block ${latest.toLocaleString("en-IN")}`;
+  const errSuffix = lastRpcError ? ` • Note: ${lastRpcError.slice(0,45)}` : "";
+  $("syncLabel").textContent=`Synced (${short(inspectedWallet)}) • Block ${latest.toLocaleString("en-IN")}${errSuffix}`;
   $("priceNote").textContent=
    `Address: ${short(inspectedWallet)} • Buy: ${fmt(buyPrice,6)} / Sell: ${fmt(sellPrice,6)} USDT • From #${fromBlock}`;
 
   toast(allTrades.length||allTransfers.length ? "History updated successfully (Z → A)" : "No matching records found for this address");
  }catch(error){
-  $("syncLabel").textContent="Sync failed";
+  $("syncLabel").textContent="Sync failed: "+(error.shortMessage||error.message||"RPC error");
   updateScanCounterUI(performance.now()-t0);
   toast("History error: "+(error.shortMessage||error.message||"RPC error"));
  }finally{
