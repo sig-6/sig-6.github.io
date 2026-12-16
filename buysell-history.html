@@ -394,7 +394,6 @@ tbody tr:hover{background:#ffffff06}
   </div>
  </div>
 
- <!-- Target Address Inspect Bar -->
  <div class="addr-bar">
   <input class="addr-input" id="targetAddrInput" placeholder="0x... Wallet address (apna ya kisi bhi member ka address daalein)">
   <button class="btn primary" id="checkAddrBtn">Check Address</button>
@@ -440,7 +439,7 @@ tbody tr:hover{background:#ffffff06}
    <div class="m-val" style="color:var(--cyan);" id="scanChunkCount">0 / 0</div>
   </div>
   <div class="scan-metric">
-   <div class="m-lbl">Matched Logs</div>
+   <div class="m-lbl">Raw Transfer Logs</div>
    <div class="m-val" style="color:var(--warn);" id="scanLogCount">0</div>
   </div>
   <div class="scan-metric">
@@ -494,12 +493,8 @@ tbody tr:hover{background:#ffffff06}
  </section>
 
  <p class="notice">
-  INR conversion uses the current USDT/INR rate.
-  Buy value uses gross USDT from Bought event.
-  Sell value uses actual user payout from Sold event.
-  Transfer valuation is estimated using the current contract buy price,
-  not the historical execution price.
-  Mint and burn events are excluded from normal transfers.
+  Reads Sigma ERC-20 Transfer / Mint / Burn events from Polygon contract 0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb starting at block #99072779.
+  Mint (0x0 → user) is classified as Buy; Burn (user → 0x0) is classified as Sell; wallet-to-wallet transfers are In / Out.
  </p>
 
 </main>
@@ -524,22 +519,17 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 const ABI = [
  "event Bought(address indexed buyer,address indexed sponsor,uint256 grossUsdtRaw,uint256 sigmaMinted,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)",
  "event Sold(address indexed seller,address indexed sponsor,uint256 sigmaBurned,uint256 grossUsdtRaw,uint256 userPayoutRaw,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)",
- "event PlanJoined(address indexed user,address indexed sponsor,uint8 planType,uint256 tokenAmount,uint256 recordedUsdtWad,uint256 newLifeCapWad)",
  "event Transfer(address indexed from,address indexed to,uint256 value)",
- "function usdt() view returns (address)",
- "function currentBuyPrice() view returns (uint256)"
-];
-
-const USDT_ABI = [
- "function decimals() view returns (uint8)"
+ "function decimals() view returns (uint8)",
+ "function currentBuyPrice() view returns (uint256)",
+ "function currentSellPrice() view returns (uint256)"
 ];
 
 let wallet = "";
 let inspectedWallet = "";
 let signer = null;
-let provider = null;
-let usdtAddress = "";
-let usdtDecimals = 6;
+let readRpc = null;
+let sigmaDecimals = 18;
 
 let allTrades = [];
 let allTransfers = [];
@@ -547,7 +537,8 @@ let allTransfers = [];
 let tab = "trades";
 let sortDir = "desc"; // "desc" = Z -> A
 let inrRate = 92.5;
-let liveRate = 0;
+let buyPrice = 0;
+let sellPrice = 0;
 
 let busy = false;
 let listenersRegistered = false;
@@ -557,7 +548,7 @@ let currentLoadId = 0;
 let scanCycleCount = 0;
 let chunksDone = 0;
 let chunksTotal = 0;
-let matchedLogsTotal = 0;
+let rawTransferLogsTotal = 0;
 
 const $ = id => document.getElementById(id);
 
@@ -599,33 +590,21 @@ function dateParts(timestamp){
 function updateScanCounterUI(durationMs = null){
  if($("scanCycleCount")) $("scanCycleCount").textContent = `#${scanCycleCount}`;
  if($("scanChunkCount")) $("scanChunkCount").textContent = `${chunksDone} / ${chunksTotal}`;
- if($("scanLogCount")) $("scanLogCount").textContent = String(matchedLogsTotal);
+ if($("scanLogCount")) $("scanLogCount").textContent = String(rawTransferLogsTotal);
  if($("scanDuration") && durationMs !== null){
   $("scanDuration").textContent = `${(durationMs / 1000).toFixed(2)}s`;
  }
 }
 
-function clearHistory(){
- allTrades=[];
- allTransfers=[];
- matchedLogsTotal=0;
- updateScanCounterUI();
- renderSummary();
- renderTable();
-}
-
 async function readProvider(){
- let lastError;
  for(const url of RPCS){
   try{
    const p=new ethers.JsonRpcProvider(url, 137, {staticNetwork:true});
    await p.getBlockNumber();
    return p;
-  }catch(error){
-   lastError=error;
-  }
+  }catch(_){}
  }
- throw lastError||new Error("Polygon RPC unavailable");
+ throw new Error("Polygon RPC unavailable");
 }
 
 async function getLogsChunkedFast(p, filter, fromBlock, toBlock){
@@ -645,8 +624,9 @@ async function getLogsChunkedFast(p, filter, fromBlock, toBlock){
   const results = await Promise.all(batch.map(async ([a, b])=>{
    for(let attempt=0; attempt<2; attempt++){
     try{
-     return await p.getLogs({ ...filter, fromBlock:a, toBlock:b });
-    }catch(err){
+     const logs = await p.getLogs({ ...filter, fromBlock:a, toBlock:b });
+     return logs;
+    }catch(_){
      if(attempt === 1) return [];
      await new Promise(r => setTimeout(r, 250));
     }
@@ -656,7 +636,7 @@ async function getLogsChunkedFast(p, filter, fromBlock, toBlock){
   for(const logs of results){
    if(Array.isArray(logs) && logs.length){
     output.push(...logs);
-    matchedLogsTotal += logs.length;
+    rawTransferLogsTotal += logs.length;
    }
    chunksDone += 1;
   }
@@ -672,7 +652,7 @@ async function getInr(){
    "https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr",
    {cache:"no-store"}
   );
-  if(!response.ok) throw new Error("INR API unavailable");
+  if(!response.ok) return;
   const data=await response.json();
   const r=Number(data.tether?.inr||0);
   if(r > 50 && r < 250) inrRate = r;
@@ -705,7 +685,7 @@ async function connect(requestPermission=true){
    $("targetAddrInput").value = inspectedWallet;
   }
 
-  provider=await readProvider();
+  if(!readRpc) readRpc = await readProvider();
   await loadHistory();
  }catch(error){
   toast(error.shortMessage||error.message||"Wallet connection failed");
@@ -713,7 +693,7 @@ async function connect(requestPermission=true){
 }
 
 async function autoConnect(){
- provider=await readProvider().catch(()=>null);
+ readRpc = await readProvider().catch(()=>null);
  if(!window.ethereum){
   $("syncLabel").textContent="Enter any 0x address to check history";
   return;
@@ -759,10 +739,9 @@ function toggleSortOrder(){
  renderTable();
 }
 
-function topicMatchesAddress(topicHex, addrLower){
- if(!topicHex || !addrLower) return false;
- const clean = topicHex.toLowerCase();
- return clean.endsWith(addrLower.slice(2));
+function parseAddressFromTopic(topicHex){
+ if(!topicHex || topicHex.length < 42) return "";
+ return ("0x" + topicHex.slice(-40)).toLowerCase();
 }
 
 async function loadHistory(){
@@ -787,137 +766,113 @@ async function loadHistory(){
  scanCycleCount += 1;
  chunksDone = 0;
  chunksTotal = 0;
- matchedLogsTotal = 0;
+ rawTransferLogsTotal = 0;
  updateScanCounterUI();
 
  $("refreshBtn").disabled=true;
  $("syncLabel").textContent="Scanning Polygon events…";
 
  try{
-  const p=provider||await readProvider();
-  provider=p;
+  const p = readRpc || await readProvider();
+  readRpc = p;
 
-  const latest=await p.getBlockNumber();
-  const fromBlock=Math.min(START_BLOCK, latest);
+  const latest = await p.getBlockNumber();
+  const fromBlock = Math.min(START_BLOCK, latest);
+  const contractAddress = ethers.getAddress(CONTRACT);
+  const targetLower = inspectedWallet.toLowerCase();
 
-  const contractAddress=ethers.getAddress(CONTRACT);
-  const targetLower=inspectedWallet.toLowerCase();
+  const iface = new ethers.Interface(ABI);
+  const cRead = new ethers.Contract(contractAddress, ABI, p);
 
-  const iface=new ethers.Interface(ABI);
-  const contract=new ethers.Contract(contractAddress, ABI, p);
+  try{ sigmaDecimals = Number(await cRead.decimals()); }catch(_){ sigmaDecimals = 18; }
+  try{ buyPrice = Number(ethers.formatUnits(await cRead.currentBuyPrice(), 18)); }catch(_){ buyPrice = 0; }
+  try{ sellPrice = Number(ethers.formatUnits(await cRead.currentSellPrice(), 18)); }catch(_){ sellPrice = buyPrice; }
 
-  try{
-   usdtAddress=await contract.usdt();
-   const usdtContract=new ethers.Contract(usdtAddress, USDT_ABI, p);
-   usdtDecimals=Number(await usdtContract.decimals());
-  }catch(_){
-   usdtDecimals=6;
+  const transferTopic = iface.getEvent("Transfer").topicHash;
+  const transferLogs = await getLogsChunkedFast(
+   p,
+   { address: contractAddress, topics: [transferTopic] },
+   fromBlock,
+   latest
+  );
+
+  const relevantLogs = [];
+  for(const log of transferLogs){
+   const fromAddr = parseAddressFromTopic(log.topics?.[1]);
+   const toAddr = parseAddressFromTopic(log.topics?.[2]);
+   if(fromAddr === targetLower || toAddr === targetLower){
+    relevantLogs.push({ log, fromAddr, toAddr });
+   }
   }
 
-  try{
-   liveRate=Number(ethers.formatUnits(await contract.currentBuyPrice(), 18));
-  }catch(_){
-   liveRate=0;
-  }
-
-  const boughtTopic=iface.getEvent("Bought").topicHash;
-  const soldTopic=iface.getEvent("Sold").topicHash;
-  const transferTopic=iface.getEvent("Transfer").topicHash;
-
-  // Broad scan by event topic so non-indexed or differently-indexed address slots are not missed
-  const [buyLogs, sellLogs, transferLogs]=await Promise.all([
-   getLogsChunkedFast(p, {address:contractAddress, topics:[boughtTopic]}, fromBlock, latest),
-   getLogsChunkedFast(p, {address:contractAddress, topics:[soldTopic]}, fromBlock, latest),
-   getLogsChunkedFast(p, {address:contractAddress, topics:[transferTopic]}, fromBlock, latest)
-  ]);
-
-  const matchedBuyLogs = buyLogs.filter(l =>
-   topicMatchesAddress(l.topics?.[1], targetLower) || topicMatchesAddress(l.topics?.[2], targetLower)
-  );
-  const matchedSellLogs = sellLogs.filter(l =>
-   topicMatchesAddress(l.topics?.[1], targetLower) || topicMatchesAddress(l.topics?.[2], targetLower)
-  );
-  const matchedTransferLogs = transferLogs.filter(l =>
-   topicMatchesAddress(l.topics?.[1], targetLower) || topicMatchesAddress(l.topics?.[2], targetLower)
-  );
-
-  const blockTime=createBlockTimeReader(p);
-  const uniqueBlocks=[...new Set([...matchedBuyLogs, ...matchedSellLogs, ...matchedTransferLogs].map(l=>l.blockNumber))];
+  const blockTime = createBlockTimeReader(p);
+  const uniqueBlocks = [...new Set(relevantLogs.map(x => x.log.blockNumber))];
   for(let i=0; i<uniqueBlocks.length; i+=8){
-   await Promise.all(uniqueBlocks.slice(i, i+8).map(b=>blockTime(b)));
+   await Promise.all(uniqueBlocks.slice(i, i+8).map(b => blockTime(b)));
   }
 
-  const tradeMap=new Map();
+  const trades = [];
+  const transfers = [];
+  const zeroLower = ZERO.toLowerCase();
 
-  for(const log of matchedBuyLogs){
+  for(const item of relevantLogs){
+   const { log, fromAddr, toAddr } = item;
+   let rawVal = 0n;
    try{
-    const parsed=iface.parseLog(log);
-    const args=parsed.args;
-    const qty=Number(ethers.formatUnits(args.sigmaMinted || args[3] || 0n, 18));
-    const value=Number(ethers.formatUnits(args.grossUsdtRaw || args[2] || 0n, usdtDecimals));
-    tradeMap.set(log.transactionHash+":"+log.index, {
-     hash:log.transactionHash,
-     logIndex:log.index,
-     block:log.blockNumber,
-     ts:await blockTime(log.blockNumber),
-     type:"Buy",
+    const parsed = iface.parseLog(log);
+    rawVal = BigInt(parsed.args.value ?? parsed.args[2] ?? 0n);
+   }catch(_){
+    try{ rawVal = BigInt(log.data || "0x0"); }catch(__){ rawVal = 0n; }
+   }
+
+   const qty = Number(ethers.formatUnits(rawVal, sigmaDecimals));
+   if(!(qty > 0)) continue;
+
+   const ts = await blockTime(log.blockNumber);
+
+   // Mint (0x0 -> target) = Buy; Burn (target -> 0x0) = Sell
+   if(fromAddr === zeroLower && toAddr === targetLower){
+    const unitP = buyPrice || sellPrice || 0;
+    trades.push({
+     hash: log.transactionHash,
+     logIndex: log.index,
+     block: log.blockNumber,
+     ts,
+     type: "Buy",
      qty,
-     value,
-     price:qty?value/qty:0
+     price: unitP,
+     value: qty * unitP
     });
-   }catch(_){}
+   }else if(fromAddr === targetLower && toAddr === zeroLower){
+    const unitP = sellPrice || buyPrice || 0;
+    trades.push({
+     hash: log.transactionHash,
+     logIndex: log.index,
+     block: log.blockNumber,
+     ts,
+     type: "Sell",
+     qty,
+     price: unitP,
+     value: qty * unitP
+    });
+   }else if(fromAddr !== zeroLower && toAddr !== zeroLower){
+    const unitP = buyPrice || sellPrice || 0;
+    const dirType = toAddr === targetLower ? "In" : "Out";
+    transfers.push({
+     hash: log.transactionHash,
+     logIndex: log.index,
+     block: log.blockNumber,
+     ts,
+     type: dirType,
+     qty,
+     price: unitP,
+     value: qty * unitP
+    });
+   }
   }
 
-  for(const log of matchedSellLogs){
-   try{
-    const parsed=iface.parseLog(log);
-    const args=parsed.args;
-    const qty=Number(ethers.formatUnits(args.sigmaBurned || args[2] || 0n, 18));
-    const rawPayout = args.userPayoutRaw ?? args[4] ?? args.grossUsdtRaw ?? args[3] ?? 0n;
-    const value=Number(ethers.formatUnits(rawPayout, usdtDecimals));
-    tradeMap.set(log.transactionHash+":"+log.index, {
-     hash:log.transactionHash,
-     logIndex:log.index,
-     block:log.blockNumber,
-     ts:await blockTime(log.blockNumber),
-     type:"Sell",
-     qty,
-     value,
-     price:qty?value/qty:0
-    });
-   }catch(_){}
-  }
-
-  allTrades=[...tradeMap.values()].sort((a,b)=>b.block-a.block||b.logIndex-a.logIndex);
-
-  const transferRows=[];
-  for(const log of matchedTransferLogs){
-   try{
-    const parsed=iface.parseLog(log);
-    const from=(parsed.args.from || parsed.args[0] || "").toLowerCase();
-    const to=(parsed.args.to || parsed.args[1] || "").toLowerCase();
-
-    if(from===ZERO.toLowerCase()||to===ZERO.toLowerCase()) continue;
-    if(from!==targetLower && to!==targetLower) continue;
-
-    const qty=Number(ethers.formatUnits(parsed.args.value || parsed.args[2] || 0n, 18));
-    if(qty<=0) continue;
-
-    const type=to===targetLower?"In":"Out";
-    transferRows.push({
-     hash:log.transactionHash,
-     logIndex:log.index,
-     block:log.blockNumber,
-     ts:await blockTime(log.blockNumber),
-     type,
-     qty,
-     price:liveRate,
-     value:qty*liveRate
-    });
-   }catch(_){}
-  }
-
-  allTransfers=transferRows.sort((a,b)=>b.block-a.block||b.logIndex-a.logIndex);
+  allTrades = trades.sort((a,b)=>b.block-a.block||b.logIndex-a.logIndex);
+  allTransfers = transfers.sort((a,b)=>b.block-a.block||b.logIndex-a.logIndex);
 
   await getInr();
   if(loadId!==currentLoadId) return;
@@ -928,7 +883,7 @@ async function loadHistory(){
 
   $("syncLabel").textContent=`Synced (${short(inspectedWallet)}) • Block ${latest.toLocaleString("en-IN")}`;
   $("priceNote").textContent=
-   `Address: ${short(inspectedWallet)} • Transfer est: ${liveRate?fmt(liveRate,8)+" USDT/SIGMA":"unavailable"} • From #${fromBlock}`;
+   `Address: ${short(inspectedWallet)} • Buy: ${fmt(buyPrice,6)} / Sell: ${fmt(sellPrice,6)} USDT • From #${fromBlock}`;
 
   toast(allTrades.length||allTransfers.length ? "History updated successfully (Z → A)" : "No matching records found for this address");
  }catch(error){
