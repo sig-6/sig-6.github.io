@@ -401,7 +401,8 @@
           <div class="ti-lbl">⚡ Team Matching</div>
           <div class="ti-val" style="color:#e9d5ff;" id="todayMatchUsdt">$0.0000</div>
           <div class="ti-inr" id="todayMatchInr">≈ ₹0.00</div>
-          <div class="ti-sub" id="todayMatchSigma">0.0000 SIG6 claimed today</div>
+          <div class="ti-sub" id="todayMatchCredited" style="color:var(--cyan);">Credited today: $0.0000</div>
+          <div class="ti-sub" id="todayMatchSigma">Claimed today: 0.0000 SIG6</div>
           <div class="ti-sub" id="todayMatchClaimable" style="color:var(--warn); margin-top:6px; font-weight:700;">Unclaimed: $0.0000</div>
         </div>
 
@@ -434,9 +435,11 @@
         आज (last ~24h) कोई क्लेम / brokerage इवेंट नहीं मिला। अगर अभी-अभी क्लेम किया है तो ↻ Refresh दबाएँ।
       </div>
       <div class="today-note">
-        * <b>Realized</b> = पिछले ~24h में क्लेम हुए Plan / Matching + Sponsor Brokerage।<br>
-        * <b>Unclaimed Matching</b> = अभी claimable (tree से) — क्लेम करने पर Realized में जुड़ जाएगा।<br>
-        ⚡ Fast Scan: Indexed events + local cache।
+        * <b>Brokerage</b> = Buy 1% / Sell 1% / Join Plan 5% SIGMA (sponsor wallet पर mint)।<br>
+        * <b>Matching Credited</b> = आज team volume से credit (MatchingCredited event)।<br>
+        * <b>Unclaimed</b> = tree.claimableMatchingUsdt — Claim बटन से लें।<br>
+        ⚡ Events: Bought / Sold / PlanJoined / MatchingCredited (contract ABI aligned)।</div>
+      <div id="brokerDebugLine" style="font-size:11px; color:var(--cyan); text-align:center; margin-top:8px;">
       </div>
     </div>
     <!-- ========== END TODAY'S INCOME ========== -->
@@ -646,6 +649,7 @@
       "function claimMatchingReward()",
       "event PlanClaimed(address indexed user, uint8 planType, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)",
       "event MatchingClaimed(address indexed member, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)",
+      "event MatchingCredited(address indexed member, uint256 dayId, uint256 newlyMatchedWad, uint256 creditedWad, uint256 flushedWad)",
       "event Bought(address indexed buyer, address indexed sponsor, uint256 grossUsdtRaw, uint256 sigmaMinted, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)",
       "event Sold(address indexed seller, address indexed sponsor, uint256 sigmaBurned, uint256 grossUsdtRaw, uint256 userPayoutRaw, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)",
       "event PlanJoined(address indexed user, address indexed sponsor, uint8 planType, uint256 tokenAmount, uint256 recordedUsdtWad, uint256 newLifeCapWad)"
@@ -690,6 +694,7 @@
       monthlySigma: 0,
       matchUsdt: 0,
       matchSigma: 0,
+      matchCreditedUsdt: 0, // MatchingCredited today (from event)
       matchClaimableUsdt: 0, // unclaimed matching (from tree)
       buyBroker: 0n,
       sellBroker: 0n,
@@ -748,10 +753,17 @@
       document.getElementById("todayMonthlyInr").textContent = `≈ ${formatInr(todayIncome.monthlyUsdt * USDT_INR)}`;
       document.getElementById("todayMonthlySigma").textContent = `${todayIncome.monthlySigma.toFixed(4)} SIG6 claimed`;
 
-      // Matching (claimed today + unclaimed claimable)
-      document.getElementById("todayMatchUsdt").textContent = `$${todayIncome.matchUsdt.toFixed(4)}`;
-      document.getElementById("todayMatchInr").textContent = `≈ ${formatInr(todayIncome.matchUsdt * USDT_INR)}`;
-      document.getElementById("todayMatchSigma").textContent = `${todayIncome.matchSigma.toFixed(4)} SIG6 claimed today`;
+      // Matching: claimed today + credited today + unclaimed
+      const claimedM = todayIncome.matchUsdt || 0;
+      const creditedM = todayIncome.matchCreditedUsdt || 0;
+      document.getElementById("todayMatchUsdt").textContent = `$${claimedM.toFixed(4)}`;
+      document.getElementById("todayMatchInr").textContent = `≈ ${formatInr(claimedM * USDT_INR)}`;
+      const credEl = document.getElementById("todayMatchCredited");
+      if (credEl) {
+        credEl.textContent = `Credited today: $${creditedM.toFixed(4)} (≈ ${formatInr(creditedM * USDT_INR)})`;
+        credEl.style.color = creditedM > 0 ? "var(--cyan)" : "var(--muted)";
+      }
+      document.getElementById("todayMatchSigma").textContent = `Claimed today: ${todayIncome.matchSigma.toFixed(4)} SIG6`;
       const mcEl = document.getElementById("todayMatchClaimable");
       if (mcEl) {
         const cu = todayIncome.matchClaimableUsdt || 0;
@@ -807,7 +819,7 @@
       // Show hint if everything is still zero
       const totalUsdtNum =
         todayIncome.dailyUsdt + todayIncome.monthlyUsdt + todayIncome.matchUsdt +
-        (todayIncome.matchClaimableUsdt || 0) +
+        (todayIncome.matchClaimableUsdt || 0) + (todayIncome.matchCreditedUsdt || 0) +
         Number(ethers.formatUnits(todayIncome.buyBroker, sigmaDecimals)) * (lastBuyPrice || lastSellPrice || 0) +
         Number(ethers.formatUnits(todayIncome.sellBroker, sigmaDecimals)) * (lastBuyPrice || lastSellPrice || 0) +
         Number(ethers.formatUnits(todayIncome.planBroker, sigmaDecimals)) * (lastBuyPrice || lastSellPrice || 0);
@@ -1040,9 +1052,10 @@
           return all;
         }
 
-        const [pLogs, mLogs] = await Promise.all([
+        const [pLogs, mLogs, cLogs] = await Promise.all([
           queryClaimLogs((reader, a, b) => reader.queryFilter(reader.filters.PlanClaimed(userAddress || null), a, b)),
-          queryClaimLogs((reader, a, b) => reader.queryFilter(reader.filters.MatchingClaimed(userAddress || null), a, b))
+          queryClaimLogs((reader, a, b) => reader.queryFilter(reader.filters.MatchingClaimed(userAddress || null), a, b)),
+          queryClaimLogs((reader, a, b) => reader.queryFilter(reader.filters.MatchingCredited(userAddress || null), a, b))
         ]);
 
         // Reset today claim counters
@@ -1052,6 +1065,7 @@
         todayIncome.monthlySigma = 0;
         todayIncome.matchUsdt = 0;
         todayIncome.matchSigma = 0;
+        todayIncome.matchCreditedUsdt = 0;
 
         const items = [];
         for (const ev of pLogs) {
@@ -1097,6 +1111,16 @@
           }
         }
 
+        // MatchingCredited today (credited but may be unclaimed)
+        for (const ev of cLogs) {
+          try {
+            const credited = Number(ethers.formatUnits(ev.args.creditedWad ?? ev.args[3] ?? 0, 18));
+            if (ev.blockNumber >= todayFromBlock && credited > 0) {
+              todayIncome.matchCreditedUsdt += credited;
+            }
+          } catch (_) {}
+        }
+
         claimEventsCache = items;
         renderClaimEventsList();
         updateTodayIncomeUI();
@@ -1105,8 +1129,7 @@
 
     async function loadSponsorBrokerage() {
       if (!userAddress) return;
-      const readers = [...publicContracts, contract].filter(Boolean);
-      if (!readers.length) return;
+      if (![...publicContracts, contract].filter(Boolean).length) return;
 
       const setBox = (key, rawTotal, count, price) => {
         const total = Number(ethers.formatUnits(rawTotal, sigmaDecimals));
@@ -1125,27 +1148,13 @@
 
       try {
         const latest = await rpcFallback((_, rpc) => rpc.getBlockNumber());
-        if (latest < START_BLOCK) throw new Error("Latest Polygon block " + latest + " is below start block " + START_BLOCK);
+        if (latest < START_BLOCK) throw new Error("Latest block below START_BLOCK");
 
         todayFromBlock = Math.max(START_BLOCK, latest - BLOCKS_PER_DAY_APPROX);
-        document.getElementById("todayBlockRange").textContent =
-          `Block #${todayFromBlock.toLocaleString()} → #${latest.toLocaleString()}`;
+        const rangeEl = document.getElementById("todayBlockRange");
+        if (rangeEl) rangeEl.textContent = `Block #${todayFromBlock.toLocaleString()} → #${latest.toLocaleString()}`;
 
-        const CACHE_VER = 3;
-        const cacheKey = "sig6_broker_v" + CACHE_VER + "_" + userAddress.toLowerCase();
-        let cached = null;
-        try {
-          const raw = localStorage.getItem(cacheKey);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.ver === CACHE_VER) cached = parsed;
-          }
-        } catch (_) {}
-
-        let fromBlock = START_BLOCK;
-        let totals = { buy: 0n, sell: 0n, plan: 0n };
-        let counts = { buy: 0, sell: 0, plan: 0 };
-
+        // reset today broker counters
         todayIncome.buyBroker = 0n;
         todayIncome.sellBroker = 0n;
         todayIncome.planBroker = 0n;
@@ -1153,225 +1162,248 @@
         todayIncome.sellCount = 0;
         todayIncome.planCount = 0;
 
-        if (cached && cached.wallet === userAddress.toLowerCase() && cached.lastBlock >= START_BLOCK) {
-          fromBlock = cached.lastBlock + 1;
+        const CACHE_VER = 4;
+        const cacheKey = "sig6_broker_v" + CACHE_VER + "_" + userAddress.toLowerCase();
+        let cached = null;
+        try {
+          const raw = localStorage.getItem(cacheKey);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.ver === CACHE_VER && p.wallet === userAddress.toLowerCase()) cached = p;
+          }
+        } catch (_) {}
+
+        let totals = { buy: 0n, sell: 0n, plan: 0n };
+        let counts = { buy: 0, sell: 0, plan: 0 };
+        let cacheLast = START_BLOCK - 1;
+        if (cached) {
           totals.buy = BigInt(cached.buy || "0");
           totals.sell = BigInt(cached.sell || "0");
           totals.plan = BigInt(cached.plan || "0");
           counts.buy = cached.buyCount || 0;
           counts.sell = cached.sellCount || 0;
           counts.plan = cached.planCount || 0;
+          cacheLast = Number(cached.lastBlock) || (START_BLOCK - 1);
         }
 
-        const cacheLast = (cached && cached.lastBlock) ? cached.lastBlock : (START_BLOCK - 1);
-        // Always include today window + any new blocks after cache
-        const scanFrom = Math.min(fromBlock, todayFromBlock);
-
-        // Topic hashes (must match on-chain)
         const boughtTopic = ethers.id("Bought(address,address,uint256,uint256,uint256,uint256)");
         const soldTopic = ethers.id("Sold(address,address,uint256,uint256,uint256,uint256,uint256)");
         const planTopic = ethers.id("PlanJoined(address,address,uint8,uint256,uint256,uint256)");
-        const sponsorTopic = ethers.zeroPadValue(ethers.getAddress(userAddress), 32);
+        const transferTopic = ethers.id("Transfer(address,address,uint256)");
+        const sponsorPadded = ethers.zeroPadValue(ethers.getAddress(userAddress), 32);
+        const zeroPadded = ethers.zeroPadValue(ethers.ZeroAddress, 32);
 
         const boughtIface = new ethers.Interface([
-          "event Bought(address indexed buyer, address indexed sponsor, uint256 grossUsdtRaw, uint256 sigmaMinted, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)"
+          "event Bought(address indexed buyer,address indexed sponsor,uint256 grossUsdtRaw,uint256 sigmaMinted,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)"
         ]);
         const soldIface = new ethers.Interface([
-          "event Sold(address indexed seller, address indexed sponsor, uint256 sigmaBurned, uint256 grossUsdtRaw, uint256 userPayoutRaw, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)"
-        ]);
-        const planIface = new ethers.Interface([
-          "event PlanJoined(address indexed user, address indexed sponsor, uint8 planType, uint256 tokenAmount, uint256 recordedUsdtWad, uint256 newLifeCapWad)"
+          "event Sold(address indexed seller,address indexed sponsor,uint256 sigmaBurned,uint256 grossUsdtRaw,uint256 userPayoutRaw,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)"
         ]);
         const transferIface = new ethers.Interface([
-          "event Transfer(address indexed from, address indexed to, uint256 value)"
+          "event Transfer(address indexed from,address indexed to,uint256 value)"
         ]);
 
-        async function getLogsChunked(topic0) {
-          const all = [];
-          if (scanFrom > latest) return all;
-          const chunkSize = 3500; // public RPCs often cap getLogs range
-          const ranges = [];
-          for (let a = scanFrom; a <= latest; a += chunkSize) {
-            ranges.push([a, Math.min(a + chunkSize - 1, latest)]);
-          }
-          for (let i = 0; i < ranges.length; i += 3) {
-            const batch = ranges.slice(i, i + 3);
-            const res = await Promise.all(batch.map(async ([a, b]) => {
-              chunksScannedTotal += 1;
-              updateScanCounterUI();
+        // Public RPCs often max ~10k blocks per getLogs
+        async function fetchLogs(topic0, fromB, toB) {
+          const out = [];
+          if (fromB > toB) return out;
+          const chunkSize = 3000;
+          for (let a = fromB; a <= toB; a += chunkSize) {
+            const b = Math.min(a + chunkSize - 1, toB);
+            chunksScannedTotal += 1;
+            updateScanCounterUI();
+            let logs = null;
+            // try up to 3 RPCs
+            const readers = [...publicContracts, contract].filter(Boolean);
+            for (const reader of readers) {
               try {
-                return await rpcFallback(async (reader, rpc) => {
-                  return await rpc.getLogs({
-                    address: CONTRACT_ADDRESS,
-                    fromBlock: a,
-                    toBlock: b,
-                    topics: [topic0, null, sponsorTopic]
-                  });
+                const rpc = (reader.runner && reader.runner.provider) ? reader.runner.provider : publicProviders[0];
+                logs = await rpc.getLogs({
+                  address: CONTRACT_ADDRESS,
+                  fromBlock: a,
+                  toBlock: b,
+                  topics: [topic0, null, sponsorPadded]
                 });
-              } catch (err) {
-                // retry once with smaller implicit path via contract filter
-                try {
-                  return await rpcFallback(async (reader) => {
-                    if (topic0 === boughtTopic) {
-                      return await reader.queryFilter(reader.filters.Bought(null, userAddress), a, b);
-                    }
-                    if (topic0 === soldTopic) {
-                      return await reader.queryFilter(reader.filters.Sold(null, userAddress), a, b);
-                    }
-                    if (topic0 === planTopic) {
-                      return await reader.queryFilter(reader.filters.PlanJoined(null, userAddress), a, b);
-                    }
-                    return [];
-                  });
-                } catch (_) {
-                  return [];
-                }
+                break;
+              } catch (_) {
+                logs = null;
               }
-            }));
-            for (const logs of res) {
-              if (Array.isArray(logs)) all.push(...logs);
             }
+            if (!logs) {
+              // fallback contract filter
+              try {
+                logs = await rpcFallback(async (reader) => {
+                  if (topic0 === boughtTopic) return reader.queryFilter(reader.filters.Bought(null, userAddress), a, b);
+                  if (topic0 === soldTopic) return reader.queryFilter(reader.filters.Sold(null, userAddress), a, b);
+                  if (topic0 === planTopic) return reader.queryFilter(reader.filters.PlanJoined(null, userAddress), a, b);
+                  return [];
+                });
+              } catch (_) { logs = []; }
+            }
+            if (Array.isArray(logs) && logs.length) out.push(...logs);
           }
-          return all;
+          return out;
         }
 
-        const [buyLogs, sellLogs, planLogs] = await Promise.all([
-          getLogsChunked(boughtTopic),
-          getLogsChunked(soldTopic),
-          getLogsChunked(planTopic)
+        function parseBought(log) {
+          try {
+            if (log.args) {
+              return {
+                block: Number(log.blockNumber),
+                tx: String(log.transactionHash || "").toLowerCase(),
+                amt: BigInt(log.args.sponsorSigmaMinted ?? log.args[5] ?? 0)
+              };
+            }
+            const parsed = boughtIface.parseLog({ topics: log.topics, data: log.data });
+            return {
+              block: Number(log.blockNumber),
+              tx: String(log.transactionHash || "").toLowerCase(),
+              amt: BigInt(parsed.args.sponsorSigmaMinted ?? parsed.args[5] ?? 0)
+            };
+          } catch (_) { return null; }
+        }
+
+        function parseSold(log) {
+          try {
+            if (log.args) {
+              return {
+                block: Number(log.blockNumber),
+                tx: String(log.transactionHash || "").toLowerCase(),
+                amt: BigInt(log.args.sponsorSigmaMinted ?? log.args[6] ?? 0)
+              };
+            }
+            const parsed = soldIface.parseLog({ topics: log.topics, data: log.data });
+            return {
+              block: Number(log.blockNumber),
+              tx: String(log.transactionHash || "").toLowerCase(),
+              amt: BigInt(parsed.args.sponsorSigmaMinted ?? parsed.args[6] ?? 0)
+            };
+          } catch (_) { return null; }
+        }
+
+        // ===== TODAY WINDOW (always full rescan) =====
+        const [todayBuyLogs, todaySellLogs, todayPlanLogs] = await Promise.all([
+          fetchLogs(boughtTopic, todayFromBlock, latest),
+          fetchLogs(soldTopic, todayFromBlock, latest),
+          fetchLogs(planTopic, todayFromBlock, latest)
         ]);
 
-        const newBuy = [];
-        const newSell = [];
-        const newPlan = [];
+        const todayBuy = todayBuyLogs.map(parseBought).filter(x => x && x.amt > 0n);
+        const todaySell = todaySellLogs.map(parseSold).filter(x => x && x.amt > 0n);
 
-        for (const log of buyLogs) {
-          try {
-            let amt = 0n;
-            let blockNumber = log.blockNumber;
-            let txHash = log.transactionHash || log.hash;
-            // Raw log from getLogs
-            if (log.topics && log.data !== undefined && !log.args) {
-              const parsed = boughtIface.parseLog({ topics: log.topics, data: log.data });
-              amt = BigInt(parsed.args.sponsorSigmaMinted ?? parsed.args[5] ?? 0);
-              blockNumber = Number(log.blockNumber);
-              txHash = log.transactionHash;
-            } else if (log.args) {
-              amt = BigInt(log.args.sponsorSigmaMinted ?? log.args[5] ?? 0);
-              blockNumber = log.blockNumber;
-              txHash = log.transactionHash;
-            }
-            if (amt > 0n) newBuy.push({ block: blockNumber, amt, tx: (txHash || "").toLowerCase() });
-          } catch (_) {}
+        // PlanJoined: get exact sponsor mint from receipt Transfer
+        const todayPlan = [];
+        for (const log of todayPlanLogs) {
+          const block = Number(log.blockNumber);
+          const tx = String(log.transactionHash || "").toLowerCase();
+          if (!tx) continue;
+          todayPlan.push({ block, tx, amt: 0n });
         }
-
-        for (const log of sellLogs) {
-          try {
-            let amt = 0n;
-            let blockNumber = log.blockNumber;
-            let txHash = log.transactionHash || log.hash;
-            if (log.topics && log.data !== undefined && !log.args) {
-              const parsed = soldIface.parseLog({ topics: log.topics, data: log.data });
-              amt = BigInt(parsed.args.sponsorSigmaMinted ?? parsed.args[6] ?? 0);
-              blockNumber = Number(log.blockNumber);
-              txHash = log.transactionHash;
-            } else if (log.args) {
-              amt = BigInt(log.args.sponsorSigmaMinted ?? log.args[6] ?? 0);
-              blockNumber = log.blockNumber;
-              txHash = log.transactionHash;
-            }
-            if (amt > 0n) newSell.push({ block: blockNumber, amt, tx: (txHash || "").toLowerCase() });
-          } catch (_) {}
-        }
-
-        for (const log of planLogs) {
-          try {
-            let blockNumber = log.blockNumber;
-            let txHash = log.transactionHash || log.hash;
-            if (log.topics && !log.args) {
-              blockNumber = Number(log.blockNumber);
-              txHash = log.transactionHash;
-            }
-            newPlan.push({ block: blockNumber, amt: 0n, tx: (txHash || "").toLowerCase(), needsReceipt: true });
-          } catch (_) {}
-        }
-
-        // Resolve PlanJoined sponsor mint via Transfer in receipt (only plan txs)
-        if (newPlan.length) {
-          const zeroTopic = ethers.zeroPadValue(ethers.ZeroAddress, 32).toLowerCase();
-          const sponsorTopicLc = sponsorTopic.toLowerCase();
-          const transferTopic = ethers.id("Transfer(address,address,uint256)").toLowerCase();
-
-          for (let i = 0; i < newPlan.length; i += 8) {
-            const batch = newPlan.slice(i, i + 8);
-            const receipts = await Promise.all(batch.map(async (rec) => {
-              const txHash = rec.tx;
-              if (!txHash) return { rec, receipt: null };
-              if (receiptCache.has(txHash)) return { rec, receipt: receiptCache.get(txHash) };
-              receiptsCheckedTotal += 1;
-              updateScanCounterUI();
-              try {
-                const r = await rpcFallback((_, rpc) => rpc.getTransactionReceipt(txHash));
-                if (r) receiptCache.set(txHash, r);
-                return { rec, receipt: r };
-              } catch (_) {
-                return { rec, receipt: null };
+        for (let i = 0; i < todayPlan.length; i += 6) {
+          const batch = todayPlan.slice(i, i + 6);
+          await Promise.all(batch.map(async (rec) => {
+            try {
+              let receipt = receiptCache.get(rec.tx);
+              if (!receipt) {
+                receiptsCheckedTotal += 1;
+                updateScanCounterUI();
+                receipt = await rpcFallback((_, rpc) => rpc.getTransactionReceipt(rec.tx));
+                if (receipt) receiptCache.set(rec.tx, receipt);
               }
-            }));
-
-            for (const { rec, receipt } of receipts) {
-              if (!receipt || Number(receipt.status) !== 1) continue;
+              if (!receipt || Number(receipt.status) !== 1) return;
               let minted = 0n;
-              for (const log of receipt.logs || []) {
-                if ((log.address || "").toLowerCase() !== CONTRACT_ADDRESS.toLowerCase()) continue;
-                if (!log.topics || log.topics[0].toLowerCase() !== transferTopic) continue;
-                if ((log.topics[1] || "").toLowerCase() !== zeroTopic) continue;
-                if ((log.topics[2] || "").toLowerCase() !== sponsorTopicLc) continue;
+              for (const lg of receipt.logs || []) {
+                if (String(lg.address || "").toLowerCase() !== CONTRACT_ADDRESS.toLowerCase()) continue;
+                if (!lg.topics || lg.topics.length < 3) continue;
+                if (String(lg.topics[0]).toLowerCase() !== transferTopic.toLowerCase()) continue;
+                if (String(lg.topics[1]).toLowerCase() !== zeroPadded.toLowerCase()) continue;
+                if (String(lg.topics[2]).toLowerCase() !== sponsorPadded.toLowerCase()) continue;
                 try {
-                  const parsed = transferIface.parseLog({ topics: log.topics, data: log.data });
-                  if (parsed) minted += BigInt(parsed.args.value);
+                  const p = transferIface.parseLog({ topics: lg.topics, data: lg.data });
+                  minted += BigInt(p.args.value);
                 } catch (_) {}
               }
               rec.amt = minted;
-            }
+            } catch (_) {}
+          }));
+        }
+
+        for (const r of todayBuy) {
+          todayIncome.buyBroker += r.amt;
+          todayIncome.buyCount += 1;
+        }
+        for (const r of todaySell) {
+          todayIncome.sellBroker += r.amt;
+          todayIncome.sellCount += 1;
+        }
+        for (const r of todayPlan) {
+          if (r.amt > 0n) {
+            todayIncome.planBroker += r.amt;
+            todayIncome.planCount += 1;
           }
         }
 
-        const seenBuy = new Set();
-        for (const r of newBuy) {
-          if (r.block > cacheLast && r.tx && !seenBuy.has(r.tx)) {
-            totals.buy += r.amt;
-            counts.buy += 1;
-            seenBuy.add(r.tx);
-          }
-          if (r.block >= todayFromBlock) {
-            todayIncome.buyBroker += r.amt;
-            todayIncome.buyCount += 1;
-          }
-        }
-        const seenSell = new Set();
-        for (const r of newSell) {
-          if (r.block > cacheLast && r.tx && !seenSell.has(r.tx)) {
-            totals.sell += r.amt;
-            counts.sell += 1;
-            seenSell.add(r.tx);
-          }
-          if (r.block >= todayFromBlock) {
-            todayIncome.sellBroker += r.amt;
-            todayIncome.sellCount += 1;
-          }
-        }
-        const seenPlan = new Set();
-        for (const r of newPlan) {
-          if (r.amt <= 0n) continue;
-          if (r.block > cacheLast && r.tx && !seenPlan.has(r.tx)) {
-            totals.plan += r.amt;
-            counts.plan += 1;
-            seenPlan.add(r.tx);
-          }
-          if (r.block >= todayFromBlock) {
-            todayIncome.planBroker += r.amt;
-            todayIncome.planCount += 1;
+        // ===== LIFETIME: incremental from cacheLast+1, merge today into totals if needed =====
+        const incrFrom = Math.max(START_BLOCK, cacheLast + 1);
+        // If today window already covered incrFrom..latest, merge today into totals for new blocks
+        if (incrFrom <= latest) {
+          // Events in today lists with block > cacheLast add to lifetime
+          const addUnique = (list, key) => {
+            const seen = new Set();
+            for (const r of list) {
+              if (r.block > cacheLast && r.tx && !seen.has(r.tx) && r.amt > 0n) {
+                totals[key] += r.amt;
+                counts[key] += 1;
+                seen.add(r.tx);
+              }
+            }
+          };
+          addUnique(todayBuy, "buy");
+          addUnique(todaySell, "sell");
+          addUnique(todayPlan.filter(r => r.amt > 0n), "plan");
+
+          // If cache is older than today window, also scan older range once
+          if (incrFrom < todayFromBlock) {
+            const [oldBuy, oldSell, oldPlan] = await Promise.all([
+              fetchLogs(boughtTopic, incrFrom, todayFromBlock - 1),
+              fetchLogs(soldTopic, incrFrom, todayFromBlock - 1),
+              fetchLogs(planTopic, incrFrom, todayFromBlock - 1)
+            ]);
+            for (const log of oldBuy) {
+              const r = parseBought(log);
+              if (r && r.amt > 0n) { totals.buy += r.amt; counts.buy += 1; }
+            }
+            for (const log of oldSell) {
+              const r = parseSold(log);
+              if (r && r.amt > 0n) { totals.sell += r.amt; counts.sell += 1; }
+            }
+            // plan older: receipt resolve
+            for (const log of oldPlan) {
+              const tx = String(log.transactionHash || "").toLowerCase();
+              if (!tx) continue;
+              try {
+                let receipt = receiptCache.get(tx);
+                if (!receipt) {
+                  receiptsCheckedTotal += 1;
+                  receipt = await rpcFallback((_, rpc) => rpc.getTransactionReceipt(tx));
+                  if (receipt) receiptCache.set(tx, receipt);
+                }
+                if (!receipt || Number(receipt.status) !== 1) continue;
+                let minted = 0n;
+                for (const lg of receipt.logs || []) {
+                  if (String(lg.address || "").toLowerCase() !== CONTRACT_ADDRESS.toLowerCase()) continue;
+                  if (!lg.topics || lg.topics.length < 3) continue;
+                  if (String(lg.topics[0]).toLowerCase() !== transferTopic.toLowerCase()) continue;
+                  if (String(lg.topics[1]).toLowerCase() !== zeroPadded.toLowerCase()) continue;
+                  if (String(lg.topics[2]).toLowerCase() !== sponsorPadded.toLowerCase()) continue;
+                  try {
+                    const p = transferIface.parseLog({ topics: lg.topics, data: lg.data });
+                    minted += BigInt(p.args.value);
+                  } catch (_) {}
+                }
+                if (minted > 0n) { totals.plan += minted; counts.plan += 1; }
+              } catch (_) {}
+            }
           }
         }
 
@@ -1398,11 +1430,20 @@
         setBox("sell", totals.sell, counts.sell, price);
         setBox("plan", totals.plan, counts.plan, price);
 
+        // Debug line under today note
+        const dbg = document.getElementById("brokerDebugLine");
+        if (dbg) {
+          const b = Number(ethers.formatUnits(todayIncome.buyBroker, sigmaDecimals));
+          const p = Number(ethers.formatUnits(todayIncome.planBroker, sigmaDecimals));
+          const s = Number(ethers.formatUnits(todayIncome.sellBroker, sigmaDecimals));
+          dbg.textContent = `Today scan: Buy ${todayIncome.buyCount} tx (${b.toFixed(4)} SIG6) • Plan ${todayIncome.planCount} tx (${p.toFixed(4)} SIG6) • Sell ${todayIncome.sellCount} tx (${s.toFixed(4)} SIG6) • wallet ${shortAddr(userAddress)}`;
+        }
+
         updateTodayIncomeUI();
       } catch (e) {
         console.error("Sponsor brokerage history load failed:", e);
         const msg = e && (e.shortMessage || e.message) ? (e.shortMessage || e.message) : "Unknown RPC error";
-        if (typeof toast === "function") toast("Brokerage history load failed: " + msg, true);
+        if (typeof toast === "function") toast("Brokerage load failed: " + msg, true);
       }
     }
 
