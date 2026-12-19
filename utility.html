@@ -907,46 +907,72 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
 <div class="toast" id="toast">✅ प्लान कॉपी हो गया! WhatsApp पर पेस्ट करें।</div>
 
 <script>
-// --- WHATSAPP SHARE SCRIPT ---
-function shareOnWhatsApp() {
-  const text = `*SIGMA SIX – Income Plan* 🚀
-━━━━━━━━━━━━━━━━━━
-*1. Buy-Sell Brokerage – 1%* 🟢
-आपके Referred Member की हर Buy/Sell पर Lifetime 1% Brokerage।
+// --- WALLET + PERSONAL REFERRAL WHATSAPP SHARE ---
+async function shareOnWhatsApp() {
+  let wallet = '';
+  try {
+    if (!window.ethereum) {
+      alert('MetaMask / Trust Wallet browser wallet उपलब्ध नहीं है। कृपया wallet browser में यह Utility Page खोलें।');
+      return;
+    }
+    // Ask the user to connect/approve the wallet only after pressing Share.
+    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    wallet = (accounts && accounts[0]) ? accounts[0] : '';
+    if (!wallet) throw new Error('Wallet account नहीं मिला।');
+  } catch (e) {
+    if (e && e.code === 4001) alert('Wallet connection request आपने cancel कर दी।');
+    else alert('Wallet connect नहीं हो पाया। कृपया MetaMask / Trust Wallet में unlock करके दोबारा कोशिश करें।');
+    return;
+  }
 
-*2. Join Plan Brokerage – 5%* 🔵
-Direct Referral की Stake Value पर Lifetime 5% Brokerage।
+  const referralLink = `https://sig-6.github.io/?ref=${wallet}`;
+  const utilityLink = 'https://sig-6.github.io/utility.html';
+  const bannerLink = 'https://sig-6.github.io/sigma-banner.jpg';
+  const text = `🌐 *SIGMA COIN – A NEW-AGE WEB3 ECOSYSTEM* 🌐
 
-*3. Turnover Matching – 5%* 🟣
-Left-Right Volume Match पर 5% Brokerage।
-• 20 Levels तक गणना
-• Lifetime Cap: आपका Join Plan Amount
-• Daily Cap: 10%
+🚀 *𝐈𝐍𝐓𝐑𝐎𝐃𝐔𝐂𝐈𝐍𝐆 𝐒𝐈𝐆𝐌𝐀 𝐒𝐈𝐗*
+🔷 *Powered by Polygon Network*
 
-*4. Daily Join Plan Income – 0.50%* 🔴
-Daily Stake पर 0.50% प्रतिदिन।
-• Mon-Fri (Weekends Holiday)
-• Limit: Stake Amount का 2X
+Ek naya Digital Asset & Web3 Ecosystem, jahan Blockchain Technology, Digital Trading, Join Plan aur Community Building ko ek saath joda gaya hai.
 
-*5. Monthly Join Plan Income – 0.50%* 🟡
-Monthly Stake पर 0.50% प्रतिदिन।
-• Mon-Fri (Weekends Holiday)
-• हर 30 दिन में Claim
-• Limit: Stake Amount का 2.5X
+💎 *EXPLORE THE SIGMA ECOSYSTEM*
 
-अधिक जानकारी के लिए संपर्क करें! 🌐`;
+🔹 *BUY • HOLD • SELL*
+Digital Asset Trading ke opportunities.
 
-  navigator.clipboard.writeText(text).then(() => {
-    const toast = document.getElementById('toast');
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
+🔹 *3 SMART ALLOCATION MODELS*
+1️⃣ Buy-Sell Allocation
+2️⃣ Join Plan Daily / Monthly
+3️⃣ Community Building
 
-    setTimeout(() => {
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
-    }, 500);
-  }).catch(err => {
-    alert("कॉपी नहीं हो पाया, कृपया मैन्युअली कॉपी करें।");
-  });
+🔹 *6 INCOME OPPORTUNITIES*
+• Buy-Sell Trading Profit
+• Buy-Sell Brokerage (1%)
+• Daily Plan Income (0.50% / Mon–Fri / 2X)
+• Monthly Plan Income (0.50% / Mon–Fri / 2.5X)
+• Plan Joining Brokerage (5%)
+• Community Matching Benefits (5%)
+
+🌍 *COMMUNITY BUILDING*
+Family, Friends & Colleagues ke saath SIGMA Ecosystem ko jaane, samjhe aur judein.
+
+🖼️ *SIGMA SIX BANNER*
+${bannerLink}
+
+🔗 *YOUR PERSONAL REFERRAL LINK*
+${referralLink}
+
+📲 *UTILITY PAGE*
+${utilityLink}
+
+✨ Understand the Ecosystem
+✨ Participate in Digital Assets
+✨ Build Your Digital Future
+
+⚠️ Digital assets involve risk. Prices can fall and capital loss is possible. Trading profit, plan income and brokerage benefits are not guaranteed. Please review all rules and risks before participating.`;
+
+  const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+  window.open(waUrl, '_blank', 'noopener,noreferrer');
 }
 
 // --- CALCULATOR SCRIPT ---
