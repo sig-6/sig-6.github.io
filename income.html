@@ -575,9 +575,9 @@
     const START_BLOCK = 99072779;
     const PUBLIC_RPC_URLS = [
       "https://polygon-bor-rpc.publicnode.com",
-      "https://polygon.drpc.org",
       "https://polygon-rpc.com",
-      "https://137.rpc.thirdweb.com"
+      "https://polygon-mainnet.public.blastapi.io",
+      "https://polygon.llamarpc.com"
     ];
     const INR_CACHE_KEY = "sig6_usdt_inr_cache";
     const BLOCKS_PER_DAY_APPROX = 55000;
@@ -966,12 +966,12 @@
     // ======================================================================
     //  INDEXER
     // ======================================================================
-    const IDX_VER = 7;
-    const CHUNK_BLOCKS = 2000;       // छोटा chunk → public RPC पर भरोसेमंद
+    const IDX_VER = 8;
+    const CHUNK_BLOCKS = 1000;
     const BATCH_PARALLEL = 4;
-    const HIST_SLICE = 40000;        // ~half day per backfill slice
+    const HIST_SLICE = 20000;
     const RECENT_KEEP_BLOCKS = 110000;
-    const FORCE_RECENT_SCAN = 2;     // startup पर हमेशा last N दिन rescan (dedup से double नहीं होगा)
+    const FORCE_RECENT_SCAN = 2;
 
     let idx = null;
     let syncRunning = false;
@@ -1263,12 +1263,11 @@
         }
         const my = idx;
 
-        // Startup पर हमेशा last ~2 दिन rescan करें (cache कुछ भी कहे) — dedup safe है
         let from = my.fwdLast + 1;
         if (!didForceRecent) {
           didForceRecent = true;
-          from = Math.max(START_BLOCK, latest - BLOCKS_PER_DAY_APPROX * FORCE_RECENT_SCAN);
-          if (from < my.fwdLast + 1 && from > START_BLOCK) from = Math.max(from, my.fwdLast + 1);
+          const forceFrom = Math.max(START_BLOCK, latest - BLOCKS_PER_DAY_APPROX * FORCE_RECENT_SCAN);
+          from = Math.min(from, forceFrom);
         }
 
         if (from <= latest) {
