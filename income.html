@@ -359,20 +359,6 @@
       </div>
     </div>
 
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 12px; font-size:11.5px; color:var(--muted);">
-      <span>🔎 स्टार्ट ब्लॉक (अपनी पहली tx का block — बड़ा = तेज़, पर उससे पुराने events छूटेंगे):</span>
-      <input id="startBlockInput" type="number" min="1" placeholder="99072779" style="width:130px; padding:6px 8px; border-radius:8px; border:1px solid rgba(148,163,184,.3); background:rgba(15,23,42,.6); color:inherit; font-size:12px;">
-      <button class="btn-refresh" style="font-size:11px;" onclick="saveStartBlock()">Save</button>
-      <button class="btn-refresh" style="font-size:11px;" onclick="resetStartBlock()">Default</button>
-    </div>
-
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 12px; font-size:11.5px; color:var(--muted);">
-      <span>👁 बिना वॉलेट के देखें (read-only):</span>
-      <input id="watchInput" type="text" placeholder="0x… wallet address" style="width:min(360px,100%); padding:6px 8px; border-radius:8px; border:1px solid rgba(148,163,184,.3); background:rgba(15,23,42,.6); color:inherit; font-size:12px;">
-      <button class="btn-refresh" style="font-size:11px;" onclick="watchAddress()">देखें</button>
-      <button class="btn-refresh" style="font-size:11px;" onclick="clearWatch()">बंद करें</button>
-    </div>
-
     <!-- ========== TODAY'S INCOME SEGMENT ========== -->
     <div class="today-card">
       <div class="today-header">
@@ -699,13 +685,11 @@
     // Scan Counter & Receipt Cache State
     let scanCycleCount = 0;
     let chunksScannedTotal = 0;
-    let receiptsCheckedTotal = 0;
-    const receiptCache = new Map();
 
     // RPC health: failed chunks must NOT be shown as "no events"
     const scanHealth = { total: 0, brokerFailed: 0, claimFailed: 0 };
-    // diagnostics shown under the Today card (so a "0" can be verified, not guessed)
-    const diag = { ok: {}, fail: {}, fwdBr: 0, fwdCl: 0, from: 0, to: 0, watch: false };
+    // diagnostics shown under the Today card
+    const diag = { ok: {}, fail: {}, fwdBr: 0, fwdCl: 0, from: 0, to: 0 };
     function rpcNames() {
       const n = PUBLIC_RPC_URLS.map((u) => { try { return new URL(u).hostname; } catch (_) { return u; } });
       n.push("wallet");
@@ -727,8 +711,8 @@
       monthlySigma: 0,
       matchUsdt: 0,
       matchSigma: 0,
-      matchCreditedUsdt: 0, // MatchingCredited today (from event)
-      matchClaimableUsdt: 0, // unclaimed matching (from tree)
+      matchCreditedUsdt: 0,
+      matchClaimableUsdt: 0,
       buyBroker: 0n,
       sellBroker: 0n,
       planBroker: 0n,
@@ -765,7 +749,6 @@
     function updateScanCounterUI(durationMs = null) {
       const cEl = document.getElementById("scanCycleCount");
       const chEl = document.getElementById("scanChunkCount");
-      const rEl = document.getElementById("scanReceiptCount");
       const dEl = document.getElementById("scanDuration");
 
       if (cEl) cEl.textContent = `#${scanCycleCount}`;
@@ -864,7 +847,7 @@
         const oB = todayIncome.ownBuyCount, oS = todayIncome.ownSellCount, oP = todayIncome.ownPlanCount;
         const parts = [];
         if (!userAddress) {
-          parts.push("⚠️ अभी कोई वॉलेट कनेक्ट नहीं है, इसलिए कुछ scan नहीं हुआ। वॉलेट कनेक्ट करें या ऊपर के बॉक्स में कोई address डालकर 👁 देखें।");
+          parts.push("⚠️ अभी कोई वॉलेट कनेक्ट नहीं है, इसलिए कुछ scan नहीं हुआ। ऊपर वॉलेट कनेक्ट करें।");
         } else if (failed > 0) {
           parts.push(`⚠️ RPC से ${failed} block-range लोड नहीं हो पाए — डेटा अधूरा हो सकता है। ↻ Refresh दबाएँ।`);
         }
@@ -1002,7 +985,6 @@
         document.getElementById("matchTotalCredited").textContent = `$${totalCred.toFixed(4)} (${formatInr(totalCred * USDT_INR)})`;
         document.getElementById("matchSettledVol").textContent = `$${settledVol.toFixed(4)}`;
 
-        // Reflect unclaimed matching in Today box immediately
         try { updateTodayIncomeUI(); } catch (_) {}
       } catch (e) {}
     }
@@ -1086,17 +1068,18 @@
 
     // ======================================================================
     //  INDEXER — incremental, cached, no external API
-    //  • Forward scan  : (last scanned block + 1) → latest   (small, every refresh)
-    //  • History backfill: start block → today window       (background, resumable)
+    //  • Forward scan  : (last scanned block + 1) → latest   (every refresh)
+    //  • History backfill: START_BLOCK → today window       (background, resumable)
     //  • Per-wallet cache in localStorage; failed chunks are never marked "done"
+    //  • Every event deduped by txHash:logIndex (brokerage + claims)
     // ======================================================================
-    const IDX_VER = 5;
+    const IDX_VER = 6;
     const CHUNK_BLOCKS = 9000;
     const BATCH_PARALLEL = 4;
     const HIST_SLICE = 120000;
-    const RECENT_KEEP_BLOCKS = 110000;  // keep ~2 days of brokerage events for the "today" view
+    const RECENT_KEEP_BLOCKS = 110000;  // ~2 days of brokerage events for "today" view
 
-    let idx = null;                     // in-memory index state
+    let idx = null;
     let syncRunning = false;
     let backfilling = false;
     let _iface = null, _topics = null;
@@ -1119,48 +1102,30 @@
     }
     const userPad = () => ethers.zeroPadValue(ethers.getAddress(userAddress), 32);
 
-    function startKey() { return "sig6_start_" + userAddress.toLowerCase(); }
+    // Fixed START_BLOCK — no per-wallet override anymore
     function idxKey() { return "sig6_idx_v" + IDX_VER + "_" + userAddress.toLowerCase(); }
-    function getStartBlock() {
-      const v = Number(localStorage.getItem(startKey()));
-      return Number.isFinite(v) && v >= 1 ? Math.floor(v) : START_BLOCK;
-    }
-    function saveStartBlock() {
-      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
-      const v = Math.floor(Number(document.getElementById("startBlockInput").value));
-      if (!Number.isFinite(v) || v < 1) return toast("सही block number डालें", true);
-      localStorage.setItem(startKey(), String(v));
-      localStorage.removeItem(idxKey());
-      location.reload();
-    }
-    function resetStartBlock() {
-      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
-      localStorage.removeItem(startKey());
-      localStorage.removeItem(idxKey());
-      location.reload();
-    }
 
-    function newIdx(start, todayFrom) {
+    function newIdx(todayFrom) {
       return {
-        ver: IDX_VER, wallet: userAddress.toLowerCase(), start,
+        ver: IDX_VER, wallet: userAddress.toLowerCase(), start: START_BLOCK,
         fwdStart: todayFrom, fwdLast: todayFrom - 1,
-        histNext: start, histEnd: todayFrom - 1,
+        histNext: START_BLOCK, histEnd: todayFrom - 1,
         tot: { buy: 0n, sell: 0n, plan: 0n }, cnt: { buy: 0, sell: 0, plan: 0 },
-        claims: [], claimKeys: new Set(), recent: []
+        claims: [], seen: new Set(), recent: []
       };
     }
-    function loadIdx(start) {
+    function loadIdx() {
       try {
         const raw = localStorage.getItem(idxKey());
         if (!raw) return null;
         const p = JSON.parse(raw);
-        if (!p || p.ver !== IDX_VER || p.wallet !== userAddress.toLowerCase() || p.start !== start) return null;
-        const o = newIdx(start, p.fwdStart);
+        if (!p || p.ver !== IDX_VER || p.wallet !== userAddress.toLowerCase() || p.start !== START_BLOCK) return null;
+        const o = newIdx(p.fwdStart);
         o.fwdStart = p.fwdStart; o.fwdLast = p.fwdLast; o.histNext = p.histNext; o.histEnd = p.histEnd;
         o.tot = { buy: BigInt(p.tot.buy), sell: BigInt(p.tot.sell), plan: BigInt(p.tot.plan) };
         o.cnt = p.cnt;
         o.claims = p.claims || [];
-        o.claims.forEach((c) => o.claimKeys.add(c.tx + ":" + c.i));
+        o.seen = new Set(p.seen || []);
         o.recent = (p.recent || []).map((r) => ({ b: r.b, k: r.k, amt: BigInt(r.amt) }));
         return o;
       } catch (_) { return null; }
@@ -1173,6 +1138,7 @@
           fwdStart: idx.fwdStart, fwdLast: idx.fwdLast, histNext: idx.histNext, histEnd: idx.histEnd,
           tot: { buy: idx.tot.buy.toString(), sell: idx.tot.sell.toString(), plan: idx.tot.plan.toString() },
           cnt: idx.cnt, claims: idx.claims,
+          seen: Array.from(idx.seen),
           recent: idx.recent.map((r) => ({ b: r.b, k: r.k, amt: r.amt.toString() })),
           updatedAt: Date.now()
         }));
@@ -1237,7 +1203,6 @@
       switch (p.name) {
         case "Bought": return { k: "buy", b, tx, i, amt: BigInt(p.args.sponsorSigmaMinted) };
         case "Sold": return { k: "sell", b, tx, i, amt: BigInt(p.args.sponsorSigmaMinted) };
-        // sponsor mint on plan join = PLAN_SPONSOR_BPS/10000 of tokenAmount (read from contract)
         case "PlanJoined": return { k: "plan", b, tx, i, amt: (BigInt(p.args.tokenAmount) * PLAN_SPONSOR_BPS) / 10000n };
         case "PlanClaimed": return {
           k: "pc", b, tx, i, pt: Number(p.args.planType),
@@ -1266,12 +1231,13 @@
       return { events, okUpTo, rawBr: br.logs.length, rawCl: cl.logs.length };
     }
 
+    // Dedup ALL events by txHash:logIndex — safe for re-scans
     function applyEvents(evs, pushRecent) {
       for (const e of evs) {
+        const key = e.tx + ":" + e.i;
+        if (idx.seen.has(key)) continue;
+        idx.seen.add(key);
         if (e.k === "pc" || e.k === "mc") {
-          const key = e.tx + ":" + e.i;
-          if (idx.claimKeys.has(key)) continue;
-          idx.claimKeys.add(key);
           idx.claims.push({ b: e.b, tx: e.tx, i: e.i, pt: e.pt, u: e.u, s: e.s });
         } else {
           idx.tot[e.k] += e.amt;
@@ -1281,7 +1247,6 @@
       }
     }
 
-    // ---- derive UI state from the index ----------------------------------
     function computeTodayFromIdx(todayFrom) {
       const t = todayIncome;
       t.buyBroker = 0n; t.sellBroker = 0n; t.planBroker = 0n;
@@ -1303,7 +1268,7 @@
 
     function renderLifetime() {
       if (!idx) return;
-      let price = Number(lastBuyPrice || lastSellPrice || 0);
+      const price = Number(lastBuyPrice || lastSellPrice || 0);
       const setBox = (key, rawTotal, count) => {
         const total = Number(ethers.formatUnits(rawTotal, sigmaDecimals));
         const sigmaEl = document.getElementById(key + "BrokerSigma");
@@ -1356,11 +1321,10 @@
       const dl = document.getElementById("scanDiagLine");
       if (dl) {
         const fmt = (o) => Object.keys(o).map((k) => k + ":" + o[k]).join(" ") || "—";
-        dl.textContent = `🔧 Address ${shortAddr(userAddress)}${diag.watch ? " (👁 watch)" : ""} • Today window #${todayFromBlock.toLocaleString()} • इस session में raw logs: brokerage ${diag.fwdBr}, claims ${diag.fwdCl} • RPC ok [${fmt(diag.ok)}] fail [${fmt(diag.fail)}]`;
+        dl.textContent = `🔧 Address ${shortAddr(userAddress)} • Today window #${todayFromBlock.toLocaleString()} • raw logs: brokerage ${diag.fwdBr}, claims ${diag.fwdCl} • RPC ok [${fmt(diag.ok)}] fail [${fmt(diag.fail)}]`;
       }
     }
 
-    // Own activity today (user as buyer/seller/joiner). Only when today's income is zero.
     async function scanOwnToday(todayFrom, latest) {
       const t = todayIncome;
       t.ownBuyCount = 0; t.ownSellCount = 0; t.ownPlanCount = 0;
@@ -1378,7 +1342,6 @@
       } catch (_) {}
     }
 
-    // Matching credited "today" = public mapping dailyMatchingCreditedUsdt[dayId][user] (UTC day) — no getLogs
     async function loadMatchCreditedToday() {
       if (!userAddress) return;
       try {
@@ -1396,23 +1359,19 @@
       }
     }
 
-    // ---- main sync (forward, small) ---------------------------------------
     async function syncIndex(forceOwn = false) {
       if (!userAddress || syncRunning) return;
       syncRunning = true;
       try {
         const latest = await rpcFallback((_, rpc) => rpc.getBlockNumber());
-        const start = getStartBlock();
-        if (latest < start) throw new Error("Latest block start block से छोटा है");
-        const todayFrom = Math.max(start, latest - BLOCKS_PER_DAY_APPROX);
+        if (latest < START_BLOCK) throw new Error("Latest block start block से छोटा है");
+        const todayFrom = Math.max(START_BLOCK, latest - BLOCKS_PER_DAY_APPROX);
         todayFromBlock = todayFrom;
         const rangeEl = document.getElementById("todayBlockRange");
         if (rangeEl) rangeEl.textContent = `Block #${todayFrom.toLocaleString()} → #${latest.toLocaleString()}`;
-        const inp = document.getElementById("startBlockInput");
-        if (inp && !inp.value) inp.value = String(start);
 
-        if (!idx || idx.wallet !== userAddress.toLowerCase() || idx.start !== start) {
-          idx = loadIdx(start) || newIdx(start, todayFrom);
+        if (!idx || idx.wallet !== userAddress.toLowerCase() || idx.start !== START_BLOCK) {
+          idx = loadIdx() || newIdx(todayFrom);
         }
         const my = idx;
 
@@ -1446,7 +1405,6 @@
       }
     }
 
-    // ---- history backfill (background, resumable) -------------------------
     async function backfillHistory() {
       if (backfilling || !idx || !userAddress) return;
       backfilling = true;
@@ -1486,7 +1444,7 @@
       renderLifetime();
       updateTodayIncomeUI();
       updateScanCounterUI(performance.now() - t0);
-      backfillHistory(); // background — not awaited, today's numbers are already on screen
+      backfillHistory();
       if (showToastMsg) toast("Income & brokerage data synced ✓");
     }
 
@@ -1500,28 +1458,6 @@
         updateTodayIncomeUI();
         if (idx && idx.histNext <= idx.histEnd) backfillHistory();
       }, 25000);
-    }
-
-    function watchAddress() {
-      const v = (document.getElementById("watchInput").value || "").trim();
-      let addr;
-      try { addr = ethers.getAddress(v); } catch (_) { return toast("सही wallet address डालें (0x…)", true); }
-      localStorage.setItem("sig6_watch", addr);
-      location.reload();
-    }
-    function clearWatch() {
-      localStorage.removeItem("sig6_watch");
-      location.reload();
-    }
-    async function startWatch(addr) {
-      userAddress = addr;
-      diag.watch = true;
-      document.getElementById("watchInput").value = addr;
-      document.getElementById("walletText").textContent = "👁 " + shortAddr(addr);
-      document.getElementById("walletDot").style.background = "var(--warn)";
-      try { sigmaDecimals = Number(await rpcFallback((r) => r.decimals())); } catch (_) { sigmaDecimals = 18; }
-      await syncAllIncomeData(false);
-      startAutoRefresh();
     }
 
     async function connectWallet(isManualClick = false) {
@@ -1568,8 +1504,8 @@
         if (isManualClick) toast("वॉलेट कनेक्ट हो गया ✓");
 
         await syncAllIncomeData(false);
-
         startAutoRefresh();
+
         if (!walletListenersAttached && window.ethereum.on) {
           walletListenersAttached = true;
           window.ethereum.on("accountsChanged", () => location.reload());
@@ -1606,13 +1542,8 @@
       await loadPlanBps();
       updateTicker();
       setInterval(updateTicker, 15000);
-      const watch = localStorage.getItem("sig6_watch");
-      if (watch) {
-        await startWatch(watch);
-      } else {
-        await connectWallet(false);
-        if (!userAddress) { try { updateTodayIncomeUI(); } catch (_) {} }
-      }
+      await connectWallet(false);
+      if (!userAddress) { try { updateTodayIncomeUI(); } catch (_) {} }
     });
   </script>
 </body>
