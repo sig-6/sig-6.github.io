@@ -694,7 +694,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
         </ul>
       </div>
 
-      <button class="share-btn" onclick="shareOnWhatsApp()">
+      <button class="share-btn" id="sigmaWhatsAppShareBtn" onclick="shareOnWhatsApp()">
         <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
         Share on WhatsApp
       </button>
@@ -907,39 +907,19 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
 <div class="toast" id="toast">✅ प्लान कॉपी हो गया! WhatsApp पर पेस्ट करें।</div>
 
 <script>
-// --- WALLET + PERSONAL REFERRAL WHATSAPP SHARE ---
-async function shareOnWhatsApp() {
-  // Open the tab immediately during the button click. This avoids popup blockers
-  // after the wallet's asynchronous connection prompt.
-  const waTab = window.open('about:blank', '_blank');
-  const showError = (message) => {
-    if (waTab && !waTab.closed) waTab.close();
-    alert(message);
-  };
+// --- SIGMA BANNER + WALLET + WHATSAPP SHARE ---
+let sigmaShareWallet = '';
+let sigmaBannerFile = null;
+let sigmaShareText = '';
+let sigmaShareReady = false;
 
-  try {
-    // Support injected wallet providers, including MetaMask and Trust Wallet.
-    let provider = window.ethereum;
-    if (provider && Array.isArray(provider.providers)) {
-      provider = provider.providers.find(p => p.isMetaMask) ||
-                 provider.providers.find(p => p.isTrust) || provider.providers[0];
-    }
-    if (!provider || typeof provider.request !== 'function') {
-      showError('Wallet detect नहीं हुआ। कृपया MetaMask या Trust Wallet के अंदर Browser खोलकर https://sig-6.github.io/utility.html पर आएँ, फिर Share दबाएँ।');
-      return;
-    }
+const SIGMA_BANNER_URL = 'https://sig-6.github.io/sigma-banner.jpg';
+const SIGMA_UTILITY_URL = 'https://sig-6.github.io/utility.html';
 
-    const accounts = await provider.request({ method: 'eth_requestAccounts' });
-    const wallet = accounts && accounts[0] ? accounts[0] : '';
-    if (!wallet) {
-      showError('Wallet account नहीं मिला। Wallet unlock करके दोबारा Share दबाएँ।');
-      return;
-    }
-
-    const referralLink = `https://sig-6.github.io/?ref=${wallet}`;
-    const utilityLink = 'https://sig-6.github.io/utility.html';
-    const bannerLink = 'https://sig-6.github.io/sigma-banner.jpg';
-    const text = `🌐 *SIGMA COIN – A NEW-AGE WEB3 ECOSYSTEM* 🌐
+async function prepareSigmaShare(wallet) {
+  sigmaShareWallet = wallet;
+  const referralLink = `https://sig-6.github.io/?ref=${wallet}`;
+  sigmaShareText = `🌐 *SIGMA COIN – A NEW-AGE WEB3 ECOSYSTEM* 🌐
 
 🚀 *𝐈𝐍𝐓𝐑𝐎𝐃𝐔𝐂𝐈𝐍𝐆 𝐒𝐈𝐆𝐌𝐀 𝐒𝐈𝐗*
 🔷 *Powered by Polygon Network*
@@ -967,14 +947,11 @@ Digital Asset Trading ke opportunities.
 🌍 *COMMUNITY BUILDING*
 Family, Friends & Colleagues ke saath SIGMA Ecosystem ko jaane, samjhe aur judein.
 
-🖼️ *SIGMA SIX BANNER*
-${bannerLink}
-
 🔗 *YOUR PERSONAL REFERRAL LINK*
 ${referralLink}
 
 📲 *UTILITY PAGE*
-${utilityLink}
+${SIGMA_UTILITY_URL}
 
 ✨ Understand the Ecosystem
 ✨ Participate in Digital Assets
@@ -982,19 +959,67 @@ ${utilityLink}
 
 ⚠️ Digital assets involve risk. Prices can fall and capital loss is possible. Trading profit, plan income and brokerage benefits are not guaranteed. Please review all rules and risks before participating.`;
 
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    if (waTab && !waTab.closed) {
-      waTab.location.href = waUrl;
-    } else {
-      // Popup was blocked: continue in the current tab rather than silently failing.
-      window.location.href = waUrl;
+  // Download the already-hosted GitHub banner before the final Share click.
+  const response = await fetch(SIGMA_BANNER_URL, { cache: 'force-cache' });
+  if (!response.ok) throw new Error(`Banner fetch failed: ${response.status}`);
+  const blob = await response.blob();
+  sigmaBannerFile = new File([blob], 'sigma-banner.jpg', { type: 'image/jpeg' });
+  sigmaShareReady = true;
+}
+
+async function shareOnWhatsApp() {
+  const btn = document.getElementById('sigmaWhatsAppShareBtn');
+  const setButtonText = (value) => { if (btn) btn.lastChild.textContent = value; };
+
+  // First tap: connect wallet and prepare the image. A second tap is needed
+  // because browsers require a fresh user gesture to open the native share sheet.
+  if (!sigmaShareWallet || !sigmaShareReady) {
+    try {
+      let provider = window.ethereum;
+      if (provider && Array.isArray(provider.providers)) {
+        provider = provider.providers.find(p => p.isMetaMask) ||
+                   provider.providers.find(p => p.isTrust) || provider.providers[0];
+      }
+      if (!provider || typeof provider.request !== 'function') {
+        alert('Wallet detect नहीं हुआ। कृपया MetaMask या Trust Wallet के Browser में Utility Page खोलें।');
+        return;
+      }
+      if (btn) btn.disabled = true;
+      setButtonText(' Connecting Wallet & Loading Banner...');
+      const accounts = await provider.request({ method: 'eth_requestAccounts' });
+      const wallet = accounts && accounts[0] ? accounts[0] : '';
+      if (!wallet) throw new Error('Wallet account not found');
+      await prepareSigmaShare(wallet);
+      setButtonText(' Wallet Connected — Tap Again to Share Banner');
+      alert('Wallet connect हो गया और SIGMA Banner तैयार है। अब Share बटन एक बार फिर दबाएँ।');
+    } catch (e) {
+      console.error('SIGMA share preparation error:', e);
+      if (e && e.code === 4001) alert('आपने Wallet Connection cancel कर दिया।');
+      else alert('Wallet connect या GitHub Banner load नहीं हुआ। कृपया दोबारा कोशिश करें।');
+      sigmaShareWallet = '';
+      sigmaShareReady = false;
+      sigmaBannerFile = null;
+      setButtonText(' Share on WhatsApp');
+    } finally {
+      if (btn) btn.disabled = false;
     }
+    return;
+  }
+
+  // Second tap: invoke share immediately while the click gesture is active.
+  try {
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [sigmaBannerFile] })) {
+      await navigator.share({ title: 'SIGMA SIX', text: sigmaShareText, files: [sigmaBannerFile] });
+      return;
+    }
+    // Fallback: browsers without file-sharing can only send text and a banner URL.
+    const fallbackText = `${sigmaShareText}\n\n🖼️ *SIGMA SIX BANNER*\n${SIGMA_BANNER_URL}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(fallbackText)}`, '_blank', 'noopener,noreferrer');
+    alert('इस Browser में फोटो attach करना supported नहीं है। WhatsApp में Banner का link भेजा जाएगा।');
   } catch (e) {
-    if (e && e.code === 4001) {
-      showError('आपने Wallet Connection cancel कर दिया। Share करने के लिए wallet connect करना जरूरी है।');
-    } else {
-      console.error('SIGMA WhatsApp share error:', e);
-      showError('Wallet connect या WhatsApp खोलने में समस्या आई। कृपया wallet unlock करके फिर कोशिश करें।');
+    if (e && e.name !== 'AbortError') {
+      console.error('SIGMA native share error:', e);
+      alert('Image share नहीं हो पाया। कृपया मोबाइल के supported Browser में फिर कोशिश करें।');
     }
   }
 }
