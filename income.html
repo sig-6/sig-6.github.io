@@ -347,7 +347,7 @@
       </div>
       <div class="scan-metric">
         <div class="m-lbl">Chunks Scanned</div>
-        <div class="m-val" style="color:var(--cyan);" id="scanChunkCount">0 / 0</div>
+        <div class="m-val" style="color:var(--cyan);" id="scanChunkCount">0</div>
       </div>
       <div class="scan-metric">
         <div class="m-lbl">History Backfill</div>
@@ -687,6 +687,7 @@
 
     let provider, signer, contract, userAddress;
     let sigmaDecimals = 18;
+    let PLAN_SPONSOR_BPS = 500n; // overwritten from contract via loadPlanBps()
     let USDT_INR = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
     let lastBuyPrice = null;
     let lastSellPrice = null;
@@ -905,6 +906,13 @@
       }
     }
 
+    async function loadPlanBps() {
+      try {
+        const v = await rpcFallback((r) => r.PLAN_SPONSOR_BPS());
+        if (v > 0n) PLAN_SPONSOR_BPS = BigInt(v);
+      } catch (_) {}
+    }
+
     async function fetchInrRate() {
       try {
         const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
@@ -1046,7 +1054,10 @@
       if (btn) btn.textContent = sortDir === "desc" ? "Order: Z → A" : "Order: A → Z";
 
       if (!claimEventsCache.length) {
-        box.innerHTML = `<div class="claim-item"><span style="color:var(--muted);">Start Block #${(idx && idx.start) || START_BLOCK} से कोई क्लेम इवेंट नहीं मिला।</span></div>`;
+        const msg = userAddress
+          ? `Start Block #${(idx && idx.start) || START_BLOCK} से कोई क्लेम इवेंट नहीं मिला।`
+          : "वॉलेट कनेक्ट होने के बाद क्लेम हिस्ट्री दिखेगी...";
+        box.innerHTML = `<div class="claim-item"><span style="color:var(--muted);">${msg}</span></div>`;
         return;
       }
 
@@ -1080,7 +1091,6 @@
     //  • Per-wallet cache in localStorage; failed chunks are never marked "done"
     // ======================================================================
     const IDX_VER = 5;
-    const SPONSOR_PLAN_BPS = 500n;      // PLAN_SPONSOR_BPS (contract constant)
     const CHUNK_BLOCKS = 9000;
     const BATCH_PARALLEL = 4;
     const HIST_SLICE = 120000;
@@ -1170,7 +1180,6 @@
     }
 
     // ---- log fetching ----------------------------------------------------
-    // One range: rotate start RPC (spreads load), retry, and split range on repeated failure
     async function getLogsSmart(a, b, topics, startIdx) {
       const provs = allProviders();
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -1194,7 +1203,6 @@
       throw new Error("getLogs failed " + a + "-" + b);
     }
 
-    // Many chunks, a few in parallel. Returns logs + highest block that is FULLY scanned.
     async function scanChunks(from, to, topics) {
       const out = [];
       let okUpTo = from - 1;
@@ -1229,8 +1237,8 @@
       switch (p.name) {
         case "Bought": return { k: "buy", b, tx, i, amt: BigInt(p.args.sponsorSigmaMinted) };
         case "Sold": return { k: "sell", b, tx, i, amt: BigInt(p.args.sponsorSigmaMinted) };
-        // sponsor mint on plan join = 5% of tokenAmount (no receipt lookup needed)
-        case "PlanJoined": return { k: "plan", b, tx, i, amt: (BigInt(p.args.tokenAmount) * SPONSOR_PLAN_BPS) / 10000n };
+        // sponsor mint on plan join = PLAN_SPONSOR_BPS/10000 of tokenAmount (read from contract)
+        case "PlanJoined": return { k: "plan", b, tx, i, amt: (BigInt(p.args.tokenAmount) * PLAN_SPONSOR_BPS) / 10000n };
         case "PlanClaimed": return {
           k: "pc", b, tx, i, pt: Number(p.args.planType),
           u: Number(ethers.formatUnits(p.args.usdtValueWad, 18)),
@@ -1245,7 +1253,6 @@
       return null;
     }
 
-    // Brokerage (user = sponsor) + claims (user = claimer): 2 queries per chunk instead of 5
     async function scanBoth(from, to) {
       const T = TOPICS(), pad = userPad();
       const [br, cl] = await Promise.all([
@@ -1254,8 +1261,8 @@
       ]);
       const okUpTo = Math.min(br.okUpTo, cl.okUpTo);
       const events = br.logs.concat(cl.logs).map(decodeLog).filter(Boolean)
-        .filter((e) => e.b <= okUpTo)                        // beyond okUpTo gets rescanned later → no double count
-        .filter((e) => !(e.amt !== undefined && e.amt <= 0n)); // brokerage must be > 0
+        .filter((e) => e.b <= okUpTo)
+        .filter((e) => !(e.amt !== undefined && e.amt <= 0n));
       return { events, okUpTo, rawBr: br.logs.length, rawCl: cl.logs.length };
     }
 
@@ -1408,8 +1415,6 @@
           idx = loadIdx(start) || newIdx(start, todayFrom);
         }
         const my = idx;
-        scanHealth.brokerFailed = 0;
-        scanHealth.claimFailed = 0;
 
         const from = my.fwdLast + 1;
         if (from <= latest) {
@@ -1418,7 +1423,7 @@
           applyEvents(r.events, true);
           diag.fwdBr += r.rawBr; diag.fwdCl += r.rawCl; diag.from = from; diag.to = r.okUpTo;
           my.fwdLast = Math.max(my.fwdLast, r.okUpTo);
-          if (r.okUpTo < latest) scanHealth.brokerFailed = 1; // incomplete → warn, never "0 events"
+          if (r.okUpTo < latest) scanHealth.brokerFailed = 1;
         }
         my.recent = my.recent.filter((x) => x.b >= latest - RECENT_KEEP_BLOCKS);
         saveIdx();
@@ -1459,7 +1464,7 @@
           renderClaimEventsList();
           renderLifetime();
           paintDebugLine();
-          if (r.okUpTo < b) break;        // RPC trouble → retried on next auto-refresh tick
+          if (r.okUpTo < b) break;
           await sleep(150);
         }
       } catch (e) {
@@ -1473,7 +1478,10 @@
     async function syncAllIncomeData(showToastMsg = false) {
       const t0 = performance.now();
       scanCycleCount += 1;
+      scanHealth.brokerFailed = 0;
+      scanHealth.claimFailed = 0;
       updateScanCounterUI();
+      await loadPlanBps();
       await Promise.all([refreshIncome(), loadMatchCreditedToday(), syncIndex(true)]);
       renderLifetime();
       updateTodayIncomeUI();
@@ -1485,9 +1493,12 @@
     function startAutoRefresh() {
       if (refreshInterval) return;
       refreshInterval = setInterval(async () => {
+        scanHealth.brokerFailed = 0;
+        scanHealth.claimFailed = 0;
+        await loadPlanBps();
         await Promise.all([refreshIncome(), loadMatchCreditedToday(), syncIndex(false)]);
         updateTodayIncomeUI();
-        if (idx && idx.histNext <= idx.histEnd) backfillHistory(); // resume if it stopped on RPC error
+        if (idx && idx.histNext <= idx.histEnd) backfillHistory();
       }, 25000);
     }
 
@@ -1592,6 +1603,7 @@
       updateScanCounterUI();
       await fetchInrRate();
       await loadPrices();
+      await loadPlanBps();
       updateTicker();
       setInterval(updateTicker, 15000);
       const watch = localStorage.getItem("sig6_watch");
@@ -1599,7 +1611,7 @@
         await startWatch(watch);
       } else {
         await connectWallet(false);
-        if (!userAddress) { try { updateTodayIncomeUI(); } catch (_) {} } // show "connect wallet" hint
+        if (!userAddress) { try { updateTodayIncomeUI(); } catch (_) {} }
       }
     });
   </script>
