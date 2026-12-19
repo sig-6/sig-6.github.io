@@ -308,15 +308,55 @@ async function claimPlan(planType){if(!signer||!contract)return toast("पहल
 async function claimMatching(){if(!signer||!contract)return toast("पहले वॉलेट कनेक्ट करें",true);const btn=document.getElementById("claimMatchBtn"),old=btn.textContent;btn.innerHTML='<span class="loading"></span> क्लेम हो रहा है...';btn.disabled=true;try{const tx=await contract.claimMatchingReward();const receipt=await tx.wait();if(!receipt||receipt.status!==1)throw new Error("Matching claim confirm नहीं हुआ");toast("मैचिंग रिवॉर्ड सफलतापूर्वक क्लेम हो गया! 🎉");await syncAllIncomeData(false)}catch(err){toast((err.reason||err.shortMessage||err.message||"मैचिंग क्लेम फेल").slice(0,95),true)}finally{btn.textContent=old;btn.disabled=false}}
 function renderClaimEventsList(){const box=document.getElementById("claimHistoryList"),btn=document.getElementById("btnSortOrder");if(btn)btn.textContent=sortDir==="desc"?"Order: Z → A":"Order: A → Z";if(!claimEventsCache.length){box.innerHTML=`<div class="claim-item"><span style="color:var(--muted);">${userAddress?`Start Block #${(idx&&idx.start)||START_BLOCK} से कोई क्लेम इवेंट नहीं मिला।`:"वॉलेट कनेक्ट होने के बाद क्लेम हिस्ट्री दिखेगी..."}</span></div>`;return}const sorted=[...claimEventsCache].sort((a,b)=>sortDir==="desc"?b.blockNumber-a.blockNumber:a.blockNumber-b.blockNumber);box.innerHTML=sorted.slice(0,20).map(it=>`<div class="claim-item"><div><span class="tag ${it.isMatch?"match":""}">${it.badge}</span><div class="meta">Block #${it.blockNumber} • Tx: ${shortAddr(it.txHash)}</div></div><div class="right-val">+${it.sentSigma.toFixed(4)} SIG6 ($${it.usdtVal.toFixed(4)})<div class="right-inr">≈ ${formatInr(it.usdtVal*USDT_INR)}</div></div></div>`).join("")}
 function toggleSortOrder(){sortDir=sortDir==="desc"?"asc":"desc";renderClaimEventsList()}
-const IDX_VER=8,CHUNK_BLOCKS=1000,BATCH_PARALLEL=4,HIST_SLICE=20000,RECENT_KEEP_BLOCKS=110000,FORCE_RECENT_SCAN=2;
+
+// ===== FIXED INDEXER KEY =====
+const IDX_VER=8;
+const CHUNK_BLOCKS=1000,BATCH_PARALLEL=4,HIST_SLICE=20000,RECENT_KEEP_BLOCKS=110000,FORCE_RECENT_SCAN=2;
 let idx=null,syncRunning=false,backfilling=false,_iface=null,_topics=null,didForceRecent=false;
+
 function IFACE(){if(!_iface)_iface=new ethers.Interface(SIGMA_ABI.filter(s=>s.startsWith("event ")));return _iface}
-function TOPICS(){if(!_topics)_topics={bought:ethers.id("Bought(address,address,uint256,uint256,uint256,uint256)"),sold:ethers.id("Sold(address,address,uint256,uint256,uint256,uint256,uint256)"),plan:ethers.id("PlanJoined(address,address,uint8,uint256,uint256,uint256)"),pc:ethers.id("PlanClaimed(address,uint8,uint256,uint256,uint256)"),mc:ethers.id("MatchingClaimed(address,uint256,uint256,uint256)")};return _topics}
+function TOPICS(){if(!_topics)_topics={bought:ethers.id("Bought(address,address,uint256,uint256,uint256,uint256)"),sold:ethers.id("Sold(address,address,uint256,uint256,uint256,256,256)"),plan:ethers.id("PlanJoined(address,address,uint8,uint256,uint256,uint256)"),pc:ethers.id("PlanClaimed(address,uint8,uint256,uint256,256)"),mc:ethers.id("MatchingClaimed(address,uint256,256,256)")};return _topics}
 const userPad=()=>ethers.zeroPadValue(ethers.getAddress(userAddress),32);
-function idxKey(){return"sig6_idx_v"+IDX_VER+"_"+userAddress.toLowerCase()}
+
+// FIX: safe key generation with fallback
+function idxKey(addr=null){
+  const a=(addr||userAddress||"").toLowerCase();
+  if(!a||a.length<42)return null;
+  return `sig6_idx_v${IDX_VER}_${a}`;
+}
 function newIdx(todayFrom){return{ver:IDX_VER,wallet:userAddress.toLowerCase(),start:START_BLOCK,fwdStart:todayFrom,fwdLast:todayFrom-1,histNext:START_BLOCK,histEnd:todayFrom-1,tot:{buy:0n,sell:0n,plan:0n},cnt:{buy:0,sell:0,plan:0},claims:[],seen:new Set(),recent:[]}}
-function loadIdx(){try{const raw=localStorage.getItem(idxKey());if(!raw)return null;const p=JSON.parse(raw);if(!p||p.ver!==IDX_VER||p.wallet!==userAddress.toLowerCase()||p.start!==START_BLOCK)return null;const o=newIdx(p.fwdStart);o.fwdStart=p.fwdStart;o.fwdLast=p.fwdLast;o.histNext=p.histNext;o.histEnd=p.histEnd;o.tot={buy:BigInt(p.tot.buy),sell:BigInt(p.tot.sell),plan:BigInt(p.tot.plan)};o.cnt=p.cnt;o.claims=p.claims||[];o.seen=new Set(p.seen||[]);o.recent=(p.recent||[]).map(r=>({b:r.b,k:r.k,amt:BigInt(r.amt)}));return o}catch(_){return null}}
-function saveIdx(){if(!idx)return;try{localStorage.setItem(idxKey(),JSON.stringify({ver:idx.ver,wallet:idx.wallet,start:idx.start,fwdStart:idx.fwdStart,fwdLast:idx.fwdLast,histNext:idx.histNext,histEnd:idx.histEnd,tot:{buy:idx.tot.buy.toString(),sell:idx.tot.sell.toString(),plan:idx.tot.plan.toString()},cnt:idx.cnt,claims:idx.claims,seen:Array.from(idx.seen),recent:idx.recent.map(r=>({b:r.b,k:r.k,amt:r.amt.toString()})),updatedAt:Date.now()}))}catch(_){}}
+function loadIdx(){
+  const key=idxKey();
+  if(!key)return null;
+  try{
+    const raw=localStorage.getItem(key);
+    if(!raw)return null;
+    const p=JSON.parse(raw);
+    if(!p||p.ver!==IDX_VER||p.wallet!==userAddress.toLowerCase()||p.start!==START_BLOCK)return null;
+    const o=newIdx(p.fwdStart);
+    o.fwdStart=p.fwdStart;o.fwdLast=p.fwdLast;o.histNext=p.histNext;o.histEnd=p.histEnd;
+    o.tot={buy:BigInt(p.tot.buy),sell:BigInt(p.tot.sell),plan:BigInt(p.tot.plan)};
+    o.cnt=p.cnt;o.claims=p.claims||[];o.seen=new Set(p.seen||[]);
+    o.recent=(p.recent||[]).map(r=>({b:r.b,k:r.k,amt:BigInt(r.amt)}));
+    return o;
+  }catch(_){return null}
+}
+function saveIdx(){
+  const key=idxKey();
+  if(!idx||!key)return;
+  try{
+    localStorage.setItem(key,JSON.stringify({
+      ver:idx.ver,wallet:idx.wallet,start:idx.start,
+      fwdStart:idx.fwdStart,fwdLast:idx.fwdLast,histNext:idx.histNext,histEnd:idx.histEnd,
+      tot:{buy:idx.tot.buy.toString(),sell:idx.tot.sell.toString(),plan:idx.tot.plan.toString()},
+      cnt:idx.cnt,claims:idx.claims,seen:Array.from(idx.seen),
+      recent:idx.recent.map(r=>({b:r.b,k:r.k,amt:r.amt.toString()})),
+      updatedAt:Date.now()
+    }));
+  }catch(_){}
+}
+// ===== END FIX =====
+
 async function getLogsSmart(a,b,topics,startIdx){const provs=allProviders();for(let attempt=0;attempt<3;attempt++){for(let i=0;i<provs.length;i++){const rpc=provs[(startIdx+i)%provs.length],nm=rpcNames()[(startIdx+i)%provs.length]||"rpc";try{const got=await rpc.getLogs({address:CONTRACT_ADDRESS,fromBlock:a,toBlock:b,topics});diag.ok[nm]=(diag.ok[nm]||0)+1;return got}catch(_){diag.fail[nm]=(diag.fail[nm]||0)+1}}await sleep(300*(attempt+1))}if(b-a>400){const m=Math.floor((a+b)/2);const left=await getLogsSmart(a,m,topics,startIdx+1);const right=await getLogsSmart(m+1,b,topics,startIdx+2);return left.concat(right)}throw new Error("getLogs failed "+a+"-"+b)}
 async function scanChunks(from,to,topics){const out=[];let okUpTo=from-1;const ranges=[];for(let a=from;a<=to;a+=CHUNK_BLOCKS)ranges.push([a,Math.min(a+CHUNK_BLOCKS-1,to)]);for(let i=0;i<ranges.length;i+=BATCH_PARALLEL){const batch=ranges.slice(i,i+BATCH_PARALLEL);const res=await Promise.allSettled(batch.map(([a,b],j)=>{chunksScannedTotal+=1;updateScanCounterUI();return getLogsSmart(a,b,topics,i+j)}));let stop=false;for(let j=0;j<res.length;j++){if(res[j].status==="fulfilled"){for(const lg of res[j].value)out.push(lg);okUpTo=batch[j][1]}else{stop=true;break}}if(stop)break}return{logs:out,okUpTo}}
 function decodeLog(lg){let p;try{p=IFACE().parseLog({topics:lg.topics,data:lg.data})}catch(_){return null}if(!p)return null;const b=Number(lg.blockNumber),tx=String(lg.transactionHash||"").toLowerCase(),i=Number(lg.index??lg.logIndex??0);switch(p.name){case"Bought":return{k:"buy",b,tx,i,amt:BigInt(p.args.sponsorSigmaMinted)};case"Sold":return{k:"sell",b,tx,i,amt:BigInt(p.args.sponsorSigmaMinted)};case"PlanJoined":return{k:"plan",b,tx,i,amt:(BigInt(p.args.tokenAmount)*PLAN_SPONSOR_BPS)/10000n};case"PlanClaimed":return{k:"pc",b,tx,i,pt:Number(p.args.planType),u:Number(ethers.formatUnits(p.args.usdtValueWad,18)),s:Number(ethers.formatUnits(p.args.tokensSent,sigmaDecimals))};case"MatchingClaimed":return{k:"mc",b,tx,i,pt:-1,u:Number(ethers.formatUnits(p.args.usdtValueWad,18)),s:Number(ethers.formatUnits(p.args.tokensSent,sigmaDecimals))}}return null}
