@@ -428,6 +428,9 @@
         </div>
       </div>
 
+      <div id="todayZeroHint" style="display:none; text-align:center; font-size:12px; color:var(--muted); margin:8px 0 4px; padding:8px; background:rgba(148,163,184,0.08); border-radius:10px;">
+        आज (last ~24h) कोई क्लेम / brokerage इवेंट नहीं मिला। अगर अभी-अभी क्लेम किया है तो ↻ Refresh दबाएँ।
+      </div>
       <div class="today-note">
         * आज की आय = पिछले ~24 घंटे में क्लेम / क्रेडिट हुए PlanClaimed, MatchingClaimed और Sponsor Brokerage इवेंट्स।<br>
         Unclaimed (अभी क्लेमेबल) राशि ऊपर के Overview में दिखती है।<br>
@@ -779,6 +782,17 @@
       const now = new Date();
       const dateStr = now.toLocaleDateString("hi-IN", { day: "numeric", month: "short", year: "numeric" });
       document.getElementById("todayDateBadge").textContent = dateStr;
+
+      // Show hint if everything is still zero
+      const totalUsdtNum =
+        todayIncome.dailyUsdt + todayIncome.monthlyUsdt + todayIncome.matchUsdt +
+        Number(ethers.formatUnits(todayIncome.buyBroker, sigmaDecimals)) * (lastBuyPrice || lastSellPrice || 0) +
+        Number(ethers.formatUnits(todayIncome.sellBroker, sigmaDecimals)) * (lastBuyPrice || lastSellPrice || 0) +
+        Number(ethers.formatUnits(todayIncome.planBroker, sigmaDecimals)) * (lastBuyPrice || lastSellPrice || 0);
+      const hintEl = document.getElementById("todayZeroHint");
+      if (hintEl) {
+        hintEl.style.display = totalUsdtNum > 0 ? "none" : "block";
+      }
     }
 
     function getReadContracts() {
@@ -975,9 +989,34 @@
           `Block #${todayFromBlock.toLocaleString()} → #${latest.toLocaleString()}`;
 
         const fromBlock = START_BLOCK;
+
+        // Chunked query (some public RPCs reject very large block ranges)
+        async function queryClaimLogs(filterFn) {
+          const all = [];
+          const chunk = 12000;
+          const ranges = [];
+          for (let a = fromBlock; a <= latest; a += chunk) {
+            ranges.push([a, Math.min(a + chunk - 1, latest)]);
+          }
+          for (let i = 0; i < ranges.length; i += 4) {
+            const batch = ranges.slice(i, i + 4);
+            const res = await Promise.all(batch.map(async ([a, b]) => {
+              chunksScannedTotal += 1;
+              updateScanCounterUI();
+              try {
+                return await rpcFallback((reader) => filterFn(reader, a, b));
+              } catch (_) { return []; }
+            }));
+            for (const logs of res) {
+              if (Array.isArray(logs)) all.push(...logs);
+            }
+          }
+          return all;
+        }
+
         const [pLogs, mLogs] = await Promise.all([
-          rpcFallback((reader) => reader.queryFilter(reader.filters.PlanClaimed(userAddress || null), fromBlock, latest)).catch(() => []),
-          rpcFallback((reader) => reader.queryFilter(reader.filters.MatchingClaimed(userAddress || null), fromBlock, latest)).catch(() => [])
+          queryClaimLogs((reader, a, b) => reader.queryFilter(reader.filters.PlanClaimed(userAddress || null), a, b)),
+          queryClaimLogs((reader, a, b) => reader.queryFilter(reader.filters.MatchingClaimed(userAddress || null), a, b))
         ]);
 
         // Reset today claim counters
@@ -1070,11 +1109,15 @@
         // Bought(buyer, sponsor, ...), Sold(seller, sponsor, ...), PlanJoined(user, sponsor, ...)
         // Filter by sponsor = connected wallet → node-side filter, no Transfer+receipt needed
 
-        const cacheKey = "sig6_broker_" + userAddress.toLowerCase();
+        const CACHE_VER = 2;
+        const cacheKey = "sig6_broker_v" + CACHE_VER + "_" + userAddress.toLowerCase();
         let cached = null;
         try {
           const raw = localStorage.getItem(cacheKey);
-          if (raw) cached = JSON.parse(raw);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.ver === CACHE_VER) cached = parsed;
+          }
         } catch (_) {}
 
         // Start from last scanned block (or START_BLOCK)
@@ -1100,33 +1143,19 @@
           counts.plan = cached.planCount || 0;
         }
 
-        // If already fully synced, still re-scan last 24h for accurate "today"
-        const needFullToday = fromBlock > todayFromBlock;
-        const scanFrom = needFullToday ? todayFromBlock : fromBlock;
-
-        if (scanFrom > latest) {
-          // nothing new
-          let price = Number(lastBuyPrice || lastSellPrice || 0);
-          if (!(price > 0)) {
-            try { price = Number(ethers.formatUnits(await rpcFallback((reader) => reader.currentBuyPrice()), 18)); } catch (_) {}
-          }
-          setBox("buy", totals.buy, counts.buy, price);
-          setBox("sell", totals.sell, counts.sell, price);
-          setBox("plan", totals.plan, counts.plan, price);
-          // still update today from cache if we have recent data — re-query today window lightly
-        }
+        // Always cover: (1) incremental from cache  (2) full today window
+        // so "Today Income" never stays zero when cache is fresh
+        const incrFrom = fromBlock; // lastBlock+1 or START_BLOCK
+        const scanFrom = Math.min(incrFrom, todayFromBlock);
 
         // Chunked parallel query of the 3 indexed events filtered by sponsor
         const chunkSize = 8000; // larger chunks OK because indexed filter is cheap
         const ranges = [];
-        const startScan = Math.min(scanFrom, todayFromBlock); // always cover today window
-        for (let start = startScan; start <= latest; start += chunkSize) {
-          ranges.push([start, Math.min(start + chunkSize - 1, latest)]);
+        if (scanFrom <= latest) {
+          for (let start = scanFrom; start <= latest; start += chunkSize) {
+            ranges.push([start, Math.min(start + chunkSize - 1, latest)]);
+          }
         }
-
-        // If we had cache and are only doing incremental + today, avoid double-counting old totals
-        // Strategy: if using cache, only ADD events with block > cached.lastBlock to totals/counts
-        // and separately accumulate ALL events in today window into todayIncome
 
         const newBuy = [];
         const newSell = [];
@@ -1258,6 +1287,7 @@
         // Persist cache
         try {
           localStorage.setItem(cacheKey, JSON.stringify({
+            ver: CACHE_VER,
             wallet: userAddress.toLowerCase(),
             lastBlock: latest,
             buy: totals.buy.toString(),
@@ -1293,6 +1323,7 @@
 
       await refreshIncome();
       await Promise.all([loadClaimEvents(), loadSponsorBrokerage()]);
+      updateTodayIncomeUI(); // final paint after both finish
 
       updateScanCounterUI(performance.now() - t0);
       if (showToastMsg) toast("Income & brokerage data synced ✓");
