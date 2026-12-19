@@ -350,13 +350,20 @@
         <div class="m-val" style="color:var(--cyan);" id="scanChunkCount">0 / 0</div>
       </div>
       <div class="scan-metric">
-        <div class="m-lbl">Receipts Checked</div>
-        <div class="m-val" style="color:var(--warn);" id="scanReceiptCount">0</div>
+        <div class="m-lbl">History Backfill</div>
+        <div class="m-val" style="color:var(--warn);" id="scanReceiptCount">—</div>
       </div>
       <div class="scan-metric">
         <div class="m-lbl">Last Scan Duration</div>
         <div class="m-val" id="scanDuration">—</div>
       </div>
+    </div>
+
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 12px; font-size:11.5px; color:var(--muted);">
+      <span>🔎 स्टार्ट ब्लॉक (अपनी पहली tx का block — बड़ा = तेज़, पर उससे पुराने events छूटेंगे):</span>
+      <input id="startBlockInput" type="number" min="1" placeholder="99072779" style="width:130px; padding:6px 8px; border-radius:8px; border:1px solid rgba(148,163,184,.3); background:rgba(15,23,42,.6); color:inherit; font-size:12px;">
+      <button class="btn-refresh" style="font-size:11px;" onclick="saveStartBlock()">Save</button>
+      <button class="btn-refresh" style="font-size:11px;" onclick="resetStartBlock()">Default</button>
     </div>
 
     <!-- ========== TODAY'S INCOME SEGMENT ========== -->
@@ -436,9 +443,9 @@
       </div>
       <div class="today-note">
         * <b>Brokerage</b> = Buy 1% / Sell 1% / Join Plan 5% SIGMA (sponsor wallet पर mint)।<br>
-        * <b>Matching Credited</b> = आज team volume से credit (MatchingCredited event)।<br>
+        * <b>Matching Credited</b> = आज (UTC दिन) team volume से credit — contract से सीधा read (dailyMatchingCreditedUsdt)।<br>
         * <b>Unclaimed</b> = tree.claimableMatchingUsdt — Claim बटन से लें।<br>
-        ⚡ Events: Bought / Sold / PlanJoined / MatchingCredited (contract ABI aligned)।</div>
+        ⚡ Events: Bought / Sold / PlanJoined (log scan) • Matching Credited: सीधा contract read।</div>
       <div id="brokerDebugLine" style="font-size:11px; color:var(--cyan); text-align:center; margin-top:8px;">
       </div>
     </div>
@@ -580,7 +587,7 @@
         <h2>📜 हाल के क्लेम रिकॉर्ड (PlanClaimed &amp; MatchingClaimed • Z → A)</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-refresh active" id="btnSortOrder" onclick="toggleSortOrder()">Order: Z → A</button>
-          <button class="btn-refresh" onclick="loadClaimEvents()">↻ रिफ्रेश</button>
+          <button class="btn-refresh" onclick="syncAllIncomeData(true)">↻ रिफ्रेश</button>
         </div>
       </div>
       <div class="claim-list" id="claimHistoryList">
@@ -649,6 +656,7 @@
       "function claimMatchingReward()",
       "event PlanClaimed(address indexed user, uint8 planType, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)",
       "event MatchingClaimed(address indexed member, uint256 usdtValueWad, uint256 priceUsedWad, uint256 tokensSent)",
+      "function dailyMatchingCreditedUsdt(uint256 dayId, address user) view returns (uint256)",
       "event MatchingCredited(address indexed member, uint256 dayId, uint256 newlyMatchedWad, uint256 creditedWad, uint256 flushedWad)",
       "event Bought(address indexed buyer, address indexed sponsor, uint256 grossUsdtRaw, uint256 sigmaMinted, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)",
       "event Sold(address indexed seller, address indexed sponsor, uint256 sigmaBurned, uint256 grossUsdtRaw, uint256 userPayoutRaw, uint256 creatorUsdtRaw, uint256 sponsorSigmaMinted)",
@@ -685,6 +693,15 @@
     let receiptsCheckedTotal = 0;
     const receiptCache = new Map();
 
+    // RPC health: failed chunks must NOT be shown as "no events"
+    const scanHealth = { total: 0, brokerFailed: 0, claimFailed: 0 };
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    function allProviders() {
+      const list = [...publicProviders];
+      if (provider) list.push(provider);
+      return list;
+    }
+
     // ===== TODAY INCOME STATE =====
     let todayFromBlock = START_BLOCK;
     let todayIncome = {
@@ -701,7 +718,10 @@
       planBroker: 0n,
       buyCount: 0,
       sellCount: 0,
-      planCount: 0
+      planCount: 0,
+      ownBuyCount: 0,
+      ownSellCount: 0,
+      ownPlanCount: 0
     };
 
     function formatInr(amount) {
@@ -734,7 +754,6 @@
 
       if (cEl) cEl.textContent = `#${scanCycleCount}`;
       if (chEl) chEl.textContent = `${chunksScannedTotal}`;
-      if (rEl) rEl.textContent = receiptsCheckedTotal.toLocaleString("en-IN");
       if (dEl && durationMs !== null) {
         dEl.textContent = `${(durationMs / 1000).toFixed(2)}s`;
       }
@@ -825,7 +844,25 @@
         Number(ethers.formatUnits(todayIncome.planBroker, sigmaDecimals)) * (lastBuyPrice || lastSellPrice || 0);
       const hintEl = document.getElementById("todayZeroHint");
       if (hintEl) {
-        hintEl.style.display = totalUsdtNum > 0 ? "none" : "block";
+        const failed = scanHealth.brokerFailed + scanHealth.claimFailed;
+        const oB = todayIncome.ownBuyCount, oS = todayIncome.ownSellCount, oP = todayIncome.ownPlanCount;
+        const parts = [];
+        if (failed > 0) {
+          parts.push(`⚠️ RPC से ${failed} block-range लोड नहीं हो पाए — डेटा अधूरा हो सकता है। ↻ Refresh दबाएँ।`);
+        }
+        if (totalUsdtNum <= 0) {
+          if (oB + oS + oP > 0) {
+            const what = [];
+            if (oB) what.push(`${oB} Buy`);
+            if (oS) what.push(`${oS} Sell`);
+            if (oP) what.push(`${oP} Join Plan`);
+            parts.push(`आज आपकी अपनी ${what.join(" / ")} ट्रांज़ैक्शन मिली ✓। ध्यान दें: अपनी खुद की Buy/Sell/Join पर 1% / 1% / 5% brokerage आपको नहीं, आपके <b>sponsor</b> को मिलती है। आपकी brokerage तब दिखेगी जब आपकी team/downline Buy/Sell/Join करे।`);
+          } else if (failed === 0) {
+            parts.push("आज (last ~24h) कोई क्लेम / brokerage इवेंट नहीं मिला। अगर अभी-अभी क्लेम किया है तो ↻ Refresh दबाएँ।");
+          }
+        }
+        hintEl.innerHTML = parts.join("<br>");
+        hintEl.style.display = parts.length ? "block" : "none";
       }
     }
 
@@ -836,18 +873,19 @@
       return list;
     }
 
+    // Race all RPCs for view calls: the fastest valid answer wins
     async function rpcFallback(operation) {
       const readers = [...publicContracts, contract].filter(Boolean);
-      const errors = [];
-      for (const reader of readers) {
-        try {
+      if (!readers.length) throw new Error("No RPC available");
+      try {
+        return await Promise.any(readers.map((reader) => {
           const rpcProvider = (reader.runner && reader.runner.provider) ? reader.runner.provider : publicProviders[0];
-          return await operation(reader, rpcProvider);
-        } catch (err) {
-          errors.push(err && (err.shortMessage || err.message) ? (err.shortMessage || err.message) : String(err));
-        }
+          return Promise.resolve().then(() => operation(reader, rpcProvider));
+        }));
+      } catch (agg) {
+        const errs = ((agg && agg.errors) || []).map((e) => (e && (e.shortMessage || e.message)) || String(e));
+        throw new Error("All Polygon RPC endpoints failed: " + errs.join(" | "));
       }
-      throw new Error("All Polygon RPC endpoints failed: " + errors.join(" | "));
     }
 
     async function fetchInrRate() {
@@ -991,7 +1029,7 @@
       if (btn) btn.textContent = sortDir === "desc" ? "Order: Z → A" : "Order: A → Z";
 
       if (!claimEventsCache.length) {
-        box.innerHTML = `<div class="claim-item"><span style="color:var(--muted);">Start Block #${START_BLOCK} से कोई क्लेम इवेंट नहीं मिला।</span></div>`;
+        box.innerHTML = `<div class="claim-item"><span style="color:var(--muted);">Start Block #${(idx && idx.start) || START_BLOCK} से कोई क्लेम इवेंट नहीं मिला।</span></div>`;
         return;
       }
 
@@ -1018,120 +1056,228 @@
       renderClaimEventsList();
     }
 
-    async function loadClaimEvents() {
-      if (!getReadContracts().length) return;
-      try {
-        const latest = await rpcFallback((_, rpc) => rpc.getBlockNumber());
-        todayFromBlock = Math.max(START_BLOCK, latest - BLOCKS_PER_DAY_APPROX);
-        document.getElementById("todayBlockRange").textContent =
-          `Block #${todayFromBlock.toLocaleString()} → #${latest.toLocaleString()}`;
+    // ======================================================================
+    //  INDEXER — incremental, cached, no external API
+    //  • Forward scan  : (last scanned block + 1) → latest   (small, every refresh)
+    //  • History backfill: start block → today window       (background, resumable)
+    //  • Per-wallet cache in localStorage; failed chunks are never marked "done"
+    // ======================================================================
+    const IDX_VER = 5;
+    const SPONSOR_PLAN_BPS = 500n;      // PLAN_SPONSOR_BPS (contract constant)
+    const CHUNK_BLOCKS = 9000;
+    const BATCH_PARALLEL = 4;
+    const HIST_SLICE = 120000;
+    const RECENT_KEEP_BLOCKS = 110000;  // keep ~2 days of brokerage events for the "today" view
 
-        const fromBlock = START_BLOCK;
+    let idx = null;                     // in-memory index state
+    let syncRunning = false;
+    let backfilling = false;
+    let _iface = null, _topics = null;
 
-        // Chunked query (some public RPCs reject very large block ranges)
-        async function queryClaimLogs(filterFn) {
-          const all = [];
-          const chunk = 12000;
-          const ranges = [];
-          for (let a = fromBlock; a <= latest; a += chunk) {
-            ranges.push([a, Math.min(a + chunk - 1, latest)]);
-          }
-          for (let i = 0; i < ranges.length; i += 4) {
-            const batch = ranges.slice(i, i + 4);
-            const res = await Promise.all(batch.map(async ([a, b]) => {
-              chunksScannedTotal += 1;
-              updateScanCounterUI();
-              try {
-                return await rpcFallback((reader) => filterFn(reader, a, b));
-              } catch (_) { return []; }
-            }));
-            for (const logs of res) {
-              if (Array.isArray(logs)) all.push(...logs);
-            }
-          }
-          return all;
-        }
+    function IFACE() {
+      if (!_iface) _iface = new ethers.Interface(SIGMA_ABI.filter((s) => s.startsWith("event ")));
+      return _iface;
+    }
+    function TOPICS() {
+      if (!_topics) {
+        _topics = {
+          bought: ethers.id("Bought(address,address,uint256,uint256,uint256,uint256)"),
+          sold: ethers.id("Sold(address,address,uint256,uint256,uint256,uint256,uint256)"),
+          plan: ethers.id("PlanJoined(address,address,uint8,uint256,uint256,uint256)"),
+          pc: ethers.id("PlanClaimed(address,uint8,uint256,uint256,uint256)"),
+          mc: ethers.id("MatchingClaimed(address,uint256,uint256,uint256)")
+        };
+      }
+      return _topics;
+    }
+    const userPad = () => ethers.zeroPadValue(ethers.getAddress(userAddress), 32);
 
-        const [pLogs, mLogs, cLogs] = await Promise.all([
-          queryClaimLogs((reader, a, b) => reader.queryFilter(reader.filters.PlanClaimed(userAddress || null), a, b)),
-          queryClaimLogs((reader, a, b) => reader.queryFilter(reader.filters.MatchingClaimed(userAddress || null), a, b)),
-          queryClaimLogs((reader, a, b) => reader.queryFilter(reader.filters.MatchingCredited(userAddress || null), a, b))
-        ]);
-
-        // Reset today claim counters
-        todayIncome.dailyUsdt = 0;
-        todayIncome.dailySigma = 0;
-        todayIncome.monthlyUsdt = 0;
-        todayIncome.monthlySigma = 0;
-        todayIncome.matchUsdt = 0;
-        todayIncome.matchSigma = 0;
-        todayIncome.matchCreditedUsdt = 0;
-
-        const items = [];
-        for (const ev of pLogs) {
-          const usdtVal = Number(ethers.formatUnits(ev.args.usdtValueWad, 18));
-          const sentSigma = Number(ethers.formatUnits(ev.args.tokensSent, sigmaDecimals));
-          const planType = Number(ev.args.planType);
-          const pName = planType === 0 ? "Daily 2x" : "Monthly 2.5x";
-          items.push({
-            blockNumber: ev.blockNumber,
-            txHash: ev.transactionHash,
-            badge: `PlanClaimed • ${pName}`,
-            isMatch: false,
-            usdtVal,
-            sentSigma
-          });
-
-          // Today accumulation
-          if (ev.blockNumber >= todayFromBlock) {
-            if (planType === 0) {
-              todayIncome.dailyUsdt += usdtVal;
-              todayIncome.dailySigma += sentSigma;
-            } else {
-              todayIncome.monthlyUsdt += usdtVal;
-              todayIncome.monthlySigma += sentSigma;
-            }
-          }
-        }
-        for (const ev of mLogs) {
-          const usdtVal = Number(ethers.formatUnits(ev.args.usdtValueWad, 18));
-          const sentSigma = Number(ethers.formatUnits(ev.args.tokensSent, sigmaDecimals));
-          items.push({
-            blockNumber: ev.blockNumber,
-            txHash: ev.transactionHash,
-            badge: "MatchingClaimed",
-            isMatch: true,
-            usdtVal,
-            sentSigma
-          });
-
-          if (ev.blockNumber >= todayFromBlock) {
-            todayIncome.matchUsdt += usdtVal;
-            todayIncome.matchSigma += sentSigma;
-          }
-        }
-
-        // MatchingCredited today (credited but may be unclaimed)
-        for (const ev of cLogs) {
-          try {
-            const credited = Number(ethers.formatUnits(ev.args.creditedWad ?? ev.args[3] ?? 0, 18));
-            if (ev.blockNumber >= todayFromBlock && credited > 0) {
-              todayIncome.matchCreditedUsdt += credited;
-            }
-          } catch (_) {}
-        }
-
-        claimEventsCache = items;
-        renderClaimEventsList();
-        updateTodayIncomeUI();
-      } catch (e) {}
+    function startKey() { return "sig6_start_" + userAddress.toLowerCase(); }
+    function idxKey() { return "sig6_idx_v" + IDX_VER + "_" + userAddress.toLowerCase(); }
+    function getStartBlock() {
+      const v = Number(localStorage.getItem(startKey()));
+      return Number.isFinite(v) && v >= 1 ? Math.floor(v) : START_BLOCK;
+    }
+    function saveStartBlock() {
+      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
+      const v = Math.floor(Number(document.getElementById("startBlockInput").value));
+      if (!Number.isFinite(v) || v < 1) return toast("सही block number डालें", true);
+      localStorage.setItem(startKey(), String(v));
+      localStorage.removeItem(idxKey());
+      location.reload();
+    }
+    function resetStartBlock() {
+      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
+      localStorage.removeItem(startKey());
+      localStorage.removeItem(idxKey());
+      location.reload();
     }
 
-    async function loadSponsorBrokerage() {
-      if (!userAddress) return;
-      if (![...publicContracts, contract].filter(Boolean).length) return;
+    function newIdx(start, todayFrom) {
+      return {
+        ver: IDX_VER, wallet: userAddress.toLowerCase(), start,
+        fwdStart: todayFrom, fwdLast: todayFrom - 1,
+        histNext: start, histEnd: todayFrom - 1,
+        tot: { buy: 0n, sell: 0n, plan: 0n }, cnt: { buy: 0, sell: 0, plan: 0 },
+        claims: [], claimKeys: new Set(), recent: []
+      };
+    }
+    function loadIdx(start) {
+      try {
+        const raw = localStorage.getItem(idxKey());
+        if (!raw) return null;
+        const p = JSON.parse(raw);
+        if (!p || p.ver !== IDX_VER || p.wallet !== userAddress.toLowerCase() || p.start !== start) return null;
+        const o = newIdx(start, p.fwdStart);
+        o.fwdStart = p.fwdStart; o.fwdLast = p.fwdLast; o.histNext = p.histNext; o.histEnd = p.histEnd;
+        o.tot = { buy: BigInt(p.tot.buy), sell: BigInt(p.tot.sell), plan: BigInt(p.tot.plan) };
+        o.cnt = p.cnt;
+        o.claims = p.claims || [];
+        o.claims.forEach((c) => o.claimKeys.add(c.tx + ":" + c.i));
+        o.recent = (p.recent || []).map((r) => ({ b: r.b, k: r.k, amt: BigInt(r.amt) }));
+        return o;
+      } catch (_) { return null; }
+    }
+    function saveIdx() {
+      if (!idx) return;
+      try {
+        localStorage.setItem(idxKey(), JSON.stringify({
+          ver: idx.ver, wallet: idx.wallet, start: idx.start,
+          fwdStart: idx.fwdStart, fwdLast: idx.fwdLast, histNext: idx.histNext, histEnd: idx.histEnd,
+          tot: { buy: idx.tot.buy.toString(), sell: idx.tot.sell.toString(), plan: idx.tot.plan.toString() },
+          cnt: idx.cnt, claims: idx.claims,
+          recent: idx.recent.map((r) => ({ b: r.b, k: r.k, amt: r.amt.toString() })),
+          updatedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
 
-      const setBox = (key, rawTotal, count, price) => {
+    // ---- log fetching ----------------------------------------------------
+    // One range: rotate start RPC (spreads load), retry, and split range on repeated failure
+    async function getLogsSmart(a, b, topics, startIdx) {
+      const provs = allProviders();
+      for (let attempt = 0; attempt < 2; attempt++) {
+        for (let i = 0; i < provs.length; i++) {
+          const rpc = provs[(startIdx + i) % provs.length];
+          try {
+            return await rpc.getLogs({ address: CONTRACT_ADDRESS, fromBlock: a, toBlock: b, topics });
+          } catch (_) {}
+        }
+        if (attempt === 0) await sleep(400);
+      }
+      if (b - a > 800) {
+        const m = Math.floor((a + b) / 2);
+        const left = await getLogsSmart(a, m, topics, startIdx + 1);
+        const right = await getLogsSmart(m + 1, b, topics, startIdx + 2);
+        return left.concat(right);
+      }
+      throw new Error("getLogs failed " + a + "-" + b);
+    }
+
+    // Many chunks, a few in parallel. Returns logs + highest block that is FULLY scanned.
+    async function scanChunks(from, to, topics) {
+      const out = [];
+      let okUpTo = from - 1;
+      const ranges = [];
+      for (let a = from; a <= to; a += CHUNK_BLOCKS) ranges.push([a, Math.min(a + CHUNK_BLOCKS - 1, to)]);
+      for (let i = 0; i < ranges.length; i += BATCH_PARALLEL) {
+        const batch = ranges.slice(i, i + BATCH_PARALLEL);
+        const res = await Promise.allSettled(batch.map(([a, b], j) => {
+          chunksScannedTotal += 1;
+          updateScanCounterUI();
+          return getLogsSmart(a, b, topics, i + j);
+        }));
+        let stop = false;
+        for (let j = 0; j < res.length; j++) {
+          if (res[j].status === "fulfilled") {
+            for (const lg of res[j].value) out.push(lg);
+            okUpTo = batch[j][1];
+          } else { stop = true; break; }
+        }
+        if (stop) break;
+      }
+      return { logs: out, okUpTo };
+    }
+
+    function decodeLog(lg) {
+      let p;
+      try { p = IFACE().parseLog({ topics: lg.topics, data: lg.data }); } catch (_) { return null; }
+      if (!p) return null;
+      const b = Number(lg.blockNumber);
+      const tx = String(lg.transactionHash || "").toLowerCase();
+      const i = Number(lg.index ?? lg.logIndex ?? 0);
+      switch (p.name) {
+        case "Bought": return { k: "buy", b, tx, i, amt: BigInt(p.args.sponsorSigmaMinted) };
+        case "Sold": return { k: "sell", b, tx, i, amt: BigInt(p.args.sponsorSigmaMinted) };
+        // sponsor mint on plan join = 5% of tokenAmount (no receipt lookup needed)
+        case "PlanJoined": return { k: "plan", b, tx, i, amt: (BigInt(p.args.tokenAmount) * SPONSOR_PLAN_BPS) / 10000n };
+        case "PlanClaimed": return {
+          k: "pc", b, tx, i, pt: Number(p.args.planType),
+          u: Number(ethers.formatUnits(p.args.usdtValueWad, 18)),
+          s: Number(ethers.formatUnits(p.args.tokensSent, sigmaDecimals))
+        };
+        case "MatchingClaimed": return {
+          k: "mc", b, tx, i, pt: -1,
+          u: Number(ethers.formatUnits(p.args.usdtValueWad, 18)),
+          s: Number(ethers.formatUnits(p.args.tokensSent, sigmaDecimals))
+        };
+      }
+      return null;
+    }
+
+    // Brokerage (user = sponsor) + claims (user = claimer): 2 queries per chunk instead of 5
+    async function scanBoth(from, to) {
+      const T = TOPICS(), pad = userPad();
+      const [br, cl] = await Promise.all([
+        scanChunks(from, to, [[T.bought, T.sold, T.plan], null, pad]),
+        scanChunks(from, to, [[T.pc, T.mc], pad])
+      ]);
+      const okUpTo = Math.min(br.okUpTo, cl.okUpTo);
+      const events = br.logs.concat(cl.logs).map(decodeLog).filter(Boolean)
+        .filter((e) => e.b <= okUpTo)                        // beyond okUpTo gets rescanned later → no double count
+        .filter((e) => !(e.amt !== undefined && e.amt <= 0n)); // brokerage must be > 0
+      return { events, okUpTo };
+    }
+
+    function applyEvents(evs, pushRecent) {
+      for (const e of evs) {
+        if (e.k === "pc" || e.k === "mc") {
+          const key = e.tx + ":" + e.i;
+          if (idx.claimKeys.has(key)) continue;
+          idx.claimKeys.add(key);
+          idx.claims.push({ b: e.b, tx: e.tx, i: e.i, pt: e.pt, u: e.u, s: e.s });
+        } else {
+          idx.tot[e.k] += e.amt;
+          idx.cnt[e.k] += 1;
+          if (pushRecent) idx.recent.push({ b: e.b, k: e.k, amt: e.amt });
+        }
+      }
+    }
+
+    // ---- derive UI state from the index ----------------------------------
+    function computeTodayFromIdx(todayFrom) {
+      const t = todayIncome;
+      t.buyBroker = 0n; t.sellBroker = 0n; t.planBroker = 0n;
+      t.buyCount = 0; t.sellCount = 0; t.planCount = 0;
+      for (const r of idx.recent) {
+        if (r.b < todayFrom) continue;
+        if (r.k === "buy") { t.buyBroker += r.amt; t.buyCount += 1; }
+        else if (r.k === "sell") { t.sellBroker += r.amt; t.sellCount += 1; }
+        else if (r.k === "plan") { t.planBroker += r.amt; t.planCount += 1; }
+      }
+      t.dailyUsdt = 0; t.dailySigma = 0; t.monthlyUsdt = 0; t.monthlySigma = 0; t.matchUsdt = 0; t.matchSigma = 0;
+      for (const c of idx.claims) {
+        if (c.b < todayFrom) continue;
+        if (c.pt === 0) { t.dailyUsdt += c.u; t.dailySigma += c.s; }
+        else if (c.pt === 1) { t.monthlyUsdt += c.u; t.monthlySigma += c.s; }
+        else { t.matchUsdt += c.u; t.matchSigma += c.s; }
+      }
+    }
+
+    function renderLifetime() {
+      if (!idx) return;
+      let price = Number(lastBuyPrice || lastSellPrice || 0);
+      const setBox = (key, rawTotal, count) => {
         const total = Number(ethers.formatUnits(rawTotal, sigmaDecimals));
         const sigmaEl = document.getElementById(key + "BrokerSigma");
         const valueEl = document.getElementById(key + "BrokerValue");
@@ -1145,305 +1291,156 @@
         if (walletEl) walletEl.textContent = shortAddr(userAddress);
         if (countEl) countEl.textContent = String(count);
       };
+      setBox("buy", idx.tot.buy, idx.cnt.buy);
+      setBox("sell", idx.tot.sell, idx.cnt.sell);
+      setBox("plan", idx.tot.plan, idx.cnt.plan);
+    }
 
+    function rebuildClaimItems() {
+      claimEventsCache = (idx ? idx.claims : []).map((c) => ({
+        blockNumber: c.b,
+        txHash: c.tx,
+        badge: c.pt === -1 ? "MatchingClaimed" : `PlanClaimed • ${c.pt === 0 ? "Daily 2x" : "Monthly 2.5x"}`,
+        isMatch: c.pt === -1,
+        usdtVal: c.u,
+        sentSigma: c.s
+      }));
+    }
+
+    function backfillPct() {
+      if (!idx) return 100;
+      const total = idx.histEnd - idx.start + 1;
+      if (total <= 0 || idx.histNext > idx.histEnd) return 100;
+      return Math.max(0, Math.min(99, Math.floor(((idx.histNext - idx.start) / total) * 100)));
+    }
+
+    function paintDebugLine() {
+      const dbg = document.getElementById("brokerDebugLine");
+      const rEl = document.getElementById("scanReceiptCount");
+      if (!idx) return;
+      const pct = backfillPct();
+      if (rEl) rEl.textContent = pct >= 100 ? "✓ पूरा" : pct + "%";
+      if (!dbg) return;
+      const f = (v) => Number(ethers.formatUnits(v, sigmaDecimals)).toFixed(4);
+      const t = todayIncome;
+      let txt = `Today scan: Buy ${t.buyCount} tx (${f(t.buyBroker)} SIG6) • Plan ${t.planCount} tx (${f(t.planBroker)} SIG6) • Sell ${t.sellCount} tx (${f(t.sellBroker)} SIG6)`;
+      if (pct < 100) txt += ` • History backfill ${pct}% (lifetime totals / claim list अभी अधूरे)`;
+      dbg.textContent = txt;
+    }
+
+    // Own activity today (user as buyer/seller/joiner). Only when today's income is zero.
+    async function scanOwnToday(todayFrom, latest) {
+      const t = todayIncome;
+      t.ownBuyCount = 0; t.ownSellCount = 0; t.ownPlanCount = 0;
+      const claimsToday = idx.claims.some((c) => c.b >= todayFrom);
+      if (t.buyCount + t.sellCount + t.planCount > 0 || claimsToday) return;
+      try {
+        const T = TOPICS();
+        const r = await scanChunks(todayFrom, latest, [[T.bought, T.sold, T.plan], userPad()]);
+        for (const lg of r.logs) {
+          const t0 = String(lg.topics[0]).toLowerCase();
+          if (t0 === T.bought.toLowerCase()) t.ownBuyCount += 1;
+          else if (t0 === T.sold.toLowerCase()) t.ownSellCount += 1;
+          else if (t0 === T.plan.toLowerCase()) t.ownPlanCount += 1;
+        }
+      } catch (_) {}
+    }
+
+    // Matching credited "today" = public mapping dailyMatchingCreditedUsdt[dayId][user] (UTC day) — no getLogs
+    async function loadMatchCreditedToday() {
+      if (!userAddress) return;
+      try {
+        let ts = Math.floor(Date.now() / 1000);
+        try {
+          const blk = await rpcFallback((_, rpc) => rpc.getBlock("latest"));
+          if (blk && blk.timestamp) ts = Number(blk.timestamp);
+        } catch (_) {}
+        const dayId = BigInt(Math.floor(ts / 86400));
+        const v = await rpcFallback((reader) => reader.dailyMatchingCreditedUsdt(dayId, userAddress));
+        todayIncome.matchCreditedUsdt = Number(ethers.formatUnits(v, 18));
+      } catch (e) {
+        scanHealth.claimFailed += 1;
+        console.error("Matching credited (direct read) failed:", e);
+      }
+    }
+
+    // ---- main sync (forward, small) ---------------------------------------
+    async function syncIndex(forceOwn = false) {
+      if (!userAddress || syncRunning) return;
+      syncRunning = true;
       try {
         const latest = await rpcFallback((_, rpc) => rpc.getBlockNumber());
-        if (latest < START_BLOCK) throw new Error("Latest block below START_BLOCK");
-
-        todayFromBlock = Math.max(START_BLOCK, latest - BLOCKS_PER_DAY_APPROX);
+        const start = getStartBlock();
+        if (latest < start) throw new Error("Latest block start block से छोटा है");
+        const todayFrom = Math.max(start, latest - BLOCKS_PER_DAY_APPROX);
+        todayFromBlock = todayFrom;
         const rangeEl = document.getElementById("todayBlockRange");
-        if (rangeEl) rangeEl.textContent = `Block #${todayFromBlock.toLocaleString()} → #${latest.toLocaleString()}`;
+        if (rangeEl) rangeEl.textContent = `Block #${todayFrom.toLocaleString()} → #${latest.toLocaleString()}`;
+        const inp = document.getElementById("startBlockInput");
+        if (inp && !inp.value) inp.value = String(start);
 
-        // reset today broker counters
-        todayIncome.buyBroker = 0n;
-        todayIncome.sellBroker = 0n;
-        todayIncome.planBroker = 0n;
-        todayIncome.buyCount = 0;
-        todayIncome.sellCount = 0;
-        todayIncome.planCount = 0;
-
-        const CACHE_VER = 4;
-        const cacheKey = "sig6_broker_v" + CACHE_VER + "_" + userAddress.toLowerCase();
-        let cached = null;
-        try {
-          const raw = localStorage.getItem(cacheKey);
-          if (raw) {
-            const p = JSON.parse(raw);
-            if (p && p.ver === CACHE_VER && p.wallet === userAddress.toLowerCase()) cached = p;
-          }
-        } catch (_) {}
-
-        let totals = { buy: 0n, sell: 0n, plan: 0n };
-        let counts = { buy: 0, sell: 0, plan: 0 };
-        let cacheLast = START_BLOCK - 1;
-        if (cached) {
-          totals.buy = BigInt(cached.buy || "0");
-          totals.sell = BigInt(cached.sell || "0");
-          totals.plan = BigInt(cached.plan || "0");
-          counts.buy = cached.buyCount || 0;
-          counts.sell = cached.sellCount || 0;
-          counts.plan = cached.planCount || 0;
-          cacheLast = Number(cached.lastBlock) || (START_BLOCK - 1);
+        if (!idx || idx.wallet !== userAddress.toLowerCase() || idx.start !== start) {
+          idx = loadIdx(start) || newIdx(start, todayFrom);
         }
+        const my = idx;
+        scanHealth.brokerFailed = 0;
+        scanHealth.claimFailed = 0;
 
-        const boughtTopic = ethers.id("Bought(address,address,uint256,uint256,uint256,uint256)");
-        const soldTopic = ethers.id("Sold(address,address,uint256,uint256,uint256,uint256,uint256)");
-        const planTopic = ethers.id("PlanJoined(address,address,uint8,uint256,uint256,uint256)");
-        const transferTopic = ethers.id("Transfer(address,address,uint256)");
-        const sponsorPadded = ethers.zeroPadValue(ethers.getAddress(userAddress), 32);
-        const zeroPadded = ethers.zeroPadValue(ethers.ZeroAddress, 32);
-
-        const boughtIface = new ethers.Interface([
-          "event Bought(address indexed buyer,address indexed sponsor,uint256 grossUsdtRaw,uint256 sigmaMinted,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)"
-        ]);
-        const soldIface = new ethers.Interface([
-          "event Sold(address indexed seller,address indexed sponsor,uint256 sigmaBurned,uint256 grossUsdtRaw,uint256 userPayoutRaw,uint256 creatorUsdtRaw,uint256 sponsorSigmaMinted)"
-        ]);
-        const transferIface = new ethers.Interface([
-          "event Transfer(address indexed from,address indexed to,uint256 value)"
-        ]);
-
-        // Public RPCs often max ~10k blocks per getLogs
-        async function fetchLogs(topic0, fromB, toB) {
-          const out = [];
-          if (fromB > toB) return out;
-          const chunkSize = 3000;
-          for (let a = fromB; a <= toB; a += chunkSize) {
-            const b = Math.min(a + chunkSize - 1, toB);
-            chunksScannedTotal += 1;
-            updateScanCounterUI();
-            let logs = null;
-            // try up to 3 RPCs
-            const readers = [...publicContracts, contract].filter(Boolean);
-            for (const reader of readers) {
-              try {
-                const rpc = (reader.runner && reader.runner.provider) ? reader.runner.provider : publicProviders[0];
-                logs = await rpc.getLogs({
-                  address: CONTRACT_ADDRESS,
-                  fromBlock: a,
-                  toBlock: b,
-                  topics: [topic0, null, sponsorPadded]
-                });
-                break;
-              } catch (_) {
-                logs = null;
-              }
-            }
-            if (!logs) {
-              // fallback contract filter
-              try {
-                logs = await rpcFallback(async (reader) => {
-                  if (topic0 === boughtTopic) return reader.queryFilter(reader.filters.Bought(null, userAddress), a, b);
-                  if (topic0 === soldTopic) return reader.queryFilter(reader.filters.Sold(null, userAddress), a, b);
-                  if (topic0 === planTopic) return reader.queryFilter(reader.filters.PlanJoined(null, userAddress), a, b);
-                  return [];
-                });
-              } catch (_) { logs = []; }
-            }
-            if (Array.isArray(logs) && logs.length) out.push(...logs);
-          }
-          return out;
+        const from = my.fwdLast + 1;
+        if (from <= latest) {
+          const r = await scanBoth(from, latest);
+          if (idx !== my) return;
+          applyEvents(r.events, true);
+          my.fwdLast = Math.max(my.fwdLast, r.okUpTo);
+          if (r.okUpTo < latest) scanHealth.brokerFailed = 1; // incomplete → warn, never "0 events"
         }
+        my.recent = my.recent.filter((x) => x.b >= latest - RECENT_KEEP_BLOCKS);
+        saveIdx();
 
-        function parseBought(log) {
-          try {
-            if (log.args) {
-              return {
-                block: Number(log.blockNumber),
-                tx: String(log.transactionHash || "").toLowerCase(),
-                amt: BigInt(log.args.sponsorSigmaMinted ?? log.args[5] ?? 0)
-              };
-            }
-            const parsed = boughtIface.parseLog({ topics: log.topics, data: log.data });
-            return {
-              block: Number(log.blockNumber),
-              tx: String(log.transactionHash || "").toLowerCase(),
-              amt: BigInt(parsed.args.sponsorSigmaMinted ?? parsed.args[5] ?? 0)
-            };
-          } catch (_) { return null; }
-        }
-
-        function parseSold(log) {
-          try {
-            if (log.args) {
-              return {
-                block: Number(log.blockNumber),
-                tx: String(log.transactionHash || "").toLowerCase(),
-                amt: BigInt(log.args.sponsorSigmaMinted ?? log.args[6] ?? 0)
-              };
-            }
-            const parsed = soldIface.parseLog({ topics: log.topics, data: log.data });
-            return {
-              block: Number(log.blockNumber),
-              tx: String(log.transactionHash || "").toLowerCase(),
-              amt: BigInt(parsed.args.sponsorSigmaMinted ?? parsed.args[6] ?? 0)
-            };
-          } catch (_) { return null; }
-        }
-
-        // ===== TODAY WINDOW (always full rescan) =====
-        const [todayBuyLogs, todaySellLogs, todayPlanLogs] = await Promise.all([
-          fetchLogs(boughtTopic, todayFromBlock, latest),
-          fetchLogs(soldTopic, todayFromBlock, latest),
-          fetchLogs(planTopic, todayFromBlock, latest)
-        ]);
-
-        const todayBuy = todayBuyLogs.map(parseBought).filter(x => x && x.amt > 0n);
-        const todaySell = todaySellLogs.map(parseSold).filter(x => x && x.amt > 0n);
-
-        // PlanJoined: get exact sponsor mint from receipt Transfer
-        const todayPlan = [];
-        for (const log of todayPlanLogs) {
-          const block = Number(log.blockNumber);
-          const tx = String(log.transactionHash || "").toLowerCase();
-          if (!tx) continue;
-          todayPlan.push({ block, tx, amt: 0n });
-        }
-        for (let i = 0; i < todayPlan.length; i += 6) {
-          const batch = todayPlan.slice(i, i + 6);
-          await Promise.all(batch.map(async (rec) => {
-            try {
-              let receipt = receiptCache.get(rec.tx);
-              if (!receipt) {
-                receiptsCheckedTotal += 1;
-                updateScanCounterUI();
-                receipt = await rpcFallback((_, rpc) => rpc.getTransactionReceipt(rec.tx));
-                if (receipt) receiptCache.set(rec.tx, receipt);
-              }
-              if (!receipt || Number(receipt.status) !== 1) return;
-              let minted = 0n;
-              for (const lg of receipt.logs || []) {
-                if (String(lg.address || "").toLowerCase() !== CONTRACT_ADDRESS.toLowerCase()) continue;
-                if (!lg.topics || lg.topics.length < 3) continue;
-                if (String(lg.topics[0]).toLowerCase() !== transferTopic.toLowerCase()) continue;
-                if (String(lg.topics[1]).toLowerCase() !== zeroPadded.toLowerCase()) continue;
-                if (String(lg.topics[2]).toLowerCase() !== sponsorPadded.toLowerCase()) continue;
-                try {
-                  const p = transferIface.parseLog({ topics: lg.topics, data: lg.data });
-                  minted += BigInt(p.args.value);
-                } catch (_) {}
-              }
-              rec.amt = minted;
-            } catch (_) {}
-          }));
-        }
-
-        for (const r of todayBuy) {
-          todayIncome.buyBroker += r.amt;
-          todayIncome.buyCount += 1;
-        }
-        for (const r of todaySell) {
-          todayIncome.sellBroker += r.amt;
-          todayIncome.sellCount += 1;
-        }
-        for (const r of todayPlan) {
-          if (r.amt > 0n) {
-            todayIncome.planBroker += r.amt;
-            todayIncome.planCount += 1;
-          }
-        }
-
-        // ===== LIFETIME: incremental from cacheLast+1, merge today into totals if needed =====
-        const incrFrom = Math.max(START_BLOCK, cacheLast + 1);
-        // If today window already covered incrFrom..latest, merge today into totals for new blocks
-        if (incrFrom <= latest) {
-          // Events in today lists with block > cacheLast add to lifetime
-          const addUnique = (list, key) => {
-            const seen = new Set();
-            for (const r of list) {
-              if (r.block > cacheLast && r.tx && !seen.has(r.tx) && r.amt > 0n) {
-                totals[key] += r.amt;
-                counts[key] += 1;
-                seen.add(r.tx);
-              }
-            }
-          };
-          addUnique(todayBuy, "buy");
-          addUnique(todaySell, "sell");
-          addUnique(todayPlan.filter(r => r.amt > 0n), "plan");
-
-          // If cache is older than today window, also scan older range once
-          if (incrFrom < todayFromBlock) {
-            const [oldBuy, oldSell, oldPlan] = await Promise.all([
-              fetchLogs(boughtTopic, incrFrom, todayFromBlock - 1),
-              fetchLogs(soldTopic, incrFrom, todayFromBlock - 1),
-              fetchLogs(planTopic, incrFrom, todayFromBlock - 1)
-            ]);
-            for (const log of oldBuy) {
-              const r = parseBought(log);
-              if (r && r.amt > 0n) { totals.buy += r.amt; counts.buy += 1; }
-            }
-            for (const log of oldSell) {
-              const r = parseSold(log);
-              if (r && r.amt > 0n) { totals.sell += r.amt; counts.sell += 1; }
-            }
-            // plan older: receipt resolve
-            for (const log of oldPlan) {
-              const tx = String(log.transactionHash || "").toLowerCase();
-              if (!tx) continue;
-              try {
-                let receipt = receiptCache.get(tx);
-                if (!receipt) {
-                  receiptsCheckedTotal += 1;
-                  receipt = await rpcFallback((_, rpc) => rpc.getTransactionReceipt(tx));
-                  if (receipt) receiptCache.set(tx, receipt);
-                }
-                if (!receipt || Number(receipt.status) !== 1) continue;
-                let minted = 0n;
-                for (const lg of receipt.logs || []) {
-                  if (String(lg.address || "").toLowerCase() !== CONTRACT_ADDRESS.toLowerCase()) continue;
-                  if (!lg.topics || lg.topics.length < 3) continue;
-                  if (String(lg.topics[0]).toLowerCase() !== transferTopic.toLowerCase()) continue;
-                  if (String(lg.topics[1]).toLowerCase() !== zeroPadded.toLowerCase()) continue;
-                  if (String(lg.topics[2]).toLowerCase() !== sponsorPadded.toLowerCase()) continue;
-                  try {
-                    const p = transferIface.parseLog({ topics: lg.topics, data: lg.data });
-                    minted += BigInt(p.args.value);
-                  } catch (_) {}
-                }
-                if (minted > 0n) { totals.plan += minted; counts.plan += 1; }
-              } catch (_) {}
-            }
-          }
-        }
-
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify({
-            ver: CACHE_VER,
-            wallet: userAddress.toLowerCase(),
-            lastBlock: latest,
-            buy: totals.buy.toString(),
-            sell: totals.sell.toString(),
-            plan: totals.plan.toString(),
-            buyCount: counts.buy,
-            sellCount: counts.sell,
-            planCount: counts.plan,
-            updatedAt: Date.now()
-          }));
-        } catch (_) {}
-
-        let price = Number(lastBuyPrice || lastSellPrice || 0);
-        if (!(price > 0)) {
-          try { price = Number(ethers.formatUnits(await rpcFallback((reader) => reader.currentBuyPrice()), 18)); } catch (_) {}
-        }
-        setBox("buy", totals.buy, counts.buy, price);
-        setBox("sell", totals.sell, counts.sell, price);
-        setBox("plan", totals.plan, counts.plan, price);
-
-        // Debug line under today note
-        const dbg = document.getElementById("brokerDebugLine");
-        if (dbg) {
-          const b = Number(ethers.formatUnits(todayIncome.buyBroker, sigmaDecimals));
-          const p = Number(ethers.formatUnits(todayIncome.planBroker, sigmaDecimals));
-          const s = Number(ethers.formatUnits(todayIncome.sellBroker, sigmaDecimals));
-          dbg.textContent = `Today scan: Buy ${todayIncome.buyCount} tx (${b.toFixed(4)} SIG6) • Plan ${todayIncome.planCount} tx (${p.toFixed(4)} SIG6) • Sell ${todayIncome.sellCount} tx (${s.toFixed(4)} SIG6) • wallet ${shortAddr(userAddress)}`;
-        }
-
+        computeTodayFromIdx(todayFrom);
+        rebuildClaimItems();
+        renderClaimEventsList();
+        renderLifetime();
+        if (forceOwn) await scanOwnToday(todayFrom, latest);
+        paintDebugLine();
         updateTodayIncomeUI();
       } catch (e) {
-        console.error("Sponsor brokerage history load failed:", e);
+        scanHealth.brokerFailed += 1;
+        console.error("Index sync failed:", e);
         const msg = e && (e.shortMessage || e.message) ? (e.shortMessage || e.message) : "Unknown RPC error";
-        if (typeof toast === "function") toast("Brokerage load failed: " + msg, true);
+        toast("Scan failed: " + msg, true);
+        try { updateTodayIncomeUI(); } catch (_) {}
+      } finally {
+        syncRunning = false;
+      }
+    }
+
+    // ---- history backfill (background, resumable) -------------------------
+    async function backfillHistory() {
+      if (backfilling || !idx || !userAddress) return;
+      backfilling = true;
+      const my = idx;
+      try {
+        while (idx === my && my.histNext <= my.histEnd) {
+          const a = my.histNext;
+          const b = Math.min(my.histEnd, a + HIST_SLICE - 1);
+          const r = await scanBoth(a, b);
+          if (idx !== my) break;
+          applyEvents(r.events, false);
+          if (r.okUpTo >= a) my.histNext = r.okUpTo + 1;
+          saveIdx();
+          rebuildClaimItems();
+          renderClaimEventsList();
+          renderLifetime();
+          paintDebugLine();
+          if (r.okUpTo < b) break;        // RPC trouble → retried on next auto-refresh tick
+          await sleep(150);
+        }
+      } catch (e) {
+        console.error("Backfill failed:", e);
+      } finally {
+        backfilling = false;
+        paintDebugLine();
       }
     }
 
@@ -1451,12 +1448,11 @@
       const t0 = performance.now();
       scanCycleCount += 1;
       updateScanCounterUI();
-
-      await refreshIncome();
-      await Promise.all([loadClaimEvents(), loadSponsorBrokerage()]);
-      updateTodayIncomeUI(); // final paint after both finish
-
+      await Promise.all([refreshIncome(), loadMatchCreditedToday(), syncIndex(true)]);
+      renderLifetime();
+      updateTodayIncomeUI();
       updateScanCounterUI(performance.now() - t0);
+      backfillHistory(); // background — not awaited, today's numbers are already on screen
       if (showToastMsg) toast("Income & brokerage data synced ✓");
     }
 
@@ -1507,8 +1503,9 @@
 
         if (!refreshInterval) {
           refreshInterval = setInterval(async () => {
-            await refreshIncome();
-            await loadSponsorBrokerage();
+            await Promise.all([refreshIncome(), loadMatchCreditedToday(), syncIndex(false)]);
+            updateTodayIncomeUI();
+            if (idx && idx.histNext <= idx.histEnd) backfillHistory(); // resume if it stopped on RPC error
           }, 25000);
         }
         if (!walletListenersAttached && window.ethereum.on) {
