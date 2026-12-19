@@ -197,33 +197,36 @@ const CONTRACT_ADDRESS = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
 const MULTICALL3_ADDRESS = "0xcA11bde05977b3631167028862bE2a173976CA11";
 const START_BLOCK = 99072779;
 const POLYGON_CHAIN_ID_HEX = "0x89";
-const BLOCKS_PER_DAY_APPROX = 43200;
+// Polygon currently averages ~1.5s/block => 86,400 / 1.5 = 57,600 blocks per 24h
+const BLOCKS_PER_DAY_APPROX = 57600;
 
-// Reliable CORS-enabled Polygon RPCs ordered fast-first (no dead/401 endpoints)
+// Verified live CORS-enabled Polygon RPCs (polygon-rpc.com returns 401; ankr requires API key)
 const PUBLIC_RPC_URLS = [
-  "https://polygon-bor-rpc.publicnode.com",
-  "https://polygon.drpc.org",
-  "https://1rpc.io/matic",
-  "https://polygon-rpc.com"
+  "https://rpc-mainnet.matic.quiknode.pro",  // 10k eth_getLogs, ~250ms, Multicall3 OK
+  "https://polygon-bor-rpc.publicnode.com",  // 10k eth_getLogs fallback
+  "https://polygon.drpc.org",                // Fast reads/Multicall3 (100-block getLogs cap)
+  "https://1rpc.io/matic"                    // Fast reads fallback (50-block getLogs cap)
 ];
+// Only endpoints that support large eth_getLogs ranges are used for log scans
+const LOG_RPC_INDICES = [0, 1];
 
 const INR_CACHE_KEY = "sig6_usdt_inr_cache";
 const META_CACHE_KEY = "sig6_meta_v1";
 
 // Indexer tuning
-const IDX_VER = 13;
-const INITIAL_CHUNK_BLOCKS = 2000;
-const MIN_SPLIT_BLOCKS = 200;
+const IDX_VER = 14;
+const INITIAL_CHUNK_BLOCKS = 10000;
+const MIN_SPLIT_BLOCKS = 100;
 const MAX_LOG_CONCURRENCY = 2;     // strict global cap across brokerage + claims + backfill
-const HIST_SLICE = 24000;
-const RECENT_KEEP_BLOCKS = 90000;
-const REORG_OVERLAP_BLOCKS = 120;  // ~4 min overlap instead of re-scanning 43,200 blocks
+const HIST_SLICE = 50000;
+const RECENT_KEEP_BLOCKS = 120000;
+const REORG_OVERLAP_BLOCKS = 120;  // ~3 min overlap instead of re-scanning 57,600 blocks
 const MAX_SAVED_SEEN = 1500;       // prevents localStorage quota overflow
 const READ_TIMEOUT_MS = 5000;
 const LOG_TIMEOUT_MS = 9000;
 const AUTO_REFRESH_MS = 60000;
-const BACKFILL_DELAY_MS = 3500;
-const BACKFILL_PAUSE_MS = 600;
+const BACKFILL_DELAY_MS = 2500;
+const BACKFILL_PAUSE_MS = 500;
 
 const SIGMA_ABI = [
   "function decimals() view returns (uint8)",
@@ -345,9 +348,9 @@ function saveCachedConstants() {
 }
 
 // ===== SMART SEQUENTIAL RPC POOL (NO 4x PROMISE.ANY STORM) =====
-function getOrderedRpcIndices(preferOffset = 0) {
+function getOrderedRpcIndices(preferOffset = 0, pool = null) {
   const now = Date.now();
-  const idxs = PUBLIC_RPC_URLS.map((_, i) => i);
+  const idxs = pool ? pool.slice() : PUBLIC_RPC_URLS.map((_, i) => i);
   idxs.sort((a, b) => {
     const aCool = rpcState[a].cooldownUntil > now ? 1 : 0;
     const bCool = rpcState[b].cooldownUntil > now ? 1 : 0;
@@ -862,12 +865,13 @@ function scheduleSaveIdx() {
   saveTimer = setTimeout(() => { saveTimer = null; saveIdxNow(); }, 250);
 }
 
-// ===== ADAPTIVE ETH_GETLOGS (NO RETRY STORM) =====
+// ===== ADAPTIVE ETH_GETLOGS (ONLY LARGE-RANGE RPCS, ZERO WASTED RETRIES) =====
 async function getLogsAdaptive(a, b, topics, preferOffset = 0) {
   initEthersPool();
-  const order = getOrderedRpcIndices(preferOffset);
+  // Restrict to RPCs that actually support large eth_getLogs ranges (10k blocks)
+  const order = getOrderedRpcIndices(preferOffset, LOG_RPC_INDICES);
   let lastErr = null;
-  let sawRangeErr = false;
+  let rangeErrCount = 0;
 
   for (const i of order) {
     const t0 = performance.now();
@@ -884,9 +888,9 @@ async function getLogsAdaptive(a, b, topics, preferOffset = 0) {
     } catch (e) {
       lastErr = e;
       if (isRangeLimitError(e)) {
-        // Don't sleep or hammer other RPCs for an oversized range — split immediately!
-        sawRangeErr = true;
-        break;
+        // Try remaining log-capable RPCs before deciding to split this range
+        rangeErrCount += 1;
+        continue;
       }
       recordRpcFail(i, e);
     }
@@ -895,7 +899,7 @@ async function getLogsAdaptive(a, b, topics, preferOffset = 0) {
   const span = b - a + 1;
   if (span > MIN_SPLIT_BLOCKS) {
     const nextSize = Math.max(MIN_SPLIT_BLOCKS, Math.floor(span / 2));
-    if (sawRangeErr && nextSize < adaptiveChunkSize) adaptiveChunkSize = nextSize;
+    if (rangeErrCount === order.length && nextSize < adaptiveChunkSize) adaptiveChunkSize = nextSize;
     const mid = Math.floor((a + b) / 2);
     const [left, right] = await Promise.all([
       getLogsAdaptive(a, mid, topics, preferOffset + 1),
