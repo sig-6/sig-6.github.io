@@ -909,26 +909,37 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:1
 <script>
 // --- WALLET + PERSONAL REFERRAL WHATSAPP SHARE ---
 async function shareOnWhatsApp() {
-  let wallet = '';
+  // Open the tab immediately during the button click. This avoids popup blockers
+  // after the wallet's asynchronous connection prompt.
+  const waTab = window.open('about:blank', '_blank');
+  const showError = (message) => {
+    if (waTab && !waTab.closed) waTab.close();
+    alert(message);
+  };
+
   try {
-    if (!window.ethereum) {
-      alert('MetaMask / Trust Wallet browser wallet उपलब्ध नहीं है। कृपया wallet browser में यह Utility Page खोलें।');
+    // Support injected wallet providers, including MetaMask and Trust Wallet.
+    let provider = window.ethereum;
+    if (provider && Array.isArray(provider.providers)) {
+      provider = provider.providers.find(p => p.isMetaMask) ||
+                 provider.providers.find(p => p.isTrust) || provider.providers[0];
+    }
+    if (!provider || typeof provider.request !== 'function') {
+      showError('Wallet detect नहीं हुआ। कृपया MetaMask या Trust Wallet के अंदर Browser खोलकर https://sig-6.github.io/utility.html पर आएँ, फिर Share दबाएँ।');
       return;
     }
-    // Ask the user to connect/approve the wallet only after pressing Share.
-    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-    wallet = (accounts && accounts[0]) ? accounts[0] : '';
-    if (!wallet) throw new Error('Wallet account नहीं मिला।');
-  } catch (e) {
-    if (e && e.code === 4001) alert('Wallet connection request आपने cancel कर दी।');
-    else alert('Wallet connect नहीं हो पाया। कृपया MetaMask / Trust Wallet में unlock करके दोबारा कोशिश करें।');
-    return;
-  }
 
-  const referralLink = `https://sig-6.github.io/?ref=${wallet}`;
-  const utilityLink = 'https://sig-6.github.io/utility.html';
-  const bannerLink = 'https://sig-6.github.io/sigma-banner.jpg';
-  const text = `🌐 *SIGMA COIN – A NEW-AGE WEB3 ECOSYSTEM* 🌐
+    const accounts = await provider.request({ method: 'eth_requestAccounts' });
+    const wallet = accounts && accounts[0] ? accounts[0] : '';
+    if (!wallet) {
+      showError('Wallet account नहीं मिला। Wallet unlock करके दोबारा Share दबाएँ।');
+      return;
+    }
+
+    const referralLink = `https://sig-6.github.io/?ref=${wallet}`;
+    const utilityLink = 'https://sig-6.github.io/utility.html';
+    const bannerLink = 'https://sig-6.github.io/sigma-banner.jpg';
+    const text = `🌐 *SIGMA COIN – A NEW-AGE WEB3 ECOSYSTEM* 🌐
 
 🚀 *𝐈𝐍𝐓𝐑𝐎𝐃𝐔𝐂𝐈𝐍𝐆 𝐒𝐈𝐆𝐌𝐀 𝐒𝐈𝐗*
 🔷 *Powered by Polygon Network*
@@ -971,8 +982,21 @@ ${utilityLink}
 
 ⚠️ Digital assets involve risk. Prices can fall and capital loss is possible. Trading profit, plan income and brokerage benefits are not guaranteed. Please review all rules and risks before participating.`;
 
-  const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-  window.open(waUrl, '_blank', 'noopener,noreferrer');
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    if (waTab && !waTab.closed) {
+      waTab.location.href = waUrl;
+    } else {
+      // Popup was blocked: continue in the current tab rather than silently failing.
+      window.location.href = waUrl;
+    }
+  } catch (e) {
+    if (e && e.code === 4001) {
+      showError('आपने Wallet Connection cancel कर दिया। Share करने के लिए wallet connect करना जरूरी है।');
+    } else {
+      console.error('SIGMA WhatsApp share error:', e);
+      showError('Wallet connect या WhatsApp खोलने में समस्या आई। कृपया wallet unlock करके फिर कोशिश करें।');
+    }
+  }
 }
 
 // --- CALCULATOR SCRIPT ---
@@ -1013,10 +1037,10 @@ function calculate() {
   const mRate = Math.max(0, parseFloat(matchRate.value) || 0);
 
   const buyBrokerage = amount * (bRate / 100);
-  const Join PlanBrokerage = amount * (sRate / 100);
+  const joinPlanBrokerage = amount * (sRate / 100);
   const turnoverMatching = amount * (mRate / 100);
 
-  const totalIncome = monthly + buyBrokerage + Join PlanBrokerage + turnoverMatching;
+  const totalIncome = monthly + buyBrokerage + joinPlanBrokerage + turnoverMatching;
 
   document.getElementById('dailyOut').textContent = `${fmt(daily)} SIGMA`;
   document.getElementById('weeklyOut').textContent = `${fmt(weekly)} SIGMA`;
@@ -1025,7 +1049,7 @@ function calculate() {
   document.getElementById('buyBrokOut').textContent = `${fmt(buyBrokerage)} SIGMA`;
   document.getElementById('buyBrokSub').textContent = `Volume पर ${bRate}% ब्रोकरेज`;
 
-  document.getElementById('stakeBrokOut').textContent = `${fmt(Join PlanBrokerage)} SIGMA`;
+  document.getElementById('stakeBrokOut').textContent = `${fmt(joinPlanBrokerage)} SIGMA`;
   document.getElementById('stakeBrokSub').textContent = `Volume पर ${sRate}% ब्रोकरेज`;
 
   document.getElementById('matchOut').textContent = `${fmt(turnoverMatching)} SIGMA`;
@@ -1041,7 +1065,7 @@ function calculate() {
   document.getElementById('tblBuyRate').textContent = `${bRate}% (Volume पर)`;
   document.getElementById('tblBuy').textContent = `${fmt(buyBrokerage)} SIGMA`;
   document.getElementById('tblStakeRate').textContent = `${sRate}% (Volume पर)`;
-  document.getElementById('tblStake').textContent = `${fmt(Join PlanBrokerage)} SIGMA`;
+  document.getElementById('tblStake').textContent = `${fmt(joinPlanBrokerage)} SIGMA`;
   document.getElementById('tblMatchRate').textContent = `${mRate}% (Volume पर)`;
   document.getElementById('tblMatch').textContent = `${fmt(turnoverMatching)} SIGMA`;
   document.getElementById('tblTotal').innerHTML = `<strong>${fmt(totalIncome)} SIGMA</strong>`;
@@ -1049,7 +1073,7 @@ function calculate() {
   if (totalIncome > 0) {
     document.getElementById('barJoin Plan').style.width = `${(monthly / totalIncome) * 100}%`;
     document.getElementById('barBrok').style.width = `${(buyBrokerage / totalIncome) * 100}%`;
-    document.getElementById('barSbrok').style.width = `${(Join PlanBrokerage / totalIncome) * 100}%`;
+    document.getElementById('barSbrok').style.width = `${(joinPlanBrokerage / totalIncome) * 100}%`;
     document.getElementById('barMatch').style.width = `${(turnoverMatching / totalIncome) * 100}%`;
   }
 }
