@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  
-  <!-- Google Search Console Verification Tag -->
+
+  <!-- Google Search Console Verification Tag (Preserved) -->
   <meta name="google-site-verification" content="i1EM9OrGjy7aiJh5ByeuEJuKiyQxFZGqjD4dHXaPVJc" />
-  
+
   <title>SIGMA SIX • Web 3 Ecosystem</title>
+  <meta name="description" content="SIGMA SIX Web 3 Ecosystem on Polygon Mainnet — Buy & Sell SIGMA directly on-chain with instant USDT settlement, slippage protection, and live INR rates." />
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
 
   <style>
@@ -19,7 +22,7 @@
       --border: #2a2e42;
       --green: #00f5a0;
       --green-dim: #00c47a;
-      --pink: #a855f7;
+      --pink: #ff2d78;
       --purple: #a855f7;
       --cyan: #22d3ee;
       --text: #e2e8f0;
@@ -27,68 +30,104 @@
       --warn: #fbbf24;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); }
     body {
       font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
       min-height: 100vh;
+      overflow-x: hidden;
       background-image:
-        linear-gradient(rgba(0,245,160,0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34,211,238,0.035) 1px, transparent 1px);
+        linear-gradient(rgba(0,245,160,0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.032) 1px, transparent 1px);
       background-size: 40px 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
     }
 
+    /* ===== LIVE MARKET TICKER ===== */
     .market-ticker {
       position: sticky; top: 0; z-index: 200;
       background: linear-gradient(90deg, #0a0b12 0%, #12141f 50%, #0a0b12 100%);
-      border-bottom: 1px solid #2a2e42; overflow: hidden; height: 38px;
+      border-bottom: 1px solid var(--border); overflow: hidden; height: 38px;
       display: flex; align-items: center; font-size: 13px; font-weight: 500;
-      color: #e2e8f0; box-shadow: 0 2px 12px rgba(0,0,0,0.45);
+      color: var(--text); box-shadow: 0 2px 12px rgba(0,0,0,0.45);
     }
-    .ticker-track { display: flex; white-space: nowrap; animation: ticker-scroll 55s linear infinite; will-change: transform; }
+    .ticker-track {
+      display: flex; white-space: nowrap;
+      animation: ticker-scroll 55s linear infinite; will-change: transform;
+    }
     .ticker-track:hover { animation-play-state: paused; }
-    @keyframes ticker-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-    .ticker-item { display: inline-flex; align-items: center; gap: 7px; padding: 0 18px; border-right: 1px solid #2a2e42; }
-    .ticker-item .sym { color: #94a3b8; font-weight: 600; letter-spacing: 0.4px; font-size: 12px; }
-    .ticker-item .price { color: #e2e8f0; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; }
-    .ticker-item .chg { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 5px; }
-    .ticker-item .chg.up { color: #00f5a0; background: rgba(0, 245, 160, 0.13); }
-    .ticker-item .chg.down { color: #ff2d78; background: rgba(168, 85, 247, 0.13); }
-    .ticker-item .chg.flat { color: #94a3b8; background: rgba(148, 163, 184, 0.12); }
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-item {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 0 18px; border-right: 1px solid var(--border);
+    }
+    .ticker-item .sym {
+      color: var(--muted); font-weight: 600; letter-spacing: 0.4px; font-size: 12px;
+    }
+    .ticker-item .price {
+      color: var(--text); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px;
+    }
+    .ticker-item .chg {
+      font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ticker-item .chg.up { color: var(--green); background: rgba(0,245,160,0.13); }
+    .ticker-item .chg.down { color: var(--pink); background: rgba(255,45,120,0.13); }
+    .ticker-item .chg.flat { color: var(--muted); background: rgba(148,163,184,0.12); }
 
+    /* ===== STICKY HEADER ===== */
     .header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 24px; border-bottom: 1px solid var(--border);
-      background: rgba(10,11,18,0.9); backdrop-filter: blur(12px);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 13px 20px; border-bottom: 1px solid var(--border);
+      background: rgba(10,11,18,0.92); backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       position: sticky; top: 38px; z-index: 100;
     }
     .wallet-chip {
-      display: flex; align-items: center; gap: 10px;
+      display: inline-flex; align-items: center; gap: 9px;
       background: linear-gradient(135deg, #0f172a, #1e293b);
       border: 1px solid var(--green); border-radius: 999px;
-      padding: 8px 16px; font-size: 13px; font-weight: 600;
+      padding: 8px 15px; font-size: 13px; font-weight: 600;
       color: var(--green); cursor: pointer; transition: all 0.2s;
+      white-space: nowrap;
     }
-    .wallet-chip:hover { box-shadow: 0 0 20px rgba(0,245,160,0.25); }
-    .wallet-chip .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); }
+    .wallet-chip:hover { box-shadow: 0 0 18px rgba(0,245,160,0.22); }
+    .wallet-chip.disconnected { border-color: var(--border); color: var(--text); }
+    .wallet-chip.wrong-net { border-color: var(--warn); color: var(--warn); }
+    .wallet-chip .dot {
+      width: 8px; height: 8px; background: #64748b; border-radius: 50%; flex-shrink: 0;
+    }
     .inr-pill {
       font-size: 12px; font-weight: 600; color: var(--cyan);
       background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.22);
-      padding: 6px 12px; border-radius: 999px;
+      padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .wallet-address-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      margin: 0 0 12px; padding: 11px 14px; border-radius: 12px;
-      background: rgba(34,211,238,0.06); border: 1px solid rgba(34,211,238,0.2);
+    /* ===== NETWORK / PAUSED BANNER ===== */
+    .alert-bar {
+      display: none; max-width: 780px; margin: 12px auto 0; padding: 0 14px;
     }
-    .wallet-address-meta { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-    .wallet-address-label { color: var(--muted); font-size: 11px; }
-    .wallet-address-value { color: var(--cyan); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
-    .wallet-copy-btn { flex: 0 0 auto; border: 1px solid var(--cyan); border-radius: 8px; padding: 7px 13px; background: rgba(34,211,238,0.1); color: var(--cyan); font-weight: 700; cursor: pointer; }
-    .wallet-copy-btn:hover { background: rgba(34,211,238,0.18); }
+    .alert-bar.show { display: block; }
+    .alert-bar-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; padding: 10px 14px; border-radius: 12px;
+      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.35);
+      color: #fde68a; font-size: 12.5px; font-weight: 600;
+    }
+    .alert-bar-btn {
+      border: 0; border-radius: 8px; padding: 6px 12px;
+      background: var(--warn); color: #0a0b12; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
 
-    .container { max-width: 720px; margin: 0 auto; padding: 16px 14px 50px; width: 100%; }
+    /* ===== MAIN CONTAINER ===== */
+    .container { max-width: 720px; margin: 0 auto; padding: 16px 14px 52px; width: 100%; }
 
     .trade-card {
       background: var(--panel); border: 1px solid var(--border);
@@ -99,55 +138,178 @@
       content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
     }
-    .brand { text-align: center; margin-bottom: 22px; }
+    .brand { text-align: center; margin-bottom: 20px; }
     .brand h1 {
       font-family: 'Orbitron', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: 3px;
       background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px;
     }
-    .brand p { color: var(--muted); font-size: 12px; letter-spacing: 1px; font-weight: 600; }
-    .rates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
-    .rate-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
-    .rate-label { font-size: 11px; font-weight: 600; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 6px; text-align: center; }
-    .rate-value { font-size: 18px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; text-align: center; }
-    .rate-inr { font-size: 12px; color: var(--warn); font-weight: 600; margin-top: 5px; text-align: center; }
+    .brand p { color: var(--muted); font-size: 12px; letter-spacing: 0.9px; font-weight: 600; }
 
-    .sigma-balance-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; }
-    .sigma-balance-strip .rate-inr { grid-column: auto; width: auto; text-align: center; margin-top: 0; white-space: nowrap; font-size: 12px; }
-    @media (max-width: 380px) { .sigma-balance-strip { column-gap: 7px; } .sigma-balance-strip .label { font-size: 12px; } .sigma-balance-strip .rate-inr { font-size: 10px; } .sigma-balance-strip .val { font-size: 12px; } }
+    /* ===== LIVE RATES ===== */
+    .rates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .rate-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 12px; text-align: center;
+    }
+    .rate-label {
+      font-size: 11px; font-weight: 600; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 6px;
+    }
+    .rate-value {
+      font-size: 18px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums;
+    }
+    .rate-inr {
+      font-size: 12px; color: var(--warn); font-weight: 600; margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+    }
 
-    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    /* ===== BUY / SELL SWITCH ===== */
+    .action-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+      transition: opacity 0.22s ease, filter 0.22s ease;
+    }
+    .action-row.has-amount {
+      opacity: 0.34;
+      filter: saturate(0.55);
+    }
+    .action-row.has-amount:hover,
+    .action-row.has-amount:focus-within {
+      opacity: 0.85;
+      filter: saturate(0.95);
+    }
     .btn {
       border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 700;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.22s ease; font-family: inherit;
     }
-    .btn-buy, .btn-sell { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
-    .btn-buy.active { background: var(--green); color: #031a12; border-color: var(--green); box-shadow: 0 4px 16px rgba(0,245,160,0.25); }
-    .btn-buy:not(.active):hover { border-color: var(--green); color: var(--green); }
-    .btn-sell.active { background: #1e293b; color: var(--pink); border-color: var(--pink); box-shadow: 0 4px 16px rgba(168,85,247,0.22); }
-    .btn-sell:not(.active):hover { border-color: var(--pink); color: var(--pink); }
-    .btn-buy:not(.active), .btn-sell:not(.active) { opacity: 0.55; }
-    .btn-buy:not(.active):hover, .btn-sell:not(.active):hover { opacity: 0.85; }
+    .btn-buy {
+      background: rgba(0,245,160,0.12); color: var(--green);
+      border: 1px solid rgba(0,245,160,0.38);
+    }
+    .btn-sell {
+      background: rgba(255,45,120,0.14); color: #ff6b9e;
+      border: 1px solid rgba(255,45,120,0.42);
+    }
+    .btn-buy.active {
+      background: linear-gradient(135deg, #00f5a0, #00c47a); color: #031a12; border-color: var(--green);
+      box-shadow: 0 4px 18px rgba(0,245,160,0.28);
+    }
+    .btn-buy:not(.active):hover { border-color: var(--green); background: rgba(0,245,160,0.2); }
+    .btn-sell.active {
+      background: linear-gradient(135deg, #ff2d78, #e11d62); color: #ffffff; border-color: var(--pink);
+      box-shadow: 0 4px 18px rgba(255,45,120,0.34);
+    }
+    .btn-sell:not(.active):hover { border-color: var(--pink); background: rgba(255,45,120,0.24); color: #ff9bbd; }
+    .btn-buy:not(.active), .btn-sell:not(.active) { opacity: 0.72; }
+    .btn-buy:not(.active):hover, .btn-sell:not(.active):hover { opacity: 1; }
+    .btn-action {
+      width: 100%; margin-top: 14px; padding: 15px 16px; font-size: 15.5px; font-weight: 800;
+      letter-spacing: 0.2px; opacity: 0.56; transform: translateY(0);
+    }
+    .btn-action.ready {
+      opacity: 1;
+      font-size: 16px;
+    }
+    .btn-action.btn-buy.ready {
+      box-shadow: 0 6px 24px rgba(0,245,160,0.42), 0 0 0 1px rgba(0,245,160,0.6);
+    }
+    .btn-action.btn-sell.ready {
+      box-shadow: 0 6px 24px rgba(255,45,120,0.46), 0 0 0 1px rgba(255,45,120,0.65);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 
-    .amount-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
-    .amount-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    /* ===== AMOUNT BOX ===== */
+    .amount-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+    }
+    .amount-box:focus-within { border-color: var(--cyan); }
+    .amount-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
     .amount-header span { font-size: 12px; color: var(--muted); font-weight: 500; }
-    .max-btn { background: transparent; border: none; color: var(--cyan); font-size: 12px; font-weight: 700; cursor: pointer; }
-    .amount-input { width: 100%; background: transparent; border: none; outline: none; font-size: 26px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .max-btn {
+      background: transparent; border: none; color: var(--cyan);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .amount-input {
+      width: 100%; background: transparent; border: none; outline: none;
+      font-size: 26px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums;
+    }
     .amount-input::placeholder { color: #475569; }
-
-    .estimate-inline { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 12px; line-height: 1.5; color: var(--muted); }
-    .estimate-inline strong { color: var(--green); font-weight: 750; }
+    .estimate-inline {
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+      font-size: 12px; line-height: 1.55; color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .estimate-inline strong { color: var(--green); font-weight: 700; }
     .estimate-inline .inr-tag { color: var(--warn); font-weight: 700; }
+    .estimate-inline .err-tag { color: var(--pink); font-weight: 700; }
 
-    .balance-strip { display: flex; justify-content: space-between; align-items: center; background: rgba(0,245,160,0.06); border: 1px solid rgba(0,245,160,0.15); border-radius: 10px; padding: 10px 14px; font-size: 12px; margin-bottom: 6px; }
+    /* ===== SLIPPAGE & DEADLINE ROW ===== */
+    .slip-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; margin: 0 2px 12px; font-size: 11.5px; color: var(--muted);
+    }
+    .slip-group { display: inline-flex; align-items: center; gap: 5px; }
+    .slip-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .slip-btn.active {
+      border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.12);
+    }
+
+    /* ===== BALANCE STRIPS ===== */
+    .balance-strip {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center; column-gap: 12px;
+      background: rgba(0,245,160,0.06); border: 1px solid rgba(0,245,160,0.15);
+      border-radius: 10px; padding: 10px 14px; font-size: 12px; margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
     .balance-strip .label { color: var(--muted); }
-    .balance-strip .val { color: var(--green); font-weight: 600; }
+    .balance-strip .val { color: var(--green); font-weight: 600; text-align: right; }
+    .balance-strip .rate-inr { margin-top: 0; white-space: nowrap; font-size: 12px; }
 
-    .sponsor-row { margin-top: 12px; text-align: center; font-size: 12px; color: var(--muted); }
-    .sponsor-row input { display: block; margin: 6px auto 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); width: 100%; max-width: 280px; font-size: 13px; text-align: center; outline: none; }
+    /* ===== TX STATUS STRIP ===== */
+    .tx-status {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      font-size: 12px; line-height: 1.45; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); color: var(--text); word-break: break-word;
+    }
+    .tx-status.show { display: block; }
+    .tx-status.ok { border-color: rgba(0,245,160,0.4); background: rgba(0,245,160,0.08); color: #a7f3d0; }
+    .tx-status.err { border-color: rgba(255,45,120,0.4); background: rgba(255,45,120,0.08); color: #fecdd3; }
+    .tx-status a { color: var(--cyan); font-weight: 700; text-decoration: underline; }
+
+    /* ===== SPONSOR / REFERRAL / WALLET BOX ===== */
+    .sponsor-row { margin-top: 14px; text-align: center; font-size: 12px; color: var(--muted); }
+    .sponsor-row input {
+      display: block; margin: 6px auto 0; background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 12px; color: var(--text); width: 100%; max-width: 300px;
+      font-size: 12.5px; text-align: center; outline: none; font-variant-numeric: tabular-nums;
+    }
     .sponsor-row input:focus { border-color: var(--purple); }
+    .sponsor-lock-note { font-size: 11px; color: var(--cyan); margin-top: 4px; display: none; }
 
+    .wallet-address-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 12px 0 0; padding: 11px 14px; border-radius: 12px;
+      background: rgba(34,211,238,0.06); border: 1px solid rgba(34,211,238,0.2);
+    }
+    .wallet-address-meta { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .wallet-address-label { color: var(--muted); font-size: 11px; }
+    .wallet-address-value { color: var(--cyan); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+    .wallet-copy-btn {
+      flex: 0 0 auto; border: 1px solid var(--cyan); border-radius: 8px; padding: 7px 13px;
+      background: rgba(34,211,238,0.1); color: var(--cyan); font-weight: 700; cursor: pointer;
+      font-size: 12px;
+    }
+    .wallet-copy-btn:hover { background: rgba(34,211,238,0.18); }
+
+    /* ===== 6-PAGE NAVIGATION MENU GRID ===== */
     .menu-section { margin-bottom: 20px; }
     .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (min-width: 560px) { .menu-grid { grid-template-columns: 1fr 1fr 1fr; } }
@@ -156,43 +318,110 @@
       border-radius: 14px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center;
       gap: 8px; cursor: pointer; transition: all 0.2s; text-align: center;
     }
-    .menu-item:hover, .menu-item.active { border-color: var(--purple); background: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(168,85,247,0.10)); transform: translateY(-2px); }
-    .menu-item .icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, rgba(34,211,238,0.14), rgba(168,85,247,0.16)); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .menu-item:hover, .menu-item.active {
+      border-color: var(--purple);
+      background: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(168,85,247,0.10));
+      transform: translateY(-2px);
+    }
+    .menu-item .icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(34,211,238,0.14), rgba(168,85,247,0.16));
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
     .menu-item h3 { font-size: 13px; font-weight: 600; }
     .menu-item p { font-size: 11px; color: var(--muted); }
 
-    .transfer-card{margin-top:18px;padding:22px 18px;border:1px solid rgba(45,226,190,.65);border-radius:22px;background:linear-gradient(145deg,#151820,#11141c);box-shadow:0 0 22px rgba(0,255,204,.05)}
-    .transfer-title{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:#18e8c0;font-size:19px;font-weight:800;letter-spacing:.35px}
-    .transfer-title .transfer-icon{font-size:25px;line-height:1}
-    .transfer-assets{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}
-    .transfer-asset{border-radius:32px;padding:11px 7px;font-size:15px;font-weight:650;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
-    .transfer-asset:active{transform:scale(.98)}
-    .transfer-asset[data-asset="SIG6"]{background:rgba(0,220,180,.10);border:1px solid rgba(0,220,180,.48);color:#35e8c5}
-    .transfer-asset[data-asset="USDT"]{background:rgba(45,135,255,.11);border:1px solid rgba(65,145,255,.5);color:#79b6ff}
-    .transfer-asset[data-asset="POL"]{background:rgba(160,115,255,.12);border:1px solid rgba(160,115,255,.5);color:#c2a5ff}
-    .transfer-asset[data-asset="SIG6"].active{background:#08dcb4;border-color:#08dcb4;color:#071b18;font-weight:800}
-    .transfer-asset[data-asset="USDT"].active{background:#347fe8;border-color:#347fe8;color:#fff;font-weight:800}
-    .transfer-asset[data-asset="POL"].active{background:#8055d9;border-color:#8055d9;color:#fff;font-weight:800}
-    .transfer-field{display:flex;align-items:center;gap:10px;background:#090b11;border-radius:36px;padding:12px 16px;margin:12px 0}
-    .transfer-field input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#f8fafc;font-size:15px}
-    .transfer-field input::placeholder{color:#777d89}
-    .transfer-copy{border:0;background:transparent;color:#12e8c2;font-size:21px;cursor:pointer}
-    .transfer-balance{display:flex;justify-content:space-between;align-items:center;background:#090b11;border-radius:36px;padding:11px 17px;color:#c5c8d0;margin:12px 0 15px;font-size:14px}
-    .transfer-max{border:0;background:transparent;color:#12e8c2;font-weight:800;font-size:15px;cursor:pointer}
-    .transfer-amount{width:100%;padding:10px 0;background:transparent;border:0;outline:0;color:#f4f6f8;font-size:28px;font-weight:700}
-    .transfer-submit{width:100%;margin-top:12px;padding:14px;border:0;border-radius:16px;background:linear-gradient(100deg,#08e8a1,#00c96b);color:#06130d;font-size:16px;font-weight:850;cursor:pointer}
-    .transfer-submit:disabled{opacity:.55;cursor:not-allowed}
-    .transfer-note{font-size:10px;line-height:1.5;color:#858b98;margin:10px 4px 0}
+    /* ===== WALLET TRANSFER CARD ===== */
+    .transfer-card {
+      margin-top: 18px; padding: 22px 18px;
+      border: 1px solid rgba(45,226,190,0.55); border-radius: 20px;
+      background: linear-gradient(145deg, #151820, #11141c);
+      box-shadow: 0 0 22px rgba(0,255,204,0.05);
+    }
+    .transfer-title {
+      display: flex; align-items: center; gap: 10px; margin: 0 0 16px;
+      color: #18e8c0; font-size: 18px; font-weight: 800; letter-spacing: 0.35px;
+    }
+    .transfer-title .transfer-icon { font-size: 22px; line-height: 1; }
+    .transfer-assets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 16px; }
+    .transfer-asset {
+      border-radius: 32px; padding: 11px 7px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: background 0.18s, border-color 0.18s, transform 0.18s;
+    }
+    .transfer-asset:active { transform: scale(0.98); }
+    .transfer-asset[data-asset="SIGMA"] {
+      background: rgba(0,220,180,0.10); border: 1px solid rgba(0,220,180,0.48); color: #35e8c5;
+    }
+    .transfer-asset[data-asset="USDT"] {
+      background: rgba(45,135,255,0.11); border: 1px solid rgba(65,145,255,0.5); color: #79b6ff;
+    }
+    .transfer-asset[data-asset="POL"] {
+      background: rgba(160,115,255,0.12); border: 1px solid rgba(160,115,255,0.5); color: #c2a5ff;
+    }
+    .transfer-asset[data-asset="SIGMA"].active { background: #08dcb4; border-color: #08dcb4; color: #071b18; }
+    .transfer-asset[data-asset="USDT"].active { background: #347fe8; border-color: #347fe8; color: #fff; }
+    .transfer-asset[data-asset="POL"].active { background: #8055d9; border-color: #8055d9; color: #fff; }
+    .transfer-field {
+      display: flex; align-items: center; gap: 10px;
+      background: #090b11; border: 1px solid var(--border); border-radius: 36px;
+      padding: 12px 16px; margin: 12px 0;
+    }
+    .transfer-field:focus-within { border-color: var(--cyan); }
+    .transfer-field input {
+      width: 100%; min-width: 0; background: transparent; border: 0; outline: 0;
+      color: #f8fafc; font-size: 14px;
+    }
+    .transfer-field input::placeholder { color: #777d89; }
+    .transfer-copy {
+      border: 0; background: transparent; color: #12e8c2; font-size: 13px; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
+    }
+    .transfer-balance {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #090b11; border-radius: 36px; padding: 11px 16px;
+      color: #c5c8d0; margin: 10px 0 12px; font-size: 13px; font-variant-numeric: tabular-nums;
+    }
+    .transfer-max {
+      border: 0; background: transparent; color: #12e8c2; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .transfer-amount {
+      width: 100%; padding: 8px 4px; background: transparent; border: 0; outline: 0;
+      color: #f4f6f8; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .transfer-submit {
+      width: 100%; margin-top: 12px; padding: 14px; border: 0; border-radius: 14px;
+      background: linear-gradient(100deg, #08e8a1, #00c96b); color: #06130d;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .transfer-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+    .transfer-note {
+      font-size: 10.5px; line-height: 1.5; color: #858b98; margin: 10px 4px 0;
+    }
 
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid var(--green); color: var(--green); padding: 12px 22px; border-radius: 12px; font-size: 13px; font-weight: 600; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 90%; text-align: center; }
+    /* ===== TOAST & SPINNER ===== */
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid var(--green); color: var(--green);
+      padding: 11px 20px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      z-index: 999; opacity: 0; transition: opacity 0.25s; pointer-events: none;
+      max-width: 92%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
     .toast.show { opacity: 1; }
-    .loading { display: inline-block; width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.3); border-top-color: currentColor; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    .loading {
+      display: inline-block; width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.3); border-top-color: currentColor;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* ===== RESPONSIVE ===== */
     @media (max-width: 600px) {
-      .header { padding: 12px 14px; }
+      .market-ticker { font-size: 12px; height: 36px; }
+      .ticker-item { padding: 0 13px; }
+      .header { top: 36px; padding: 11px 12px; }
       .wallet-chip { font-size: 12px; padding: 7px 12px; }
-      .container { padding: 12px 10px 40px; }
+      .inr-pill { font-size: 11px; padding: 5px 10px; }
+      .container { padding: 12px 10px 44px; }
       .trade-card { padding: 18px 14px; border-radius: 16px; }
       .brand h1 { font-size: 24px; letter-spacing: 2px; }
       .rate-value { font-size: 15px; }
@@ -202,47 +431,56 @@
       .menu-item .icon { width: 34px; height: 34px; font-size: 17px; }
       .menu-item h3 { font-size: 12px; }
       .menu-item p { font-size: 10px; }
-      .market-ticker { font-size: 12px; height: 36px; }
-      .ticker-item { padding: 0 14px; }
-      .header { top: 36px; }
-      .transfer-card{padding:18px 14px;border-radius:19px}
-      .transfer-title{font-size:18px}
-      .transfer-asset{font-size:14px;padding:10px 5px}
-      .transfer-field{padding:11px 14px}
-      .transfer-amount{font-size:26px}
-      .transfer-submit{font-size:15px}
+      .transfer-card { padding: 18px 14px; border-radius: 18px; }
+      .transfer-title { font-size: 17px; }
+      .transfer-amount { font-size: 24px; }
+    }
+    @media (max-width: 390px) {
+      .balance-strip { column-gap: 7px; padding: 9px 10px; font-size: 11px; }
+      .balance-strip .rate-inr { font-size: 10.5px; }
     }
     @media (min-width: 768px) {
-      .container { max-width: 780px; padding: 24px 20px 60px; }
+      .container { max-width: 780px; padding: 22px 20px 60px; }
       .trade-card { padding: 28px; }
       .brand h1 { font-size: 32px; }
       .rate-value { font-size: 20px; }
     }
   </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 
-  <div class="market-ticker" id="marketTicker">
+  <!-- LIVE MARKET TICKER -->
+  <div class="market-ticker" id="marketTicker" aria-label="Live market rates">
     <div class="ticker-track" id="tickerTrack">
-      <div class="ticker-item"><span class="sym">Loading market data...</span></div>
+      <div class="ticker-item"><span class="sym">लाइव मार्केट डेटा लोड हो रहा है...</span></div>
     </div>
   </div>
 
+  <!-- STICKY HEADER -->
   <header class="header">
-    <div class="wallet-chip" id="walletBtn" onclick="connectWallet(true)">
-      <span class="dot" id="walletDot" style="background:#64748b; box-shadow:none;"></span>
+    <button type="button" class="wallet-chip disconnected" id="walletBtn" onclick="connectWallet(true)">
+      <span class="dot" id="walletDot"></span>
       <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
-    </div>
+    </button>
     <div class="inr-pill" id="usdtInrPill">1 USDT ≈ ₹—</div>
   </header>
 
-  <div class="container">
+  <!-- NETWORK / PAUSED ALERT -->
+  <div class="alert-bar" id="alertBar" role="alert">
+    <div class="alert-bar-inner">
+      <span id="alertText">Polygon Mainnet (137) पर स्विच करें।</span>
+      <button type="button" class="alert-bar-btn" id="alertBtn" onclick="switchToPolygon()">स्विच करें</button>
+    </div>
+  </div>
 
-    <div class="trade-card" id="mainTrade">
+  <main class="container">
+    <!-- BUY / SELL CARD -->
+    <section class="trade-card" id="mainTrade">
       <div class="brand">
         <h1>SIGMA SIX</h1>
-        <p>Web 3 Ecosystem</p>
+        <p>Web 3 Ecosystem • Polygon Mainnet</p>
       </div>
+
       <div class="rates">
         <div class="rate-box">
           <div class="rate-label"><span style="color:var(--green)">↑</span> खरीद (Buy Price)</div>
@@ -255,969 +493,1425 @@
           <div class="rate-inr" id="sellRateInr">≈ ₹—</div>
         </div>
       </div>
-      <div class="action-row">
-        <button class="btn btn-buy active" id="buyBtn" onclick="setMode('buy')">🛒 खरीदें</button>
-        <button class="btn btn-sell" id="sellBtn" onclick="setMode('sell')">💰 बेचें</button>
-      </div>
-      <div class="amount-box">
-        <div class="amount-header">
-          <span id="amountLabel">राशि SIG6 में (Buy Amount)</span>
-          <button class="max-btn" onclick="setMax()">अधिकतम</button>
-        </div>
-        <input type="number" class="amount-input" id="amountInput" placeholder="1.00" step="any" min="0" />
-        <div class="estimate-inline" id="estimateInline"><strong>Quote: — USDT</strong> <span class="inr-tag">(≈ ₹—)</span></div>
+
+      <div class="action-row" id="modeSwitchRow">
+        <button type="button" class="btn btn-buy active" id="buyBtn" onclick="setMode('buy')">🛒 खरीदें</button>
+        <button type="button" class="btn btn-sell" id="sellBtn" onclick="setMode('sell')">💰 बेचें</button>
       </div>
 
-      <div class="balance-strip sigma-balance-strip">
+      <div class="amount-box">
+        <div class="amount-header">
+          <span id="amountLabel">राशि SIGMA में (Buy Amount)</span>
+          <button type="button" class="max-btn" onclick="setMax()">अधिकतम</button>
+        </div>
+        <input type="text" inputmode="decimal" autocomplete="off" class="amount-input" id="amountInput" placeholder="1.00" aria-label="SIGMA amount" />
+        <div class="estimate-inline" id="estimateInline">
+          <strong>Quote: — USDT</strong> <span class="inr-tag">(≈ ₹—)</span>
+        </div>
+      </div>
+
+      <div class="slip-row">
+        <span>Slippage सुरक्षा (Deadline: 3 min)</span>
+        <div class="slip-group" role="group" aria-label="Slippage tolerance">
+          <button type="button" class="slip-btn active" data-bps="50" onclick="setSlippage(50)">0.5%</button>
+          <button type="button" class="slip-btn" data-bps="100" onclick="setSlippage(100)">1.0%</button>
+          <button type="button" class="slip-btn" data-bps="200" onclick="setSlippage(200)">2.0%</button>
+        </div>
+      </div>
+
+      <div class="balance-strip">
         <span class="label">SIGMA बैलेंस</span>
         <span class="rate-inr" id="sigmaBalInr">≈ ₹—</span>
-        <span class="val" id="sigmaBal" style="text-align:right;">0.00 SIG6</span>
+        <span class="val" id="sigmaBal">0.00 SIGMA</span>
       </div>
-      <div class="balance-strip sigma-balance-strip" style="background:rgba(34,211,238,0.06); border-color:rgba(34,211,238,0.15);">
+      <div class="balance-strip" style="background:rgba(34,211,238,0.06); border-color:rgba(34,211,238,0.15);">
         <span class="label">USDT बैलेंस</span>
         <span class="rate-inr" id="usdtBalInr" style="color:var(--cyan);">≈ ₹—</span>
-        <span class="val" id="usdtBal" style="color:var(--cyan); text-align:right;">0.00 USDT</span>
+        <span class="val" id="usdtBal" style="color:var(--cyan);">0.00 USDT</span>
       </div>
-      <div class="balance-strip sigma-balance-strip" style="background:rgba(168,85,247,0.06); border-color:rgba(168,85,247,0.2);">
-        <span class="label">POL बैलेंस</span>
+      <div class="balance-strip" style="background:rgba(168,85,247,0.06); border-color:rgba(168,85,247,0.2);">
+        <span class="label">POL बैलेंस (गैस)</span>
         <span class="rate-inr" id="polBalInr" style="color:var(--purple);">≈ ₹—</span>
-        <span class="val" id="polBal" style="color:var(--purple); text-align:right;">0.00 POL</span>
+        <span class="val" id="polBal" style="color:var(--purple);">0.00 POL</span>
       </div>
-      <button class="btn btn-buy" style="width:100%; margin-top:14px;" id="actionBtn" onclick="executeTrade()">खरीदें</button>
+
+      <button type="button" class="btn btn-buy active btn-action" id="actionBtn" onclick="executeTrade()">
+        खरीदें (Buy SIGMA)
+      </button>
+
+      <div class="tx-status" id="tradeStatus" role="status" aria-live="polite"></div>
 
       <div class="sponsor-row">
         स्पॉन्सर (वैकल्पिक)
-        <input type="text" id="sponsorInput" placeholder="0x..." />
+        <input type="text" id="sponsorInput" placeholder="0x... (खाली रखने पर root creator)" autocomplete="off" spellcheck="false" />
+        <div class="sponsor-lock-note" id="sponsorLockNote">🔒 Tree placement के बाद स्पॉन्सर स्थायी रूप से लॉक है।</div>
       </div>
 
-      <div id="referralBox" style="display:none; margin-top:16px; background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.25); border-radius:12px; padding:14px;">
+      <div id="referralBox" style="display:none; margin-top:14px; background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.25); border-radius:12px; padding:13px;">
         <div style="font-size:12px; color:var(--muted); margin-bottom:8px; font-weight:600;">आपका रेफरल लिंक</div>
         <div style="display:flex; gap:8px; align-items:center;">
           <input type="text" id="referralLink" readonly
-                 style="flex:1; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; color:var(--text); font-size:13px; outline:none;" />
-          <button onclick="copyReferral()"
-                  style="background:var(--purple); color:white; border:none; border-radius:8px; padding:10px 16px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;">
+                 style="flex:1; min-width:0; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:9px 11px; color:var(--text); font-size:12.5px; outline:none;" />
+          <button type="button" onclick="copyReferral()"
+                  style="background:var(--purple); color:white; border:none; border-radius:8px; padding:9px 15px; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap;">
             कॉपी
           </button>
         </div>
       </div>
 
-      <div id="walletAddressBox" class="wallet-address-box" style="display:none; margin-top:12px; margin-bottom:0;">
+      <div id="walletAddressBox" class="wallet-address-box" style="display:none;">
         <div class="wallet-address-meta">
-          <span class="wallet-address-label">Wallet Address</span>
+          <span class="wallet-address-label">Connected Wallet Address</span>
           <span class="wallet-address-value" id="walletAddressValue">—</span>
         </div>
         <button type="button" class="wallet-copy-btn" onclick="copyWalletAddress()" aria-label="Copy wallet address">कॉपी</button>
       </div>
-    </div>
+    </section>
 
-    <div class="menu-section">
+    <!-- 6-PAGE NAVIGATION MENU -->
+    <nav class="menu-section" aria-label="SIGMA SIX Pages">
       <div class="menu-grid">
-        <a href="join-plan.html" class="menu-item" id="menu-join-plan" onclick="goToPage(event, 'join-plan.html')">
-          <div class="icon">🔒</div>
+        <a href="join-plan.html" class="menu-item" id="menu-join-plan">
+          <div class="icon" aria-hidden="true">🔒</div>
           <h3>जॉइन प्लान</h3>
           <p><strong>Daily 2x / Monthly 2.5x</strong></p>
         </a>
-        <a href="income.html" class="menu-item" id="menu-income" onclick="goToPage(event, 'income.html')">
-          <div class="icon">📈</div>
+        <a href="income-claims.html" class="menu-item" id="menu-income">
+          <div class="icon" aria-hidden="true">📈</div>
           <h3>आय / क्लेम</h3>
           <p><strong>Plan &amp; Matching Claims</strong></p>
         </a>
-        <a href="team.html" class="menu-item" id="menu-team" onclick="goToPage(event, 'team.html')">
-          <div class="icon">👥</div>
+        <a href="team.html" class="menu-item" id="menu-team">
+          <div class="icon" aria-hidden="true">👥</div>
           <h3>टीम</h3>
           <p><strong>Binary Tree &amp; Volume</strong></p>
         </a>
-        <a href="buysell-history.html" class="menu-item" id="menu-history" onclick="goToPage(event, 'buysell-history.html')">
-          <div class="icon">🔄</div>
+        <a href="buysell-history.html" class="menu-item" id="menu-history">
+          <div class="icon" aria-hidden="true">🔄</div>
           <h3>खरीद/बिक्री इतिहास</h3>
           <p><strong>Bought &amp; Sold Logs</strong></p>
         </a>
-        <a href="price-history.html" class="menu-item" id="menu-price" onclick="goToPage(event, 'price-history.html')">
-          <div class="icon">📊</div>
+        <a href="price-history.html" class="menu-item" id="menu-price">
+          <div class="icon" aria-hidden="true">📊</div>
           <h3>प्राइस हिस्ट्री</h3>
-          <p><strong>Curve Price Progression</strong></p>
+          <p><strong>OHLC Candles &amp; Curve</strong></p>
         </a>
-        <a href="utility.html" class="menu-item" id="menu-utility" onclick="goToPage(event, 'utility.html')">
-          <div class="icon">⚙️</div>
+        <a href="utility.html" class="menu-item" id="menu-utility">
+          <div class="icon" aria-hidden="true">⚙️</div>
           <h3>यूटिलिटी</h3>
           <p><strong>Events &amp; Tx Decoder</strong></p>
         </a>
       </div>
-    </div>
+    </nav>
 
+    <!-- WALLET TRANSFER CARD -->
     <section class="transfer-card" id="walletTransferCard">
-      <h2 class="transfer-title"><span class="transfer-icon">⇄</span> WALLET TRANSFER</h2>
+      <h2 class="transfer-title"><span class="transfer-icon" aria-hidden="true">⇄</span> WALLET TRANSFER</h2>
       <div class="transfer-assets" role="group" aria-label="Select asset">
-        <button type="button" class="transfer-asset active" data-asset="SIG6" onclick="selectTransferAsset('SIG6')">SIG6</button>
+        <button type="button" class="transfer-asset active" data-asset="SIGMA" onclick="selectTransferAsset('SIGMA')">SIGMA</button>
         <button type="button" class="transfer-asset" data-asset="USDT" onclick="selectTransferAsset('USDT')">USDT</button>
         <button type="button" class="transfer-asset" data-asset="POL" onclick="selectTransferAsset('POL')">POL</button>
       </div>
       <div class="transfer-field">
         <input id="transferRecipient" type="text" placeholder="0x... recipient wallet" autocomplete="off" spellcheck="false" aria-label="Recipient wallet address">
-        <button type="button" class="transfer-copy" onclick="pasteTransferRecipient()" title="Paste address" aria-label="Paste address">▣</button>
+        <button type="button" class="transfer-copy" onclick="pasteTransferRecipient()" title="Paste address" aria-label="Paste address">Paste</button>
       </div>
       <div class="transfer-balance">
-        <span>Balance: <strong id="transferBalance">--</strong></span>
+        <span>Balance: <strong id="transferBalance">Connect wallet</strong></span>
         <button type="button" class="transfer-max" onclick="setTransferMax()">MAX</button>
       </div>
-      <input class="transfer-amount" id="transferAmount" type="number" min="0" step="any" placeholder="0.00" aria-label="Transfer amount" oninput="updateTransferInrHint()">
-      <div id="transferInrHint" style="font-size:12px; color:var(--warn); font-weight:600; margin-top:4px;">≈ ₹0.00</div>
+      <input class="transfer-amount" id="transferAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Transfer amount">
+      <div id="transferInrHint" style="font-size:12px; color:var(--warn); font-weight:600; margin-top:4px; font-variant-numeric:tabular-nums;">≈ ₹0.00</div>
       <button type="button" class="transfer-submit" id="transferSubmit" onclick="sendWalletTransfer()">➤ TRANSFER</button>
-      <p class="transfer-note">केवल Polygon नेटवर्क पर ट्रांसफर होगा। भेजने से पहले Recipient Address और Amount जाँच लें। ट्रांसफर ब्लॉकचेन पर पुष्टि होने के बाद वापस नहीं लिया जा सकता। POL गैस फीस अलग लगेगी।</p>
+      <div class="tx-status" id="transferStatus" role="status" aria-live="polite"></div>
+      <p class="transfer-note">केवल Polygon नेटवर्क (137) पर ट्रांसफर होगा। भेजने से पहले Recipient Address और Amount जाँच लें। ब्लॉकचेन पर पुष्टि के बाद ट्रांसफर वापस नहीं लिया जा सकता। POL गैस फीस अलग लगेगी।</p>
     </section>
-  </div>
 
-  <div class="toast" id="toast"></div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const CONTRACT_ADDRESS = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
-    const FALLBACK_USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
-    const PUBLIC_RPC_URLS = [
-      "https://polygon-rpc.com/",
-      "https://polygon-bor-rpc.publicnode.com",
-      "https://polygon.drpc.org"
-    ];
-    const INR_CACHE_KEY = "sig6_usdt_inr_cache";
-    const POL_INR_CACHE_KEY = "sig6_pol_inr_cache";
+    (function () {
+      'use strict';
 
-    const SIGMA_ABI = [
-      "function usdt() view returns (address)",
-      "function creator() view returns (address)",
-      "function usdtUnit() view returns (uint256)",
-      "function decimals() view returns (uint8)",
-      "function curveSupply() view returns (uint256)",
-      "function currentBuyPrice() view returns (uint256)",
-      "function currentSellPrice() view returns (uint256)",
-      "function quoteBuyUsdtRaw(uint256 sigmaAmount) view returns (uint256)",
-      "function quoteSellGrossUsdtRaw(uint256 sigmaAmount) view returns (uint256)",
-      "function balanceOf(address) view returns (uint256)",
-      "function transfer(address to, uint256 amount) returns (bool)",
-      "function tree(address) view returns (bool placed, address sponsor, address parent, uint8 side, address leftChild, address rightChild, uint256 leftVolumeUsdt, uint256 rightVolumeUsdt, uint256 matchedVolumeSettledUsdt, uint256 matchingLifeCapUsdt, uint256 matchingTotalCreditedUsdt, uint256 claimableMatchingUsdt)",
-      "function buySigma(uint256 sigmaAmount, address sponsor)",
-      "function sellSigma(uint256 sigmaAmount, address sponsor)"
-    ];
+      // ============================================================
+      // LOCKED LIVE CONTRACT CONFIG (Polygon Mainnet)
+      // ============================================================
+      const CONTRACT_ADDRESS = "0x6a13594b0D03194C426dea30BdFC98F1B3b70e0F";
+      const FALLBACK_USDT_ADDRESS = "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
+      const POLYGON_CHAIN_ID = 137n;
+      const POLYGON_CHAIN_HEX = "0x89";
+      const START_BLOCK = 99341296;
+      const DEADLINE_SECONDS = 180; // 3 minutes expiry protection
 
-    const ERC20_ABI = [
-      "function balanceOf(address) view returns (uint256)",
-      "function decimals() view returns (uint8)",
-      "function transfer(address to, uint256 amount) returns (bool)",
-      "function approve(address spender, uint256 amount) returns (bool)",
-      "function allowance(address owner, address spender) view returns (uint256)"
-    ];
+      const PUBLIC_RPC_URLS = [
+        "https://polygon-bor-rpc.publicnode.com",
+        "https://polygon.drpc.org",
+        "https://1rpc.io/matic"
+      ];
 
-    let publicPriceContracts = [];
-    try {
-      if (window.ethers) {
-        publicPriceContracts = PUBLIC_RPC_URLS.map((rpcUrl) => {
-          const rpc = new ethers.JsonRpcProvider(rpcUrl, 137);
-          return new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, rpc);
+      const INR_CACHE_KEY = "sigma_usdt_inr_cache";
+      const POL_INR_CACHE_KEY = "sigma_pol_inr_cache";
+      const REF_CACHE_KEY = "sigma_ref_sponsor";
+      const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+      // EXACT ABI matching deployed SigmaEcosystemSingle.sol
+      const SIGMA_ABI = [
+        "function usdt() view returns (address)",
+        "function creator() view returns (address)",
+        "function usdtUnit() view returns (uint256)",
+        "function decimals() view returns (uint8)",
+        "function paused() view returns (bool)",
+        "function curveSupply() view returns (uint256)",
+        "function currentBuyPrice() view returns (uint256)",
+        "function currentSellPrice() view returns (uint256)",
+        "function quoteBuyUsdtRaw(uint256 sigmaAmount) view returns (uint256)",
+        "function quoteSellGrossUsdtRaw(uint256 sigmaAmount) view returns (uint256)",
+        "function balanceOf(address) view returns (uint256)",
+        "function transfer(address to, uint256 amount) returns (bool)",
+        "function tree(address) view returns (bool placed, address sponsor, address parent, uint8 side, address leftChild, address rightChild, uint256 leftVolumeUsdt, uint256 rightVolumeUsdt, uint256 matchedVolumeSettledUsdt, uint256 matchingLifeCapUsdt, uint256 matchingTotalCreditedUsdt, uint256 claimableMatchingUsdt)",
+        "function buySigma(uint256 sigmaAmount, address sponsor, uint256 maxUsdtIn, uint256 deadline)",
+        "function sellSigma(uint256 sigmaAmount, address sponsor, uint256 minUsdtOut, uint256 deadline)"
+      ];
+
+      const ERC20_ABI = [
+        "function balanceOf(address) view returns (uint256)",
+        "function decimals() view returns (uint8)",
+        "function transfer(address to, uint256 amount) returns (bool)",
+        "function approve(address spender, uint256 amount) returns (bool)",
+        "function allowance(address owner, address spender) view returns (uint256)"
+      ];
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      let publicReaders = [];
+      let provider = null;
+      let signer = null;
+      let contract = null;
+      let usdtContract = null;
+      let userAddress = "";
+      let currentChainId = 0n;
+      let sigmaDecimals = 18;
+      let usdtDecimals = 6;
+      let mode = "buy";
+      let slippageBps = 50; // 0.5% default
+      let contractPaused = false;
+      let curveSupplyWei = 0n;
+      let isSponsorLocked = false;
+      let lockedSponsorAddr = "";
+      let isConnecting = false;
+      let tradeBusy = false;
+      let transferBusy = false;
+      let walletListenersAttached = false;
+      let selectedTransferAsset = "SIGMA";
+
+      let USDT_INR = safeStorageGetNum(INR_CACHE_KEY, 92.5, 50, 250);
+      let POL_INR = safeStorageGetNum(POL_INR_CACHE_KEY, 35.0, 1, 5000);
+      let lastBuyRate = null;
+      let lastSellRate = null;
+      let lastSigmaBalance = null;
+      let lastUsdtBalance = null;
+      let lastPolBalance = null;
+      let lastSigmaBalRaw = 0n;
+      let lastUsdtBalRaw = 0n;
+      let lastPolBalRaw = 0n;
+
+      let refreshInterval = null;
+      let quoteTimer = null;
+      let quoteSeq = 0;
+      let toastTimer = null;
+      let cryptoTickerItems = [];
+      let lastCryptoTickerFetch = 0;
+      let marketTickerItems = [];
+
+      const $ = (id) => document.getElementById(id);
+
+      function safeStorageGet(key) {
+        try { return localStorage.getItem(key); } catch (_) { return null; }
+      }
+      function safeStorageSet(key, val) {
+        try { localStorage.setItem(key, val); } catch (_) {}
+      }
+      function safeStorageGetNum(key, fallback, min, max) {
+        const n = Number(safeStorageGet(key));
+        return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+      }
+
+      // ============================================================
+      // INIT PUBLIC RPC POOL (with staticNetwork: true)
+      // ============================================================
+      function initPublicReaders() {
+        if (!window.ethers) return;
+        publicReaders = PUBLIC_RPC_URLS.map((url) => {
+          try {
+            const p = new ethers.JsonRpcProvider(url, 137, { staticNetwork: true });
+            return new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, p);
+          } catch (_) {
+            return null;
+          }
+        }).filter(Boolean);
+      }
+
+      function withTimeout(promise, ms = 5500) {
+        return Promise.race([
+          promise,
+          new Promise((_, rej) => setTimeout(() => rej(new Error("RPC timeout")), ms))
+        ]);
+      }
+
+      function getReadContracts() {
+        const list = [];
+        if (contract && currentChainId === POLYGON_CHAIN_ID) list.push(contract);
+        for (const c of publicReaders) list.push(c);
+        return list;
+      }
+
+      // ============================================================
+      // FORMATTING & FEEDBACK HELPERS
+      // ============================================================
+      function formatInr(amount) {
+        if (!Number.isFinite(amount)) return "₹—";
+        return "₹" + amount.toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
         });
       }
-    } catch (e) {}
 
-    let provider, signer, contract, usdtContract, userAddress;
-    let sigmaDecimals = 18;
-    let usdtDecimals = 6;
-    let mode = "buy";
-    let USDT_INR = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
-    let POL_INR = Number(localStorage.getItem(POL_INR_CACHE_KEY)) || 35.0;
-    let lastBuyRate = null;
-    let lastSellRate = null;
-    let lastSigmaBalance = null;
-    let lastUsdtBalance = null;
-    let lastPolBalance = null;
-    let refreshInterval = null;
-    let quoteTimer = null;
-    let walletListenersAttached = false;
-
-    function goToPage(event, url) {
-      if (event) event.preventDefault();
-      window.location.href = url;
-    }
-
-    function formatInr(amount) {
-      if (!Number.isFinite(amount)) return "₹—";
-      return "₹" + amount.toLocaleString("en-IN", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function renderRateDisplay(buy, sell) {
-      if (typeof buy === "number" && !Number.isNaN(buy)) {
-        lastBuyRate = buy;
-        document.getElementById("buyRate").textContent = buy.toFixed(6) + " USDT";
-      }
-      if (typeof sell === "number" && !Number.isNaN(sell)) {
-        lastSellRate = sell;
-        document.getElementById("sellRate").textContent = sell.toFixed(6) + " USDT";
-      }
-      renderInrRates();
-      scheduleQuoteUpdate();
-    }
-
-    function renderInrRates() {
-      const pill = document.getElementById("usdtInrPill");
-      if (pill && USDT_INR) pill.textContent = "1 USDT ≈ " + formatInr(USDT_INR);
-
-      if (lastBuyRate !== null) {
-        document.getElementById("buyRateInr").textContent = "≈ " + formatInr(lastBuyRate * USDT_INR);
-      }
-      if (lastSellRate !== null) {
-        document.getElementById("sellRateInr").textContent = "≈ " + formatInr(lastSellRate * USDT_INR);
-      }
-      renderAllBalancesInr();
-      updateTransferInrHint();
-    }
-
-    function renderAllBalancesInr() {
-      const sigmaEl = document.getElementById("sigmaBalInr");
-      if (sigmaEl) {
-        if (lastSigmaBalance !== null && lastSellRate !== null && USDT_INR) {
-          sigmaEl.textContent = "≈ " + formatInr(lastSigmaBalance * lastSellRate * USDT_INR);
-        } else {
-          sigmaEl.textContent = "≈ ₹—";
-        }
+      function fmtBal(n, dec = 4) {
+        const num = Number(n);
+        if (!Number.isFinite(num)) return "—";
+        if (num === 0) return "0.00";
+        if (num > 0 && num < 0.0001) return num.toFixed(6);
+        return num.toLocaleString("en-IN", { maximumFractionDigits: dec });
       }
 
-      const usdtEl = document.getElementById("usdtBalInr");
-      if (usdtEl) {
-        if (lastUsdtBalance !== null && USDT_INR) {
-          usdtEl.textContent = "≈ " + formatInr(lastUsdtBalance * USDT_INR);
-        } else {
-          usdtEl.textContent = "≈ ₹—";
-        }
+      function shortAddr(a) {
+        if (!a || a.toLowerCase() === ZERO_ADDRESS) return "—";
+        return a.slice(0, 6) + "..." + a.slice(-4);
       }
 
-      const polEl = document.getElementById("polBalInr");
-      if (polEl) {
-        if (lastPolBalance !== null && POL_INR) {
-          polEl.textContent = "≈ " + formatInr(lastPolBalance * POL_INR);
-        } else {
-          polEl.textContent = "≈ ₹—";
-        }
-      }
-    }
-
-    function getReadContracts() {
-      const list = [];
-      if (contract) list.push(contract);
-      for (const c of publicPriceContracts) list.push(c);
-      return list;
-    }
-
-    async function loadPublicPrices() {
-      for (const priceContract of getReadContracts()) {
+      function parseUnitsSafe(rawStr, decimals) {
+        const clean = String(rawStr || "").replace(/,/g, "").trim();
+        if (!clean) return null;
+        const re = new RegExp("^\\d+(\\.\\d{0," + decimals + "})?$");
+        if (!re.test(clean)) return null;
         try {
-          const [buyP, sellP] = await Promise.all([
-            priceContract.currentBuyPrice(),
-            priceContract.currentSellPrice()
-          ]);
-          const buy = Number(ethers.formatUnits(buyP, 18));
-          const sell = Number(ethers.formatUnits(sellP, 18));
-          if (!Number.isFinite(buy) || !Number.isFinite(sell)) {
-            throw new Error("Invalid price");
-          }
-          renderRateDisplay(buy, sell);
-          return;
-        } catch (err) {}
-      }
-    }
-
-    async function fetchInrRate() {
-      try {
-        const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,polygon-ecosystem-token&vs_currencies=inr");
-        const data = await res.json();
-        const usdtRate = Number(data?.tether?.inr);
-        const polRate = Number(data?.["polygon-ecosystem-token"]?.inr);
-        if (usdtRate && !isNaN(usdtRate) && usdtRate > 50 && usdtRate < 250) {
-          USDT_INR = usdtRate;
-          localStorage.setItem(INR_CACHE_KEY, String(usdtRate));
+          const val = ethers.parseUnits(clean, decimals);
+          return val > 0n ? val : null;
+        } catch (_) {
+          return null;
         }
-        if (polRate && !isNaN(polRate) && polRate > 1) {
-          POL_INR = polRate;
-          localStorage.setItem(POL_INR_CACHE_KEY, String(polRate));
+      }
+
+      function sanitizeDecimalInput(val) {
+        return String(val || "").replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1");
+      }
+
+      function toast(msg, isError = false) {
+        const t = $("toast");
+        t.textContent = msg;
+        t.style.borderColor = isError ? "var(--pink)" : "var(--green)";
+        t.style.color = isError ? "var(--pink)" : "var(--green)";
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 3600);
+      }
+
+      function setStatusBox(id, msg, type, txHash) {
+        const el = $(id);
+        if (!el) return;
+        if (!msg) {
+          el.className = "tx-status";
+          el.textContent = "";
+          return;
+        }
+        el.className = "tx-status show" + (type ? " " + type : "");
+        el.textContent = msg;
+        if (txHash) {
+          el.appendChild(document.createTextNode(" "));
+          const a = document.createElement("a");
+          a.href = "https://polygonscan.com/tx/" + txHash;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Polygonscan पर देखें";
+          el.appendChild(a);
+        }
+      }
+
+      async function copyToClipboard(text, okMsg) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            const ok = document.execCommand("copy");
+            temp.remove();
+            if (!ok) throw new Error("Copy failed");
+          }
+          toast(okMsg);
+        } catch (_) {
+          toast("कॉपी नहीं हो पाया", true);
+        }
+      }
+
+      // ============================================================
+      // RATES & PUBLIC CONTRACT DATA
+      // ============================================================
+      function renderRateDisplay(buy, sell) {
+        if (Number.isFinite(buy)) {
+          lastBuyRate = buy;
+          $("buyRate").textContent = buy.toFixed(6) + " USDT";
+        }
+        if (Number.isFinite(sell)) {
+          lastSellRate = sell;
+          $("sellRate").textContent = sell.toFixed(6) + " USDT";
         }
         renderInrRates();
-        return;
-      } catch (e) {}
-
-      try {
-        const res = await fetch("https://open.er-api.com/v6/latest/USD");
-        const data = await res.json();
-        const rate = Number(data?.rates?.INR);
-        if (rate && !isNaN(rate) && rate > 50 && rate < 250) {
-          USDT_INR = rate;
-          localStorage.setItem(INR_CACHE_KEY, String(rate));
-        }
-      } catch (e) {}
-      renderInrRates();
-    }
-
-    // ===== TICKER =====
-    const TICKER_SYMBOLS = [
-      { id: 'BTCUSD',  name: 'BTC' },
-      { id: 'XAUUSD',  name: 'GOLD' },
-      { id: 'XAGUSD',  name: 'SILVER' },
-      { id: 'US30',    name: 'DOW' },
-      { id: 'USTEC',   name: 'NASDAQ' },
-      { id: 'USDINR',  name: 'USD/INR' }
-    ];
-    const OUNCE_TO_GRAM = 31.1035;
-    const GOLD_RETAIL_MULTIPLIER = 1.72;
-    const SILVER_RETAIL_MULTIPLIER = 1.45;
-    let cryptoTickerHtml = '';
-    let lastCryptoTickerFetch = 0;
-
-    async function updateCryptoTicker() {
-      if (Date.now() - lastCryptoTickerFetch < 60000 && cryptoTickerHtml) return cryptoTickerHtml;
-      try {
-        const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether,polygon-ecosystem-token&vs_currencies=inr&include_24hr_change=true');
-        if (!response.ok) throw new Error(`Coin price API HTTP ${response.status}`);
-        const prices = await response.json();
-        const usdt = prices?.tether;
-        const pol = prices?.['polygon-ecosystem-token'];
-        let items = '';
-        if (Number.isFinite(Number(usdt?.inr))) {
-          const pct = Number(usdt.inr_24h_change) || 0;
-          const amount = Number(usdt.inr) * pct / (100 + pct);
-          items += createTickerItem('USDT', `₹${formatTickerNum(usdt.inr, 2)}`, amount, pct, '₹', 2);
-        }
-        if (Number.isFinite(Number(pol?.inr))) {
-          const pct = Number(pol.inr_24h_change) || 0;
-          const amount = Number(pol.inr) * pct / (100 + pct);
-          items += createTickerItem('POL', `₹${formatTickerNum(pol.inr, 4)}`, amount, pct, '₹', 4);
-        }
-        if (items) {
-          cryptoTickerHtml = items;
-          lastCryptoTickerFetch = Date.now();
-        }
-      } catch (error) {}
-      return cryptoTickerHtml;
-    }
-
-    let sigmaTickerHtml = '';
-    let lastSigmaTickerFetch = 0;
-
-    async function updateSigmaTicker() {
-      if (Date.now() - lastSigmaTickerFetch < 20000 && sigmaTickerHtml) return sigmaTickerHtml;
-      for (const reader of getReadContracts()) {
-        try {
-          const [buyRaw, sellRaw] = await Promise.all([
-            reader.currentBuyPrice(),
-            reader.currentSellPrice()
-          ]);
-          const buy = Number(ethers.formatUnits(buyRaw, 18));
-          const sell = Number(ethers.formatUnits(sellRaw, 18));
-          if (!Number.isFinite(buy) || buy <= 0) continue;
-          const inr = buy * USDT_INR;
-          const sigmaChange = (key, current) => {
-            const storageKey = `sigma_ticker_previous_${key}`;
-            let previous = NaN;
-            try { previous = Number(localStorage.getItem(storageKey)); } catch (e) {}
-            try { localStorage.setItem(storageKey, String(current)); } catch (e) {}
-            if (!Number.isFinite(previous) || previous <= 0) return { amount: NaN, pct: NaN };
-            return { amount: current - previous, pct: ((current - previous) / previous) * 100 };
-          };
-          const buyChange = sigmaChange('buy', buy);
-          sigmaTickerHtml = createTickerItem('SIGMA BUY', `${formatTickerNum(buy, 6)} USDT (₹${formatTickerNum(inr, 2)})`, buyChange.amount, buyChange.pct, 'USDT', 6);
-          if (Number.isFinite(sell) && sell > 0) {
-            const sellChange = sigmaChange('sell', sell);
-            sigmaTickerHtml += createTickerItem('SIGMA SELL', `${formatTickerNum(sell, 6)} USDT (₹${formatTickerNum(sell * USDT_INR, 2)})`, sellChange.amount, sellChange.pct, 'USDT', 6);
-          }
-          lastSigmaTickerFetch = Date.now();
-          return sigmaTickerHtml;
-        } catch (error) {}
+        rebuildTickerDOM();
+        scheduleQuoteUpdate();
       }
-      return sigmaTickerHtml;
-    }
 
-    function formatTickerNum(n, decimals = 2) {
-      if (n >= 1000) return Number(n).toLocaleString('en-IN', { maximumFractionDigits: decimals });
-      return Number(n).toFixed(decimals);
-    }
+      function renderInrRates() {
+        const pill = $("usdtInrPill");
+        if (pill && USDT_INR) pill.textContent = "1 USDT ≈ " + formatInr(USDT_INR);
+        if (lastBuyRate !== null) $("buyRateInr").textContent = "≈ " + formatInr(lastBuyRate * USDT_INR);
+        if (lastSellRate !== null) $("sellRateInr").textContent = "≈ " + formatInr(lastSellRate * USDT_INR);
+        renderAllBalancesInr();
+        updateTransferInrHint();
+      }
 
-    function createTickerItem(name, priceText, changeAmount, changePct, currency = '$', amountDecimals = 2) {
-      const amount = Number(changeAmount);
-      const pct = Number(changePct);
-      const hasAmount = Number.isFinite(amount);
-      const hasPct = Number.isFinite(pct);
-      const direction = hasPct ? pct : (hasAmount ? amount : 0);
-      const chgClass = direction > 0.000001 ? 'up' : direction < -0.000001 ? 'down' : 'flat';
-      const amountText = hasAmount ? `${amount > 0 ? '+' : ''}${currency}${formatTickerNum(amount, amountDecimals)}` : '—';
-      const pctText = hasPct ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : '—%';
-      return `<div class="ticker-item"><span class="sym">${name}</span><span class="price">${priceText}</span><span class="chg ${chgClass}">${amountText} | ${pctText}</span></div>`;
-    }
+      function renderAllBalancesInr() {
+        $("sigmaBalInr").textContent =
+          (lastSigmaBalance !== null && lastSellRate !== null && USDT_INR)
+            ? "≈ " + formatInr(lastSigmaBalance * lastSellRate * USDT_INR)
+            : "≈ ₹—";
+        $("usdtBalInr").textContent =
+          (lastUsdtBalance !== null && USDT_INR)
+            ? "≈ " + formatInr(lastUsdtBalance * USDT_INR)
+            : "≈ ₹—";
+        $("polBalInr").textContent =
+          (lastPolBalance !== null && POL_INR)
+            ? "≈ " + formatInr(lastPolBalance * POL_INR)
+            : "≈ ₹—";
+      }
 
-    async function updateTicker() {
-      const track = document.getElementById('tickerTrack');
-      if (!track) return;
-      try {
-        const params = TICKER_SYMBOLS.map(s => `symbols=${s.id}`).join('&');
-        const bqRes = await fetch(`https://biquote.io/api/latest?${params}`);
-        const bqData = await bqRes.json();
+      function updateAlertBar() {
+        const bar = $("alertBar");
+        const txt = $("alertText");
+        const btn = $("alertBtn");
+        if (contractPaused) {
+          txt.textContent = "⚠️ कॉन्ट्रैक्ट अभी अस्थायी रूप से पॉज़ (Paused) है।";
+          btn.style.display = "none";
+          bar.classList.add("show");
+        } else if (userAddress && currentChainId && currentChainId !== POLYGON_CHAIN_ID) {
+          txt.textContent = "गलत नेटवर्क! ट्रेड करने के लिए Polygon Mainnet (137) पर स्विच करें।";
+          btn.style.display = "inline-block";
+          bar.classList.add("show");
+        } else {
+          bar.classList.remove("show");
+        }
+      }
 
-        let html = '';
-        TICKER_SYMBOLS.forEach(s => {
-          const d = bqData[s.id];
-          if (!d) return;
-          let priceText = '', change = Number(d.dayDiffPercent);
-          const rawAmount = Number.isFinite(Number(d.dayDiff)) ? Number(d.dayDiff) : (Number.isFinite(change) && Number.isFinite(Number(d.mid)) ? Number(d.mid) * change / (100 + change) : NaN);
+      async function loadPublicPrices() {
+        if (!window.ethers) return;
+        for (const reader of getReadContracts()) {
+          try {
+            const [buyP, sellP, supply, paused] = await withTimeout(
+              Promise.all([
+                reader.currentBuyPrice(),
+                reader.currentSellPrice(),
+                reader.curveSupply(),
+                reader.paused()
+              ])
+            );
+            const buy = Number(ethers.formatUnits(buyP, 18));
+            const sell = Number(ethers.formatUnits(sellP, 18));
+            if (!Number.isFinite(buy) || !Number.isFinite(sell)) continue;
+            curveSupplyWei = supply;
+            contractPaused = Boolean(paused);
+            renderRateDisplay(buy, sell);
+            updateAlertBar();
+            updateActionButtonLabel();
+            return;
+          } catch (_) {}
+        }
+      }
 
-          if (s.id === 'XAUUSD') {
-            const retail = (d.mid / OUNCE_TO_GRAM) * USDT_INR * GOLD_RETAIL_MULTIPLIER;
-            priceText = `₹${formatTickerNum(retail, 0)}/g`;
-            const amount = rawAmount / OUNCE_TO_GRAM * USDT_INR * GOLD_RETAIL_MULTIPLIER;
-            html += createTickerItem('GOLD 24K', priceText, amount, change, '₹', 0);
-          } else if (s.id === 'XAGUSD') {
-            const retail = (d.mid / OUNCE_TO_GRAM) * USDT_INR * SILVER_RETAIL_MULTIPLIER;
-            priceText = `₹${formatTickerNum(retail, 1)}/g`;
-            const amount = rawAmount / OUNCE_TO_GRAM * USDT_INR * SILVER_RETAIL_MULTIPLIER;
-            html += createTickerItem('SILVER', priceText, amount, change, '₹', 1);
-          } else if (s.id === 'BTCUSD' || s.id === 'US30' || s.id === 'USTEC') {
-            priceText = `${formatTickerNum(d.mid, 0)} (₹${formatTickerNum(d.mid * USDT_INR, 0)})`;
-            html += createTickerItem(s.name, priceText, rawAmount, change, '$', 2);
-          } else if (s.id === 'USDINR') {
-            html += createTickerItem(s.name, formatTickerNum(d.mid, 2), rawAmount, change, '₹', 4);
-          } else {
-            html += createTickerItem(s.name, formatTickerNum(d.mid, 2), rawAmount, change, '$', 2);
+      async function fetchInrRate() {
+        try {
+          const res = await withTimeout(
+            fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,polygon-ecosystem-token&vs_currencies=inr"),
+            5000
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const u = Number(data && data.tether && data.tether.inr);
+            const p = Number(data && data["polygon-ecosystem-token"] && data["polygon-ecosystem-token"].inr);
+            if (Number.isFinite(u) && u > 50 && u < 250) {
+              USDT_INR = u;
+              safeStorageSet(INR_CACHE_KEY, String(u));
+            }
+            if (Number.isFinite(p) && p > 1) {
+              POL_INR = p;
+              safeStorageSet(POL_INR_CACHE_KEY, String(p));
+            }
+            renderInrRates();
+            return;
           }
-        });
+        } catch (_) {}
 
-        html += await updateSigmaTicker();
-        html += await updateCryptoTicker();
-        if (html) track.innerHTML = html + html;
-      } catch (err) {}
-    }
-    updateTicker();
-    setInterval(updateTicker, 15000);
+        try {
+          const res = await withTimeout(fetch("https://open.er-api.com/v6/latest/USD"), 5000);
+          if (res.ok) {
+            const data = await res.json();
+            const rate = Number(data && data.rates && data.rates.INR);
+            if (Number.isFinite(rate) && rate > 50 && rate < 250) {
+              USDT_INR = rate;
+              safeStorageSet(INR_CACHE_KEY, String(rate));
+              renderInrRates();
+            }
+          }
+        } catch (_) {}
+      }
 
-    // ===== REFERRAL =====
-    function showReferralLink() {
-      if (!userAddress) return;
-      const box = document.getElementById("referralBox");
-      const input = document.getElementById("referralLink");
-      if (box && input) {
-        const fullLink = `${window.location.origin}${window.location.pathname}?ref=${userAddress}`;
+      // ============================================================
+      // SAFE LIVE MARKET TICKER (Zero duplicate RPC, zero innerHTML XSS)
+      // ============================================================
+      const TICKER_SYMBOLS = [
+        { id: "BTCUSD", name: "BTC" },
+        { id: "XAUUSD", name: "GOLD" },
+        { id: "XAGUSD", name: "SILVER" },
+        { id: "US30", name: "DOW" },
+        { id: "USTEC", name: "NASDAQ" },
+        { id: "USDINR", name: "USD/INR" }
+      ];
+      const OUNCE_TO_GRAM = 31.1035;
+      const GOLD_RETAIL_MULTIPLIER = 1.72;
+      const SILVER_RETAIL_MULTIPLIER = 1.45;
+
+      function fmtTickerNum(n, dec = 2) {
+        const num = Number(n);
+        if (!Number.isFinite(num)) return "—";
+        if (num >= 1000) return num.toLocaleString("en-IN", { maximumFractionDigits: dec });
+        return num.toFixed(dec);
+      }
+
+      function makeTickerNode(name, priceText, changeAmount, changePct, currency, amtDec) {
+        const div = document.createElement("div");
+        div.className = "ticker-item";
+
+        const symEl = document.createElement("span");
+        symEl.className = "sym";
+        symEl.textContent = name;
+
+        const priceEl = document.createElement("span");
+        priceEl.className = "price";
+        priceEl.textContent = priceText;
+
+        const amount = Number(changeAmount);
+        const pct = Number(changePct);
+        const hasAmount = Number.isFinite(amount);
+        const hasPct = Number.isFinite(pct);
+        const dir = hasPct ? pct : (hasAmount ? amount : 0);
+
+        const chgEl = document.createElement("span");
+        chgEl.className = "chg " + (dir > 0.000001 ? "up" : (dir < -0.000001 ? "down" : "flat"));
+        const amtText = hasAmount ? ((amount > 0 ? "+" : "") + currency + fmtTickerNum(amount, amtDec)) : "—";
+        const pctText = hasPct ? ((pct > 0 ? "+" : "") + pct.toFixed(2) + "%") : "—%";
+        chgEl.textContent = amtText + " | " + pctText;
+
+        div.appendChild(symEl);
+        div.appendChild(priceEl);
+        div.appendChild(chgEl);
+        return div;
+      }
+
+      function getSigmaTickerData() {
+        const list = [];
+        const calcDelta = (key, cur) => {
+          const sk = "sigma_ticker_prev_" + key;
+          const prev = Number(safeStorageGet(sk));
+          safeStorageSet(sk, String(cur));
+          if (!Number.isFinite(prev) || prev <= 0) return { a: NaN, p: NaN };
+          return { a: cur - prev, p: ((cur - prev) / prev) * 100 };
+        };
+        if (lastBuyRate !== null && lastBuyRate > 0) {
+          const d = calcDelta("buy", lastBuyRate);
+          list.push({
+            name: "SIGMA BUY",
+            price: fmtTickerNum(lastBuyRate, 4) + " USDT (₹" + fmtTickerNum(lastBuyRate * USDT_INR, 2) + ")",
+            a: d.a, p: d.p, cur: "", dec: 4
+          });
+        }
+        if (lastSellRate !== null && lastSellRate > 0) {
+          const d = calcDelta("sell", lastSellRate);
+          list.push({
+            name: "SIGMA SELL",
+            price: fmtTickerNum(lastSellRate, 4) + " USDT (₹" + fmtTickerNum(lastSellRate * USDT_INR, 2) + ")",
+            a: d.a, p: d.p, cur: "", dec: 4
+          });
+        }
+        return list;
+      }
+
+      function rebuildTickerDOM() {
+        const track = $("tickerTrack");
+        if (!track) return;
+        const all = [...marketTickerItems, ...getSigmaTickerData(), ...cryptoTickerItems];
+        if (!all.length) return;
+        const frag = document.createDocumentFragment();
+        // Duplicate once for seamless infinite scroll
+        for (let pass = 0; pass < 2; pass++) {
+          all.forEach((item) => {
+            frag.appendChild(makeTickerNode(item.name, item.price, item.a, item.p, item.cur, item.dec));
+          });
+        }
+        track.textContent = "";
+        track.appendChild(frag);
+      }
+
+      async function fetchCryptoTicker() {
+        if (Date.now() - lastCryptoTickerFetch < 60000 && cryptoTickerItems.length) return;
+        try {
+          const res = await withTimeout(
+            fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,polygon-ecosystem-token&vs_currencies=inr&include_24hr_change=true"),
+            5000
+          );
+          if (!res.ok) return;
+          const prices = await res.json();
+          const out = [];
+          const usdt = prices && prices.tether;
+          const pol = prices && prices["polygon-ecosystem-token"];
+          if (usdt && Number.isFinite(Number(usdt.inr))) {
+            const pct = Number(usdt.inr_24h_change) || 0;
+            const amt = Number(usdt.inr) * pct / (100 + pct);
+            out.push({ name: "USDT", price: "₹" + fmtTickerNum(usdt.inr, 2), a: amt, p: pct, cur: "₹", dec: 2 });
+          }
+          if (pol && Number.isFinite(Number(pol.inr))) {
+            const pct = Number(pol.inr_24h_change) || 0;
+            const amt = Number(pol.inr) * pct / (100 + pct);
+            out.push({ name: "POL", price: "₹" + fmtTickerNum(pol.inr, 2), a: amt, p: pct, cur: "₹", dec: 2 });
+          }
+          if (out.length) {
+            cryptoTickerItems = out;
+            lastCryptoTickerFetch = Date.now();
+          }
+        } catch (_) {}
+      }
+
+      async function updateTicker() {
+        try {
+          const params = TICKER_SYMBOLS.map((s) => "symbols=" + s.id).join("&");
+          const res = await withTimeout(fetch("https://biquote.io/api/latest?" + params), 5000);
+          if (res.ok) {
+            const data = await res.json();
+            const out = [];
+            TICKER_SYMBOLS.forEach((s) => {
+              const d = data && data[s.id];
+              if (!d || !Number.isFinite(Number(d.mid))) return;
+              const mid = Number(d.mid);
+              const pct = Number(d.dayDiffPercent);
+              const rawAmt = Number.isFinite(Number(d.dayDiff))
+                ? Number(d.dayDiff)
+                : (Number.isFinite(pct) ? (mid * pct) / (100 + pct) : NaN);
+
+              if (s.id === "XAUUSD") {
+                const retail = (mid / OUNCE_TO_GRAM) * USDT_INR * GOLD_RETAIL_MULTIPLIER;
+                const amt = (rawAmt / OUNCE_TO_GRAM) * USDT_INR * GOLD_RETAIL_MULTIPLIER;
+                out.push({ name: "GOLD 24K", price: "₹" + fmtTickerNum(retail, 0) + "/g", a: amt, p: pct, cur: "₹", dec: 0 });
+              } else if (s.id === "XAGUSD") {
+                const retail = (mid / OUNCE_TO_GRAM) * USDT_INR * SILVER_RETAIL_MULTIPLIER;
+                const amt = (rawAmt / OUNCE_TO_GRAM) * USDT_INR * SILVER_RETAIL_MULTIPLIER;
+                out.push({ name: "SILVER", price: "₹" + fmtTickerNum(retail, 1) + "/g", a: amt, p: pct, cur: "₹", dec: 1 });
+              } else if (s.id === "BTCUSD" || s.id === "US30" || s.id === "USTEC") {
+                out.push({
+                  name: s.name,
+                  price: fmtTickerNum(mid, 0) + " (₹" + fmtTickerNum(mid * USDT_INR, 0) + ")",
+                  a: rawAmt, p: pct, cur: "$", dec: 2
+                });
+              } else if (s.id === "USDINR") {
+                out.push({ name: s.name, price: fmtTickerNum(mid, 2), a: rawAmt, p: pct, cur: "₹", dec: 4 });
+              }
+            });
+            marketTickerItems = out;
+          }
+        } catch (_) {}
+        await fetchCryptoTicker();
+        rebuildTickerDOM();
+      }
+
+      // ============================================================
+      // REFERRAL & SPONSOR LOCK
+      // ============================================================
+      function showReferralLink() {
+        if (!userAddress) return;
+        const box = $("referralBox");
+        const input = $("referralLink");
+        const fullLink = window.location.origin + window.location.pathname + "?ref=" + userAddress;
         input.dataset.fullLink = fullLink;
-        input.value = shortAddr(userAddress);
+        input.value = shortAddr(userAddress) + " (?ref)";
         input.title = fullLink;
         box.style.display = "block";
       }
-    }
 
-    async function copyReferral() {
-      const input = document.getElementById("referralLink");
-      if (!input) return;
-      const fullLink = input.dataset.fullLink || input.value;
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(fullLink);
-        } else {
-          const temp = document.createElement("textarea");
-          temp.value = fullLink;
-          temp.style.position = "fixed";
-          temp.style.opacity = "0";
-          document.body.appendChild(temp);
-          temp.select();
-          const copied = document.execCommand("copy");
-          temp.remove();
-          if (!copied) throw new Error("Copy failed");
-        }
-        toast("पूरा रेफरल लिंक कॉपी हो गया ✓");
-      } catch (err) {
-        toast("कॉपी नहीं हो पाया", true);
+      function copyReferral() {
+        const input = $("referralLink");
+        const full = input.dataset.fullLink || input.value;
+        copyToClipboard(full, "पूरा रेफरल लिंक कॉपी हो गया");
       }
-    }
+      window.copyReferral = copyReferral;
 
-    function checkReferralFromURL() {
-      const params = new URLSearchParams(window.location.search);
-      const ref = params.get("ref");
-      if (ref && window.ethers && ethers.isAddress(ref)) {
-        const sponsorInput = document.getElementById("sponsorInput");
-        if (sponsorInput && !sponsorInput.value) {
-          sponsorInput.value = shortAddr(ref);
-          sponsorInput.dataset.fullAddress = ref;
-          sponsorInput.title = ref;
-        }
+      function copyWalletAddress() {
+        if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
+        copyToClipboard(userAddress, "Wallet address कॉपी हो गया");
       }
-    }
+      window.copyWalletAddress = copyWalletAddress;
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const sponsorInput = document.getElementById("sponsorInput");
-      if (sponsorInput) {
-        sponsorInput.addEventListener("input", () => {
-          delete sponsorInput.dataset.fullAddress;
-          sponsorInput.removeAttribute("title");
-        });
-        sponsorInput.addEventListener("focus", () => {
-          if (sponsorInput.dataset.fullAddress) {
-            sponsorInput.value = sponsorInput.dataset.fullAddress;
+      function applySponsorToInput(addr) {
+        const input = $("sponsorInput");
+        if (!input || !window.ethers || !ethers.isAddress(addr)) return;
+        const checksum = ethers.getAddress(addr);
+        input.dataset.fullAddress = checksum;
+        input.value = shortAddr(checksum);
+        input.title = checksum;
+      }
+
+      function checkReferralFromURL() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const ref = (params.get("ref") || "").trim();
+          const saved = (safeStorageGet(REF_CACHE_KEY) || "").trim();
+          if (ref && window.ethers && ethers.isAddress(ref)) {
+            const c = ethers.getAddress(ref);
+            safeStorageSet(REF_CACHE_KEY, c);
+            if (!isSponsorLocked) applySponsorToInput(c);
+          } else if (saved && window.ethers && ethers.isAddress(saved) && !isSponsorLocked) {
+            applySponsorToInput(saved);
           }
-        });
-        sponsorInput.addEventListener("blur", () => {
-          const full = sponsorInput.value.trim();
-          if (window.ethers && ethers.isAddress(full)) {
-            sponsorInput.dataset.fullAddress = full;
-            sponsorInput.value = shortAddr(full);
-            sponsorInput.title = full;
-          }
-        });
+        } catch (_) {}
       }
-    });
 
-    function toast(msg, isError = false) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.borderColor = isError ? "var(--pink)" : "var(--green)";
-      t.style.color = isError ? "var(--pink)" : "var(--green)";
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 3500);
-    }
-
-    function fmt(n, dec = 4) {
-      if (n === undefined || n === null || isNaN(Number(n))) return "—";
-      const num = Number(n);
-      if (num === 0) return "0.00";
-      if (num > 0 && num < 0.0001) return num.toExponential(2);
-      return num.toLocaleString("en-IN", { maximumFractionDigits: dec });
-    }
-
-    function shortAddr(a) {
-      if (!a || (window.ethers && a === ethers.ZeroAddress)) return "—";
-      return a.slice(0, 6) + "..." + a.slice(-4);
-    }
-
-    function getSponsor() {
-      const input = document.getElementById("sponsorInput");
-      const sp = input ? (input.dataset.fullAddress || input.value).trim() : "";
-      if (sp && window.ethers && ethers.isAddress(sp)) return sp;
-      return window.ethers ? ethers.ZeroAddress : "0x0000000000000000000000000000000000000000";
-    }
-
-    async function copyWalletAddress() {
-      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(userAddress);
-        } else {
-          const temp = document.createElement("textarea");
-          temp.value = userAddress;
-          temp.style.position = "fixed";
-          temp.style.opacity = "0";
-          document.body.appendChild(temp);
-          temp.select();
-          const copied = document.execCommand("copy");
-          temp.remove();
-          if (!copied) throw new Error("Copy failed");
+      function getSponsor() {
+        if (isSponsorLocked && lockedSponsorAddr) return lockedSponsorAddr;
+        const input = $("sponsorInput");
+        const raw = input ? (input.dataset.fullAddress || input.value).trim() : "";
+        if (raw && window.ethers && ethers.isAddress(raw)) {
+          if (userAddress && raw.toLowerCase() === userAddress.toLowerCase()) return ZERO_ADDRESS;
+          return ethers.getAddress(raw);
         }
-        toast("Wallet address कॉपी हो गया ✓");
-      } catch (err) {
-        toast("Address कॉपी नहीं हो पाया", true);
+        return ZERO_ADDRESS;
       }
-    }
 
-    async function syncSponsorLock() {
-      const input = document.getElementById("sponsorInput");
-      if (!input || !contract || !userAddress) return;
-      try {
-        const node = await contract.tree(userAddress);
-        const placed = Boolean(node.placed ?? node[0]);
-        const sponsor = node.sponsor || node[1];
-        const hasSponsor = sponsor && sponsor.toLowerCase() !== ethers.ZeroAddress.toLowerCase();
-        if (placed) {
-          if (hasSponsor) {
-            input.value = shortAddr(sponsor);
-            input.dataset.fullAddress = sponsor;
+      async function syncSponsorLock() {
+        const input = $("sponsorInput");
+        const note = $("sponsorLockNote");
+        if (!input || !userAddress) return;
+        const reader = getReadContracts()[0];
+        if (!reader) return;
+        try {
+          const node = await withTimeout(reader.tree(userAddress));
+          const placed = Boolean(node.placed !== undefined ? node.placed : node[0]);
+          const sp = node.sponsor || node[1];
+          if (placed) {
+            isSponsorLocked = true;
+            lockedSponsorAddr = sp && sp.toLowerCase() !== ZERO_ADDRESS ? sp : ZERO_ADDRESS;
+            if (lockedSponsorAddr !== ZERO_ADDRESS) {
+              applySponsorToInput(lockedSponsorAddr);
+            }
+            input.readOnly = true;
+            input.style.opacity = "0.72";
+            input.style.cursor = "not-allowed";
+            note.style.display = "block";
+          } else {
+            isSponsorLocked = false;
+            lockedSponsorAddr = "";
+            input.readOnly = false;
+            input.style.opacity = "1";
+            input.style.cursor = "text";
+            note.style.display = "none";
           }
-          input.readOnly = true;
-          input.setAttribute("aria-readonly", "true");
-          input.style.opacity = "0.75";
-          input.style.cursor = "not-allowed";
-          input.title = hasSponsor
-            ? "Tree placement के बाद Sponsor लॉक है: " + sponsor
-            : "Tree placement के बाद Sponsor विकल्प लॉक हो चुका है।";
-        }
-      } catch (err) {}
-    }
+        } catch (_) {}
+      }
 
-    // ===== WALLET AUTO CONNECT + MANUAL CONNECT =====
-    async function connectWallet(isManualClick = false) {
-      try {
-        if (!window.ethereum) {
-          document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
-          if (isManualClick) toast("MetaMask / Web3 Wallet इंस्टॉल करें", true);
+      // ============================================================
+      // BULLETPROOF AUTO + MANUAL WALLET CONNECT
+      // ============================================================
+      function updateWalletHeaderUI() {
+        const btn = $("walletBtn");
+        const dot = $("walletDot");
+        const txt = $("walletText");
+        if (!userAddress) {
+          btn.className = "wallet-chip disconnected";
+          dot.style.background = "#64748b";
+          dot.style.boxShadow = "none";
+          txt.textContent = "वॉलेट कनेक्ट करें";
           return;
         }
-
-        provider = new ethers.BrowserProvider(window.ethereum);
-
-        // First try silent accounts check; if empty, request accounts automatically
-        let accounts = [];
-        try {
-          accounts = await window.ethereum.request({ method: "eth_accounts" });
-        } catch (_) {}
-
-        if (!accounts || accounts.length === 0) {
-          accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        if (currentChainId !== POLYGON_CHAIN_ID) {
+          btn.className = "wallet-chip wrong-net";
+          dot.style.background = "var(--warn)";
+          dot.style.boxShadow = "0 0 8px var(--warn)";
+          txt.textContent = "स्विच: Polygon • " + shortAddr(userAddress);
+          return;
         }
+        btn.className = "wallet-chip";
+        dot.style.background = "var(--green)";
+        dot.style.boxShadow = "0 0 8px var(--green)";
+        txt.textContent = shortAddr(userAddress);
+      }
 
-        signer = await provider.getSigner();
-        userAddress = await signer.getAddress();
+      function attachWalletListeners() {
+        if (walletListenersAttached || !window.ethereum || !window.ethereum.on) return;
+        walletListenersAttached = true;
 
+        window.ethereum.on("accountsChanged", async (accounts) => {
+          if (!accounts || accounts.length === 0) {
+            userAddress = "";
+            signer = null;
+            contract = null;
+            usdtContract = null;
+            lastSigmaBalance = lastUsdtBalance = lastPolBalance = null;
+            lastSigmaBalRaw = lastUsdtBalRaw = lastPolBalRaw = 0n;
+            isSponsorLocked = false;
+            lockedSponsorAddr = "";
+            $("walletAddressBox").style.display = "none";
+            $("referralBox").style.display = "none";
+            $("sigmaBal").textContent = "0.00 SIGMA";
+            $("usdtBal").textContent = "0.00 USDT";
+            $("polBal").textContent = "0.00 POL";
+            renderAllBalancesInr();
+            updateWalletHeaderUI();
+            updateAlertBar();
+            updateTransferBalance();
+            updateActionButtonLabel();
+            return;
+          }
+          userAddress = ethers.getAddress(accounts[0]);
+          await setupContractsWithSigner();
+        });
+
+        window.ethereum.on("chainChanged", async (chainHex) => {
+          currentChainId = BigInt(chainHex || "0x0");
+          updateWalletHeaderUI();
+          updateAlertBar();
+          if (userAddress) {
+            await setupContractsWithSigner();
+          }
+        });
+      }
+
+      async function switchToPolygon() {
+        if (!window.ethereum) return;
         try {
-          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
-        } catch (e) {
-          if (e.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: POLYGON_CHAIN_HEX }]
+          });
+        } catch (err) {
+          if (err && err.code === 4902) {
             await window.ethereum.request({
               method: "wallet_addEthereumChain",
               params: [{
-                chainId: "0x89",
+                chainId: POLYGON_CHAIN_HEX,
                 chainName: "Polygon Mainnet",
-                rpcUrls: ["https://polygon-rpc.com/"],
+                rpcUrls: ["https://polygon-bor-rpc.publicnode.com"],
                 nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
                 blockExplorerUrls: ["https://polygonscan.com/"]
               }]
             });
+          } else {
+            throw err;
           }
         }
+      }
+      window.switchToPolygon = switchToPolygon;
 
-        contract = new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, signer);
-        try { sigmaDecimals = Number(await contract.decimals()); } catch (_) { sigmaDecimals = 18; }
+      async function setupContractsWithSigner() {
+        if (!window.ethereum || !userAddress) return;
+        provider = new ethers.BrowserProvider(window.ethereum);
+        const net = await provider.getNetwork();
+        currentChainId = net.chainId;
 
-        let usdtAddr = FALLBACK_USDT_ADDRESS;
-        try { usdtAddr = await contract.usdt(); } catch (_) {}
-        usdtContract = new ethers.Contract(usdtAddr, ERC20_ABI, signer);
-        try { usdtDecimals = Number(await usdtContract.decimals()); } catch (_) { usdtDecimals = 6; }
-
-        document.getElementById("walletText").textContent = shortAddr(userAddress);
-        const addressBox = document.getElementById("walletAddressBox");
-        const addressValue = document.getElementById("walletAddressValue");
-        if (addressBox && addressValue) {
-          addressValue.textContent = shortAddr(userAddress);
-          addressValue.title = userAddress;
-          addressBox.style.display = "flex";
+        if (currentChainId === POLYGON_CHAIN_ID) {
+          signer = await provider.getSigner();
+          contract = new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, signer);
+          try { sigmaDecimals = Number(await contract.decimals()); } catch (_) { sigmaDecimals = 18; }
+          let usdtAddr = FALLBACK_USDT_ADDRESS;
+          try { usdtAddr = await contract.usdt(); } catch (_) {}
+          usdtContract = new ethers.Contract(usdtAddr, ERC20_ABI, signer);
+          try { usdtDecimals = Number(await usdtContract.decimals()); } catch (_) { usdtDecimals = 6; }
+        } else {
+          signer = null;
+          contract = null;
+          usdtContract = null;
         }
-        document.getElementById("walletDot").style.background = "var(--green)";
-        document.getElementById("walletDot").style.boxShadow = "0 0 8px var(--green)";
-        if (isManualClick) toast("वॉलेट कनेक्ट हो गया ✓");
 
+        $("walletAddressValue").textContent = shortAddr(userAddress);
+        $("walletAddressValue").title = userAddress;
+        $("walletAddressBox").style.display = "flex";
+
+        updateWalletHeaderUI();
+        updateAlertBar();
         showReferralLink();
         checkReferralFromURL();
         await syncSponsorLock();
         await refreshAll();
-
-        if (!refreshInterval) {
-          refreshInterval = setInterval(refreshAll, 20000);
-        }
-
-        if (!walletListenersAttached && window.ethereum.on) {
-          walletListenersAttached = true;
-          window.ethereum.on("accountsChanged", () => location.reload());
-          window.ethereum.on("chainChanged", () => location.reload());
-        }
-      } catch (err) {
-        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
-        if (isManualClick) {
-          toast("कनेक्ट फेल: " + (err.reason || err.message || "Unknown"), true);
-        }
-      }
-    }
-
-    let selectedTransferAsset = "SIG6";
-    let transferBusy = false;
-
-    function selectTransferAsset(asset) {
-      selectedTransferAsset = asset;
-      document.querySelectorAll(".transfer-asset").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.asset === asset);
-      });
-      document.getElementById("transferAmount").value = "";
-      updateTransferBalance();
-      updateTransferInrHint();
-    }
-
-    function updateTransferInrHint() {
-      const hint = document.getElementById("transferInrHint");
-      const input = document.getElementById("transferAmount");
-      if (!hint || !input) return;
-      const amt = Number(input.value);
-      if (!Number.isFinite(amt) || amt <= 0) {
-        hint.textContent = "≈ ₹0.00";
-        return;
-      }
-      let inrVal = 0;
-      if (selectedTransferAsset === "SIG6" && lastSellRate) {
-        inrVal = amt * lastSellRate * USDT_INR;
-      } else if (selectedTransferAsset === "USDT") {
-        inrVal = amt * USDT_INR;
-      } else if (selectedTransferAsset === "POL") {
-        inrVal = amt * POL_INR;
-      }
-      hint.textContent = "≈ " + formatInr(inrVal);
-    }
-
-    async function updateTransferBalance() {
-      const out = document.getElementById("transferBalance");
-      if (!out) return;
-      if (!userAddress || !provider || !contract || !usdtContract) { out.textContent = "Connect wallet"; return; }
-      try {
-        let raw, decimals, inrVal = 0;
-        if (selectedTransferAsset === "SIG6") {
-          raw = await contract.balanceOf(userAddress);
-          decimals = sigmaDecimals;
-          inrVal = Number(ethers.formatUnits(raw, decimals)) * (lastSellRate || 0) * USDT_INR;
-        } else if (selectedTransferAsset === "USDT") {
-          raw = await usdtContract.balanceOf(userAddress);
-          decimals = usdtDecimals;
-          inrVal = Number(ethers.formatUnits(raw, decimals)) * USDT_INR;
-        } else {
-          raw = await provider.getBalance(userAddress);
-          decimals = 18;
-          inrVal = Number(ethers.formatUnits(raw, decimals)) * POL_INR;
-        }
-        const balNum = Number(ethers.formatUnits(raw, decimals));
-        out.textContent = `${balNum.toLocaleString("en-US", {maximumFractionDigits: 6})} ${selectedTransferAsset} (${formatInr(inrVal)})`;
-      } catch (e) { out.textContent = "Balance unavailable"; }
-    }
-
-    async function setTransferMax() {
-      if (!userAddress || !provider) return toast("पहले वॉलेट कनेक्ट करें", true);
-      try {
-        let raw, decimals;
-        if (selectedTransferAsset === "SIG6") { raw = await contract.balanceOf(userAddress); decimals = sigmaDecimals; }
-        else if (selectedTransferAsset === "USDT") { raw = await usdtContract.balanceOf(userAddress); decimals = usdtDecimals; }
-        else {
-          raw = await provider.getBalance(userAddress);
-          const reserve = ethers.parseEther("0.02");
-          raw = raw > reserve ? raw - reserve : 0n;
-          decimals = 18;
-        }
-        document.getElementById("transferAmount").value = ethers.formatUnits(raw, decimals);
-        updateTransferInrHint();
-      } catch (e) { toast("Balance नहीं पढ़ पाया", true); }
-    }
-
-    async function pasteTransferRecipient() {
-      try {
-        const value = await navigator.clipboard.readText();
-        if (!value) return toast("Clipboard खाली है", true);
-        document.getElementById("transferRecipient").value = value.trim();
-      } catch (e) { toast("Paste की अनुमति नहीं मिली; Address manually डालें", true); }
-    }
-
-    async function sendWalletTransfer() {
-      if (transferBusy) return;
-      if (!window.ethereum || !signer || !userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
-      const recipient = document.getElementById("transferRecipient").value.trim();
-      const amountText = document.getElementById("transferAmount").value.trim();
-      if (!ethers.isAddress(recipient)) return toast("सही Recipient Wallet Address डालें", true);
-      if (recipient.toLowerCase() === userAddress.toLowerCase()) return toast("अपने ही वॉलेट पर भेजने की जरूरत नहीं", true);
-      if (!amountText || !Number.isFinite(Number(amountText)) || Number(amountText) <= 0) return toast("सही Amount डालें", true);
-      try {
-        const network = await provider.getNetwork();
-        if (network.chainId !== 137n) return toast("Polygon Mainnet पर स्विच करें", true);
-        const decimals = selectedTransferAsset === "USDT" ? usdtDecimals : (selectedTransferAsset === "SIG6" ? sigmaDecimals : 18);
-        const amount = ethers.parseUnits(amountText, decimals);
-        transferBusy = true;
-        const button = document.getElementById("transferSubmit");
-        button.disabled = true;
-        button.textContent = "कृपया पुष्टि करें...";
-        let tx;
-        if (selectedTransferAsset === "SIG6") {
-          tx = await contract.transfer(recipient, amount);
-        } else if (selectedTransferAsset === "USDT") {
-          tx = await usdtContract.transfer(recipient, amount);
-        } else {
-          tx = await signer.sendTransaction({to: recipient, value: amount});
-        }
-        toast("ट्रांसफर सबमिट हुआ; पुष्टि की प्रतीक्षा करें...");
-        const receipt = await tx.wait();
-        if (!receipt || receipt.status !== 1) throw new Error("Transfer transaction confirm नहीं हुआ");
-        toast(selectedTransferAsset + " सफलतापूर्वक भेज दिया गया ✓");
-        document.getElementById("transferAmount").value = "";
-        updateTransferInrHint();
-        await refreshAll();
-        await updateTransferBalance();
-      } catch (err) {
-        toast("ट्रांसफर फेल: " + (err.shortMessage || err.reason || err.message || "Transaction failed"), true);
-      } finally {
-        transferBusy = false;
-        const button = document.getElementById("transferSubmit");
-        if (button) { button.disabled = false; button.textContent = "➤ TRANSFER"; }
-      }
-    }
-
-    window.addEventListener("load", async () => {
-      checkReferralFromURL();
-      renderInrRates();
-      loadPublicPrices();
-      fetchInrRate();
-      setInterval(loadPublicPrices, 20000);
-      setInterval(fetchInrRate, 5 * 60 * 1000);
-
-      // Auto-connect wallet immediately on page load
-      await connectWallet(false);
-    });
-
-    async function refreshAll() {
-      await loadPublicPrices();
-      if (!contract || !userAddress) { updateTransferBalance(); return; }
-      try {
-        const [sigmaBal, usdtBal, polBal] = await Promise.all([
-          contract.balanceOf(userAddress),
-          usdtContract.balanceOf(userAddress),
-          provider.getBalance(userAddress)
-        ]);
-
-        lastSigmaBalance = Number(ethers.formatUnits(sigmaBal, sigmaDecimals));
-        lastUsdtBalance = Number(ethers.formatUnits(usdtBal, usdtDecimals));
-        lastPolBalance = Number(ethers.formatEther(polBal));
-
-        document.getElementById("sigmaBal").textContent = fmt(lastSigmaBalance, 4) + " SIG6";
-        document.getElementById("usdtBal").textContent = fmt(lastUsdtBalance, 2) + " USDT";
-        document.getElementById("polBal").textContent = fmt(lastPolBalance, 4) + " POL";
-
-        renderAllBalancesInr();
-        await updateTransferBalance();
-        scheduleQuoteUpdate();
-      } catch (err) {}
-    }
-
-    function setMode(m) {
-      mode = m;
-      const buyBtn = document.getElementById("buyBtn");
-      const sellBtn = document.getElementById("sellBtn");
-      const actionBtn = document.getElementById("actionBtn");
-      const label = document.getElementById("amountLabel");
-
-      if (m === "buy") {
-        buyBtn.classList.add("active");
-        sellBtn.classList.remove("active");
-        actionBtn.textContent = "खरीदें (Buy SIGMA)";
-        actionBtn.className = "btn btn-buy active";
-        actionBtn.style.width = "100%";
-        label.textContent = "राशि SIG6 में (Buy Amount)";
-      } else {
-        sellBtn.classList.add("active");
-        buyBtn.classList.remove("active");
-        actionBtn.textContent = "बेचें (Sell SIGMA)";
-        actionBtn.className = "btn btn-sell active";
-        actionBtn.style.width = "100%";
-        label.textContent = "राशि SIG6 में (Sell Amount)";
-      }
-      scheduleQuoteUpdate();
-    }
-
-    function scheduleQuoteUpdate() {
-      clearTimeout(quoteTimer);
-      quoteTimer = setTimeout(updateEstimateCalculator, 180);
-    }
-
-    async function updateEstimateCalculator() {
-      const input = document.getElementById("amountInput");
-      const output = document.getElementById("estimateInline");
-      if (!input || !output) return;
-      const raw = input.value.trim();
-      const amount = Number(raw);
-      if (!raw || !Number.isFinite(amount) || amount <= 0) {
-        output.innerHTML = '<strong>Quote: — USDT</strong> <span class="inr-tag">(≈ ₹—)</span>';
-        return;
+        updateActionButtonLabel();
       }
 
-      for (const reader of getReadContracts()) {
+      async function connectWallet(isManualClick = false) {
+        if (isConnecting) return;
+        if (!window.ethers) {
+          $("walletText").textContent = "Ethers लोड नहीं हुआ";
+          if (isManualClick) toast("इंटरनेट कनेक्शन जाँचें", true);
+          return;
+        }
+        if (!window.ethereum) {
+          updateWalletHeaderUI();
+          if (isManualClick) toast("MetaMask / Web3 Wallet इंस्टॉल करें", true);
+          return;
+        }
+
+        isConnecting = true;
         try {
-          const sigmaRaw = ethers.parseUnits(raw, sigmaDecimals);
-          if (mode === "buy") {
-            const quoteRaw = await reader.quoteBuyUsdtRaw(sigmaRaw);
-            const usdtStr = ethers.formatUnits(quoteRaw, usdtDecimals);
-            const creatorFee = (quoteRaw * 400n) / 10000n;
-            const inrVal = Number(usdtStr) * USDT_INR;
-            output.innerHTML =
-              `<strong>Buy Quote: ${Number(usdtStr).toFixed(6)} USDT</strong> <span class="inr-tag">(≈ ${formatInr(inrVal)})</span> • Fee (4%): ${Number(ethers.formatUnits(creatorFee, usdtDecimals)).toFixed(6)} USDT`;
-            return;
-          } else {
-            const grossRaw = await reader.quoteSellGrossUsdtRaw(sigmaRaw);
-            const payoutRaw = (grossRaw * 9600n) / 10000n;
-            const creatorFeeRaw = (grossRaw * 400n) / 10000n;
-            const payoutStr = ethers.formatUnits(payoutRaw, usdtDecimals);
-            const inrVal = Number(payoutStr) * USDT_INR;
-            output.innerHTML =
-              `<strong>Net Payout (96%): ${Number(payoutStr).toFixed(6)} USDT</strong> <span class="inr-tag">(≈ ${formatInr(inrVal)})</span> • Gross: ${Number(ethers.formatUnits(grossRaw, usdtDecimals)).toFixed(6)} • Fee (4%): ${Number(ethers.formatUnits(creatorFeeRaw, usdtDecimals)).toFixed(6)}`;
+          attachWalletListeners();
+
+          // Silent check first (no popup if already authorized)
+          let accounts = [];
+          try {
+            accounts = await window.ethereum.request({ method: "eth_accounts" });
+          } catch (_) {}
+
+          // Prompt wallet automatically if not authorized yet (dApp auto-connect)
+          if (!accounts || accounts.length === 0) {
+            accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          }
+
+          if (!accounts || accounts.length === 0) {
+            updateWalletHeaderUI();
             return;
           }
-        } catch (err) {}
+
+          userAddress = ethers.getAddress(accounts[0]);
+
+          // Check chain before switching so we don't trigger unnecessary wallet popups
+          try {
+            const hex = await window.ethereum.request({ method: "eth_chainId" });
+            currentChainId = BigInt(hex || "0x0");
+            if (currentChainId !== POLYGON_CHAIN_ID) {
+              await switchToPolygon();
+            }
+          } catch (_) {}
+
+          await setupContractsWithSigner();
+          if (isManualClick) toast("वॉलेट कनेक्ट हो गया");
+        } catch (err) {
+          updateWalletHeaderUI();
+          if (isManualClick) {
+            const msg = err && err.code === 4001 ? "यूज़र ने कनेक्शन रद्द किया" : (err.reason || err.message || "Connect failed");
+            toast("कनेक्ट फेल: " + msg.slice(0, 80), true);
+          }
+        } finally {
+          isConnecting = false;
+        }
+      }
+      window.connectWallet = connectWallet;
+
+      // ============================================================
+      // REFRESH BALANCES & QUOTES
+      // ============================================================
+      async function refreshAll() {
+        await loadPublicPrices();
+        if (!contract || !usdtContract || !provider || !userAddress || currentChainId !== POLYGON_CHAIN_ID) {
+          updateTransferBalance();
+          return;
+        }
+        try {
+          const [sigmaBal, usdtBal, polBal] = await Promise.all([
+            contract.balanceOf(userAddress),
+            usdtContract.balanceOf(userAddress),
+            provider.getBalance(userAddress)
+          ]);
+          lastSigmaBalRaw = sigmaBal;
+          lastUsdtBalRaw = usdtBal;
+          lastPolBalRaw = polBal;
+
+          lastSigmaBalance = Number(ethers.formatUnits(sigmaBal, sigmaDecimals));
+          lastUsdtBalance = Number(ethers.formatUnits(usdtBal, usdtDecimals));
+          lastPolBalance = Number(ethers.formatEther(polBal));
+
+          $("sigmaBal").textContent = fmtBal(lastSigmaBalance, 4) + " SIGMA";
+          $("usdtBal").textContent = fmtBal(lastUsdtBalance, 2) + " USDT";
+          $("polBal").textContent = fmtBal(lastPolBalance, 4) + " POL";
+
+          renderAllBalancesInr();
+          updateTransferBalance();
+          scheduleQuoteUpdate();
+        } catch (_) {}
       }
 
-      const rate = mode === "buy" ? lastBuyRate : lastSellRate;
-      if (Number.isFinite(rate) && rate > 0) {
-        const est = amount * rate;
-        output.innerHTML = `<strong>Approx: ${est.toFixed(6)} USDT</strong> <span class="inr-tag">(≈ ${formatInr(est * USDT_INR)})</span>`;
-      }
-    }
-
-    async function setMax() {
-      if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
-      try {
-        const bal = await contract.balanceOf(userAddress);
-        document.getElementById("amountInput").value = ethers.formatUnits(bal, sigmaDecimals);
+      function setMode(m) {
+        mode = m === "sell" ? "sell" : "buy";
+        const isBuy = mode === "buy";
+        $("buyBtn").classList.toggle("active", isBuy);
+        $("sellBtn").classList.toggle("active", !isBuy);
+        $("amountLabel").textContent = isBuy ? "राशि SIGMA में (Buy Amount)" : "राशि SIGMA में (Sell Amount)";
+        setStatusBox("tradeStatus", "");
+        updateActionButtonLabel();
         scheduleQuoteUpdate();
-      } catch (e) { toast("मैक्स लोड नहीं हुआ", true); }
-    }
+      }
+      window.setMode = setMode;
 
-    async function executeTrade() {
-      if (!signer || !contract) return toast("वॉलेट कनेक्ट करें", true);
-      const raw = document.getElementById("amountInput").value.trim();
-      if (!raw || !Number.isFinite(Number(raw)) || Number(raw) <= 0) return toast("सही SIGMA राशि डालें", true);
+      function setSlippage(bps) {
+        slippageBps = bps;
+        document.querySelectorAll(".slip-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.bps) === bps);
+        });
+        scheduleQuoteUpdate();
+      }
+      window.setSlippage = setSlippage;
 
-      const btn = document.getElementById("actionBtn");
-      const old = btn.textContent;
-      btn.innerHTML = '<span class="loading"></span> प्रोसेसिंग...';
-      btn.disabled = true;
+      function updateActionButtonLabel() {
+        const btn = $("actionBtn");
+        const switchRow = $("modeSwitchRow");
+        const rawAmt = $("amountInput") ? $("amountInput").value.trim() : "";
+        const numAmt = Number(rawAmt);
+        const hasAmount = Boolean(rawAmt && Number.isFinite(numAmt) && numAmt > 0);
 
-      try {
-        const sigmaRaw = ethers.parseUnits(raw, sigmaDecimals);
-
-        if (mode === "buy") {
-          const quoteRaw = await contract.quoteBuyUsdtRaw(sigmaRaw);
-          const bufferedAllowance = (quoteRaw * 105n) / 100n;
-          const allowance = await usdtContract.allowance(userAddress, CONTRACT_ADDRESS);
-
-          if (allowance < bufferedAllowance) {
-            toast("USDT Approval दें...");
-            const txA = await usdtContract.approve(CONTRACT_ADDRESS, bufferedAllowance);
-            await txA.wait();
-            toast("Approval सफल! अब खरीद भेज रहे हैं...");
-          } else {
-            toast("खरीद भेज रहे हैं...");
-          }
-
-          const tx = await contract.buySigma(sigmaRaw, getSponsor());
-          const receipt = await tx.wait();
-          if (!receipt || receipt.status !== 1) throw new Error("Buy transaction confirm नहीं हुआ");
-          toast("खरीद सफल! 🎉");
-          await syncSponsorLock();
-        } else {
-          toast("बिक्री भेज रहे हैं...");
-          const tx = await contract.sellSigma(sigmaRaw, getSponsor());
-          const receipt = await tx.wait();
-          if (!receipt || receipt.status !== 1) throw new Error("Sell transaction confirm नहीं हुआ");
-          toast("बिक्री सफल! 🎉");
+        if (switchRow) {
+          switchRow.classList.toggle("has-amount", hasAmount);
         }
 
-        document.getElementById("amountInput").value = "";
-        await refreshAll();
-      } catch (err) {
-        toast((err.reason || err.shortMessage || err.message || "फेल").slice(0, 95), true);
-      } finally {
-        btn.textContent = old;
-        btn.disabled = false;
-      }
-    }
+        if (tradeBusy) return;
+        const isBuy = mode === "buy";
+        btn.className = "btn " + (isBuy ? "btn-buy active" : "btn-sell active") + " btn-action" + (hasAmount ? " ready" : "");
 
-    document.getElementById("amountInput").addEventListener("input", scheduleQuoteUpdate);
-    setMode("buy");
+        if (contractPaused) {
+          btn.disabled = true;
+          btn.textContent = "ट्रेडिंग अस्थायी रूप से पॉज़ है";
+          return;
+        }
+        btn.disabled = false;
+        if (userAddress && currentChainId !== POLYGON_CHAIN_ID) {
+          btn.textContent = "Polygon नेटवर्क पर स्विच करें";
+          return;
+        }
+        if (hasAmount) {
+          btn.textContent = isBuy
+            ? ("🛒 खरीदें • " + rawAmt + " SIGMA")
+            : ("💰 बेचें • " + rawAmt + " SIGMA");
+        } else {
+          btn.textContent = isBuy ? "खरीदें (Buy SIGMA)" : "बेचें (Sell SIGMA)";
+        }
+      }
+
+      function scheduleQuoteUpdate() {
+        clearTimeout(quoteTimer);
+        quoteTimer = setTimeout(updateEstimateCalculator, 160);
+      }
+
+      function setEstimateEmpty() {
+        const out = $("estimateInline");
+        out.textContent = "";
+        const st = document.createElement("strong");
+        st.textContent = "Quote: — USDT ";
+        const tag = document.createElement("span");
+        tag.className = "inr-tag";
+        tag.textContent = "(≈ ₹—)";
+        out.appendChild(st);
+        out.appendChild(tag);
+      }
+
+      async function updateEstimateCalculator() {
+        const mySeq = ++quoteSeq;
+        const out = $("estimateInline");
+        const raw = $("amountInput").value.trim();
+        const sigmaRaw = parseUnitsSafe(raw, sigmaDecimals);
+        if (!sigmaRaw) {
+          setEstimateEmpty();
+          return;
+        }
+
+        if (mode === "sell" && curveSupplyWei > 0n && sigmaRaw > curveSupplyWei) {
+          out.textContent = "";
+          const err = document.createElement("span");
+          err.className = "err-tag";
+          err.textContent = "अधिकतम बिक्री Curve Supply: " + fmtBal(Number(ethers.formatUnits(curveSupplyWei, sigmaDecimals)), 4) + " SIGMA";
+          out.appendChild(err);
+          return;
+        }
+
+        for (const reader of getReadContracts()) {
+          try {
+            if (mode === "buy") {
+              const quoteRaw = await withTimeout(reader.quoteBuyUsdtRaw(sigmaRaw));
+              if (mySeq !== quoteSeq) return;
+              const maxRaw = (quoteRaw * BigInt(10000 + slippageBps)) / 10000n;
+              const feeRaw = (quoteRaw * 400n) / 10000n;
+              const usdtNum = Number(ethers.formatUnits(quoteRaw, usdtDecimals));
+              const maxNum = Number(ethers.formatUnits(maxRaw, usdtDecimals));
+              const feeNum = Number(ethers.formatUnits(feeRaw, usdtDecimals));
+
+              out.textContent = "";
+              const st = document.createElement("strong");
+              st.textContent = "Buy Quote: " + usdtNum.toFixed(6) + " USDT ";
+              const inr = document.createElement("span");
+              inr.className = "inr-tag";
+              inr.textContent = "(≈ " + formatInr(usdtNum * USDT_INR) + ")";
+              out.appendChild(st);
+              out.appendChild(inr);
+              out.appendChild(document.createTextNode(
+                " • Max (" + (slippageBps / 100).toFixed(1) + "%): " + maxNum.toFixed(4) +
+                " • Fee 4% incl.: " + feeNum.toFixed(4) + " USDT"
+              ));
+              return;
+            } else {
+              const grossRaw = await withTimeout(reader.quoteSellGrossUsdtRaw(sigmaRaw));
+              if (mySeq !== quoteSeq) return;
+              const payoutRaw = (grossRaw * 9600n) / 10000n;
+              const minRaw = (payoutRaw * BigInt(10000 - slippageBps)) / 10000n;
+              const feeRaw = (grossRaw * 400n) / 10000n;
+              const payoutNum = Number(ethers.formatUnits(payoutRaw, usdtDecimals));
+              const minNum = Number(ethers.formatUnits(minRaw, usdtDecimals));
+              const feeNum = Number(ethers.formatUnits(feeRaw, usdtDecimals));
+
+              out.textContent = "";
+              const st = document.createElement("strong");
+              st.textContent = "Net Payout (96%): " + payoutNum.toFixed(6) + " USDT ";
+              const inr = document.createElement("span");
+              inr.className = "inr-tag";
+              inr.textContent = "(≈ " + formatInr(payoutNum * USDT_INR) + ")";
+              out.appendChild(st);
+              out.appendChild(inr);
+              out.appendChild(document.createTextNode(
+                " • Min (" + (slippageBps / 100).toFixed(1) + "%): " + minNum.toFixed(4) +
+                " • Fee 4%: " + feeNum.toFixed(4) + " USDT"
+              ));
+              return;
+            }
+          } catch (_) {}
+        }
+      }
+
+      async function setMax() {
+        if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
+        if (mode === "sell") {
+          const maxRaw = lastSigmaBalRaw < curveSupplyWei || curveSupplyWei === 0n ? lastSigmaBalRaw : curveSupplyWei;
+          $("amountInput").value = ethers.formatUnits(maxRaw, sigmaDecimals);
+          updateActionButtonLabel();
+          scheduleQuoteUpdate();
+        } else {
+          if (lastBuyRate && lastBuyRate > 0 && lastUsdtBalance > 0) {
+            // Safe conservative estimate leaving small slippage headroom
+            const estSigma = (lastUsdtBalance * 0.99) / (lastBuyRate + 0.0001 * ((lastUsdtBalance / lastBuyRate) / 2));
+            $("amountInput").value = Math.max(0, Math.floor(estSigma * 100) / 100).toString();
+            updateActionButtonLabel();
+            scheduleQuoteUpdate();
+          } else {
+            toast("Buy करने के लिए USDT बैलेंस चाहिए", true);
+          }
+        }
+      }
+      window.setMax = setMax;
+
+      // ============================================================
+      // BUY / SELL EXECUTION (Strict 4-arg CEI + Slippage + Deadline)
+      // ============================================================
+      async function executeTrade() {
+        if (tradeBusy) return;
+        if (!userAddress) {
+          await connectWallet(true);
+          return;
+        }
+        if (currentChainId !== POLYGON_CHAIN_ID) {
+          try { await switchToPolygon(); } catch (_) { toast("Polygon Mainnet पर स्विच करें", true); }
+          return;
+        }
+        if (!signer || !contract || !usdtContract) return toast("वॉलेट दोबारा कनेक्ट करें", true);
+        if (contractPaused) return toast("कॉन्ट्रैक्ट अभी पॉज़ है", true);
+
+        const raw = $("amountInput").value.trim();
+        const sigmaRaw = parseUnitsSafe(raw, sigmaDecimals);
+        if (!sigmaRaw) return toast("सही SIGMA राशि डालें", true);
+
+        const btn = $("actionBtn");
+        tradeBusy = true;
+        btn.disabled = true;
+        btn.textContent = "";
+        const sp = document.createElement("span");
+        sp.className = "loading";
+        btn.appendChild(sp);
+        btn.appendChild(document.createTextNode(" प्रोसेसिंग..."));
+        setStatusBox("tradeStatus", "");
+
+        try {
+          const sponsor = getSponsor();
+          const deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECONDS;
+
+          if (mode === "buy") {
+            const quoteRaw = await contract.quoteBuyUsdtRaw(sigmaRaw);
+            if (quoteRaw <= 0n) throw new Error("USDT राशि बहुत कम है");
+            const maxUsdtIn = (quoteRaw * BigInt(10000 + slippageBps)) / 10000n;
+            const uBal = await usdtContract.balanceOf(userAddress);
+            if (uBal < quoteRaw) throw new Error("पर्याप्त USDT बैलेंस नहीं है");
+
+            const allowance = await usdtContract.allowance(userAddress, CONTRACT_ADDRESS);
+            if (allowance < maxUsdtIn) {
+              toast("पहले USDT Approval दें...");
+              setStatusBox("tradeStatus", "USDT Approval की पुष्टि करें...");
+              const txA = await usdtContract.approve(CONTRACT_ADDRESS, maxUsdtIn);
+              setStatusBox("tradeStatus", "Approval सबमिट हुआ, पुष्टि की प्रतीक्षा है...", "", txA.hash);
+              const rA = await txA.wait();
+              if (!rA || rA.status !== 1) throw new Error("USDT Approval फेल हुआ");
+              toast("Approval सफल! अब Buy पुष्टि करें...");
+            }
+
+            setStatusBox("tradeStatus", "Buy ट्रांज़ैक्शन वॉलेट में कन्फर्म करें...");
+            const tx = await contract.buySigma(sigmaRaw, sponsor, maxUsdtIn, deadline);
+            setStatusBox("tradeStatus", "Buy सबमिट हुआ, पुष्टि की प्रतीक्षा है...", "", tx.hash);
+            const receipt = await tx.wait();
+            if (!receipt || receipt.status !== 1) throw new Error("Buy transaction confirm नहीं हुआ");
+
+            setStatusBox("tradeStatus", "खरीद सफल हुई!", "ok", tx.hash);
+            toast("खरीद सफल!");
+            await syncSponsorLock();
+          } else {
+            const liveSupply = await contract.curveSupply();
+            if (sigmaRaw > liveSupply) throw new Error("राशि Curve Supply से ज्यादा है");
+            const sBal = await contract.balanceOf(userAddress);
+            if (sigmaRaw > sBal) throw new Error("पर्याप्त SIGMA बैलेंस नहीं है");
+
+            const grossRaw = await contract.quoteSellGrossUsdtRaw(sigmaRaw);
+            const payoutRaw = (grossRaw * 9600n) / 10000n;
+            const minUsdtOut = (payoutRaw * BigInt(10000 - slippageBps)) / 10000n;
+
+            setStatusBox("tradeStatus", "Sell ट्रांज़ैक्शन वॉलेट में कन्फर्म करें...");
+            const tx = await contract.sellSigma(sigmaRaw, sponsor, minUsdtOut, deadline);
+            setStatusBox("tradeStatus", "Sell सबमिट हुआ, पुष्टि की प्रतीक्षा है...", "", tx.hash);
+            const receipt = await tx.wait();
+            if (!receipt || receipt.status !== 1) throw new Error("Sell transaction confirm नहीं हुआ");
+
+            setStatusBox("tradeStatus", "बिक्री सफल हुई!", "ok", tx.hash);
+            toast("बिक्री सफल!");
+          }
+
+          $("amountInput").value = "";
+          await refreshAll();
+        } catch (err) {
+          const msg = (err && err.code === 4001)
+            ? "यूज़र ने ट्रांज़ैक्शन रद्द किया"
+            : (err.reason || err.shortMessage || err.message || "Transaction failed");
+          setStatusBox("tradeStatus", msg.slice(0, 140), "err");
+          toast(msg.slice(0, 95), true);
+        } finally {
+          tradeBusy = false;
+          updateActionButtonLabel();
+        }
+      }
+      window.executeTrade = executeTrade;
+
+      // ============================================================
+      // WALLET TRANSFER (SIGMA / USDT / POL)
+      // ============================================================
+      function selectTransferAsset(asset) {
+        selectedTransferAsset = asset;
+        document.querySelectorAll(".transfer-asset").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.asset === asset);
+        });
+        $("transferAmount").value = "";
+        setStatusBox("transferStatus", "");
+        updateTransferBalance();
+        updateTransferInrHint();
+      }
+      window.selectTransferAsset = selectTransferAsset;
+
+      function updateTransferInrHint() {
+        const amt = Number($("transferAmount").value);
+        if (!Number.isFinite(amt) || amt <= 0) {
+          $("transferInrHint").textContent = "≈ ₹0.00";
+          return;
+        }
+        let inrVal = 0;
+        if (selectedTransferAsset === "SIGMA" && lastSellRate) inrVal = amt * lastSellRate * USDT_INR;
+        else if (selectedTransferAsset === "USDT") inrVal = amt * USDT_INR;
+        else if (selectedTransferAsset === "POL") inrVal = amt * POL_INR;
+        $("transferInrHint").textContent = "≈ " + formatInr(inrVal);
+      }
+
+      function updateTransferBalance() {
+        const out = $("transferBalance");
+        if (!userAddress || currentChainId !== POLYGON_CHAIN_ID || !contract) {
+          out.textContent = "Connect wallet";
+          return;
+        }
+        let balNum = 0, inrVal = 0;
+        if (selectedTransferAsset === "SIGMA") {
+          balNum = lastSigmaBalance || 0;
+          inrVal = balNum * (lastSellRate || 0) * USDT_INR;
+        } else if (selectedTransferAsset === "USDT") {
+          balNum = lastUsdtBalance || 0;
+          inrVal = balNum * USDT_INR;
+        } else {
+          balNum = lastPolBalance || 0;
+          inrVal = balNum * POL_INR;
+        }
+        out.textContent = balNum.toLocaleString("en-US", { maximumFractionDigits: 6 }) + " " + selectedTransferAsset + " (" + formatInr(inrVal) + ")";
+      }
+
+      function setTransferMax() {
+        if (!userAddress || currentChainId !== POLYGON_CHAIN_ID) return toast("पहले वॉलेट कनेक्ट करें", true);
+        let raw = 0n, decimals = 18;
+        if (selectedTransferAsset === "SIGMA") { raw = lastSigmaBalRaw; decimals = sigmaDecimals; }
+        else if (selectedTransferAsset === "USDT") { raw = lastUsdtBalRaw; decimals = usdtDecimals; }
+        else {
+          const reserve = ethers.parseEther("0.02");
+          if (lastPolBalRaw <= reserve) {
+            return toast("POL गैस फीस के लिए कम से कम 0.02 POL रखें", true);
+          }
+          raw = lastPolBalRaw - reserve;
+          decimals = 18;
+        }
+        $("transferAmount").value = ethers.formatUnits(raw, decimals);
+        updateTransferInrHint();
+      }
+      window.setTransferMax = setTransferMax;
+
+      async function pasteTransferRecipient() {
+        try {
+          const val = await navigator.clipboard.readText();
+          if (!val) return toast("Clipboard खाली है", true);
+          $("transferRecipient").value = val.trim();
+        } catch (_) {
+          toast("Paste की अनुमति नहीं मिली; Address हाथ से डालें", true);
+        }
+      }
+      window.pasteTransferRecipient = pasteTransferRecipient;
+
+      async function sendWalletTransfer() {
+        if (transferBusy) return;
+        if (!userAddress || !signer || currentChainId !== POLYGON_CHAIN_ID) {
+          return toast("Polygon Mainnet पर वॉलेट कनेक्ट करें", true);
+        }
+        const recipient = $("transferRecipient").value.trim();
+        const amountText = $("transferAmount").value.trim();
+        if (!ethers.isAddress(recipient) || recipient.toLowerCase() === ZERO_ADDRESS) {
+          return toast("सही Recipient Wallet Address डालें", true);
+        }
+        if (recipient.toLowerCase() === userAddress.toLowerCase()) {
+          return toast("अपने ही वॉलेट पर भेजने की जरूरत नहीं", true);
+        }
+        const decimals = selectedTransferAsset === "USDT" ? usdtDecimals : (selectedTransferAsset === "SIGMA" ? sigmaDecimals : 18);
+        const amount = parseUnitsSafe(amountText, decimals);
+        if (!amount) return toast("सही Amount डालें", true);
+
+        const btn = $("transferSubmit");
+        transferBusy = true;
+        btn.disabled = true;
+        btn.textContent = "कृपया पुष्टि करें...";
+        setStatusBox("transferStatus", "");
+
+        try {
+          let tx;
+          if (selectedTransferAsset === "SIGMA") {
+            tx = await contract.transfer(recipient, amount);
+          } else if (selectedTransferAsset === "USDT") {
+            tx = await usdtContract.transfer(recipient, amount);
+          } else {
+            tx = await signer.sendTransaction({ to: recipient, value: amount });
+          }
+          setStatusBox("transferStatus", "ट्रांसफर सबमिट हुआ, पुष्टि की प्रतीक्षा है...", "", tx.hash);
+          const receipt = await tx.wait();
+          if (!receipt || receipt.status !== 1) throw new Error("Transfer confirm नहीं हुआ");
+
+          setStatusBox("transferStatus", selectedTransferAsset + " सफलतापूर्वक भेज दिया गया!", "ok", tx.hash);
+          toast(selectedTransferAsset + " ट्रांसफर सफल!");
+          $("transferAmount").value = "";
+          updateTransferInrHint();
+          await refreshAll();
+        } catch (err) {
+          const msg = (err && err.code === 4001)
+            ? "यूज़र ने ट्रांसफर रद्द किया"
+            : (err.reason || err.shortMessage || err.message || "Transfer failed");
+          setStatusBox("transferStatus", msg.slice(0, 140), "err");
+          toast("ट्रांसफर फेल: " + msg.slice(0, 80), true);
+        } finally {
+          transferBusy = false;
+          btn.disabled = false;
+          btn.textContent = "➤ TRANSFER";
+        }
+      }
+      window.sendWalletTransfer = sendWalletTransfer;
+
+      // ============================================================
+      // BOOTSTRAP
+      // ============================================================
+      document.addEventListener("DOMContentLoaded", () => {
+        initPublicReaders();
+        checkReferralFromURL();
+        renderInrRates();
+        setMode("buy");
+
+        const amtInput = $("amountInput");
+        amtInput.addEventListener("input", () => {
+          const clean = sanitizeDecimalInput(amtInput.value);
+          if (clean !== amtInput.value) amtInput.value = clean;
+          updateActionButtonLabel();
+          scheduleQuoteUpdate();
+        });
+
+        const tAmtInput = $("transferAmount");
+        tAmtInput.addEventListener("input", () => {
+          const clean = sanitizeDecimalInput(tAmtInput.value);
+          if (clean !== tAmtInput.value) tAmtInput.value = clean;
+          updateTransferInrHint();
+        });
+
+        const spInput = $("sponsorInput");
+        spInput.addEventListener("input", () => {
+          if (isSponsorLocked) return;
+          delete spInput.dataset.fullAddress;
+          spInput.removeAttribute("title");
+        });
+        spInput.addEventListener("focus", () => {
+          if (spInput.dataset.fullAddress) spInput.value = spInput.dataset.fullAddress;
+        });
+        spInput.addEventListener("blur", () => {
+          const full = spInput.value.trim();
+          if (window.ethers && ethers.isAddress(full)) {
+            applySponsorToInput(full);
+          }
+        });
+
+        loadPublicPrices();
+        fetchInrRate();
+        updateTicker();
+
+        // Background sync (paused automatically when tab is hidden)
+        refreshInterval = setInterval(() => {
+          if (document.hidden) return;
+          if (userAddress && currentChainId === POLYGON_CHAIN_ID) refreshAll();
+          else loadPublicPrices();
+        }, 20000);
+
+        setInterval(() => {
+          if (!document.hidden) updateTicker();
+        }, 15000);
+
+        setInterval(() => {
+          if (!document.hidden) fetchInrRate();
+        }, 5 * 60 * 1000);
+
+        // Auto-connect wallet on page load
+        connectWallet(false);
+      });
+    })();
   </script>
 </body>
 </html>
