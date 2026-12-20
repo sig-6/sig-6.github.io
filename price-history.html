@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGMA SIX • प्राइस हिस्ट्री (Price History &amp; Chart)</title>
-  <meta name="description" content="SIGMA SIX Price History — लाइव SIGMA Buy/Sell प्राइस, Daily और Monthly कैंडलस्टिक चार्ट, और पूरा OHLC इतिहास सीधे ऑन-चेन देखें।" />
+  <title>SIGMA SIX • प्राइस हिस्ट्री (Daily &amp; Monthly Chart)</title>
+  <meta name="description" content="SIGMA SIX Price History — लाइव SIGMA Buy/Sell प्राइस, अलग-अलग Daily और Monthly कैंडलस्टिक चार्ट, और पूरा OHLC इतिहास सीधे ऑन-चेन देखें।" />
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -118,6 +118,15 @@
     .panel-card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 18px; padding: 18px; margin-bottom: 16px;
+      position: relative; overflow: hidden;
+    }
+    .panel-card.monthly-accent::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+    }
+    .panel-card.daily-accent::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
     }
     .chart-head {
       display: flex; justify-content: space-between; align-items: center;
@@ -126,7 +135,6 @@
     .chart-head h2 { font-size: 15px; font-weight: 800; color: var(--text); }
     .chart-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .toggle-group {
       display: inline-flex; gap: 4px; background: var(--card);
       border: 1px solid var(--border); border-radius: 10px; padding: 3px;
@@ -138,6 +146,7 @@
     }
     .t-btn:hover { color: var(--text); }
     .t-btn.active { background: rgba(0,245,160,0.16); color: var(--green); }
+    .monthly-accent .t-btn.active { background: rgba(168,85,247,0.22); color: #e9d5ff; }
 
     .ohlc-bar {
       display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
@@ -149,7 +158,7 @@
     .ohlc-item span:last-child { font-weight: 700; color: var(--text); }
 
     .chart-box {
-      position: relative; width: 100%; height: 320px;
+      position: relative; width: 100%; height: 300px;
       background: #0d0f18; border: 1px solid var(--border);
       border-radius: 14px; overflow: hidden;
     }
@@ -172,15 +181,18 @@
     .tf-box .v { font-size: 14px; font-weight: 800; color: var(--cyan); font-variant-numeric: tabular-nums; }
 
     /* ===== OHLC TABLE ===== */
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+    .table-wrap {
+      overflow-x: auto; border: 1px solid var(--border); border-radius: 14px;
+      background: var(--card); margin-top: 14px;
+    }
     table.ohlc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
     .ohlc-table th {
       background: #141724; color: var(--muted); font-weight: 700;
-      padding: 11px 12px; border-bottom: 1px solid var(--border);
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
       white-space: nowrap; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;
     }
     .ohlc-table td {
-      padding: 10px 12px; border-bottom: 1px solid rgba(42,46,66,0.65);
+      padding: 9px 12px; border-bottom: 1px solid rgba(42,46,66,0.65);
       white-space: nowrap; font-variant-numeric: tabular-nums;
     }
     .ohlc-table tr:last-child td { border-bottom: none; }
@@ -223,7 +235,7 @@
       .hero-card, .panel-card { padding: 15px 13px; }
       .brand h1 { font-size: 19px; }
       .mini-stat .v { font-size: 14.5px; }
-      .chart-box { height: 260px; }
+      .chart-box { height: 250px; }
     }
   </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
@@ -235,7 +247,7 @@
       <a href="index.html" class="back-btn">← मुख्य पेज</a>
       <button type="button" class="wallet-chip disconnected" id="walletBtn">
         <span class="dot" id="walletDot"></span>
-        <span id="walletText">वॉलेट कनेक्ट करें</span>
+        <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
       </button>
     </div>
     <div class="header-right">
@@ -250,7 +262,7 @@
     <section class="hero-card">
       <div class="brand">
         <h1>PRICE HISTORY</h1>
-        <p>SIGMA SIX • लाइव बॉन्डिंग-कर्व प्राइस और ऑन-चेन OHLC कैंडल चार्ट</p>
+        <p>SIGMA SIX • लाइव प्राइस और Daily + Monthly OHLC कैंडल चार्ट</p>
       </div>
       <div class="summary-grid">
         <div class="mini-stat">
@@ -271,65 +283,49 @@
       </div>
     </section>
 
-    <!-- Chart Card -->
-    <section class="panel-card">
+    <!-- DAILY CHART + TABLE -->
+    <section class="panel-card daily-accent">
       <div class="chart-head">
         <div>
-          <h2 id="chartTitle">📈 दैनिक प्राइस चार्ट (Daily OHLC)</h2>
+          <h2>📈 दैनिक प्राइस चार्ट (Daily OHLC)</h2>
           <div class="chart-sub">माउस या उंगली से कैंडल पर जाकर Open / High / Low / Close देखें</div>
         </div>
-        <div class="toggle-row">
-          <div class="toggle-group" role="group" aria-label="Timeframe">
-            <button type="button" class="t-btn active" id="tfDailyBtn">Daily</button>
-            <button type="button" class="t-btn" id="tfMonthlyBtn">Monthly</button>
-          </div>
-          <div class="toggle-group" role="group" aria-label="Chart Type">
-            <button type="button" class="t-btn active" id="styleCandleBtn">Candle</button>
-            <button type="button" class="t-btn" id="styleLineBtn">Line</button>
-          </div>
+        <div class="toggle-group" role="group" aria-label="Daily Chart Style">
+          <button type="button" class="t-btn active" id="dStyleCandle">Candle</button>
+          <button type="button" class="t-btn" id="dStyleLine">Line</button>
         </div>
       </div>
 
-      <div class="ohlc-bar" id="ohlcBar">
-        <div class="ohlc-item"><span>तिथि:</span><span id="hvDate">—</span></div>
-        <div class="ohlc-item"><span>O:</span><span id="hvOpen">—</span></div>
-        <div class="ohlc-item"><span>H:</span><span id="hvHigh" style="color:var(--green);">—</span></div>
-        <div class="ohlc-item"><span>L:</span><span id="hvLow" style="color:#ff6b9d;">—</span></div>
-        <div class="ohlc-item"><span>C:</span><span id="hvClose" style="color:var(--cyan);">—</span></div>
-        <div class="ohlc-item"><span>Vol:</span><span id="hvVol" style="color:var(--warn);">—</span></div>
-        <div class="ohlc-item"><span>Trades:</span><span id="hvTrades">—</span></div>
+      <div class="ohlc-bar">
+        <div class="ohlc-item"><span>तिथि:</span><span id="dHvDate">—</span></div>
+        <div class="ohlc-item"><span>O:</span><span id="dHvOpen">—</span></div>
+        <div class="ohlc-item"><span>H:</span><span id="dHvHigh" style="color:var(--green);">—</span></div>
+        <div class="ohlc-item"><span>L:</span><span id="dHvLow" style="color:#ff6b9d;">—</span></div>
+        <div class="ohlc-item"><span>C:</span><span id="dHvClose" style="color:var(--cyan);">—</span></div>
+        <div class="ohlc-item"><span>Vol:</span><span id="dHvVol" style="color:var(--warn);">—</span></div>
+        <div class="ohlc-item"><span>Trades:</span><span id="dHvTrades">—</span></div>
       </div>
 
-      <div class="chart-box" id="chartContainer">
-        <div class="chart-empty" id="chartEmpty">डेटा लोड हो रहा है...</div>
+      <div class="chart-box" id="dChartBox">
+        <div class="chart-empty" id="dChartEmpty">दैनिक डेटा लोड हो रहा है...</div>
       </div>
 
       <div class="tf-summary">
         <div class="tf-box">
-          <div class="k">अवधि High</div>
-          <div class="v" style="color:var(--green);" id="tfHigh">—</div>
+          <div class="k">दैनिक High</div>
+          <div class="v" style="color:var(--green);" id="dTfHigh">—</div>
         </div>
         <div class="tf-box">
-          <div class="k">अवधि Low</div>
-          <div class="v" style="color:#ff6b9d;" id="tfLow">—</div>
+          <div class="k">दैनिक Low</div>
+          <div class="v" style="color:#ff6b9d;" id="dTfLow">—</div>
         </div>
         <div class="tf-box">
           <div class="k">कुल वॉल्यूम</div>
-          <div class="v" style="color:var(--warn);" id="tfVol">$0.00</div>
+          <div class="v" style="color:var(--warn);" id="dTfVol">$0.00</div>
         </div>
         <div class="tf-box">
           <div class="k">कुल ट्रेड / जॉइन</div>
-          <div class="v" id="tfTrades">0</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- OHLC Table -->
-    <section class="panel-card">
-      <div class="chart-head">
-        <div>
-          <h2 id="tableTitle">📋 दैनिक OHLC रिकॉर्ड (नवीनतम पहले)</h2>
-          <div class="chart-sub">हर दिन/महीने का Open, High, Low, Close, बदलाव % और वॉल्यूम</div>
+          <div class="v" id="dTfTrades">0</div>
         </div>
       </div>
 
@@ -337,7 +333,7 @@
         <table class="ohlc-table">
           <thead>
             <tr>
-              <th>अवधि</th>
+              <th>तिथि</th>
               <th>Open</th>
               <th>High</th>
               <th>Low</th>
@@ -347,9 +343,78 @@
               <th>वॉल्यूम (USDT / INR)</th>
             </tr>
           </thead>
-          <tbody id="ohlcTableBody">
+          <tbody id="dTableBody">
             <tr>
-              <td colspan="8" style="text-align:center; color:var(--muted); padding:22px;">प्राइस डेटा लोड हो रहा है...</td>
+              <td colspan="8" style="text-align:center; color:var(--muted); padding:20px;">दैनिक डेटा लोड हो रहा है...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MONTHLY CHART + TABLE -->
+    <section class="panel-card monthly-accent">
+      <div class="chart-head">
+        <div>
+          <h2>📅 मासिक प्राइस चार्ट (Monthly OHLC)</h2>
+          <div class="chart-sub">हर महीने का Open / High / Low / Close और मासिक ग्रोथ</div>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Monthly Chart Style">
+          <button type="button" class="t-btn active" id="mStyleCandle">Candle</button>
+          <button type="button" class="t-btn" id="mStyleLine">Line</button>
+        </div>
+      </div>
+
+      <div class="ohlc-bar">
+        <div class="ohlc-item"><span>माह:</span><span id="mHvDate">—</span></div>
+        <div class="ohlc-item"><span>O:</span><span id="mHvOpen">—</span></div>
+        <div class="ohlc-item"><span>H:</span><span id="mHvHigh" style="color:var(--green);">—</span></div>
+        <div class="ohlc-item"><span>L:</span><span id="mHvLow" style="color:#ff6b9d;">—</span></div>
+        <div class="ohlc-item"><span>C:</span><span id="mHvClose" style="color:var(--cyan);">—</span></div>
+        <div class="ohlc-item"><span>Vol:</span><span id="mHvVol" style="color:var(--warn);">—</span></div>
+        <div class="ohlc-item"><span>Trades:</span><span id="mHvTrades">—</span></div>
+      </div>
+
+      <div class="chart-box" id="mChartBox">
+        <div class="chart-empty" id="mChartEmpty">मासिक डेटा लोड हो रहा है...</div>
+      </div>
+
+      <div class="tf-summary">
+        <div class="tf-box">
+          <div class="k">मासिक High</div>
+          <div class="v" style="color:var(--green);" id="mTfHigh">—</div>
+        </div>
+        <div class="tf-box">
+          <div class="k">मासिक Low</div>
+          <div class="v" style="color:#ff6b9d;" id="mTfLow">—</div>
+        </div>
+        <div class="tf-box">
+          <div class="k">कुल वॉल्यूम</div>
+          <div class="v" style="color:var(--warn);" id="mTfVol">$0.00</div>
+        </div>
+        <div class="tf-box">
+          <div class="k">कुल ट्रेड / जॉइन</div>
+          <div class="v" id="mTfTrades">0</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ohlc-table">
+          <thead>
+            <tr>
+              <th>माह</th>
+              <th>Open</th>
+              <th>High</th>
+              <th>Low</th>
+              <th>Close</th>
+              <th>बदलाव %</th>
+              <th>Trades</th>
+              <th>वॉल्यूम (USDT / INR)</th>
+            </tr>
+          </thead>
+          <tbody id="mTableBody">
+            <tr>
+              <td colspan="8" style="text-align:center; color:var(--muted); padding:20px;">मासिक डेटा लोड हो रहा है...</td>
             </tr>
           </tbody>
         </table>
@@ -426,16 +491,6 @@
       let refreshTimer = null;
       let toastTimer = null;
       let usdtInr = Number(localStorage.getItem(INR_CACHE_KEY)) || 84.5;
-
-      let timeframe = "daily";  // "daily" | "monthly"
-      let chartStyle = "candle"; // "candle" | "line"
-      let dailyCandles = [];
-      let monthlyCandles = [];
-
-      let chart = null;
-      let priceSeries = null;
-      let volumeSeries = null;
-      let candleByTime = new Map();
 
       function initPublicReaders() {
         if (!window.ethers || publicReaders.length) return;
@@ -544,234 +599,248 @@
         };
       }
 
-      function updateOhlcBar(c) {
-        if (!c) {
-          $("hvDate").textContent = "—";
-          $("hvOpen").textContent = "—";
-          $("hvHigh").textContent = "—";
-          $("hvLow").textContent = "—";
-          $("hvClose").textContent = "—";
-          $("hvVol").textContent = "—";
-          $("hvTrades").textContent = "—";
-          return;
-        }
-        $("hvDate").textContent = c.label;
-        $("hvOpen").textContent = fmtPrice(c.open);
-        $("hvHigh").textContent = fmtPrice(c.high);
-        $("hvLow").textContent = fmtPrice(c.low);
-        $("hvClose").textContent = fmtPrice(c.close);
-        $("hvVol").textContent = fmtUsd(c.volume);
-        $("hvTrades").textContent = String(c.trades);
-      }
+      // Reusable chart + table panel controller (used independently for Daily & Monthly)
+      function createChartPanel(prefix, lineColor, areaTop) {
+        const state = {
+          style: "candle",
+          data: [],
+          chart: null,
+          priceSeries: null,
+          volumeSeries: null,
+          byTime: new Map()
+        };
 
-      function renderChart() {
-        const isMonthly = timeframe === "monthly";
-        const data = isMonthly ? monthlyCandles : dailyCandles;
-        const container = $("chartContainer");
-        const emptyEl = $("chartEmpty");
-
-        $("chartTitle").textContent = isMonthly
-          ? "📈 मासिक प्राइस चार्ट (Monthly OHLC)"
-          : "📈 दैनिक प्राइस चार्ट (Daily OHLC)";
-        $("tableTitle").textContent = isMonthly
-          ? "📋 मासिक OHLC रिकॉर्ड (नवीनतम पहले)"
-          : "📋 दैनिक OHLC रिकॉर्ड (नवीनतम पहले)";
-
-        // Period summary
-        if (data.length) {
-          let hi = -Infinity;
-          let lo = Infinity;
-          let vol = 0;
-          let tr = 0;
-          for (const c of data) {
-            if (c.high > hi) hi = c.high;
-            if (c.low < lo) lo = c.low;
-            vol += c.volume;
-            tr += c.trades;
+        function setOhlcBar(c) {
+          if (!c) {
+            $(prefix + "HvDate").textContent = "—";
+            $(prefix + "HvOpen").textContent = "—";
+            $(prefix + "HvHigh").textContent = "—";
+            $(prefix + "HvLow").textContent = "—";
+            $(prefix + "HvClose").textContent = "—";
+            $(prefix + "HvVol").textContent = "—";
+            $(prefix + "HvTrades").textContent = "—";
+            return;
           }
-          $("tfHigh").textContent = fmtPrice(hi);
-          $("tfLow").textContent = fmtPrice(lo);
-          $("tfVol").textContent = fmtUsd(vol);
-          $("tfTrades").textContent = String(tr);
-          updateOhlcBar(data[data.length - 1]);
-        } else {
-          $("tfHigh").textContent = "—";
-          $("tfLow").textContent = "—";
-          $("tfVol").textContent = "$0.00";
-          $("tfTrades").textContent = "0";
-          updateOhlcBar(null);
+          $(prefix + "HvDate").textContent = c.label;
+          $(prefix + "HvOpen").textContent = fmtPrice(c.open);
+          $(prefix + "HvHigh").textContent = fmtPrice(c.high);
+          $(prefix + "HvLow").textContent = fmtPrice(c.low);
+          $(prefix + "HvClose").textContent = fmtPrice(c.close);
+          $(prefix + "HvVol").textContent = fmtUsd(c.volume);
+          $(prefix + "HvTrades").textContent = String(c.trades);
         }
 
-        // Table (newest -> oldest)
-        renderTable(data);
+        function renderTable(list) {
+          const tbody = $(prefix + "TableBody");
+          clearNode(tbody);
+          if (!list.length) {
+            const tr = document.createElement("tr");
+            const td = makeEl("td", "", "अभी कोई प्राइस कैंडल रिकॉर्ड उपलब्ध नहीं है।");
+            td.colSpan = 8;
+            td.style.textAlign = "center";
+            td.style.color = "var(--muted)";
+            td.style.padding = "20px";
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            return;
+          }
+          const newestFirst = list.slice().reverse();
+          for (const c of newestFirst) {
+            const tr = document.createElement("tr");
+            const pct = c.open > 0 ? ((c.close - c.open) / c.open) * 100 : 0;
+            const chgCls = pct > 0.00001 ? "chg-up" : (pct < -0.00001 ? "chg-down" : "chg-flat");
+            const sign = pct > 0.00001 ? "+" : "";
 
-        if (!data.length) {
-          emptyEl.textContent = "अभी इस अवधि में कोई प्राइस कैंडल रिकॉर्ड नहीं है।";
-          emptyEl.classList.add("show");
-          return;
+            tr.appendChild(makeEl("td", "", c.label)).style.fontWeight = "700";
+            tr.appendChild(makeEl("td", "", fmtPrice(c.open)));
+
+            const tdH = makeEl("td", "", fmtPrice(c.high));
+            tdH.style.color = "var(--green)";
+            tr.appendChild(tdH);
+
+            const tdL = makeEl("td", "", fmtPrice(c.low));
+            tdL.style.color = "#ff6b9d";
+            tr.appendChild(tdL);
+
+            const tdC = makeEl("td", "", fmtPrice(c.close));
+            tdC.style.color = "var(--cyan)";
+            tdC.style.fontWeight = "700";
+            tr.appendChild(tdC);
+
+            tr.appendChild(makeEl("td", chgCls, sign + pct.toFixed(4) + "%"));
+            tr.appendChild(makeEl("td", "", String(c.trades)));
+
+            const tdV = makeEl("td", "", fmtUsd(c.volume) + " (" + fmtInr(c.volume) + ")");
+            tdV.style.color = "var(--warn)";
+            tr.appendChild(tdV);
+
+            tbody.appendChild(tr);
+          }
         }
-        if (!window.LightweightCharts) {
-          emptyEl.textContent = "चार्ट लाइब्रेरी लोड नहीं हो सकी — नीचे तालिका में पूरा डेटा देखें।";
-          emptyEl.classList.add("show");
-          return;
-        }
-        emptyEl.classList.remove("show");
 
-        // Sort & dedupe by time key for Lightweight Charts safety
-        const uniqueMap = new Map();
-        for (const c of data) uniqueMap.set(c.time, c);
-        const sorted = Array.from(uniqueMap.values()).sort((a, b) => a.time.localeCompare(b.time));
-        candleByTime = uniqueMap;
+        function render(newData) {
+          if (newData) state.data = newData;
+          const data = state.data;
+          const container = $(prefix + "ChartBox");
+          const emptyEl = $(prefix + "ChartEmpty");
 
-        if (!chart) {
-          chart = LightweightCharts.createChart(container, {
-            width: container.clientWidth,
-            height: container.clientHeight,
-            layout: {
-              background: { color: "#0d0f18" },
-              textColor: "#94a3b8",
-              fontSize: 11
-            },
-            grid: {
-              vertLines: { color: "rgba(42,46,66,0.45)" },
-              horzLines: { color: "rgba(42,46,66,0.45)" }
-            },
-            crosshair: {
-              mode: LightweightCharts.CrosshairMode.Normal
-            },
-            rightPriceScale: {
-              borderColor: "#2a2e42",
-              scaleMargins: { top: 0.12, bottom: 0.25 }
-            },
-            timeScale: {
-              borderColor: "#2a2e42",
-              timeVisible: false
+          if (data.length) {
+            let hi = -Infinity;
+            let lo = Infinity;
+            let vol = 0;
+            let tr = 0;
+            for (const c of data) {
+              if (c.high > hi) hi = c.high;
+              if (c.low < lo) lo = c.low;
+              vol += c.volume;
+              tr += c.trades;
             }
-          });
+            $(prefix + "TfHigh").textContent = fmtPrice(hi);
+            $(prefix + "TfLow").textContent = fmtPrice(lo);
+            $(prefix + "TfVol").textContent = fmtUsd(vol);
+            $(prefix + "TfTrades").textContent = String(tr);
+            setOhlcBar(data[data.length - 1]);
+          } else {
+            $(prefix + "TfHigh").textContent = "—";
+            $(prefix + "TfLow").textContent = "—";
+            $(prefix + "TfVol").textContent = "$0.00";
+            $(prefix + "TfTrades").textContent = "0";
+            setOhlcBar(null);
+          }
 
-          chart.subscribeCrosshairMove((param) => {
-            if (!param || !param.time) {
-              const latest = sorted[sorted.length - 1];
-              updateOhlcBar(latest || null);
-              return;
-            }
-            const tKey = typeof param.time === "string" ? param.time : "";
-            const found = candleByTime.get(tKey);
-            if (found) updateOhlcBar(found);
-          });
+          renderTable(data);
 
-          window.addEventListener("resize", () => {
-            if (chart && container.clientWidth > 0) {
-              chart.applyOptions({
-                width: container.clientWidth,
-                height: container.clientHeight
-              });
-            }
-          });
-        }
+          if (!data.length) {
+            emptyEl.textContent = "अभी इस अवधि में कोई प्राइस कैंडल रिकॉर्ड नहीं है।";
+            emptyEl.classList.add("show");
+            return;
+          }
+          if (!window.LightweightCharts) {
+            emptyEl.textContent = "चार्ट लाइब्रेरी लोड नहीं हो सकी — नीचे तालिका में पूरा डेटा देखें।";
+            emptyEl.classList.add("show");
+            return;
+          }
+          emptyEl.classList.remove("show");
 
-        if (priceSeries) {
-          chart.removeSeries(priceSeries);
-          priceSeries = null;
-        }
-        if (volumeSeries) {
-          chart.removeSeries(volumeSeries);
-          volumeSeries = null;
-        }
+          const uniqueMap = new Map();
+          for (const c of data) uniqueMap.set(c.time, c);
+          const sorted = Array.from(uniqueMap.values()).sort((a, b) => a.time.localeCompare(b.time));
+          state.byTime = uniqueMap;
 
-        if (chartStyle === "candle") {
-          priceSeries = chart.addCandlestickSeries({
-            upColor: "#00f5a0",
-            downColor: "#ff2d78",
-            borderUpColor: "#00f5a0",
-            borderDownColor: "#ff2d78",
-            wickUpColor: "#00f5a0",
-            wickDownColor: "#ff2d78",
-            priceFormat: { type: "price", precision: 6, minMove: 0.000001 }
+          if (!state.chart) {
+            state.chart = LightweightCharts.createChart(container, {
+              width: container.clientWidth,
+              height: container.clientHeight,
+              layout: {
+                background: { color: "#0d0f18" },
+                textColor: "#94a3b8",
+                fontSize: 11
+              },
+              grid: {
+                vertLines: { color: "rgba(42,46,66,0.45)" },
+                horzLines: { color: "rgba(42,46,66,0.45)" }
+              },
+              crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+              rightPriceScale: {
+                borderColor: "#2a2e42",
+                scaleMargins: { top: 0.12, bottom: 0.25 }
+              },
+              timeScale: { borderColor: "#2a2e42", timeVisible: false }
+            });
+
+            state.chart.subscribeCrosshairMove((param) => {
+              if (!param || !param.time) {
+                const latest = state.data[state.data.length - 1];
+                setOhlcBar(latest || null);
+                return;
+              }
+              const key = typeof param.time === "string" ? param.time : "";
+              const found = state.byTime.get(key);
+              if (found) setOhlcBar(found);
+            });
+
+            window.addEventListener("resize", () => {
+              if (state.chart && container.clientWidth > 0) {
+                state.chart.applyOptions({
+                  width: container.clientWidth,
+                  height: container.clientHeight
+                });
+              }
+            });
+          }
+
+          if (state.priceSeries) {
+            state.chart.removeSeries(state.priceSeries);
+            state.priceSeries = null;
+          }
+          if (state.volumeSeries) {
+            state.chart.removeSeries(state.volumeSeries);
+            state.volumeSeries = null;
+          }
+
+          if (state.style === "candle") {
+            state.priceSeries = state.chart.addCandlestickSeries({
+              upColor: "#00f5a0",
+              downColor: "#ff2d78",
+              borderUpColor: "#00f5a0",
+              borderDownColor: "#ff2d78",
+              wickUpColor: "#00f5a0",
+              wickDownColor: "#ff2d78",
+              priceFormat: { type: "price", precision: 6, minMove: 0.000001 }
+            });
+            state.priceSeries.setData(sorted.map((c) => ({
+              time: c.time,
+              open: c.open,
+              high: c.high,
+              low: c.low,
+              close: c.close
+            })));
+          } else {
+            state.priceSeries = state.chart.addAreaSeries({
+              lineColor: lineColor,
+              topColor: areaTop,
+              bottomColor: "rgba(34,211,238,0.02)",
+              lineWidth: 2,
+              priceFormat: { type: "price", precision: 6, minMove: 0.000001 }
+            });
+            state.priceSeries.setData(sorted.map((c) => ({ time: c.time, value: c.close })));
+          }
+
+          state.volumeSeries = state.chart.addHistogramSeries({
+            priceFormat: { type: "volume" },
+            priceScaleId: "",
+            scaleMargins: { top: 0.82, bottom: 0 }
           });
-          priceSeries.setData(sorted.map((c) => ({
+          state.volumeSeries.setData(sorted.map((c) => ({
             time: c.time,
-            open: c.open,
-            high: c.high,
-            low: c.low,
-            close: c.close
+            value: c.volume,
+            color: c.close >= c.open ? "rgba(0,245,160,0.35)" : "rgba(255,45,120,0.35)"
           })));
-        } else {
-          priceSeries = chart.addAreaSeries({
-            lineColor: "#22d3ee",
-            topColor: "rgba(34,211,238,0.28)",
-            bottomColor: "rgba(34,211,238,0.02)",
-            lineWidth: 2,
-            priceFormat: { type: "price", precision: 6, minMove: 0.000001 }
-          });
-          priceSeries.setData(sorted.map((c) => ({
-            time: c.time,
-            value: c.close
-          })));
+
+          state.chart.timeScale().fitContent();
         }
 
-        volumeSeries = chart.addHistogramSeries({
-          priceFormat: { type: "volume" },
-          priceScaleId: "",
-          scaleMargins: { top: 0.82, bottom: 0 }
-        });
-        volumeSeries.setData(sorted.map((c) => ({
-          time: c.time,
-          value: c.volume,
-          color: c.close >= c.open ? "rgba(0,245,160,0.35)" : "rgba(255,45,120,0.35)"
-        })));
+        function setStyle(style) {
+          state.style = style;
+          $(prefix + "StyleCandle").classList.toggle("active", style === "candle");
+          $(prefix + "StyleLine").classList.toggle("active", style === "line");
+          render();
+        }
 
-        chart.timeScale().fitContent();
+        function setError(msg) {
+          const emptyEl = $(prefix + "ChartEmpty");
+          emptyEl.textContent = msg;
+          emptyEl.classList.add("show");
+        }
+
+        $(prefix + "StyleCandle").addEventListener("click", () => setStyle("candle"));
+        $(prefix + "StyleLine").addEventListener("click", () => setStyle("line"));
+
+        return { render, setError };
       }
 
-      function renderTable(data) {
-        const tbody = $("ohlcTableBody");
-        clearNode(tbody);
-
-        if (!data.length) {
-          const tr = document.createElement("tr");
-          const td = makeEl("td", "", "अभी कोई प्राइस कैंडल रिकॉर्ड उपलब्ध नहीं है।");
-          td.colSpan = 8;
-          td.style.textAlign = "center";
-          td.style.color = "var(--muted)";
-          td.style.padding = "22px";
-          tr.appendChild(td);
-          tbody.appendChild(tr);
-          return;
-        }
-
-        const newestFirst = data.slice().reverse();
-        for (const c of newestFirst) {
-          const tr = document.createElement("tr");
-          const pct = c.open > 0 ? ((c.close - c.open) / c.open) * 100 : 0;
-          const chgCls = pct > 0.00001 ? "chg-up" : (pct < -0.00001 ? "chg-down" : "chg-flat");
-          const sign = pct > 0.00001 ? "+" : "";
-
-          tr.appendChild(makeEl("td", "", c.label)).style.fontWeight = "700";
-          tr.appendChild(makeEl("td", "", fmtPrice(c.open)));
-          const tdH = makeEl("td", "", fmtPrice(c.high));
-          tdH.style.color = "var(--green)";
-          tr.appendChild(tdH);
-
-          const tdL = makeEl("td", "", fmtPrice(c.low));
-          tdL.style.color = "#ff6b9d";
-          tr.appendChild(tdL);
-
-          const tdC = makeEl("td", "", fmtPrice(c.close));
-          tdC.style.color = "var(--cyan)";
-          tdC.style.fontWeight = "700";
-          tr.appendChild(tdC);
-
-          tr.appendChild(makeEl("td", chgCls, sign + pct.toFixed(4) + "%"));
-          tr.appendChild(makeEl("td", "", String(c.trades)));
-
-          const tdV = makeEl("td", "", fmtUsd(c.volume) + " (" + fmtInr(c.volume) + ")");
-          tdV.style.color = "var(--warn)";
-          tr.appendChild(tdV);
-
-          tbody.appendChild(tr);
-        }
-      }
+      const dailyPanel = createChartPanel("d", "#22d3ee", "rgba(34,211,238,0.28)");
+      const monthlyPanel = createChartPanel("m", "#a855f7", "rgba(168,85,247,0.30)");
 
       async function fetchInrRate() {
         try {
@@ -808,6 +877,26 @@
         }
       }
 
+      async function switchToPolygon() {
+        if (!window.ethereum) return;
+        try {
+          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
+        } catch (e) {
+          if (e && e.code === 4902) {
+            await window.ethereum.request({
+              method: "wallet_addEthereumChain",
+              params: [{
+                chainId: "0x89",
+                chainName: "Polygon Mainnet",
+                rpcUrls: PUBLIC_RPC_URLS,
+                nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+                blockExplorerUrls: ["https://polygonscan.com"]
+              }]
+            });
+          }
+        }
+      }
+
       async function refreshAll(showFeedback) {
         initPublicReaders();
         try {
@@ -830,18 +919,21 @@
           $("growthPct").textContent = (growth >= 0 ? "+" : "") + growth.toFixed(4) + "%";
           $("growthDiff").textContent = (diff >= 0 ? "+" : "-") + fmtPrice(Math.abs(diff));
 
-          dailyCandles = Array.isArray(dRaw) ? dRaw.map((c) => parseCandle(c, false)) : [];
-          monthlyCandles = Array.isArray(mRaw) ? mRaw.map((c) => parseCandle(c, true)) : [];
+          const dailyData = Array.isArray(dRaw) ? dRaw.map((c) => parseCandle(c, false)) : [];
+          const monthlyData = Array.isArray(mRaw) ? mRaw.map((c) => parseCandle(c, true)) : [];
 
-          renderChart();
+          dailyPanel.render(dailyData);
+          monthlyPanel.render(monthlyData);
+
           if (showFeedback) showToast("प्राइस डेटा अपडेट हो गया ✓", false);
         } catch (_) {
           if (showFeedback) showToast("प्राइस डेटा लोड नहीं हो पाया", true);
-          $("chartEmpty").textContent = "प्राइस डेटा लोड नहीं हो पाया — कृपया रिफ्रेश करें।";
-          $("chartEmpty").classList.add("show");
+          dailyPanel.setError("प्राइस डेटा लोड नहीं हो पाया — कृपया रिफ्रेश करें।");
+          monthlyPanel.setError("प्राइस डेटा लोड नहीं हो पाया — कृपया रिफ्रेश करें।");
         }
       }
 
+      // Bulletproof auto-connect wallet on load (checks eth_accounts first, then requests permission if needed)
       async function connectWallet(isManual) {
         try {
           if (!window.ethereum) {
@@ -849,23 +941,34 @@
             if (isManual) showToast("MetaMask या Web3 वॉलेट खोलें", true);
             return;
           }
+
           let accounts = [];
           try { accounts = await window.ethereum.request({ method: "eth_accounts" }); } catch (_) {}
-          if ((!accounts || !accounts.length) && isManual) {
-            accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          if (!accounts || !accounts.length) {
+            try { accounts = await window.ethereum.request({ method: "eth_requestAccounts" }); } catch (reqErr) {
+              if (isManual) throw reqErr;
+            }
           }
           if (!accounts || !accounts.length) {
             updateWalletUI();
             return;
           }
 
-          const provider = new ethers.BrowserProvider(window.ethereum);
+          let provider = new ethers.BrowserProvider(window.ethereum);
           currentChainId = Number((await provider.getNetwork()).chainId);
+
+          if (currentChainId !== POLYGON_CHAIN_ID && isManual) {
+            await switchToPolygon();
+            provider = new ethers.BrowserProvider(window.ethereum);
+            currentChainId = Number((await provider.getNetwork()).chainId);
+          }
+
           const signer = await provider.getSigner();
           userAddress = await signer.getAddress();
           contract = currentChainId === POLYGON_CHAIN_ID
             ? new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, signer)
             : null;
+
           updateWalletUI();
           if (isManual) showToast("वॉलेट कनेक्ट हो गया ✓", false);
 
@@ -880,35 +983,8 @@
         }
       }
 
-      // Wire events
       $("walletBtn").addEventListener("click", () => connectWallet(true));
       $("refreshBtn").addEventListener("click", () => refreshAll(true));
-
-      $("tfDailyBtn").addEventListener("click", () => {
-        timeframe = "daily";
-        $("tfDailyBtn").classList.add("active");
-        $("tfMonthlyBtn").classList.remove("active");
-        renderChart();
-      });
-      $("tfMonthlyBtn").addEventListener("click", () => {
-        timeframe = "monthly";
-        $("tfMonthlyBtn").classList.add("active");
-        $("tfDailyBtn").classList.remove("active");
-        renderChart();
-      });
-
-      $("styleCandleBtn").addEventListener("click", () => {
-        chartStyle = "candle";
-        $("styleCandleBtn").classList.add("active");
-        $("styleLineBtn").classList.remove("active");
-        renderChart();
-      });
-      $("styleLineBtn").addEventListener("click", () => {
-        chartStyle = "line";
-        $("styleLineBtn").classList.add("active");
-        $("styleCandleBtn").classList.remove("active");
-        renderChart();
-      });
 
       window.addEventListener("load", async () => {
         initPublicReaders();
