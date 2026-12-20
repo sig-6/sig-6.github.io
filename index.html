@@ -829,16 +829,7 @@
         }
         el.className = "tx-status show" + (type ? " " + type : "");
         el.textContent = msg;
-        if (txHash) {
-          el.appendChild(document.createTextNode(" "));
-          const a = document.createElement("a");
-          a.href = "https://polygonscan.com/tx/" + txHash;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = "Polygonscan पर देखें";
-          el.appendChild(a);
         }
-      }
 
       async function copyToClipboard(text, okMsg) {
         try {
