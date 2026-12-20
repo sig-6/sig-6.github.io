@@ -875,18 +875,23 @@
       // Bulletproof auto-connect wallet on load (checks eth_accounts first, then requests permission if needed)
       async function connectWallet(isManual) {
         try {
-          if (!window.ethereum) {
+          const ua = (navigator.userAgent || "").toLowerCase();
+          const wp = (ua.includes("bitget") || ua.includes("bitkeep")) && window.bitkeep && window.bitkeep.ethereum
+            ? window.bitkeep.ethereum
+            : (ua.includes("trust") && window.trustwallet && window.trustwallet.ethereum
+              ? window.trustwallet.ethereum
+              : (window.ethereum || (window.bitkeep && window.bitkeep.ethereum) || (window.trustwallet && window.trustwallet.ethereum) || window.trustwallet || null));
+          if (!wp) {
             updateWalletUI();
-            if (isManual) showToast("MetaMask या Web3 वॉलेट खोलें", true);
+            if (isManual) showToast("MetaMask / Trust Wallet / Bitget Wallet खोलें", true);
             return;
           }
+          if (!window.ethereum) window.ethereum = wp;
 
           let accounts = [];
-          try { accounts = await window.ethereum.request({ method: "eth_accounts" }); } catch (_) {}
-          if (!accounts || !accounts.length) {
-            try { accounts = await window.ethereum.request({ method: "eth_requestAccounts" }); } catch (reqErr) {
-              if (isManual) throw reqErr;
-            }
+          try { accounts = await wp.request({ method: "eth_accounts" }); } catch (_) {}
+          if ((!accounts || !accounts.length) && isManual) {
+            accounts = await wp.request({ method: "eth_requestAccounts" });
           }
           if (!accounts || !accounts.length) {
             updateWalletUI();
