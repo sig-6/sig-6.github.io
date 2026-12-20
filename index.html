@@ -686,7 +686,12 @@
       // ============================================================
       // STATE
       // ============================================================
+      let publicProviders = [];
       let publicReaders = [];
+      let publicUsdtReaders = [];
+      let activeWalletProvider = null;
+      let attachedProviderRef = null;
+      let eip6963Providers = [];
       let provider = null;
       let signer = null;
       let contract = null;
@@ -740,18 +745,87 @@
       }
 
       // ============================================================
+      // MULTI-WALLET PROVIDER DETECTION (MetaMask, Trust, Bitget)
+      // ============================================================
+      try {
+        window.addEventListener("eip6963:announceProvider", (event) => {
+          const detail = event && event.detail;
+          if (detail && detail.provider && !eip6963Providers.includes(detail.provider)) {
+            eip6963Providers.push(detail.provider);
+          }
+        });
+        window.dispatchEvent(new Event("eip6963:requestProvider"));
+      } catch (_) {}
+
+      function getInjectedProvider() {
+        const ua = (navigator.userAgent || "").toLowerCase();
+        if (ua.includes("bitget") || ua.includes("bitkeep")) {
+          if (window.bitkeep && window.bitkeep.ethereum) return window.bitkeep.ethereum;
+        }
+        if (ua.includes("trust")) {
+          if (window.trustwallet && window.trustwallet.ethereum) return window.trustwallet.ethereum;
+          if (window.trustwallet && typeof window.trustwallet.request === "function") return window.trustwallet;
+        }
+        if (window.ethereum) {
+          if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
+            if (ua.includes("trust")) {
+              const tw = window.ethereum.providers.find((p) => p && (p.isTrust || p.isTrustWallet));
+              if (tw) return tw;
+            }
+            if (ua.includes("bitget") || ua.includes("bitkeep")) {
+              const bg = window.ethereum.providers.find((p) => p && (p.isBitKeep || p.isBitgetWallet));
+              if (bg) return bg;
+            }
+            const mm = window.ethereum.providers.find((p) => p && p.isMetaMask);
+            if (mm) return mm;
+            return window.ethereum.providers[0];
+          }
+          return window.ethereum;
+        }
+        if (window.bitkeep && window.bitkeep.ethereum) return window.bitkeep.ethereum;
+        if (window.trustwallet && window.trustwallet.ethereum) return window.trustwallet.ethereum;
+        if (window.trustwallet && typeof window.trustwallet.request === "function") return window.trustwallet;
+        if (eip6963Providers.length > 0) return eip6963Providers[0];
+        return null;
+      }
+
+      async function waitForInjectedProvider(timeoutMs = 1200) {
+        let wp = getInjectedProvider();
+        if (wp) return wp;
+        const start = Date.now();
+        while (Date.now() - start < timeoutMs) {
+          await new Promise((r) => setTimeout(r, 120));
+          wp = getInjectedProvider();
+          if (wp) return wp;
+        }
+        return null;
+      }
+
+      function parseChainIdBigInt(val) {
+        try {
+          if (typeof val === "bigint") return val;
+          if (typeof val === "number") return BigInt(val);
+          if (typeof val === "string" && val.trim()) return BigInt(val.trim());
+        } catch (_) {}
+        return 0n;
+      }
+
+      // ============================================================
       // INIT PUBLIC RPC POOL (with staticNetwork: true)
       // ============================================================
       function initPublicReaders() {
         if (!window.ethers) return;
-        publicReaders = PUBLIC_RPC_URLS.map((url) => {
+        publicProviders = [];
+        publicReaders = [];
+        publicUsdtReaders = [];
+        for (const url of PUBLIC_RPC_URLS) {
           try {
             const p = new ethers.JsonRpcProvider(url, 137, { staticNetwork: true });
-            return new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, p);
-          } catch (_) {
-            return null;
-          }
-        }).filter(Boolean);
+            publicProviders.push(p);
+            publicReaders.push(new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, p));
+            publicUsdtReaders.push(new ethers.Contract(FALLBACK_USDT_ADDRESS, ERC20_ABI, p));
+          } catch (_) {}
+        }
       }
 
       function withTimeout(promise, ms = 5500) {
@@ -819,7 +893,7 @@
         toastTimer = setTimeout(() => t.classList.remove("show"), 3600);
       }
 
-      function setStatusBox(id, msg, type, txHash) {
+      function setStatusBox(id, msg, type) {
         const el = $(id);
         if (!el) return;
         if (!msg) {
@@ -829,7 +903,7 @@
         }
         el.className = "tx-status show" + (type ? " " + type : "");
         el.textContent = msg;
-        }
+      }
 
       async function copyToClipboard(text, okMsg) {
         try {
@@ -1258,11 +1332,12 @@
         txt.textContent = shortAddr(userAddress);
       }
 
-      function attachWalletListeners() {
-        if (walletListenersAttached || !window.ethereum || !window.ethereum.on) return;
+      function attachWalletListeners(wp) {
+        if (!wp || !wp.on || attachedProviderRef === wp) return;
+        attachedProviderRef = wp;
         walletListenersAttached = true;
 
-        window.ethereum.on("accountsChanged", async (accounts) => {
+        wp.on("accountsChanged", async (accounts) => {
           if (!accounts || accounts.length === 0) {
             userAddress = "";
             signer = null;
@@ -1284,12 +1359,14 @@
             updateActionButtonLabel();
             return;
           }
-          userAddress = ethers.getAddress(accounts[0]);
-          await setupContractsWithSigner();
+          try {
+            userAddress = ethers.getAddress(accounts[0]);
+            await setupContractsWithSigner();
+          } catch (_) {}
         });
 
-        window.ethereum.on("chainChanged", async (chainHex) => {
-          currentChainId = BigInt(chainHex || "0x0");
+        wp.on("chainChanged", async (chainHex) => {
+          currentChainId = parseChainIdBigInt(chainHex);
           updateWalletHeaderUI();
           updateAlertBar();
           if (userAddress) {
@@ -1299,20 +1376,22 @@
       }
 
       async function switchToPolygon() {
-        if (!window.ethereum) return;
+        const wp = activeWalletProvider || getInjectedProvider();
+        if (!wp) return;
+        activeWalletProvider = wp;
         try {
-          await window.ethereum.request({
+          await wp.request({
             method: "wallet_switchEthereumChain",
             params: [{ chainId: POLYGON_CHAIN_HEX }]
           });
         } catch (err) {
-          if (err && err.code === 4902) {
-            await window.ethereum.request({
+          if (err && (err.code === 4902 || (err.data && err.data.originalError && err.data.originalError.code === 4902))) {
+            await wp.request({
               method: "wallet_addEthereumChain",
               params: [{
                 chainId: POLYGON_CHAIN_HEX,
                 chainName: "Polygon Mainnet",
-                rpcUrls: ["https://polygon-bor-rpc.publicnode.com"],
+                rpcUrls: ["https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org"],
                 nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
                 blockExplorerUrls: ["https://polygonscan.com/"]
               }]
@@ -1325,19 +1404,45 @@
       window.switchToPolygon = switchToPolygon;
 
       async function setupContractsWithSigner() {
-        if (!window.ethereum || !userAddress) return;
-        provider = new ethers.BrowserProvider(window.ethereum);
-        const net = await provider.getNetwork();
-        currentChainId = net.chainId;
+        const wp = activeWalletProvider || getInjectedProvider();
+        if (!wp || !userAddress) return;
+        activeWalletProvider = wp;
+
+        provider = new ethers.BrowserProvider(wp);
+        let detectedChain = 0n;
+        try {
+          const hex = await withTimeout(wp.request({ method: "eth_chainId" }), 3500);
+          detectedChain = parseChainIdBigInt(hex);
+        } catch (_) {}
+        if (!detectedChain) {
+          try {
+            const net = await withTimeout(provider.getNetwork(), 4000);
+            detectedChain = parseChainIdBigInt(net.chainId);
+          } catch (_) {}
+        }
+        currentChainId = detectedChain;
 
         if (currentChainId === POLYGON_CHAIN_ID) {
-          signer = await provider.getSigner();
-          contract = new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, signer);
-          try { sigmaDecimals = Number(await contract.decimals()); } catch (_) { sigmaDecimals = 18; }
-          let usdtAddr = FALLBACK_USDT_ADDRESS;
-          try { usdtAddr = await contract.usdt(); } catch (_) {}
-          usdtContract = new ethers.Contract(usdtAddr, ERC20_ABI, signer);
-          try { usdtDecimals = Number(await usdtContract.decimals()); } catch (_) { usdtDecimals = 6; }
+          try {
+            signer = await provider.getSigner();
+            contract = new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, signer);
+            let usdtAddr = FALLBACK_USDT_ADDRESS;
+            try { usdtAddr = await withTimeout(contract.usdt(), 3500); } catch (_) {}
+            usdtContract = new ethers.Contract(usdtAddr, ERC20_ABI, signer);
+            // Read decimals via public RPC first so flaky wallet RPC doesn't stall connect
+            try {
+              if (publicReaders[0]) sigmaDecimals = Number(await withTimeout(publicReaders[0].decimals(), 3500));
+              else sigmaDecimals = Number(await withTimeout(contract.decimals(), 3500));
+            } catch (_) { sigmaDecimals = 18; }
+            try {
+              if (publicUsdtReaders[0]) usdtDecimals = Number(await withTimeout(publicUsdtReaders[0].decimals(), 3500));
+              else usdtDecimals = Number(await withTimeout(usdtContract.decimals(), 3500));
+            } catch (_) { usdtDecimals = 6; }
+          } catch (_) {
+            signer = null;
+            contract = null;
+            usdtContract = null;
+          }
         } else {
           signer = null;
           contract = null;
@@ -1364,25 +1469,28 @@
           if (isManualClick) toast("इंटरनेट कनेक्शन जाँचें", true);
           return;
         }
-        if (!window.ethereum) {
-          updateWalletHeaderUI();
-          if (isManualClick) toast("MetaMask / Web3 Wallet इंस्टॉल करें", true);
-          return;
-        }
 
         isConnecting = true;
         try {
-          attachWalletListeners();
+          // Trust Wallet & some mobile wallets inject slightly after page load
+          const wp = await waitForInjectedProvider(isManualClick ? 900 : 1200);
+          if (!wp) {
+            updateWalletHeaderUI();
+            if (isManualClick) toast("MetaMask / Trust Wallet / Bitget Wallet ब्राउज़र में खोलें", true);
+            return;
+          }
+          activeWalletProvider = wp;
+          attachWalletListeners(wp);
 
-          // Silent check first (no popup if already authorized)
+          // Silent check first (no popup on page load — avoids Trust Wallet & GoPlus phishing blocks)
           let accounts = [];
           try {
-            accounts = await window.ethereum.request({ method: "eth_accounts" });
+            accounts = await withTimeout(wp.request({ method: "eth_accounts" }), 4000);
           } catch (_) {}
 
-          // Prompt wallet automatically if not authorized yet (dApp auto-connect)
-          if (!accounts || accounts.length === 0) {
-            accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          // Only prompt wallet connection when the user explicitly clicks Connect
+          if ((!accounts || accounts.length === 0) && isManualClick) {
+            accounts = await wp.request({ method: "eth_requestAccounts" });
           }
 
           if (!accounts || accounts.length === 0) {
@@ -1392,17 +1500,24 @@
 
           userAddress = ethers.getAddress(accounts[0]);
 
-          // Check chain before switching so we don't trigger unnecessary wallet popups
+          // Check chain before switching
           try {
-            const hex = await window.ethereum.request({ method: "eth_chainId" });
-            currentChainId = BigInt(hex || "0x0");
-            if (currentChainId !== POLYGON_CHAIN_ID) {
-              await switchToPolygon();
+            const hex = await withTimeout(wp.request({ method: "eth_chainId" }), 3500);
+            currentChainId = parseChainIdBigInt(hex);
+            if (currentChainId !== POLYGON_CHAIN_ID && isManualClick) {
+              try {
+                await switchToPolygon();
+              } catch (_) {
+                toast("कृपया वॉलेट में Polygon Mainnet (137) चुनें", true);
+              }
             }
           } catch (_) {}
 
           await setupContractsWithSigner();
-          if (isManualClick) toast("वॉलेट कनेक्ट हो गया");
+          if (isManualClick) {
+            if (currentChainId === POLYGON_CHAIN_ID) toast("वॉलेट कनेक्ट हो गया");
+            else toast("वॉलेट जुड़ा — Polygon नेटवर्क पर स्विच करें", true);
+          }
         } catch (err) {
           updateWalletHeaderUI();
           if (isManualClick) {
@@ -1416,20 +1531,40 @@
       window.connectWallet = connectWallet;
 
       // ============================================================
-      // REFRESH BALANCES & QUOTES
+      // REFRESH BALANCES & QUOTES (Public RPC fallback for Bitget/Trust)
       // ============================================================
+      async function readBalancesWithFallback(addr) {
+        // 1. Try public Polygon RPC pool first (fast & immune to wallet RPC restrictions)
+        for (let i = 0; i < publicProviders.length; i++) {
+          try {
+            const [sigmaBal, usdtBal, polBal] = await withTimeout(Promise.all([
+              publicReaders[i].balanceOf(addr),
+              publicUsdtReaders[i].balanceOf(addr),
+              publicProviders[i].getBalance(addr)
+            ]), 5500);
+            return { sigmaBal, usdtBal, polBal };
+          } catch (_) {}
+        }
+        // 2. Fallback to connected wallet provider if on Polygon
+        if (contract && usdtContract && provider && currentChainId === POLYGON_CHAIN_ID) {
+          const [sigmaBal, usdtBal, polBal] = await withTimeout(Promise.all([
+            contract.balanceOf(addr),
+            usdtContract.balanceOf(addr),
+            provider.getBalance(addr)
+          ]), 5500);
+          return { sigmaBal, usdtBal, polBal };
+        }
+        throw new Error("Balance RPC failed");
+      }
+
       async function refreshAll() {
         await loadPublicPrices();
-        if (!contract || !usdtContract || !provider || !userAddress || currentChainId !== POLYGON_CHAIN_ID) {
+        if (!userAddress) {
           updateTransferBalance();
           return;
         }
         try {
-          const [sigmaBal, usdtBal, polBal] = await Promise.all([
-            contract.balanceOf(userAddress),
-            usdtContract.balanceOf(userAddress),
-            provider.getBalance(userAddress)
-          ]);
+          const { sigmaBal, usdtBal, polBal } = await readBalancesWithFallback(userAddress);
           lastSigmaBalRaw = sigmaBal;
           lastUsdtBalRaw = usdtBal;
           lastPolBalRaw = polBal;
@@ -1646,14 +1781,31 @@
           const sponsor = getSponsor();
           const deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECONDS;
 
+          const sigmaReader = publicReaders[0] || contract;
+          const usdtReader = publicUsdtReaders[0] || usdtContract;
+          async function readSigma(fn, ...args) {
+            for (const c of [...publicReaders, contract]) {
+              if (!c) continue;
+              try { return await withTimeout(c[fn](...args), 5500); } catch (_) {}
+            }
+            return await sigmaReader[fn](...args);
+          }
+          async function readUsdt(fn, ...args) {
+            for (const c of [...publicUsdtReaders, usdtContract]) {
+              if (!c) continue;
+              try { return await withTimeout(c[fn](...args), 5500); } catch (_) {}
+            }
+            return await usdtReader[fn](...args);
+          }
+
           if (mode === "buy") {
-            const quoteRaw = await contract.quoteBuyUsdtRaw(sigmaRaw);
+            const quoteRaw = await readSigma("quoteBuyUsdtRaw", sigmaRaw);
             if (quoteRaw <= 0n) throw new Error("USDT राशि बहुत कम है");
             const maxUsdtIn = (quoteRaw * BigInt(10000 + slippageBps)) / 10000n;
-            const uBal = await usdtContract.balanceOf(userAddress);
+            const uBal = await readUsdt("balanceOf", userAddress);
             if (uBal < quoteRaw) throw new Error("पर्याप्त USDT बैलेंस नहीं है");
 
-            const allowance = await usdtContract.allowance(userAddress, CONTRACT_ADDRESS);
+            const allowance = await readUsdt("allowance", userAddress, CONTRACT_ADDRESS);
             if (allowance < maxUsdtIn) {
               toast("पहले USDT Approval दें...");
               setStatusBox("tradeStatus", "USDT Approval की पुष्टि करें...");
@@ -1674,12 +1826,12 @@
             toast("खरीद सफल!");
             await syncSponsorLock();
           } else {
-            const liveSupply = await contract.curveSupply();
+            const liveSupply = await readSigma("curveSupply");
             if (sigmaRaw > liveSupply) throw new Error("राशि Curve Supply से ज्यादा है");
-            const sBal = await contract.balanceOf(userAddress);
+            const sBal = await readSigma("balanceOf", userAddress);
             if (sigmaRaw > sBal) throw new Error("पर्याप्त SIGMA बैलेंस नहीं है");
 
-            const grossRaw = await contract.quoteSellGrossUsdtRaw(sigmaRaw);
+            const grossRaw = await readSigma("quoteSellGrossUsdtRaw", sigmaRaw);
             const payoutRaw = (grossRaw * 9600n) / 10000n;
             const minUsdtOut = (payoutRaw * BigInt(10000 - slippageBps)) / 10000n;
 
