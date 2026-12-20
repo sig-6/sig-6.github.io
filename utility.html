@@ -348,6 +348,7 @@
       border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 11px;
       transition: border-color 0.2s;
     }
+    .guide-card.full { grid-column: 1 / -1; }
     .guide-card:hover { border-color: rgba(34,211,238,0.55); }
     .guide-head { display: flex; align-items: flex-start; gap: 10px; }
     .step-badge {
@@ -551,6 +552,106 @@
     .safety-box strong { display: block; color: #ff8fb3; font-size: 12.5px; margin-bottom: 3px; }
     .safety-box p { color: #cbd5e1; font-size: 11.5px; line-height: 1.45; }
 
+    /* ===== SEPARATE INR TO USDT GUIDE SECTION ===== */
+    .inr-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .inr-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3); color: var(--cyan);
+    }
+    .inr-badge.green { background: rgba(0,245,160,0.1); border-color: rgba(0,245,160,0.32); color: var(--green); }
+    .inr-badge.pink { background: rgba(255,45,120,0.1); border-color: rgba(255,45,120,0.35); color: #ff8fb3; }
+
+    .inr-sub-title {
+      font-size: 13.5px; font-weight: 800; color: var(--cyan);
+      margin: 18px 0 10px; display: flex; align-items: center; gap: 7px;
+    }
+    .ex-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .ex-grid { grid-template-columns: repeat(2, 1fr); } }
+    .ex-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 14px; border-top: 2px solid var(--cyan);
+    }
+    .ex-card.top-green { border-top-color: var(--green); }
+    .ex-card.top-warn { border-top-color: var(--warn); }
+    .ex-card.top-purple { border-top-color: var(--purple); }
+    .ex-card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px;
+    }
+    .ex-card-head h3 { font-size: 14px; font-weight: 800; color: var(--text); }
+    .ex-tag {
+      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(0,245,160,0.14); color: var(--green); white-space: nowrap;
+    }
+    .ex-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    .inr-steps-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .inr-steps-grid { grid-template-columns: repeat(2, 1fr); } }
+    .inr-step-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 14px; display: flex; gap: 11px; align-items: flex-start;
+    }
+    .inr-step-card.highlight {
+      border-color: rgba(0,245,160,0.5);
+      background: linear-gradient(135deg, rgba(0,245,160,0.06), rgba(26,29,43,1));
+    }
+    .inr-step-num {
+      flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px;
+      font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(34,211,238,0.14); border: 1px solid rgba(34,211,238,0.38); color: var(--cyan);
+    }
+    .inr-step-card.highlight .inr-step-num {
+      background: rgba(0,245,160,0.18); border-color: rgba(0,245,160,0.5); color: var(--green);
+    }
+    .inr-step-card h3 { font-size: 13.5px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+    .inr-step-card p { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+    .net-inline {
+      display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 800;
+      padding: 2px 9px; border-radius: 999px;
+      background: rgba(168,85,247,0.2); border: 1px solid rgba(168,85,247,0.5); color: #e9d5ff;
+    }
+
+    .dd-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+    @media (min-width: 640px) { .dd-grid { grid-template-columns: repeat(2, 1fr); } }
+    .dd-box { border-radius: 14px; padding: 14px; border: 1px solid var(--border); }
+    .dd-box.do { background: rgba(0,245,160,0.06); border-color: rgba(0,245,160,0.3); }
+    .dd-box.dont { background: rgba(255,45,120,0.07); border-color: rgba(255,45,120,0.32); }
+    .dd-box h3 { font-size: 13.5px; font-weight: 800; margin-bottom: 7px; }
+    .dd-box.do h3 { color: var(--green); }
+    .dd-box.dont h3 { color: #ff8fb3; }
+    .dd-box ul { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #e2e8f0; line-height: 1.45; }
+    .dd-box li { padding-left: 16px; position: relative; }
+    .dd-box.do li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-weight: 800; }
+    .dd-box.dont li::before { content: '✕'; position: absolute; left: 0; color: var(--pink); font-weight: 800; }
+
+    .offramp-box {
+      margin-top: 14px; background: #0d111d; border: 1px solid rgba(34,211,238,0.32);
+      border-radius: 14px; padding: 14px;
+    }
+    .offramp-box h3 { font-size: 13.5px; font-weight: 800; color: var(--cyan); margin-bottom: 8px; }
+    .offramp-flow {
+      display: grid; grid-template-columns: 1fr; gap: 8px;
+    }
+    @media (min-width: 640px) { .offramp-flow { grid-template-columns: repeat(3, 1fr); } }
+    .offramp-step {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 11px; font-size: 12px; color: #cbd5e1;
+    }
+    .offramp-step b { display: block; color: var(--green); font-size: 11.5px; margin-bottom: 2px; }
+
+    .inr-disclaimer {
+      margin-top: 12px; font-size: 11.5px; color: var(--muted);
+      background: rgba(13,16,25,0.65); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; line-height: 1.5;
+    }
+    .inr-copy-row { margin-top: 14px; display: flex; justify-content: flex-end; }
+    @media (max-width: 600px) { .inr-copy-row .btn-primary { width: 100%; } }
+    .share-actions-2 {
+      display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px;
+    }
+    @media (min-width: 600px) { .share-actions-2 { grid-template-columns: 1.4fr 1fr; } }
+
     /* ===== COMPACT 6-LINK MENU ===== */
     .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
     @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(6, 1fr); } }
@@ -617,6 +718,7 @@
         <a href="#intro" class="jump-btn">ℹ️ SIGMA परिचय</a>
         <a href="#share" class="jump-btn">🖼️ बैनर &amp; WhatsApp</a>
         <a href="#guide" class="jump-btn">📱 जॉइनिंग गाइड</a>
+        <a href="#inr-usdt" class="jump-btn">₹→$ INR से USDT</a>
         <a href="#plan" class="jump-btn">📜 सही इनकम प्लान</a>
         <a href="#calculator" class="jump-btn">🧮 कैलकुलेटर</a>
       </div>
@@ -1158,6 +1260,158 @@
           <p>हर Buy, Sell, Join Plan और Claim ट्रांज़ैक्शन के लिए थोड़ी POL ज़रूरी है।</p>
         </div>
       </div>
+
+      <div class="share-actions-2">
+        <button type="button" class="btn-wa" id="waGuideBtn">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp पर जॉइनिंग गाइड भेजें
+        </button>
+        <button type="button" class="btn-secondary" id="copyGuideBtn">📋 जॉइनिंग गाइड कॉपी करें</button>
+      </div>
+    </section>
+
+    <!-- 3C. DEDICATED INR TO USDT GUIDE (SAFE, LEGAL & FAST) -->
+    <section class="panel-card" id="inr-usdt">
+      <div class="section-head">
+        <h2>₹ → $ INR से USDT खरीदने की पूरी गाइड</h2>
+        <p>भारत में सुरक्षित, कानूनी (FIU-IND रजिस्टर्ड) और तेज़ तरीके से USDT खरीदकर MetaMask में लाने के स्पष्ट नियम</p>
+      </div>
+
+      <div class="inr-badges">
+        <span class="inr-badge green">🛡️ FIU-IND Registered Apps</span>
+        <span class="inr-badge">⚡ Polygon PoS नेटवर्क</span>
+        <span class="inr-badge pink">🚫 अनजान P2P से बैंक फ़्रीज़ का ख़तरा</span>
+      </div>
+
+      <!-- Part 1: Exchanges -->
+      <div class="inr-sub-title">🏦 1. सही और कानूनी एक्सचेंज चुनें (India)</div>
+      <div class="ex-grid">
+        <article class="ex-card top-green">
+          <div class="ex-card-head">
+            <h3>CoinDCX</h3>
+            <span class="ex-tag">FIU-Registered</span>
+          </div>
+          <p>आसान हिंदी/अंग्रेज़ी ऐप, UPI/IMPS से INR जमा और सीधा <strong>USDT/INR</strong> पेयर। Crypto Withdrawal से पहले ऐप में EDD / Polygon सपोर्ट जाँच लें।</p>
+        </article>
+        <article class="ex-card">
+          <div class="ex-card-head">
+            <h3>Mudrex</h3>
+            <span class="ex-tag">FIU-Registered</span>
+          </div>
+          <p>सीधे बैंक से INR जमा और वापस निकालने (off-ramp) के लिए सरल विकल्प। Withdrawal चालू करने हेतु KYC/EDD पूरा करना होता है।</p>
+        </article>
+        <article class="ex-card top-warn">
+          <div class="ex-card-head">
+            <h3>ZebPay / Giottus</h3>
+            <span class="ex-tag">FIU-Registered</span>
+          </div>
+          <p>भारतीय क्रिप्टो एक्सचेंज जहाँ <strong>USDT/INR</strong> खरीद और मल्टी-चेन withdrawal मिलते हैं। भेजने से पहले <strong>Polygon</strong> नेटवर्क उपलब्धता देख लें।</p>
+        </article>
+        <article class="ex-card top-purple">
+          <div class="ex-card-head">
+            <h3>Binance / KuCoin</h3>
+            <span class="ex-tag">FIU-Registered</span>
+          </div>
+          <p>भारत में पूरे KYC के साथ FIU-रजिस्टर्ड ग्लोबल प्लेटफ़ॉर्म। <strong>Polygon PoS</strong> पर USDT व POL withdrawal आसानी से उपलब्ध रहता है।</p>
+        </article>
+      </div>
+
+      <!-- Part 2: 6 Clear Steps -->
+      <div class="inr-sub-title">📋 2. INR → USDT → MetaMask (6 स्पष्ट स्टेप)</div>
+      <div class="inr-steps-grid">
+        <article class="inr-step-card">
+          <div class="inr-step-num">01</div>
+          <div>
+            <h3>अकाउंट और KYC पूरा करें</h3>
+            <p>केवल अपने नाम का <strong>PAN Card, Aadhaar</strong> और अपना खुद का <strong>बैंक अकाउंट</strong> लिंक करें। किसी दूसरे के खाते से पैसे न भेजें।</p>
+          </div>
+        </article>
+
+        <article class="inr-step-card">
+          <div class="inr-step-num">02</div>
+          <div>
+            <h3>UPI / IMPS / NEFT से INR जमा करें</h3>
+            <p>एक्सचेंज ऐप के अंदर दिए गए आधिकारिक बैंक/UPI माध्यम से ही रुपये जमा करें। स्क्रीनशॉट या UTR सुरक्षित रखें।</p>
+          </div>
+        </article>
+
+        <article class="inr-step-card">
+          <div class="inr-step-num">03</div>
+          <div>
+            <h3>USDT और थोड़ी POL खरीदें</h3>
+            <p><code>USDT/INR</code> से अपनी ज़रूरत अनुसार <strong>USDT</strong> खरीदें। साथ में गैस फ़ीस के लिए <strong>₹100–₹300 की POL</strong> भी ले लें।</p>
+          </div>
+        </article>
+
+        <article class="inr-step-card">
+          <div class="inr-step-num">04</div>
+          <div>
+            <h3>MetaMask का Receive एड्रेस कॉपी करें</h3>
+            <p>MetaMask खोलें → ऊपर <strong>Polygon Mainnet</strong> चुनें → <strong>Receive</strong> दबाकर अपना <code>0x...</code> वाला एड्रेस कॉपी करें।</p>
+          </div>
+        </article>
+
+        <article class="inr-step-card highlight">
+          <div class="inr-step-num">05</div>
+          <div>
+            <h3>Withdrawal में सही नेटवर्क चुनें</h3>
+            <p>एक्सचेंज में <strong>Withdraw USDT</strong> खोलें, MetaMask एड्रेस पेस्ट करें और नेटवर्क ड्रॉपडाउन से सिर्फ़ यही चुनें:</p>
+            <span class="net-inline">⬡ Polygon / Polygon PoS (सबसे कम फ़ीस)</span>
+          </div>
+        </article>
+
+        <article class="inr-step-card">
+          <div class="inr-step-num">06</div>
+          <div>
+            <h3>पहले छोटा टेस्ट ट्रांसफ़र करें</h3>
+            <p>पहली बार केवल <strong>$2–$5 (या न्यूनतम राशि)</strong> भेजकर चेक करें कि MetaMask में USDT आ गया — फिर बाकी पूरा अमाउंट भेजें।</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Part 3: Do's & Don'ts -->
+      <div class="dd-grid">
+        <div class="dd-box do">
+          <h3>✅ हमेशा करें (Safe &amp; Legal)</h3>
+          <ul>
+            <li>सिर्फ़ <strong>FIU-IND रजिस्टर्ड</strong> एक्सचेंज और पूरा KYC ही इस्तेमाल करें।</li>
+            <li>नए अकाउंट पर <strong>14–24 घंटे का Cooling Period / EDD</strong> हो सकता है — पहले जाँच लें।</li>
+            <li>Sending और Receiving दोनों तरफ़ <strong>Polygon PoS</strong> नेटवर्क ही रखें।</li>
+            <li>भारत के क्रिप्टो नियम: योग्य सौदों पर <strong>1% TDS</strong> और मुनाफ़े पर <strong>30% टैक्स</strong> का हिसाब रखें।</li>
+          </ul>
+        </div>
+        <div class="dd-box dont">
+          <h3>🚫 बिल्कुल न करें (ख़तरे से बचें)</h3>
+          <ul>
+            <li>अजनबी WhatsApp / Telegram या बिना जाँचे <strong>P2P</strong> लेन-देन न करें — <strong>बैंक अकाउंट फ़्रीज़</strong> हो सकता है।</li>
+            <li>गलती से <strong>TRC-20 (Tron)</strong> या <strong>ERC-20 (Ethereum)</strong> चुनकर न भेजें।</li>
+            <li>किसी को भी अपना <strong>OTP, Password, PAN लॉगिन</strong> या <strong>12-शब्द Secret Phrase</strong> न दें।</li>
+            <li>फर्जी कॉल / लिंक से एक्सचेंज ऐप के बाहर पैसे ट्रांसफ़र न करें।</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Part 4: Reverse Off-Ramp -->
+      <div class="offramp-box">
+        <h3>🔄 वापस USDT से INR बैंक में कैसे निकालें?</h3>
+        <div class="offramp-flow">
+          <div class="offramp-step"><b>1. Exchange में जमा करें</b>MetaMask से USDT अपने FIU एक्सचेंज के <strong>Deposit (Polygon PoS)</strong> एड्रेस पर भेजें।</div>
+          <div class="offramp-step"><b>2. INR में बेचें</b>एक्सचेंज पर <strong>USDT/INR</strong> पेयर में USDT बेचकर रुपये प्राप्त करें।</div>
+          <div class="offramp-step"><b>3. बैंक में निकालें</b>अपने लिंक किए बैंक अकाउंट में <strong>IMPS / NEFT</strong> से सीधे INR Withdraw करें।</div>
+        </div>
+      </div>
+
+      <div class="inr-disclaimer">
+        <strong>जरूरी सूचना:</strong> यह गाइड केवल सामान्य जानकारी और सुरक्षा जागरूकता के लिए है। हर एक्सचेंज अपने Withdrawal शुल्क, न्यूनतम सीमा और KYC/EDD नियम समय-समय पर बदलता है — ट्रांसफ़र करने से पहले ऐप में ताज़ा जानकारी ज़रूर जाँच लें।
+      </div>
+
+      <div class="share-actions-2">
+        <button type="button" class="btn-wa" id="waInrGuideBtn">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp पर INR → USDT गाइड भेजें
+        </button>
+        <button type="button" class="btn-secondary" id="copyInrGuideBtn">📋 गाइड कॉपी करें</button>
+      </div>
     </section>
 
     <!-- 4. OUR VISION & LIFESTYLE (11 POINTS) -->
@@ -1562,6 +1816,121 @@
       if (guideCopyRefBtn) {
         guideCopyRefBtn.addEventListener("click", () => {
           copyText(getReferralLink(), userAddress ? "आपका रेफरल लिंक कॉपी हो गया ✓" : "लिंक कॉपी हो गया — निजी लिंक के लिए वॉलेट कनेक्ट करें");
+        });
+      }
+
+      function openWhatsAppText(msg) {
+        const waUrl = "https://wa.me/?text=" + encodeURIComponent(msg);
+        const a = document.createElement("a");
+        a.href = waUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.click();
+      }
+
+      function buildJoiningGuideMessage() {
+        const refLink = getReferralLink();
+        return [
+          "📱 *SIGMA SIX – MetaMask इंस्टॉल और जॉइनिंग गाइड*",
+          "_(Polygon Network • आसान 8 स्टेप)_",
+          "",
+          "1️⃣ *Play Store से MetaMask डाउनलोड करें*",
+          "Google Play Store या App Store से असली *MetaMask - Blockchain Wallet* (ConsenSys) इंस्टॉल करें।",
+          "",
+          "2️⃣ *नया वॉलेट बनाएँ & Password सेट करें*",
+          "*Create a new wallet* चुनें और कम से कम 8 अक्षर का मज़बूत Password सेट करें।",
+          "",
+          "3️⃣ *12 शब्दों का Secret Phrase सुरक्षित रखें*",
+          "सभी 12 शब्द सही क्रम में डायरी में लिखकर रखें। *स्क्रीनशॉट न लें और किसी को न भेजें।*",
+          "",
+          "4️⃣ *Polygon नेटवर्क, POL व USDT रखें*",
+          "MetaMask में *Polygon Mainnet* चुनें। Buy/Sell के लिए *USDT (Polygon PoS)* और गैस फ़ीस के लिए थोड़ी *POL* रखें।",
+          "",
+          "5️⃣ *WhatsApp से रेफरल लिंक कॉपी करें*",
+          "नीचे दिए लिंक को सीधे क्लिक न करें — देर तक दबाकर *Copy* करें:",
+          refLink,
+          "",
+          "6️⃣ *MetaMask Explore में पेस्ट करें*",
+          "MetaMask खोलकर नीचे *Explore / Browser (🧭)* दबाएँ → सर्च बार में लिंक *Paste* करके खोलें और *Connect Wallet* करें।",
+          "",
+          "7️⃣ *Favorite (★) में सेव करें*",
+          "ऊपर/नीचे *3 डॉट (⋮)* दबाकर *Add to Favorites (★)* करें ताकि अगली बार 1-टैप में खुले।",
+          "",
+          "8️⃣ *SIGMA Buy / Sell और Join Plan*",
+          "• *Buy:* USDT डालें → Approve → Confirm Buy",
+          "• *Sell:* SIGMA डालें → Confirm Sell (96% USDT सीधे वॉलेट में)",
+          "• *Join Plan:* Daily (2X) या Monthly (2.5X) चुनें",
+          "",
+          "🔒 *सुरक्षा:* 12 शब्द किसी को न दें • केवल sig-6.github.io लिंक ही खोलें।"
+        ].join("\n");
+      }
+
+      function buildInrUsdtGuideMessage() {
+        return [
+          "₹ → $ *INR से USDT खरीदने का सुरक्षित तरीका (India)*",
+          "",
+          "1️⃣ *FIU-IND रजिस्टर्ड ऐप चुनें:* CoinDCX, Mudrex, ZebPay, Giottus, Binance या KuCoin",
+          "2️⃣ *KYC पूरा करें:* अपना PAN, Aadhaar और खुद का बैंक अकाउंट लिंक करें",
+          "3️⃣ *INR जमा करें:* UPI / IMPS / NEFT से रुपये डालें",
+          "4️⃣ *USDT + थोड़ी POL खरीदें:* गैस फ़ीस के लिए ₹100–₹300 की POL भी रखें",
+          "5️⃣ *MetaMask में भेजें:* Network हमेशा *Polygon / Polygon PoS* ही चुनें",
+          "6️⃣ *पहले छोटा टेस्ट करें:* $2–$5 भेजकर जाँचें, फिर बाकी अमाउंट भेजें",
+          "",
+          "🚫 *सावधानी:*",
+          "• अनजान WhatsApp/Telegram या असुरक्षित P2P से बचें (बैंक फ़्रीज़ ख़तरा)",
+          "• TRC-20 या ERC-20 गलत नेटवर्क कभी न चुनें",
+          "• OTP, Password या 12 शब्द किसी को न बताएँ",
+          "• भारत के टैक्स नियम: 1% TDS और मुनाफ़े पर 30% टैक्स नियम लागू",
+          "",
+          "🔄 *USDT → INR वापसी:* MetaMask → Exchange (Polygon PoS Deposit) → USDT/INR बेचें → बैंक में IMPS/NEFT निकालें"
+        ].join("\n");
+      }
+
+      const waGuideBtn = $("waGuideBtn");
+      if (waGuideBtn) {
+        waGuideBtn.addEventListener("click", async () => {
+          const msg = buildJoiningGuideMessage();
+          if (navigator.share) {
+            try {
+              await navigator.share({ text: msg });
+              return;
+            } catch (e) {
+              if (e && e.name === "AbortError") return;
+            }
+          }
+          await copyText(msg, "जॉइनिंग गाइड कॉपी हो गई ✓ — WhatsApp खुल रहा है");
+          openWhatsAppText(msg);
+        });
+      }
+
+      const copyGuideBtn = $("copyGuideBtn");
+      if (copyGuideBtn) {
+        copyGuideBtn.addEventListener("click", () => {
+          copyText(buildJoiningGuideMessage(), userAddress ? "जॉइनिंग गाइड (आपके रेफरल लिंक सहित) कॉपी हो गई ✓" : "जॉइनिंग गाइड कॉपी हो गई ✓");
+        });
+      }
+
+      const waInrGuideBtn = $("waInrGuideBtn");
+      if (waInrGuideBtn) {
+        waInrGuideBtn.addEventListener("click", async () => {
+          const msg = buildInrUsdtGuideMessage();
+          if (navigator.share) {
+            try {
+              await navigator.share({ text: msg });
+              return;
+            } catch (e) {
+              if (e && e.name === "AbortError") return;
+            }
+          }
+          await copyText(msg, "INR → USDT गाइड कॉपी हो गई ✓ — WhatsApp खुल रहा है");
+          openWhatsAppText(msg);
+        });
+      }
+
+      const copyInrGuideBtn = $("copyInrGuideBtn");
+      if (copyInrGuideBtn) {
+        copyInrGuideBtn.addEventListener("click", () => {
+          copyText(buildInrUsdtGuideMessage(), "INR → USDT गाइड कॉपी हो गई ✓");
         });
       }
 
