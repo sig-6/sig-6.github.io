@@ -1686,17 +1686,21 @@
 
       async function connectWallet(isManual) {
         try {
-          if (!window.ethereum) {
+          const ua = (navigator.userAgent || "").toLowerCase();
+          const wp = (ua.includes("bitget") || ua.includes("bitkeep")) && window.bitkeep && window.bitkeep.ethereum
+            ? window.bitkeep.ethereum
+            : (ua.includes("trust") && window.trustwallet && window.trustwallet.ethereum
+              ? window.trustwallet.ethereum
+              : (window.ethereum || (window.bitkeep && window.bitkeep.ethereum) || (window.trustwallet && window.trustwallet.ethereum) || window.trustwallet || null));
+          if (!wp) {
             updateWalletUI();
-            if (isManual) showToast("MetaMask या Trust Wallet में खोलें", true);
+            if (isManual) showToast("MetaMask / Trust Wallet / Bitget Wallet में खोलें", true);
             return;
           }
           let accounts = [];
-          try { accounts = await window.ethereum.request({ method: "eth_accounts" }); } catch (_) {}
-          if (!accounts || !accounts.length) {
-            try { accounts = await window.ethereum.request({ method: "eth_requestAccounts" }); } catch (e) {
-              if (isManual) throw e;
-            }
+          try { accounts = await wp.request({ method: "eth_accounts" }); } catch (_) {}
+          if ((!accounts || !accounts.length) && isManual) {
+            accounts = await wp.request({ method: "eth_requestAccounts" });
           }
           if (!accounts || !accounts.length) {
             updateWalletUI();
@@ -1708,9 +1712,9 @@
           updateSharePreview();
           if (isManual) showToast("वॉलेट कनेक्ट हो गया — रेफरल लिंक जुड़ गया ✓", false);
 
-          if (!walletListenersAttached && window.ethereum.on) {
+          if (!walletListenersAttached && wp.on) {
             walletListenersAttached = true;
-            window.ethereum.on("accountsChanged", () => location.reload());
+            wp.on("accountsChanged", () => location.reload());
           }
         } catch (err) {
           updateWalletUI();
