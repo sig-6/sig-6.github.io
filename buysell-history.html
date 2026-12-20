@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGMA SIX • खरीद / बिक्री इतिहास (Buy / Sell History)</title>
-  <meta name="description" content="SIGMA SIX Buy/Sell Trade History — सभी और अपने SIGMA खरीद-बिक्री ट्रेड, वॉल्यूम, प्राइस और ब्रोकरेज सीधे ऑन-चेन देखें।" />
+  <title>SIGMA SIX • मेरे खरीद / बिक्री ट्रेड &amp; Profit / Loss</title>
+  <meta name="description" content="SIGMA SIX — केवल आपके कनेक्टेड वॉलेट के Buy/Sell ट्रेड, औसत खरीद मूल्य और लाइव Profit/Loss सीधे ऑन-चेन देखें।" />
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -81,7 +81,7 @@
     }
 
     /* ===== ALERT BAR ===== */
-    .alert-bar { display: none; max-width: 920px; margin: 12px auto 0; padding: 0 14px; }
+    .alert-bar { display: none; max-width: 900px; margin: 12px auto 0; padding: 0 14px; }
     .alert-bar.show { display: block; }
     .alert-bar-inner {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -94,9 +94,9 @@
       background: var(--warn); color: #0a0b12; font-weight: 700; font-size: 12px; cursor: pointer;
     }
 
-    .container { max-width: 920px; margin: 0 auto; padding: 18px 14px 55px; width: 100%; }
+    .container { max-width: 900px; margin: 0 auto; padding: 18px 14px 55px; width: 100%; }
 
-    /* ===== HERO SUMMARY ===== */
+    /* ===== HERO & PROFIT/LOSS SUMMARY ===== */
     .hero-card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 20px; padding: 20px; position: relative; overflow: hidden; margin-bottom: 16px;
@@ -113,18 +113,40 @@
     }
     .brand p { color: var(--muted); font-size: 12.5px; font-weight: 500; }
 
-    .price-strip {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    /* P&L Highlight Banner */
+    .pnl-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px; margin-bottom: 14px;
     }
-    .price-pill {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      background: rgba(13,16,25,0.75); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 14px; font-size: 12.5px;
+    .pnl-banner.profit {
+      background: linear-gradient(135deg, rgba(0,245,160,0.12), rgba(16,24,38,0.92));
+      border-color: rgba(0,245,160,0.45);
     }
-    .price-pill .lbl { color: var(--muted); font-weight: 600; font-size: 11.5px; }
-    .price-pill .val { font-weight: 800; font-variant-numeric: tabular-nums; }
-    .price-pill.buy .val { color: var(--green); }
-    .price-pill.sell .val { color: var(--pink); }
+    .pnl-banner.loss {
+      background: linear-gradient(135deg, rgba(255,45,120,0.14), rgba(16,24,38,0.92));
+      border-color: rgba(255,45,120,0.45);
+    }
+    .pnl-label { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .pnl-amount {
+      font-size: 26px; font-weight: 800; color: var(--cyan);
+      font-variant-numeric: tabular-nums; line-height: 1.15;
+    }
+    .pnl-banner.profit .pnl-amount { color: var(--green); }
+    .pnl-banner.loss .pnl-amount { color: #ff5c93; }
+    .pnl-inr { font-size: 13px; color: var(--warn); font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .pnl-formula { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+    .pnl-roi {
+      display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px;
+    }
+    .roi-pill {
+      font-size: 14px; font-weight: 800; padding: 6px 14px; border-radius: 999px;
+      background: rgba(34,211,238,0.14); color: var(--cyan); font-variant-numeric: tabular-nums;
+    }
+    .pnl-banner.profit .roi-pill { background: rgba(0,245,160,0.18); color: var(--green); }
+    .pnl-banner.loss .roi-pill { background: rgba(255,45,120,0.2); color: #ff6b9d; }
+    .roi-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
 
     .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 680px) { .summary-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -133,25 +155,34 @@
       border-radius: 14px; padding: 13px 10px; text-align: center;
     }
     .mini-stat .k { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
-    .mini-stat .v { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .mini-stat .sub { font-size: 11.5px; color: var(--warn); font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .mini-stat .v { font-size: 16.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .mini-stat .sub { font-size: 11px; color: var(--warn); font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .mini-stat .meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    /* ===== TABS & FILTER BAR ===== */
-    .tabs-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      flex-wrap: wrap; margin-bottom: 14px;
+    .price-strip {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
     }
-    .tab-group { display: flex; gap: 8px; }
-    .tab-btn {
-      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 700;
-      cursor: pointer; white-space: nowrap; transition: all 0.2s;
+    .price-pill {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: rgba(13,16,25,0.75); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 13px; font-size: 12px;
     }
-    .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(0,245,160,0.14), rgba(34,211,238,0.14));
-      color: var(--cyan); border-color: var(--cyan);
+    .price-pill .lbl { color: var(--muted); font-weight: 600; font-size: 11.5px; }
+    .price-pill .val { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .price-pill.buy .val { color: var(--green); }
+    .price-pill.sell .val { color: var(--pink); }
+
+    /* ===== TRADE LIST PANEL ===== */
+    .panel-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px;
     }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .card-head h2 { font-size: 15px; font-weight: 800; color: var(--text); }
+    .card-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
     .filter-group { display: flex; gap: 6px; }
     .filter-btn {
@@ -162,34 +193,6 @@
     .filter-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.1); }
     .filter-btn.buy.active { border-color: var(--green); color: var(--green); background: rgba(0,245,160,0.12); }
     .filter-btn.sell.active { border-color: var(--pink); color: var(--pink); background: rgba(255,45,120,0.14); }
-
-    /* ===== PERSONAL STATS CARD ===== */
-    .my-stats-card {
-      display: none; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 14px;
-    }
-    .my-stats-card.show { display: block; }
-    .my-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (min-width: 640px) { .my-stats-grid { grid-template-columns: repeat(4, 1fr); } }
-    .my-box {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 11px; padding: 10px; text-align: center;
-    }
-    .my-box .k { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
-    .my-box .v { font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .my-box .inr { font-size: 11px; color: var(--warn); margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-    /* ===== TRADE LIST ===== */
-    .panel-card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px;
-    }
-    .card-head {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
-    }
-    .card-head h2 { font-size: 15px; font-weight: 800; color: var(--text); }
-    .card-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
     .trade-list { display: flex; flex-direction: column; gap: 10px; }
     .trade-item {
@@ -211,19 +214,37 @@
     .type-badge.sell { background: rgba(255,45,120,0.18); color: #ff6b9d; }
     .trade-id { font-size: 11.5px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; }
     .trade-time { font-size: 11.5px; color: var(--muted); }
-    .trade-meta {
-      font-size: 11.5px; color: var(--muted); line-height: 1.5;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all;
-    }
-    .trade-fee { font-size: 11px; color: #cbd5e1; margin-top: 3px; }
 
-    .trade-right { text-align: right; font-variant-numeric: tabular-nums; min-width: 140px; }
+    .trade-pnl-badge {
+      display: inline-block; font-size: 11.5px; font-weight: 800;
+      padding: 3px 10px; border-radius: 999px; margin-top: 5px; font-variant-numeric: tabular-nums;
+    }
+    .trade-pnl-badge.profit { background: rgba(0,245,160,0.14); color: var(--green); }
+    .trade-pnl-badge.loss { background: rgba(255,45,120,0.16); color: #ff6b9d; }
+    .trade-pnl-badge.flat { background: rgba(148,163,184,0.12); color: var(--muted); }
+
+    .trade-meta { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .trade-right { text-align: right; font-variant-numeric: tabular-nums; min-width: 150px; }
     .trade-sigma { font-size: 15px; font-weight: 800; color: var(--text); }
     .trade-usdt { font-size: 13px; font-weight: 700; margin-top: 2px; }
     .trade-usdt.buy { color: var(--green); }
     .trade-usdt.sell { color: #ff6b9d; }
     .trade-inr { font-size: 11px; color: var(--warn); font-weight: 600; margin-top: 2px; }
     .trade-price { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .connect-prompt {
+      background: var(--card); border: 1px dashed var(--border);
+      border-radius: 14px; padding: 30px 16px; text-align: center;
+    }
+    .connect-prompt p { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .btn-primary {
+      border: none; border-radius: 11px; padding: 11px 22px;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      background: linear-gradient(95deg, var(--green), var(--cyan));
+      color: #031a12; transition: filter 0.2s;
+    }
+    .btn-primary:hover { filter: brightness(1.07); }
 
     .empty-box {
       background: var(--card); border: 1px dashed var(--border);
@@ -272,7 +293,9 @@
       .inr-pill { display: none; }
       .hero-card, .panel-card { padding: 15px 13px; }
       .brand h1 { font-size: 19px; }
-      .mini-stat .v { font-size: 15px; }
+      .pnl-amount { font-size: 22px; }
+      .pnl-roi { align-items: flex-start; }
+      .mini-stat .v { font-size: 14.5px; }
       .price-strip { grid-template-columns: 1fr; }
       .trade-right { text-align: left; width: 100%; border-top: 1px solid rgba(42,46,66,0.7); padding-top: 8px; }
     }
@@ -305,98 +328,87 @@
 
   <main class="container">
 
-    <!-- Hero Summary -->
+    <!-- Hero & P&L Dashboard -->
     <section class="hero-card">
       <div class="brand">
-        <h1>BUY / SELL HISTORY</h1>
-        <p>SIGMA SIX • सभी लाइव खरीद और बिक्री ट्रेड सीधे ऑन-चेन</p>
+        <h1>MY TRADES &amp; P&amp;L</h1>
+        <p>SIGMA SIX • केवल आपके कनेक्टेड वॉलेट के खरीद/बिक्री ट्रेड और लाइव Profit / Loss</p>
       </div>
 
+      <!-- Net Profit / Loss Banner -->
+      <div class="pnl-banner" id="pnlBanner">
+        <div>
+          <div class="pnl-label" id="pnlLabel">कुल लाभ / हानि (Net Profit / Loss)</div>
+          <div class="pnl-amount" id="pnlUsd">$0.0000</div>
+          <div class="pnl-inr" id="pnlInr">≈ ₹0.00</div>
+          <div class="pnl-formula">Sell प्राप्त + मौजूदा होल्डिंग (96% नेट Sell वैल्यू) − Buy खर्च</div>
+        </div>
+        <div class="pnl-roi">
+          <span class="roi-pill" id="pnlPct">0.00%</span>
+          <span class="roi-sub" id="pnlStatus">वॉलेट कनेक्ट करें</span>
+        </div>
+      </div>
+
+      <!-- 4 Wallet Stats -->
+      <div class="summary-grid">
+        <div class="mini-stat">
+          <div class="k">कुल Buy (खर्च)</div>
+          <div class="v" style="color:var(--green);" id="uBuyVol">$0.00</div>
+          <div class="sub" id="uBuyVolInr">≈ ₹0.00</div>
+          <div class="meta" id="uBuyMeta">0 ट्रेड • 0.00 SIGMA</div>
+        </div>
+        <div class="mini-stat">
+          <div class="k">कुल Sell (प्राप्त)</div>
+          <div class="v" style="color:#ff6b9d;" id="uSellVol">$0.00</div>
+          <div class="sub" id="uSellVolInr">≈ ₹0.00</div>
+          <div class="meta" id="uSellMeta">0 ट्रेड • 0.00 SIGMA</div>
+        </div>
+        <div class="mini-stat">
+          <div class="k">मौजूदा होल्डिंग वैल्यू</div>
+          <div class="v" style="color:var(--cyan);" id="uHoldVal">$0.00</div>
+          <div class="sub" id="uHoldInr">≈ ₹0.00</div>
+          <div class="meta" id="uHoldMeta">0.00 SIGMA (नेट Sell)</div>
+        </div>
+        <div class="mini-stat">
+          <div class="k">औसत Buy प्राइस</div>
+          <div class="v" style="color:#e9d5ff;" id="uAvgBuy">$0.0000</div>
+          <div class="sub" id="uAvgBuyInr">≈ ₹0.00</div>
+          <div class="meta" id="uAvgMeta">प्रति 1 SIGMA (फीस सहित)</div>
+        </div>
+      </div>
+
+      <!-- Live Prices -->
       <div class="price-strip">
         <div class="price-pill buy">
           <span class="lbl">लाइव Buy प्राइस</span>
           <span class="val" id="liveBuyPrice">$—</span>
         </div>
         <div class="price-pill sell">
-          <span class="lbl">लाइव Sell प्राइस</span>
+          <span class="lbl">लाइव Sell प्राइस (नेट 96%)</span>
           <span class="val" id="liveSellPrice">$—</span>
         </div>
       </div>
-
-      <div class="summary-grid">
-        <div class="mini-stat">
-          <div class="k">कुल Buy ट्रेड</div>
-          <div class="v" style="color:var(--green);" id="gBuyCount">0</div>
-          <div class="sub" id="gBuySigma">0.00 SIGMA</div>
-        </div>
-        <div class="mini-stat">
-          <div class="k">कुल Sell ट्रेड</div>
-          <div class="v" style="color:#ff6b9d;" id="gSellCount">0</div>
-          <div class="sub" id="gSellSigma">0.00 SIGMA</div>
-        </div>
-        <div class="mini-stat">
-          <div class="k">कुल Buy वॉल्यूम</div>
-          <div class="v" style="color:var(--cyan);" id="gBuyVol">$0.00</div>
-          <div class="sub" id="gBuyVolInr">≈ ₹0.00</div>
-        </div>
-        <div class="mini-stat">
-          <div class="k">कुल Sell वॉल्यूम</div>
-          <div class="v" style="color:#e9d5ff;" id="gSellVol">$0.00</div>
-          <div class="sub" id="gSellVolInr">≈ ₹0.00</div>
-        </div>
-      </div>
     </section>
 
-    <!-- Tabs & Filters -->
-    <div class="tabs-bar">
-      <div class="tab-group" role="tablist">
-        <button type="button" class="tab-btn active" role="tab" id="tabAllBtn">🌍 सभी ट्रेड (0)</button>
-        <button type="button" class="tab-btn" role="tab" id="tabMineBtn">👤 मेरे ट्रेड (0)</button>
-      </div>
-      <div class="filter-group">
-        <button type="button" class="filter-btn active" data-filter="all">सभी</button>
-        <button type="button" class="filter-btn buy" data-filter="buy">Buy</button>
-        <button type="button" class="filter-btn sell" data-filter="sell">Sell</button>
-      </div>
-    </div>
-
-    <!-- Personal Stats (shown on My Trades tab) -->
-    <section class="my-stats-card" id="myStatsCard">
-      <div class="my-stats-grid">
-        <div class="my-box">
-          <div class="k">मेरे Buy</div>
-          <div class="v" style="color:var(--green);" id="uBuyCount">0</div>
-          <div class="inr" id="uBuySigma">0.00 SIGMA</div>
-        </div>
-        <div class="my-box">
-          <div class="k">मेरे Sell</div>
-          <div class="v" style="color:#ff6b9d;" id="uSellCount">0</div>
-          <div class="inr" id="uSellSigma">0.00 SIGMA</div>
-        </div>
-        <div class="my-box">
-          <div class="k">मेरा Buy वॉल्यूम</div>
-          <div class="v" style="color:var(--cyan);" id="uBuyVol">$0.00</div>
-          <div class="inr" id="uBuyVolInr">≈ ₹0.00</div>
-        </div>
-        <div class="my-box">
-          <div class="k">मेरा Sell वॉल्यूम</div>
-          <div class="v" style="color:#e9d5ff;" id="uSellVol">$0.00</div>
-          <div class="inr" id="uSellVolInr">≈ ₹0.00</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Trade Feed Panel -->
+    <!-- Connected Wallet Trade Feed -->
     <section class="panel-card">
       <div class="card-head">
         <div>
-          <h2 id="feedTitle">🌍 लाइव खरीद / बिक्री रिकॉर्ड</h2>
-          <div class="card-sub" id="feedSub">नवीनतम से पुराने क्रम में</div>
+          <h2 id="feedTitle">📜 मेरे खरीद / बिक्री ट्रेड (0)</h2>
+          <div class="card-sub">प्रत्येक ट्रेड पर लाइव लाभ / हानि (P&amp;L) के साथ</div>
+        </div>
+        <div class="filter-group">
+          <button type="button" class="filter-btn active" data-filter="all">सभी</button>
+          <button type="button" class="filter-btn buy" data-filter="buy">Buy</button>
+          <button type="button" class="filter-btn sell" data-filter="sell">Sell</button>
         </div>
       </div>
 
       <div class="trade-list" id="tradeList">
-        <div class="empty-box">ट्रेड इतिहास लोड हो रहा है...</div>
+        <div class="connect-prompt">
+          <p>अपने Buy/Sell ट्रेड और लाइव Profit / Loss देखने के लिए वॉलेट कनेक्ट करें।</p>
+          <button type="button" class="btn-primary" id="inlineConnectBtn">🔗 वॉलेट कनेक्ट करें</button>
+        </div>
       </div>
 
       <div class="load-more-wrap" id="loadMoreWrap">
@@ -445,6 +457,7 @@
       const POLYGON_CHAIN_ID = 137;
       const USDT_DECIMALS = 6;
       const SIGMA_DECIMALS = 18;
+      const SELL_NET_FACTOR = 0.96; // SELL_RESERVE_BPS = 9600 (4% creator fee)
       const PAGE_SIZE = 25;
       const INR_CACHE_KEY = "sig6_usdt_inr_cache";
       const PUBLIC_RPC_URLS = [
@@ -457,12 +470,12 @@
       const STATS_TUPLE = "tuple(uint256 buyCount, uint256 sellCount, uint256 buyVolumeUsdtRaw, uint256 sellVolumeUsdtRaw, uint256 buySigmaTotal, uint256 sellSigmaTotal, uint256 creatorFeeTotalRaw)";
 
       const SIGMA_ABI = [
+        "function balanceOf(address owner) view returns (uint256)",
         "function currentBuyPrice() view returns (uint256)",
         "function currentSellPrice() view returns (uint256)",
-        "function getTradeCount() view returns (uint256)",
+        "function quoteSellGrossUsdtRaw(uint256 sigmaAmount) view returns (uint256)",
         "function getUserTradeCount(address user) view returns (uint256)",
         "function getTradeSummary(address user) view returns (" + STATS_TUPLE + " globalStats, " + STATS_TUPLE + " userStats)",
-        "function getTradesPaginated(uint256 offset, uint256 limit) view returns (" + TRADE_TUPLE + "[])",
         "function getUserTradesPaginated(address user, uint256 offset, uint256 limit) view returns (" + TRADE_TUPLE + "[])"
       ];
 
@@ -480,12 +493,11 @@
       let toastTimer = null;
       let usdtInr = Number(localStorage.getItem(INR_CACHE_KEY)) || 84.5;
 
-      let activeTab = "all";       // "all" | "mine"
-      let activeFilter = "all";    // "all" | "buy" | "sell"
-      let globalTotalCount = 0;
+      let activeFilter = "all"; // "all" | "buy" | "sell"
       let userTotalCount = 0;
-      let globalTrades = [];       // newest -> oldest
-      let userTrades = [];         // newest -> oldest
+      let userTrades = []; // newest -> oldest
+      let liveNetSellPrice = 0;
+      let avgBuyCostPerSigma = 0;
 
       function initPublicReaders() {
         if (!window.ethers || publicReaders.length) return;
@@ -510,12 +522,8 @@
         throw lastErr || new Error("RPC unavailable");
       }
 
-      function isZero(addr) {
-        return !addr || addr === "0x0000000000000000000000000000000000000000";
-      }
-
       function shortAddr(addr) {
-        if (isZero(addr)) return "—";
+        if (!addr || addr === "0x0000000000000000000000000000000000000000") return "—";
         return addr.slice(0, 6) + "..." + addr.slice(-4);
       }
 
@@ -528,9 +536,24 @@
       }
 
       function fmtUsd(val, digits = 2) {
-        return "$" + (Number.isFinite(val) ? val : 0).toLocaleString("en-US", {
+        return "$" + (Number.isFinite(val) ? Math.abs(val) : 0).toLocaleString("en-US", {
           minimumFractionDigits: digits,
           maximumFractionDigits: digits
+        });
+      }
+
+      function fmtSignedUsd(val, digits = 4) {
+        const n = Number.isFinite(val) ? val : 0;
+        const sign = n > 0.000001 ? "+" : (n < -0.000001 ? "-" : "");
+        return sign + fmtUsd(n, digits);
+      }
+
+      function fmtSignedInr(usd) {
+        const n = (Number.isFinite(usd) ? usd : 0) * usdtInr;
+        const sign = n > 0.005 ? "+" : (n < -0.005 ? "-" : "");
+        return sign + "₹" + Math.abs(n).toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
         });
       }
 
@@ -624,27 +647,28 @@
         $("usdtInrPill").textContent = "1 USDT ≈ ₹" + usdtInr.toFixed(2);
       }
 
-      function renderTrades() {
+      function renderConnectPrompt() {
         const list = $("tradeList");
         clearNode(list);
+        const box = makeEl("div", "connect-prompt");
+        box.appendChild(makeEl("p", "", "अपने Buy/Sell ट्रेड और लाइव Profit / Loss देखने के लिए वॉलेट कनेक्ट करें।"));
+        const btn = makeEl("button", "btn-primary", "🔗 वॉलेट कनेक्ट करें");
+        btn.type = "button";
+        btn.addEventListener("click", () => connectWallet(true));
+        box.appendChild(btn);
+        list.appendChild(box);
+        $("loadMoreWrap").style.display = "none";
+      }
 
-        const isMine = activeTab === "mine";
-        $("myStatsCard").classList.toggle("show", isMine && Boolean(userAddress));
-        $("feedTitle").textContent = isMine ? "👤 मेरे खरीद / बिक्री ट्रेड" : "🌍 लाइव खरीद / बिक्री रिकॉर्ड";
-        $("feedSub").textContent = isMine
-          ? "केवल आपके कनेक्टेड वॉलेट के ट्रेड"
-          : "सभी यूज़र्स के नवीनतम से पुराने ट्रेड";
-
-        if (isMine && !userAddress) {
-          list.appendChild(makeEl("div", "empty-box", "अपने ट्रेड देखने के लिए ऊपर से वॉलेट कनेक्ट करें।"));
-          $("loadMoreWrap").style.display = "none";
+      function renderTrades() {
+        const list = $("tradeList");
+        if (!userAddress) {
+          renderConnectPrompt();
           return;
         }
+        clearNode(list);
 
-        const source = isMine ? userTrades : globalTrades;
-        const total = isMine ? userTotalCount : globalTotalCount;
-
-        const filtered = source.filter((t) => {
+        const filtered = userTrades.filter((t) => {
           const isSell = Number(t.tradeType) === 1;
           if (activeFilter === "buy") return !isSell;
           if (activeFilter === "sell") return isSell;
@@ -652,9 +676,9 @@
         });
 
         if (!filtered.length) {
-          const msg = source.length
+          const msg = userTrades.length
             ? "इस फ़िल्टर में कोई ट्रेड नहीं मिला।"
-            : (isMine ? "आपके वॉलेट से अभी कोई Buy या Sell ट्रेड नहीं हुआ है।" : "अभी कोई ट्रेड रिकॉर्ड नहीं है।");
+            : "आपके कनेक्टेड वॉलेट से अभी कोई Buy या Sell ट्रेड नहीं हुआ है।";
           list.appendChild(makeEl("div", "empty-box", msg));
         } else {
           for (const t of filtered) {
@@ -662,9 +686,8 @@
             const cls = isSell ? "sell" : "buy";
             const sigmaVal = fmtUnits(t.sigmaAmount, SIGMA_DECIMALS);
             const userUsdt = fmtUnits(t.userUsdtRaw, USDT_DECIMALS);
-            const creatorFee = fmtUnits(t.creatorFeeRaw, USDT_DECIMALS);
-            const sponsorSigma = fmtUnits(t.sponsorSigma, SIGMA_DECIMALS);
             const priceVal = fmtUnits(t.priceWad, 18);
+            const effRate = sigmaVal > 0 ? userUsdt / sigmaVal : 0;
 
             const item = makeEl("div", "trade-item " + cls);
 
@@ -675,22 +698,51 @@
             top.appendChild(makeEl("span", "trade-time", fmtTime(t.timestamp)));
             left.appendChild(top);
 
-            const metaText = "Trader: " + shortAddr(t.trader) +
-              (isZero(t.sponsor) ? "" : " • Sponsor: " + shortAddr(t.sponsor));
-            left.appendChild(makeEl("div", "trade-meta", metaText));
+            // Per-trade Profit / Loss calculation
+            if (sigmaVal > 0 && effRate > 0) {
+              let pnlUsd = 0;
+              let pnlPct = 0;
+              let labelPrefix = "";
+              let showBadge = false;
 
-            const feeParts = [];
-            if (creatorFee > 0) feeParts.push("Creator Fee: " + creatorFee.toFixed(4) + " USDT");
-            if (sponsorSigma > 0) feeParts.push("Sponsor Bonus: +" + fmtSigma(sponsorSigma, 6) + " SIGMA");
-            if (feeParts.length) {
-              left.appendChild(makeEl("div", "trade-fee", feeParts.join(" • ")));
+              if (!isSell && liveNetSellPrice > 0) {
+                pnlUsd = (liveNetSellPrice - effRate) * sigmaVal;
+                pnlPct = ((liveNetSellPrice - effRate) / effRate) * 100;
+                labelPrefix = pnlUsd >= 0 ? "वर्तमान लाभ: " : "वर्तमान हानि: ";
+                showBadge = true;
+              } else if (isSell && avgBuyCostPerSigma > 0) {
+                pnlUsd = (effRate - avgBuyCostPerSigma) * sigmaVal;
+                pnlPct = ((effRate - avgBuyCostPerSigma) / avgBuyCostPerSigma) * 100;
+                labelPrefix = pnlUsd >= 0 ? "रियलाइज़्ड लाभ: " : "रियलाइज़्ड हानि: ";
+                showBadge = true;
+              }
+
+              if (showBadge) {
+                const pnlCls = pnlUsd > 0.0001 ? "profit" : (pnlUsd < -0.0001 ? "loss" : "flat");
+                const signPct = pnlPct > 0 ? "+" : "";
+                left.appendChild(
+                  makeEl(
+                    "div",
+                    "trade-pnl-badge " + pnlCls,
+                    labelPrefix + fmtSignedUsd(pnlUsd, 4) + " (" + signPct + pnlPct.toFixed(2) + "%)"
+                  )
+                );
+              }
             }
+
+            left.appendChild(
+              makeEl(
+                "div",
+                "trade-meta",
+                (isSell ? "नेट प्राप्त रेट: " : "प्रभावी खरीद रेट: ") + fmtUsd(effRate, 6) + " / SIGMA (फीस सहित)"
+              )
+            );
 
             const right = makeEl("div", "trade-right");
             right.appendChild(makeEl("div", "trade-sigma", (isSell ? "-" : "+") + fmtSigma(sigmaVal, 4) + " SIGMA"));
             right.appendChild(makeEl("div", "trade-usdt " + cls, (isSell ? "प्राप्त: +" : "भुगतान: -") + userUsdt.toFixed(4) + " USDT"));
             right.appendChild(makeEl("div", "trade-inr", "≈ " + fmtInr(userUsdt)));
-            right.appendChild(makeEl("div", "trade-price", "Price: " + fmtUsd(priceVal, 6)));
+            right.appendChild(makeEl("div", "trade-price", "Contract Price: " + fmtUsd(priceVal, 6)));
 
             item.appendChild(left);
             item.appendChild(right);
@@ -698,94 +750,113 @@
           }
         }
 
-        $("loadMoreWrap").style.display = source.length < total ? "block" : "none";
+        $("loadMoreWrap").style.display = userTrades.length < userTotalCount ? "block" : "none";
       }
 
-      async function fetchNewestPage(isMine, alreadyLoaded) {
-        const total = isMine ? userTotalCount : globalTotalCount;
-        if (total <= alreadyLoaded) return [];
-        const end = total - alreadyLoaded;
+      async function fetchNewestPage(alreadyLoaded) {
+        if (!userAddress || userTotalCount <= alreadyLoaded) return [];
+        const end = userTotalCount - alreadyLoaded;
         const offset = Math.max(0, end - PAGE_SIZE);
         const limit = end - offset;
-
-        const rows = await withReader((r) =>
-          isMine
-            ? r.getUserTradesPaginated(userAddress, offset, limit)
-            : r.getTradesPaginated(offset, limit)
-        );
+        const rows = await withReader((r) => r.getUserTradesPaginated(userAddress, offset, limit));
         return Array.isArray(rows) ? rows.slice().reverse() : [];
       }
 
       async function refreshAll(showFeedback) {
         initPublicReaders();
-        const queryUser = userAddress || "0x0000000000000000000000000000000000000000";
 
         try {
-          const [buyP, sellP, summary, gCount, uCount] = await Promise.all([
+          const [buyP, sellP] = await Promise.all([
             withReader((r) => r.currentBuyPrice()),
-            withReader((r) => r.currentSellPrice()),
-            withReader((r) => r.getTradeSummary(queryUser)),
-            withReader((r) => r.getTradeCount()),
-            userAddress ? withReader((r) => r.getUserTradeCount(userAddress)) : Promise.resolve(0n)
+            withReader((r) => r.currentSellPrice())
           ]);
-
           const buyPrice = fmtUnits(buyP, 18);
           const sellPrice = fmtUnits(sellP, 18);
+          liveNetSellPrice = sellPrice * SELL_NET_FACTOR;
           $("liveBuyPrice").textContent = fmtUsd(buyPrice, 6) + " (₹" + (buyPrice * usdtInr).toFixed(2) + ")";
-          $("liveSellPrice").textContent = fmtUsd(sellPrice, 6) + " (₹" + (sellPrice * usdtInr).toFixed(2) + ")";
+          $("liveSellPrice").textContent = fmtUsd(liveNetSellPrice, 6) + " (₹" + (liveNetSellPrice * usdtInr).toFixed(2) + ")";
 
-          const gs = summary.globalStats || summary[0];
-          const us = summary.userStats || summary[1];
-          const gBuyVol = fmtUnits(gs.buyVolumeUsdtRaw, USDT_DECIMALS);
-          const gSellVol = fmtUnits(gs.sellVolumeUsdtRaw, USDT_DECIMALS);
-          const gBuySig = fmtUnits(gs.buySigmaTotal, SIGMA_DECIMALS);
-          const gSellSig = fmtUnits(gs.sellSigmaTotal, SIGMA_DECIMALS);
-
-          $("gBuyCount").textContent = String(Number(gs.buyCount || 0));
-          $("gBuySigma").textContent = fmtSigma(gBuySig, 2) + " SIGMA";
-          $("gSellCount").textContent = String(Number(gs.sellCount || 0));
-          $("gSellSigma").textContent = fmtSigma(gSellSig, 2) + " SIGMA";
-          $("gBuyVol").textContent = fmtUsd(gBuyVol);
-          $("gBuyVolInr").textContent = "≈ " + fmtInr(gBuyVol);
-          $("gSellVol").textContent = fmtUsd(gSellVol);
-          $("gSellVolInr").textContent = "≈ " + fmtInr(gSellVol);
-
-          globalTotalCount = Number(gCount || 0);
-          userTotalCount = Number(uCount || 0);
-
-          if (userAddress) {
-            const uBuyVol = fmtUnits(us.buyVolumeUsdtRaw, USDT_DECIMALS);
-            const uSellVol = fmtUnits(us.sellVolumeUsdtRaw, USDT_DECIMALS);
-            $("uBuyCount").textContent = String(Number(us.buyCount || 0));
-            $("uBuySigma").textContent = fmtSigma(fmtUnits(us.buySigmaTotal, SIGMA_DECIMALS), 2) + " SIGMA";
-            $("uSellCount").textContent = String(Number(us.sellCount || 0));
-            $("uSellSigma").textContent = fmtSigma(fmtUnits(us.sellSigmaTotal, SIGMA_DECIMALS), 2) + " SIGMA";
-            $("uBuyVol").textContent = fmtUsd(uBuyVol);
-            $("uBuyVolInr").textContent = "≈ " + fmtInr(uBuyVol);
-            $("uSellVol").textContent = fmtUsd(uSellVol);
-            $("uSellVolInr").textContent = "≈ " + fmtInr(uSellVol);
+          if (!userAddress) {
+            renderConnectPrompt();
+            return;
           }
 
-          $("tabAllBtn").textContent = "🌍 सभी ट्रेड (" + globalTotalCount + ")";
-          $("tabMineBtn").textContent = "👤 मेरे ट्रेड (" + userTotalCount + ")";
-
-          const [gRows, uRows] = await Promise.all([
-            globalTotalCount > 0 ? fetchNewestPage(false, 0) : Promise.resolve([]),
-            userAddress && userTotalCount > 0 ? fetchNewestPage(true, 0) : Promise.resolve([])
+          const [summary, uCount, rawBal] = await Promise.all([
+            withReader((r) => r.getTradeSummary(userAddress)),
+            withReader((r) => r.getUserTradeCount(userAddress)),
+            withReader((r) => r.balanceOf(userAddress))
           ]);
 
-          globalTrades = gRows;
-          userTrades = uRows;
+          const us = summary.userStats || summary[1];
+          const buyVol = fmtUnits(us.buyVolumeUsdtRaw, USDT_DECIMALS);
+          const sellVol = fmtUnits(us.sellVolumeUsdtRaw, USDT_DECIMALS);
+          const buySig = fmtUnits(us.buySigmaTotal, SIGMA_DECIMALS);
+          const sellSig = fmtUnits(us.sellSigmaTotal, SIGMA_DECIMALS);
+          const holdSig = fmtUnits(rawBal, SIGMA_DECIMALS);
+          avgBuyCostPerSigma = buySig > 0 ? buyVol / buySig : 0;
+
+          // Exact net USDT payout if current holding is sold right now (96% after 4% creator fee)
+          let holdValueUsdt = holdSig * liveNetSellPrice;
+          if (rawBal && rawBal > 0n) {
+            try {
+              const grossRaw = await withReader((r) => r.quoteSellGrossUsdtRaw(rawBal));
+              holdValueUsdt = fmtUnits(grossRaw, USDT_DECIMALS) * SELL_NET_FACTOR;
+            } catch (_) {}
+          }
+
+          const totalPnlUsdt = (sellVol + holdValueUsdt) - buyVol;
+          const roiPct = buyVol > 0 ? (totalPnlUsdt / buyVol) * 100 : 0;
+
+          // Update P&L Banner
+          const banner = $("pnlBanner");
+          banner.classList.remove("profit", "loss");
+          if (buyVol === 0 && sellVol === 0 && holdSig === 0) {
+            $("pnlLabel").textContent = "कुल लाभ / हानि (Net Profit / Loss)";
+            $("pnlStatus").textContent = "अभी कोई ट्रेड नहीं";
+            $("pnlPct").textContent = "0.00%";
+          } else if (totalPnlUsdt > 0.0001) {
+            banner.classList.add("profit");
+            $("pnlLabel").textContent = "कुल लाभ (Net Profit) ▲";
+            $("pnlStatus").textContent = "प्रॉफ़िट में हैं";
+            $("pnlPct").textContent = "+" + roiPct.toFixed(2) + "%";
+          } else if (totalPnlUsdt < -0.0001) {
+            banner.classList.add("loss");
+            $("pnlLabel").textContent = "कुल हानि (Net Loss) ▼";
+            $("pnlStatus").textContent = "लॉस में हैं";
+            $("pnlPct").textContent = roiPct.toFixed(2) + "%";
+          } else {
+            $("pnlLabel").textContent = "कुल लाभ / हानि (Break-Even)";
+            $("pnlStatus").textContent = "बराबरी पर";
+            $("pnlPct").textContent = "0.00%";
+          }
+          $("pnlUsd").textContent = fmtSignedUsd(totalPnlUsdt, 4);
+          $("pnlInr").textContent = "≈ " + fmtSignedInr(totalPnlUsdt);
+
+          // Update 4 Wallet Stats
+          $("uBuyVol").textContent = fmtUsd(buyVol);
+          $("uBuyVolInr").textContent = "≈ " + fmtInr(buyVol);
+          $("uBuyMeta").textContent = Number(us.buyCount || 0) + " ट्रेड • " + fmtSigma(buySig, 2) + " SIGMA";
+
+          $("uSellVol").textContent = fmtUsd(sellVol);
+          $("uSellVolInr").textContent = "≈ " + fmtInr(sellVol);
+          $("uSellMeta").textContent = Number(us.sellCount || 0) + " ट्रेड • " + fmtSigma(sellSig, 2) + " SIGMA";
+
+          $("uHoldVal").textContent = fmtUsd(holdValueUsdt);
+          $("uHoldInr").textContent = "≈ " + fmtInr(holdValueUsdt);
+          $("uHoldMeta").textContent = fmtSigma(holdSig, 4) + " SIGMA (नेट Sell)";
+
+          $("uAvgBuy").textContent = avgBuyCostPerSigma > 0 ? fmtUsd(avgBuyCostPerSigma, 4) : "$—";
+          $("uAvgBuyInr").textContent = avgBuyCostPerSigma > 0 ? "≈ " + fmtInr(avgBuyCostPerSigma) : "—";
+
+          userTotalCount = Number(uCount || 0);
+          $("feedTitle").textContent = "📜 मेरे खरीद / बिक्री ट्रेड (" + userTotalCount + ")";
+
+          userTrades = userTotalCount > 0 ? await fetchNewestPage(0) : [];
           renderTrades();
 
-          if (showFeedback) showToast("ट्रेड इतिहास अपडेट हो गया ✓", false);
+          if (showFeedback) showToast("ट्रेड और P&L अपडेट हो गया ✓", false);
         } catch (_) {
-          if (showFeedback) showToast("ट्रेड डेटा लोड नहीं हो पाया — नेटवर्क जाँचें", true);
-          const list = $("tradeList");
-          if (!globalTrades.length && !userTrades.length) {
-            clearNode(list);
-            list.appendChild(makeEl("div", "empty-box", "डेटा लोड नहीं हो पाया — कृपया रिफ्रेश करें।"));
-          }
+          if (showFeedback) showToast("डेटा लोड नहीं हो पाया — नेटवर्क जाँचें", true);
         }
       }
 
@@ -862,25 +933,12 @@
 
       // Wire events
       $("walletBtn").addEventListener("click", () => connectWallet(true));
+      $("inlineConnectBtn").addEventListener("click", () => connectWallet(true));
       $("switchNetBtn").addEventListener("click", async () => {
         await switchToPolygon();
         await connectWallet(false);
       });
       $("refreshBtn").addEventListener("click", () => refreshAll(true));
-
-      $("tabAllBtn").addEventListener("click", () => {
-        activeTab = "all";
-        $("tabAllBtn").classList.add("active");
-        $("tabMineBtn").classList.remove("active");
-        renderTrades();
-      });
-
-      $("tabMineBtn").addEventListener("click", () => {
-        activeTab = "mine";
-        $("tabMineBtn").classList.add("active");
-        $("tabAllBtn").classList.remove("active");
-        renderTrades();
-      });
 
       document.querySelectorAll(".filter-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -895,14 +953,8 @@
         const btn = $("loadMoreBtn");
         btn.disabled = true;
         try {
-          const isMine = activeTab === "mine";
-          const currentLen = isMine ? userTrades.length : globalTrades.length;
-          const more = await fetchNewestPage(isMine, currentLen);
-          if (isMine) {
-            userTrades = userTrades.concat(more);
-          } else {
-            globalTrades = globalTrades.concat(more);
-          }
+          const more = await fetchNewestPage(userTrades.length);
+          userTrades = userTrades.concat(more);
           renderTrades();
         } catch (_) {
           showToast("और ट्रेड लोड नहीं हो पाए", true);
