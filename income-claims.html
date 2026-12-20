@@ -926,25 +926,32 @@
 
       async function connectWallet(isManualClick = false) {
         if (isConnecting) return;
-        if (!window.ethers || !window.ethereum) {
+        const ua = (navigator.userAgent || "").toLowerCase();
+        const wp = (ua.includes("bitget") || ua.includes("bitkeep")) && window.bitkeep && window.bitkeep.ethereum
+          ? window.bitkeep.ethereum
+          : (ua.includes("trust") && window.trustwallet && window.trustwallet.ethereum
+            ? window.trustwallet.ethereum
+            : (window.ethereum || (window.bitkeep && window.bitkeep.ethereum) || (window.trustwallet && window.trustwallet.ethereum) || window.trustwallet || null));
+        if (!window.ethers || !wp) {
           updateWalletHeaderUI();
-          if (isManualClick) toast("MetaMask / Web3 Wallet इंस्टॉल करें", true);
+          if (isManualClick) toast("MetaMask / Trust Wallet / Bitget Wallet खोलें", true);
           return;
         }
+        if (!window.ethereum) window.ethereum = wp;
         isConnecting = true;
         try {
           attachWalletListeners();
           let accounts = [];
-          try { accounts = await window.ethereum.request({ method: "eth_accounts" }); } catch (_) {}
-          if (!accounts || !accounts.length) {
-            accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          try { accounts = await wp.request({ method: "eth_accounts" }); } catch (_) {}
+          if ((!accounts || !accounts.length) && isManualClick) {
+            accounts = await wp.request({ method: "eth_requestAccounts" });
           }
           if (!accounts || !accounts.length) { updateWalletHeaderUI(); return; }
           userAddress = ethers.getAddress(accounts[0]);
           try {
-            const hex = await window.ethereum.request({ method: "eth_chainId" });
-            currentChainId = BigInt(hex || "0x0");
-            if (currentChainId !== POLYGON_CHAIN_ID) await switchToPolygon();
+            const hex = await wp.request({ method: "eth_chainId" });
+            currentChainId = BigInt(String(hex || "0x0"));
+            if (currentChainId !== POLYGON_CHAIN_ID && isManualClick) await switchToPolygon();
           } catch (_) {}
           await setupWithSigner();
           if (isManualClick) toast("वॉलेट कनेक्ट हो गया");
