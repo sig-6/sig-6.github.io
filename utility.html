@@ -1,1150 +1,1028 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#070b16">
-<title>SIGMA SIX | Stable Algorithm Web3 Ecosystem</title>
-<meta name="description" content="SIGMA SIX Web3 Ecosystem को समझें: Buy-Sell, Join Plan और Brokerage के छह मॉडल।">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#070b16;--panel:#101a2b;--panel2:#17243a;
-  --purple:#9d4edd;--violet:#6f35d5;--gold:#00ffcc;
-  --cyan:#00ffcc;--text:#f3f7ff;--muted:#aebbd0;
-  --line:rgba(0,255,204,.18);
-  
-  /* Extra Web3 Colors */
-  --theme-green: #00ffa3;
-  --theme-sky: #00e5ff;
-  --theme-purple: #b05cff;
-  --theme-pink: #ff5cdf;
-  --theme-gold: #ffd166;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  background:radial-gradient(ellipse at 50% -10%,#172b46 0%,#0b1221 43%,#070b16 80%);
-  color:var(--text);
-  font-family:Inter,"Noto Sans Devanagari","Segoe UI",Arial,sans-serif;
-  line-height:1.65
-}
-a{color:inherit;text-decoration:none}
-.wrap{width:min(1120px,92%);margin:auto}
-header{
-  padding:22px 0;border-bottom:1px solid var(--line);
-  background:rgba(7,11,22,.78);backdrop-filter:blur(14px);
-  position:sticky;top:0;z-index:10
-}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1.5px}
-.mark{
-  width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
-  background:linear-gradient(145deg,#00ffcc,#6f35d5);
-  box-shadow:0 0 24px #00ffcc55;color:white;font-size:22px;font-weight:900
-}
-.brand small{display:block;font-size:10px;letter-spacing:1.8px;color:var(--gold);font-weight:700}
-.navlinks{display:flex;gap:20px;color:var(--muted);font-size:13px}
-.navlinks a:hover{color:white}
-.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ghost-back{
-  display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;
-  border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);
-  color:#e7dcff;font-weight:700;font-size:13px;transition:.2s
-}
-.ghost-back:hover{border-color:#00ffcc;color:#fff;background:rgba(0,255,204,.1)}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;
-  border-radius:12px;background:linear-gradient(110deg,#00bfa5,#6f35d5);
-  font-weight:800;box-shadow:0 8px 28px #00ffcc2b;border:1px solid #00ffcc66;cursor:pointer;color:#fff
-}
-.hero{padding:84px 0 66px;text-align:center;position:relative;overflow:hidden}
-.orb{
-  position:absolute;width:360px;height:360px;border-radius:50%;filter:blur(70px);
-  opacity:.17;background:#00ffcc;left:calc(50% - 180px);top:25px;pointer-events:none
-}
-.eyebrow{
-  display:inline-block;border:1px solid #00ffcc55;background:#00ffcc12;color:#9effed;
-  border-radius:30px;padding:7px 14px;font-size:12px;font-weight:800;letter-spacing:1.4px
-}
-h1{font-size:clamp(38px,7vw,72px);line-height:1.08;margin:22px 0 14px;letter-spacing:-2px}
-.gradient{
-  background:linear-gradient(90deg,#ffffff 8%,#00ffcc 48%,#c78aff 90%);
-  -webkit-background-clip:text;background-clip:text;color:transparent
-}
-.sub{font-size:clamp(16px,2vw,20px);color:var(--muted);max-width:760px;margin:0 auto 26px}
-.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.ghost{padding:12px 20px;border:1px solid var(--line);border-radius:12px;color:#e7dcff;font-weight:700}
-.pills{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:34px}
-.pills span{padding:7px 13px;border-radius:30px;background:#ffffff09;border:1px solid var(--line);font-size:12px;color:#ddd1f2}
-section{padding:54px 0}
-.section-head{text-align:center;max-width:760px;margin:0 auto 30px}
-.kicker{color:var(--gold);font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
-.section-head h2{font-size:clamp(27px,4vw,40px);margin:8px 0}
-.section-head p{color:var(--muted);margin:0}
-.about-banner{
-  width:100%;margin:0 auto 28px;overflow:hidden;border-radius:20px;
-  border:1px solid rgba(0,255,204,.35);
-  box-shadow:0 0 26px rgba(0,255,204,.13),0 14px 40px rgba(0,0,0,.28);
-  background:#080b19
-}
-.about-banner img{display:block;width:100%;height:auto;object-fit:contain}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGMA SIX • यूटिलिटी (Plan, WhatsApp Banner &amp; Calculator)</title>
+  <meta name="description" content="SIGMA SIX Utility — सही ऑन-चेन प्लान नियम, SIGMA बैनर के साथ WhatsApp शेयर मैसेज, और 0.50% / 1% / 5% लाइव इनकम कैलकुलेटर।" />
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
 
-/* Short Intro Card */
-.intro-showcase{
-  background:linear-gradient(145deg,#122238,#0d1526);
-  border:1px solid rgba(0,255,204,.3);
-  border-radius:22px;padding:26px;margin-bottom:24px;
-  box-shadow:0 12px 35px rgba(0,0,0,.25)
-}
-.intro-showcase-head{text-align:center;max-width:740px;margin:0 auto 20px}
-.intro-showcase-head h3{font-size:clamp(20px,3vw,25px);margin:0 0 8px;color:#ffffff}
-.intro-showcase-head p{color:var(--muted);margin:0;font-size:15px}
-.intro-points{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.intro-point{
-  background:#ffffff06;border:1px solid var(--line);border-radius:14px;padding:14px 16px;
-  font-size:14.5px;color:#e6eefc
-}
-.intro-point strong{color:var(--gold)}
-.intro-tagline{
-  text-align:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
-  font-weight:800;font-size:15px;color:#9effed;letter-spacing:.4px
-}
+  <style>
+    :root {
+      --bg: #0a0b12;
+      --panel: #12141f;
+      --card: #1a1d2b;
+      --border: #2a2e42;
+      --green: #00f5a0;
+      --pink: #ff2d78;
+      --purple: #a855f7;
+      --cyan: #22d3ee;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --warn: #fbbf24;
+      --wa: #25d366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(rgba(0,245,160,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
 
-/* 3 Allocation Cards - 3 Themes */
-.allocation{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.alloc{padding:22px;border-radius:18px;background:#101a2b;border:1px solid var(--line)}
-.alloc .symbol{font-size:26px}
-.alloc h3{margin:8px 0 4px}
-.alloc p{color:var(--muted);margin:0;font-size:14px}
+    /* ===== STICKY HEADER ===== */
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 20px; border-bottom: 1px solid var(--border);
+      background: rgba(10,11,18,0.92); backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 100; gap: 10px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .back-btn {
+      text-decoration: none; color: var(--cyan); font-size: 13px; font-weight: 700;
+      background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.28);
+      padding: 8px 13px; border-radius: 999px; transition: all 0.2s; white-space: nowrap;
+    }
+    .back-btn:hover { background: rgba(34,211,238,0.18); }
+    .wallet-chip {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1px solid var(--green); border-radius: 999px;
+      padding: 8px 15px; font-size: 13px; font-weight: 600;
+      color: var(--green); cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .wallet-chip.disconnected { border-color: var(--border); color: var(--text); }
+    .wallet-chip .dot { width: 8px; height: 8px; background: #64748b; border-radius: 50%; flex-shrink: 0; }
+    .inr-pill {
+      font-size: 12px; font-weight: 600; color: var(--cyan);
+      background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.22);
+      padding: 6px 12px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
 
-.alloc-cyan{border-color:rgba(0,255,204,.38);background:linear-gradient(155deg,rgba(0,255,204,.09),#101a2b 65%)}
-.alloc-cyan h3{color:#00ffcc}
-.alloc-gold{border-color:rgba(255,209,102,.38);background:linear-gradient(155deg,rgba(255,209,102,.09),#101a2b 65%)}
-.alloc-gold h3{color:#ffd166}
-.alloc-purple{border-color:rgba(199,138,255,.38);background:linear-gradient(155deg,rgba(199,138,255,.10),#101a2b 65%)}
-.alloc-purple h3{color:#d59bff}
+    .container { max-width: 920px; margin: 0 auto; padding: 18px 14px 55px; width: 100%; }
 
-/* 6 Income Models - 6 Themes */
-.income-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.income{
-  position:relative;padding:22px;border-radius:18px;
-  background:linear-gradient(155deg,#17243a,#0c1422);
-  border:1px solid var(--line);min-height:190px;overflow:hidden
-}
-.income:after{
-  content:"";position:absolute;width:100px;height:100px;border-radius:50%;
-  right:-38px;top:-38px;background:#00ffcc18;filter:blur(3px)
-}
-.income .n{font-size:12px;color:var(--gold);font-weight:900;letter-spacing:1.5px}
-.income h3{font-size:19px;margin:9px 0}
-.income p{font-size:14px;color:var(--muted);margin:0}
+    /* ===== HERO BANNER CARD ===== */
+    .hero-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px; position: relative; overflow: hidden; margin-bottom: 16px;
+    }
+    .hero-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
+    }
+    .brand { text-align: center; margin-bottom: 14px; }
+    .brand h1 {
+      font-family: 'Orbitron', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 1.4px;
+      background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px;
+    }
+    .brand p { color: var(--muted); font-size: 12.5px; font-weight: 500; }
 
-.m-cyan{border-color:rgba(0,255,204,.35);background:linear-gradient(155deg,rgba(0,255,204,.09),#0c1422 65%)}
-.m-cyan .n{color:#00ffcc}
-.m-cyan h3{color:#a8fff0}
-.m-cyan:after{background:#00ffcc24}
+    .jump-links { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .jump-btn {
+      text-decoration: none; font-size: 12px; font-weight: 700;
+      padding: 8px 14px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .jump-btn:hover { border-color: var(--cyan); color: var(--cyan); }
 
-.m-gold{border-color:rgba(255,209,102,.35);background:linear-gradient(155deg,rgba(255,209,102,.09),#0c1422 65%)}
-.m-gold .n{color:#ffd166}
-.m-gold h3{color:#ffe5a3}
-.m-gold:after{background:#ffd16624}
+    /* ===== PANEL CARD ===== */
+    .panel-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px; margin-bottom: 16px;
+    }
+    .section-head { margin-bottom: 14px; }
+    .section-head h2 {
+      font-family: 'Orbitron', sans-serif; font-size: 17px; font-weight: 700; color: var(--text);
+      letter-spacing: 0.4px;
+    }
+    .section-head p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 
-.m-purple{border-color:rgba(199,138,255,.38);background:linear-gradient(155deg,rgba(199,138,255,.10),#0c1422 65%)}
-.m-purple .n{color:#c78aff}
-.m-purple h3{color:#e6c7ff}
-.m-purple:after{background:#c78aff24}
+    /* ===== BANNER & WHATSAPP SHARE ===== */
+    .banner-frame {
+      width: 100%; border-radius: 16px; overflow: hidden;
+      border: 1px solid rgba(0,245,160,0.32); background: #070a12; margin-bottom: 14px;
+    }
+    .banner-frame img { display: block; width: 100%; height: auto; object-fit: cover; }
 
-.m-blue{border-color:rgba(76,201,240,.38);background:linear-gradient(155deg,rgba(76,201,240,.10),#0c1422 65%)}
-.m-blue .n{color:#4cc9f0}
-.m-blue h3{color:#b8eeff}
-.m-blue:after{background:#4cc9f024}
+    .wa-msg-preview {
+      background: #0d1019; border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; font-size: 12.5px; color: #cbd5e1;
+      white-space: pre-wrap; line-height: 1.55; max-height: 250px; overflow-y: auto;
+      margin-bottom: 12px; font-family: inherit;
+    }
+    .ref-status {
+      font-size: 12px; font-weight: 600; color: var(--cyan); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .share-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .share-actions { grid-template-columns: 1.4fr 1fr 1fr; } }
 
-.m-pink{border-color:rgba(247,37,133,.36);background:linear-gradient(155deg,rgba(247,37,133,.09),#0c1422 65%)}
-.m-pink .n{color:#ff6eb0}
-.m-pink h3{color:#ffc2de}
-.m-pink:after{background:#f7258524}
+    .btn-wa {
+      border: none; border-radius: 12px; padding: 13px 16px;
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: filter 0.2s, transform 0.15s;
+    }
+    .btn-wa:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-wa:disabled { opacity: 0.6; cursor: wait; }
+    .btn-wa svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
 
-.m-emerald{border-color:rgba(74,222,128,.36);background:linear-gradient(155deg,rgba(74,222,128,.09),#0c1422 65%)}
-.m-emerald .n{color:#4ade80}
-.m-emerald h3{color:#bbf7d0}
-.m-emerald:after{background:#4ade8024}
+    .btn-secondary {
+      background: var(--card); color: var(--cyan); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: border-color 0.2s; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-secondary:hover { border-color: var(--cyan); }
 
-/* --- NEW PLAN CARD CSS --- */
-.plan-container {
-  max-width: 650px;
-  margin: 0 auto;
-  background: linear-gradient(180deg, var(--panel), #0a1020);
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  padding: 30px;
-  position: relative;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-.plan-container::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--theme-green), var(--theme-sky), var(--theme-purple), var(--theme-pink));
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
-}
-.main-title {
-  text-align: center;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  margin-bottom: 25px;
-  background: linear-gradient(90deg, #fff, var(--theme-sky), var(--theme-purple), #fff);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shine 3s linear infinite;
-}
-@keyframes shine { to { background-position: 200% center; } }
+    /* ===== CLEAN 5-POINT INCOME PLAN ===== */
+    .plan-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 680px) { .plan-grid { grid-template-columns: repeat(2, 1fr); } }
+    .plan-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 15px; padding: 15px; border-left: 3px solid var(--cyan);
+    }
+    .plan-card.c-green { border-left-color: var(--green); }
+    .plan-card.c-cyan { border-left-color: var(--cyan); }
+    .plan-card.c-purple { border-left-color: var(--purple); }
+    .plan-card.c-pink { border-left-color: var(--pink); }
+    .plan-card.c-warn { border-left-color: var(--warn); }
+    .plan-card.full { grid-column: 1 / -1; }
 
-.plan-item {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 16px;
-  transition: .3s;
-}
-.plan-item:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(0, 229, 255, 0.3);
-  transform: translateX(4px);
-}
-.plan-heading {
-  font-size: 16px;
-  font-weight: 800;
-  margin-bottom: 10px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.plan-heading .title-text { font-family: 'Orbitron', sans-serif; letter-spacing: 0.5px; }
-.badge {
-  font-size: 13px;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.2);
-}
-.b-green { background: rgba(0, 255, 163, 0.15); color: var(--theme-green); border: 1px solid var(--theme-green); }
-.b-sky { background: rgba(0, 229, 255, 0.15); color: var(--theme-sky); border: 1px solid var(--theme-sky); }
-.b-purple { background: rgba(176, 92, 255, 0.15); color: var(--theme-purple); border: 1px solid var(--theme-purple); }
-.b-pink { background: rgba(255, 92, 223, 0.15); color: var(--theme-pink); border: 1px solid var(--theme-pink); }
-.b-gold { background: rgba(255, 209, 102, 0.15); color: var(--theme-gold); border: 1px solid var(--theme-gold); }
-.plan-desc { font-size: 14px; color: #cbd5e1; line-height: 1.6; margin-bottom: 10px; }
-.plan-desc strong { color: #fff; }
-.plan-points { list-style: none; padding-left: 0; margin-top: 10px; }
-.plan-points li { font-size: 13px; color: var(--muted); margin-bottom: 6px; display: flex; align-items: flex-start; gap: 8px; }
-.plan-points li::before { content: "✦"; color: var(--theme-sky); font-size: 12px; margin-top: 2px; }
+    .plan-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .plan-top h3 { font-size: 14.5px; font-weight: 800; color: var(--text); }
+    .badge {
+      font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: rgba(34,211,238,0.14); color: var(--cyan); white-space: nowrap;
+    }
+    .c-green .badge { background: rgba(0,245,160,0.14); color: var(--green); }
+    .c-purple .badge { background: rgba(168,85,247,0.18); color: #e9d5ff; }
+    .c-pink .badge { background: rgba(255,45,120,0.16); color: #ff6b9d; }
+    .c-warn .badge { background: rgba(251,191,36,0.16); color: var(--warn); }
 
-.share-btn {
-  width: 100%;
-  padding: 14px;
-  margin-top: 24px;
-  border: none;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #25D366, #128C7E);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  transition: .3s;
-  box-shadow: 0 8px 25px rgba(37, 211, 102, 0.3);
-}
-.share-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 35px rgba(37, 211, 102, 0.5);
-  filter: brightness(1.1);
-}
-.share-btn svg { width: 22px; height: 22px; fill: currentColor; }
+    .plan-card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .plan-rules {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+      font-size: 11px; color: #cbd5e1;
+    }
+    .plan-rules span {
+      background: rgba(10,11,18,0.55); border: 1px solid rgba(42,46,66,0.85);
+      border-radius: 8px; padding: 3px 8px;
+    }
 
-.toast {
-  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
-  background: rgba(18, 24, 38, 0.95); border: 1px solid var(--theme-sky); color: var(--theme-sky);
-  padding: 12px 24px; border-radius: 12px; font-size: 14px; font-weight: 600;
-  opacity: 0; transition: .3s; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 229, 255, 0.2);
-}
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-/* ------------------------- */
+    /* ===== CALCULATOR ===== */
+    .calc-input-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #0d1019; border: 1.5px solid rgba(0,245,160,0.45);
+      border-radius: 14px; padding: 8px 14px; margin-bottom: 12px;
+    }
+    .calc-input-row input {
+      width: 100%; background: transparent; border: none; outline: none;
+      color: var(--green); font-size: 26px; font-weight: 800; font-family: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-unit { font-size: 14px; font-weight: 800; color: var(--cyan); white-space: nowrap; }
+    .calc-equiv {
+      font-size: 12px; color: var(--warn); font-weight: 700; margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
 
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.step{padding:18px;border:1px solid var(--line);border-radius:16px;background:#ffffff06}
-.step b{display:block;color:var(--cyan);margin-bottom:6px}
-.step span{font-size:14px;color:var(--muted)}
-.callout{
-  padding:32px;border-radius:22px;
-  background:linear-gradient(115deg,#123344,#121a30 65%,#281746);
-  border:1px solid #00ffcc55;text-align:center
-}
-.callout h2{margin:0 0 8px;font-size:clamp(25px,4vw,36px)}
-.callout p{color:var(--muted);max-width:700px;margin:0 auto 20px}
+    input[type="range"].calc-range {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 7px; border-radius: 8px;
+      background: #1f2438; outline: none; margin: 4px 0 14px;
+    }
+    input[type="range"].calc-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), var(--cyan)); border: 2px solid #fff; cursor: pointer;
+    }
 
-/* Calculator Section Styles */
-.calc-card{
-  background:linear-gradient(155deg,#132138,#0c1424);
-  border:1px solid rgba(0,255,204,.3);
-  border-radius:24px;padding:26px;
-  box-shadow:0 18px 45px rgba(0,0,0,.4)
-}
-.input-header{
-  display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:12px;margin-bottom:14px
-}
-.input-header label{font-size:16px;font-weight:800;color:#fff}
-.rate-pill{
-  background:rgba(157,78,221,.2);border:1px solid rgba(157,78,221,.6);
-  color:#e4c6ff;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700
-}
-.sigma-input-wrap{
-  display:flex;align-items:center;background:#080d1a;
-  border:1.5px solid rgba(0,255,204,.45);border-radius:16px;
-  padding:6px 16px;margin-bottom:16px
-}
-.sigma-input-wrap input{
-  width:100%;background:transparent;border:none;outline:none;
-  color:var(--cyan);font-size:clamp(24px,4vw,34px);font-weight:900;font-family:inherit
-}
-.sigma-unit{
-  font-size:16px;font-weight:900;color:var(--muted);
-  letter-spacing:1px;padding-left:10px
-}
-input[type="range"].calc-range{
-  -webkit-appearance:none;width:100%;height:8px;border-radius:10px;
-  background:#1d2d4a;outline:none;margin:8px 0 16px
-}
-input[type="range"].calc-range::-webkit-slider-thumb{
-  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
-  background:linear-gradient(135deg,#00ffcc,#6f35d5);border:2px solid #fff;
-  cursor:pointer;box-shadow:0 0 12px rgba(0,255,204,.7)
-}
-.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.preset-btn{
-  background:rgba(255,255,255,.06);border:1px solid var(--line);
-  color:#dff8f3;padding:7px 14px;border-radius:10px;
-  font-size:13px;font-weight:700;cursor:pointer;transition:.2s
-}
-.preset-btn:hover,.preset-btn.active{
-  background:linear-gradient(110deg,#00bfa5,#6f35d5);
-  border-color:#00ffcc;color:#fff
-}
-.settings-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
-  padding-top:18px;border-top:1px solid var(--line)
-}
-.setting-box{
-  background:rgba(7,11,22,.65);border:1px solid rgba(255,255,255,.1);
-  border-radius:12px;padding:10px 14px
-}
-.setting-box label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-.setting-input-row{display:flex;align-items:center;justify-content:space-between}
-.setting-input-row input{
-  width:75px;background:#132036;border:1px solid var(--line);
-  border-radius:8px;color:#fff;font-weight:800;font-size:14px;padding:5px 8px;outline:none;
-  cursor:not-allowed;
-  opacity: 0.8;
-}
-.setting-input-row span{font-size:12px;color:var(--cyan);font-weight:700}
-.calc-section-label{
-  font-size:13px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;
-  color:var(--cyan);margin:28px 0 12px;display:flex;align-items:center;gap:8px
-}
-.calc-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.res-card{
-  background:linear-gradient(155deg,#16243b,#0e1626);
-  border:1px solid var(--line);border-radius:18px;padding:18px
-}
-.res-card .tag{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
-.res-card h3{margin:6px 0 10px;font-size:16px;color:#fff}
-.res-val{font-size:clamp(20px,2.5vw,26px);font-weight:900;color:var(--cyan);line-height:1.2}
-.res-sub{font-size:12px;color:var(--muted);margin-top:6px}
-.card-purple .res-val{color:#d59bff}
-.card-gold .res-val{color:#ffd166}
-.card-blue .res-val{color:#4cc9f0}
-.total-box{
-  margin-top:24px;padding:26px;border-radius:22px;
-  background:linear-gradient(120deg,#103546,#181c3a 55%,#2f164d);
-  border:1.5px solid rgba(0,255,204,.55);
-  box-shadow:0 12px 35px rgba(0,255,204,.14)
-}
-.total-title{font-size:14px;font-weight:800;color:#9effed;letter-spacing:1px;text-transform:uppercase}
-.total-main{font-size:clamp(28px,5vw,44px);font-weight:900;color:#fff;margin:4px 0}
-.total-main span{color:var(--cyan)}
-.total-desc{font-size:13px;color:#cbd7eb}
-.bar-wrap{margin-top:18px}
-.bar-track{height:12px;width:100%;background:#090e1c;border-radius:10px;overflow:hidden;display:flex}
-.bar-seg{height:100%;transition:width .3s ease}
-.seg-Join Plan{background:#00ffcc}
-.seg-brok{background:#c78aff}
-.seg-sbrok{background:#ffd166}
-.seg-match{background:#4cc9f0}
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.table-box{
-  margin-top:24px;background:#0e1626;border:1px solid var(--line);
-  border-radius:18px;overflow:hidden
-}
-.table-box table{width:100%;border-collapse:collapse;font-size:14px}
-.table-box th,.table-box td{
-  padding:13px 16px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)
-}
-.table-box th{
-  background:rgba(0,255,204,.08);color:var(--cyan);font-size:12px;
-  text-transform:uppercase;letter-spacing:1px
-}
-.table-box td:last-child,.table-box th:last-child{text-align:right;font-weight:800}
-.table-box tr:last-child td{
-  border-bottom:none;background:rgba(0,255,204,.07);color:#fff;font-size:15px
-}
-.actions-row{margin-top:20px;display:flex;justify-content:flex-end}
+    .presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+    .preset-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover { border-color: var(--cyan); }
+    .preset-btn.active {
+      background: rgba(0,245,160,0.16); border-color: var(--green); color: var(--green);
+    }
 
-footer{border-top:1px solid var(--line);padding:26px 0;color:#a99fbd;font-size:12px;text-align:center}
-@media(max-width:860px){
-  .navlinks{display:none}
-}
-@media(max-width:760px){
-  .hero{padding:65px 0 48px}
-  .intro-points,.calc-grid-3,.settings-grid{grid-template-columns:1fr}
-  .allocation,.income-grid{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr 1fr}
-  section{padding:40px 0}
-  .about-banner{border-radius:14px;margin-bottom:22px}
-  .calc-card,.intro-showcase{padding:18px}
-  .plan-container { padding: 20px 15px; }
-  .main-title { font-size: 22px; }
-  .plan-heading { flex-direction: column; align-items: flex-start; gap: 6px; }
-}
-@media(max-width:420px){
-  .steps{grid-template-columns:1fr}
-  .btn,.ghost,.ghost-back{width:100%}
-  .hero-actions,.header-actions{flex-direction:column;width:100%}
-}
+    .calc-sub-label {
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+      color: var(--cyan); margin: 16px 0 10px;
+    }
+    .calc-grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .calc-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .calc-grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+    @media (min-width: 640px) { .calc-grid-2 { grid-template-columns: repeat(2, 1fr); } }
 
-/* Refined SIGMA introduction, business segments and vision cards */
-.lead-line{color:#9effed!important;font-weight:900;letter-spacing:1.5px;font-size:13px;margin:10px 0 16px!important}
-.section-head>p{max-width:850px;margin:8px auto 0}
-.intro-showcase{position:relative;overflow:hidden}
-.intro-showcase:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#00ffcc,#9d4edd,#ffd166)}
-.intro-point{min-height:112px;line-height:1.65}
-.intro-point strong{display:inline-block;margin-bottom:5px;color:#9effed}
-.intro-tagline{letter-spacing:1px}
-.segment-no{display:inline-block;margin-top:8px;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.5px}
-.alloc{min-height:230px;transition:transform .25s,border-color .25s,box-shadow .25s}
-.alloc:hover,.income:hover,.vision-card:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(0,0,0,.28)}
-.alloc h3{font-size:21px;letter-spacing:.4px}
-.alloc small{display:block;margin-top:14px;color:var(--muted);font-size:13px;line-height:1.6}
-.income{min-height:218px;transition:transform .25s,box-shadow .25s}
-.income h3{line-height:1.3}
-.vision-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.vision-card{padding:20px;border-radius:17px;background:linear-gradient(150deg,#17243a,#0b1322);border:1px solid var(--line);min-height:145px;transition:transform .25s,box-shadow .25s}
-.vision-card span{color:var(--gold);font-size:12px;font-weight:900;letter-spacing:1.5px}
-.vision-card h3{margin:8px 0 5px;font-size:17px;color:#eafdf9}
-.vision-card p{margin:0;color:var(--muted);font-size:13px}
-.vision-signoff{margin-top:22px;padding:25px;text-align:center;border:1px solid rgba(0,255,204,.28);border-radius:18px;background:linear-gradient(110deg,rgba(0,255,204,.09),rgba(157,78,221,.10))}
-.vision-signoff strong{color:#9effed;letter-spacing:1.4px;font-size:clamp(16px,2.5vw,22px)}
-.vision-signoff p{color:var(--muted);margin:8px 0 0}
-@media(max-width:760px){.vision-grid{grid-template-columns:1fr}.intro-point{min-height:0}.alloc{min-height:0}}
-\n</style>
-</head>
+    .res-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px;
+    }
+    .res-box .k { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .res-box .v { font-size: 17px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; }
+    .res-box .inr { font-size: 11.5px; color: var(--warn); font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .res-box .meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .res-box.purple .v { color: #e9d5ff; }
+    .res-box.cyan .v { color: var(--cyan); }
+    .res-box.pink .v { color: #ff6b9d; }
+    .res-box.warn .v { color: var(--warn); }
+
+    /* Visual breakdown bar */
+    .bar-wrap { margin-top: 16px; }
+    .bar-track {
+      height: 10px; width: 100%; background: #0d1019; border-radius: 999px;
+      overflow: hidden; display: flex; gap: 2px;
+    }
+    .bar-seg { height: 100%; transition: width 0.25s ease; }
+    .seg-monthly { background: var(--green); }
+    .seg-buy { background: var(--cyan); }
+    .seg-plan { background: var(--warn); }
+    .seg-match { background: var(--purple); }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px;
+      font-size: 11px; color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .calc-note {
+      margin-top: 14px; font-size: 11.5px; color: var(--muted);
+      background: rgba(13,16,25,0.65); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px;
+    }
+    .copy-row { margin-top: 14px; display: flex; justify-content: flex-end; }
+    .btn-primary {
+      border: none; border-radius: 11px; padding: 11px 18px;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      background: linear-gradient(95deg, var(--green), var(--cyan));
+      color: #031a12; transition: filter 0.2s;
+    }
+    .btn-primary:hover { filter: brightness(1.07); }
+
+    /* ===== INTRO & WHY BUY ===== */
+    .intro-lead {
+      font-size: 13.5px; color: #cbd5e1; line-height: 1.65;
+      margin-bottom: 14px;
+    }
+    .intro-lead strong { color: var(--green); }
+    .why-title {
+      font-size: 14px; font-weight: 800; color: var(--cyan);
+      margin-bottom: 10px;
+    }
+    .why-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .why-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 820px) { .why-grid { grid-template-columns: repeat(3, 1fr); } }
+    .why-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 14px;
+    }
+    .why-card .num {
+      font-size: 11px; font-weight: 800; color: var(--green);
+      letter-spacing: 0.6px; margin-bottom: 4px;
+    }
+    .why-card h3 { font-size: 13.5px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .why-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* ===== VISION & LIFESTYLE (11 POINTS) ===== */
+    .vision-kicker {
+      font-size: 11px; font-weight: 800; letter-spacing: 1.4px;
+      color: var(--warn); text-transform: uppercase; margin-bottom: 4px;
+    }
+    .vision-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .vision-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 820px) { .vision-grid { grid-template-columns: repeat(3, 1fr); } }
+    .vision-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; transition: border-color 0.2s, transform 0.2s;
+    }
+    .vision-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .vision-card span { font-size: 11px; font-weight: 800; color: var(--warn); letter-spacing: 1px; }
+    .vision-card h3 { font-size: 14px; font-weight: 800; color: var(--text); margin: 5px 0 3px; }
+    .vision-card p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .vision-signoff {
+      margin-top: 16px; padding: 18px 16px; text-align: center;
+      border-radius: 14px; border: 1px solid rgba(0,245,160,0.3);
+      background: linear-gradient(110deg, rgba(0,245,160,0.08), rgba(168,85,247,0.10));
+    }
+    .vision-signoff strong {
+      display: block; color: var(--green); font-size: 15px; letter-spacing: 1px;
+    }
+    .vision-signoff p { color: var(--muted); font-size: 12.5px; margin-top: 5px; }
+
+    /* ===== COMPACT 6-LINK MENU ===== */
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+    @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(6, 1fr); } }
+    .menu-item {
+      text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 8px; display: flex; flex-direction: column; align-items: center;
+      gap: 6px; transition: all 0.2s; text-align: center;
+    }
+    .menu-item:hover {
+      border-color: var(--purple);
+      background: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(168,85,247,0.10));
+      transform: translateY(-2px);
+    }
+    .menu-item .icon { font-size: 20px; }
+    .menu-item h3 { font-size: 11.5px; font-weight: 600; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: #141824; border: 1px solid var(--green); color: var(--green);
+      padding: 11px 20px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      z-index: 999; opacity: 0; transition: opacity 0.25s; pointer-events: none;
+      max-width: 92%; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .header { padding: 10px 12px; }
+      .back-btn { font-size: 12px; padding: 7px 10px; }
+      .wallet-chip { font-size: 11.5px; padding: 7px 11px; gap: 6px; }
+      .inr-pill { display: none; }
+      .hero-card, .panel-card { padding: 15px 13px; }
+      .brand h1 { font-size: 19px; }
+      .calc-input-row input { font-size: 22px; }
+      .copy-row .btn-primary { width: 100%; }
+    }
+  </style>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="https://sig-6.github.io/"><span class="mark">Σ6</span><span>SIGMA SIX<small>STABLE ALGORITHM WEB3 ECOSYSTEM</small></span></a>
-    <nav class="navlinks">
-      <a href="#about">परिचय</a><a href="#allocation">3 Segments</a>
-      <a href="#income">6 Opportunities</a><a href="#vision">Our Vision</a>
-      <a href="#calculator">Calculator</a>
-    </nav>
-    <div class="header-actions">
-      <a class="ghost-back" href="https://sig-6.github.io/">← Back to Dashboard</a>
-      <a class="btn" href="#calculator">Calculator</a>
-    </div>
-  </div>
-</header>
-<main>
-<section class="hero">
-  <div class="orb"></div>
-  <div class="wrap">
-    <span class="eyebrow">POWERED BY POLYGON NETWORK</span>
-    <h1><span class="gradient">SIGMA SIX</span><br>Web3 Ecosystem</h1>
-    <p class="sub">Buy • Hold • Sell • Stake</p>
-    <p class="sub"><strong>Polygon Network</strong> और <strong>Blockchain Technology</strong> पर आधारित एक आधुनिक <strong>Web3 Ecosystem</strong> — जो देता है तेज़, पारदर्शी और आसान डिजिटल अनुभव।</p>
-    <div class="hero-actions">
-      <a class="btn" href="#income">6 Income Opportunities देखें</a>
-      <a class="ghost" href="#allocation">3 Segments जानें</a>
-    </div>
-    <div class="pills">
-      <span>Polygon Network</span><span>Pure Web3 Experience</span><span>आसान Buy &amp; Sell</span><span>MetaMask • Trust Wallet • SafePal</span>
-    </div>
-  </div>
-</section>
-<section id="about">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="kicker">THE SIGMA JOURNEY</div>
-      <h2>SIGMA COIN – Introduction</h2>
-      <p class="lead-line">A NEW-AGE DIGITAL ASSET &amp; WEB3 ECOSYSTEM</p>
-      <p>SIGMA COIN एक Blockchain-based Digital Asset है, जो Polygon Network पर विकसित किया गया है। इसका उद्देश्य Blockchain Technology, Web3 Innovation, Digital Trading और Community Building को एक ही Digital Ecosystem में जोड़ना है।</p>
-      <p>SIGMA का Vision केवल एक Digital Coin तक सीमित नहीं है, बल्कि एक ऐसा Global Digital Ecosystem विकसित करना है जहाँ लोग Digital Assets, Trading और Community Participation के माध्यम से जुड़ सकें।</p>
-    </div>
 
-    <div class="about-banner">
-      <img src="https://sig-6.github.io/sigma-banner.jpg"
-           alt="SIGMA SIX digital token and Web3 ecosystem"
-           loading="lazy" decoding="async">
-    </div>
-
-    <div class="intro-showcase">
-      <div class="intro-showcase-head">
-        <span class="kicker">WHY SIGMA?</span>
-        <h3>SIGMA क्यों खरीदें?</h3>
-        <p>एक Digital Asset और Web3 Ecosystem को समझें। कोई भी निर्णय लेने से पहले इसके उपयोग, नियम और जोखिमों की जानकारी जरूर लें।</p>
-      </div>
-      <div class="intro-points">
-        <div class="intro-point"><strong>01 · Blockchain Technology</strong><br>Polygon Blockchain पर आधारित Digital Asset Ecosystem का हिस्सा बनने के लिए।</div>
-        <div class="intro-point"><strong>02 · Web3 Revolution</strong><br>तेजी से विकसित हो रही Decentralized Digital Economy को समझने और उसमें भाग लेने के लिए।</div>
-        <div class="intro-point"><strong>03 · Buy &amp; Sell Opportunities</strong><br>SIGMA की खरीद और बिक्री के माध्यम से संभावित Trading Profit के अवसर तलाशने के लिए।</div>
-        <div class="intro-point"><strong>04 · Multiple Earning Opportunities</strong><br>Buy-Sell, Brokerage और Join Plan से जुड़े Income Programs में लागू पात्रता के अनुसार भाग लेने के लिए।</div>
-        <div class="intro-point"><strong>05 · Community Building</strong><br>अपनी Community विकसित करने और निर्धारित नियमों के अनुसार Matching Benefits पाने के अवसर के लिए।</div>
-        <div class="intro-point"><strong>06 · Global Digital Ecosystem</strong><br>Global Community और Digital Innovation के Vision वाले Platform से जुड़ने के लिए।</div>
-      </div>
-      <div class="intro-tagline">UNDERSTAND THE TECHNOLOGY · EXPLORE THE ECOSYSTEM · DECIDE WISELY</div>
-    </div>
-  </div>
-</section>
-<section id="allocation">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="kicker">THREE BUSINESS SEGMENTS</div>
-      <h2>SIGMA COIN – 3 Business Segments</h2>
-      <p>SIGMA Ecosystem के तीन मुख्य हिस्से — Digital Asset Trading, Join Plans और Community Building.</p>
-    </div>
-    <div class="allocation">
-      <article class="alloc alloc-cyan">
-        <div class="symbol">↗</div>
-        <span class="segment-no">SEGMENT 01</span>
-        <h3>BUY – SELL</h3>
-        <p>Digital Asset Trading &amp; Brokerage</p>
-        <small>SIGMA की खरीद-बिक्री और उससे जुड़े Brokerage Model को समझें।</small>
-      </article>
-      <article class="alloc alloc-gold">
-        <div class="symbol">◈</div>
-        <span class="segment-no">SEGMENT 02</span>
-        <h3>JOIN PLAN</h3>
-        <p>Daily, Monthly Plan &amp; Brokerage Opportunities</p>
-        <small>लागू शर्तों और पात्रता के अनुसार Daily एवं Monthly Plan से जुड़े मॉडल।</small>
-      </article>
-      <article class="alloc alloc-purple">
-        <div class="symbol">◎</div>
-        <span class="segment-no">SEGMENT 03</span>
-        <h3>COMMUNITY BUILDING</h3>
-        <p>Community Growth &amp; Matching Benefits</p>
-        <small>Community विकसित करना और निर्धारित नियमों के अनुसार Matching Benefits को समझना।</small>
-      </article>
-    </div>
-  </div>
-</section>
-<section id="income">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="kicker">SIX INCOME OPPORTUNITIES</div>
-      <h2>SIGMA COIN – 6 Income Opportunities</h2>
-      <p>तीन Business Segments के अंतर्गत छह अलग-अलग अवसर। प्रत्येक की शर्तें, पात्रता और जोखिम अलग हो सकते हैं।</p>
-    </div>
-    <div class="income-grid">
-      <article class="income m-cyan">
-        <div class="n">OPPORTUNITY 01 · BUY–SELL</div>
-        <h3>Buy &amp; Sell Trading Profit</h3>
-        <p>SIGMA की खरीद और बिक्री के दौरान बाजार की कीमत में होने वाले बदलाव से संभावित Trading Profit का अवसर। कीमत घट भी सकती है और बढ़ भी सकती है।</p>
-      </article>
-      <article class="income m-gold">
-        <div class="n">OPPORTUNITY 02 · BUY–SELL</div>
-        <h3>Buy &amp; Sell Brokerage Earnings</h3>
-        <p>पात्र Referral या Transaction पर लागू नियमों के अनुसार Buy-Sell Brokerage Earnings का अवसर।</p>
-      </article>
-      <article class="income m-purple">
-        <div class="n">OPPORTUNITY 03 · JOIN PLAN</div>
-        <h3>Daily Plan Income</h3>
-        <p>Daily Join Plan में भागीदारी के माध्यम से Contract Rules, eligible days और उपलब्ध फंड के अधीन संभावित Daily Income।</p>
-      </article>
-      <article class="income m-blue">
-        <div class="n">OPPORTUNITY 04 · JOIN PLAN</div>
-        <h3>Monthly Plan Income</h3>
-        <p>Monthly Join Plan के नियमों और पात्रता के अनुसार संभावित Monthly Income का अवसर।</p>
-      </article>
-      <article class="income m-pink">
-        <div class="n">OPPORTUNITY 05 · JOIN PLAN</div>
-        <h3>Plan Joining Brokerage Earnings</h3>
-        <p>पात्र Plan Joining Transactions पर लागू Brokerage Rules के अनुसार Brokerage Earnings का अवसर।</p>
-      </article>
-      <article class="income m-emerald">
-        <div class="n">OPPORTUNITY 06 · COMMUNITY</div>
-        <h3>Community Matching Benefits</h3>
-        <p>Community Building के अंतर्गत Left और Right Team Business Volume तथा लागू Matching Rules के आधार पर Matching Benefits का अवसर।</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="vision">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="kicker">OUR VISION &amp; LIFESTYLE</div>
-      <h2>SIGMA COIN – Vision &amp; Lifestyle</h2>
-      <p>Building a Digital Future, Creating a Wealthy Lifestyle</p>
-    </div>
-    <div class="vision-grid">
-      <article class="vision-card"><span>01</span><h3>Blockchain Technology</h3><p>Powered by Blockchain Innovation.</p></article>
-      <article class="vision-card"><span>02</span><h3>Web3 Revolution</h3><p>Be a Part of the Decentralized Digital World.</p></article>
-      <article class="vision-card"><span>03</span><h3>Digital Ecosystem</h3><p>Building a Strong &amp; Sustainable Digital Ecosystem.</p></article>
-      <article class="vision-card"><span>04</span><h3>Digital Wealth Creation</h3><p>Explore New-Age Digital Wealth Opportunities.</p></article>
-      <article class="vision-card"><span>05</span><h3>Global Opportunities</h3><p>Connect with a Worldwide Digital Community.</p></article>
-      <article class="vision-card"><span>06</span><h3>Royal Lifestyle</h3><p>Aspire to a Royal Lifestyle &amp; Financial Freedom.</p></article>
-      <article class="vision-card"><span>07</span><h3>Strong Financial Future</h3><p>Build a Stronger Financial Foundation.</p></article>
-      <article class="vision-card"><span>08</span><h3>Build a Big Empire</h3><p>Dream Big, Build Bigger.</p></article>
-      <article class="vision-card"><span>09</span><h3>Achieve Milestones</h3><p>Set Goals, Celebrate Every Achievement.</p></article>
-      <article class="vision-card"><span>10</span><h3>Successful Life</h3><p>Move Towards a Successful &amp; Rewarding Life.</p></article>
-      <article class="vision-card"><span>11</span><h3>Luxury Lifestyle</h3><p>Aspire to Premium Living &amp; Luxury Experiences.</p></article>
-    </div>
-    <div class="vision-signoff">
-      <strong>DREAM BIG · BUILD BIG · GROW GLOBAL</strong>
-      <p>One Digital Asset. Three Business Segments. Six Income Opportunities. One Global Vision.</p>
-    </div>
-  </div>
-</section>
-
-<!-- INCOME PLAN BOX ADDED HERE -->
-<section id="plan-box">
-  <div class="wrap">
-    <div class="plan-container">
-      <h1 class="main-title">SIGMA SIX – Income Plan</h1>
-
-      <div class="plan-item">
-        <div class="plan-heading">
-          <span class="title-text" style="color: var(--theme-green);">1. Buy-Sell Brokerage</span>
-          <span class="badge b-green">1%</span>
-        </div>
-        <p class="plan-desc">आपके द्वारा Refer किए गए Member की हर Buy और Sell पर आपको 1% Brokerage मिलता है। यह <strong>Lifetime Income</strong> है और इसमें कोई अतिरिक्त शर्त नहीं है।</p>
-      </div>
-
-      <div class="plan-item">
-        <div class="plan-heading">
-          <span class="title-text" style="color: var(--theme-sky);">2. Join Plan Brokerage</span>
-          <span class="badge b-sky">5%</span>
-        </div>
-        <p class="plan-desc">आपके Direct Referral द्वारा खरीदे गए SIGMA Coins को Stake करने पर आपको उसकी Stake Value का 5% Brokerage मिलता है। यह <strong>Lifetime Earning</strong> है और Claim करके प्राप्त किया जा सकता है।</p>
-      </div>
-
-      <div class="plan-item">
-        <div class="plan-heading">
-          <span class="title-text" style="color: var(--theme-purple);">3. Turnover Matching</span>
-          <span class="badge b-purple">5%</span>
-        </div>
-        <p class="plan-desc">जब आपकी Left और Right Team का Volume Match होता है, तब आपको Matched Volume पर 5% Brokerage मिलता है।</p>
-        <ul class="plan-points">
-          <li><strong>Level:</strong> 20 Levels तक गणना।</li>
-          <li><strong>Lifetime Cap:</strong> आपका कुल Join Plan Amount।</li>
-          <li><strong>Daily Matching Cap:</strong> आपके Join Plan Amount का 10% प्रतिदिन।</li>
-          <li><strong>Carry Forward:</strong> Match के बाद बचा हुआ Volume आगे Carry Forward होता है।</li>
-        </ul>
-      </div>
-
-      <div class="plan-item">
-        <div class="plan-heading">
-          <span class="title-text" style="color: var(--theme-pink);">4. Daily Join Plan Income</span>
-          <span class="badge b-pink">0.50%</span>
-        </div>
-        <p class="plan-desc">आपके Daily Stake Amount पर 0.50% प्रतिदिन Income मिलती है।</p>
-        <ul class="plan-points">
-          <li>सोमवार से शुक्रवार तक Income।</li>
-          <li>शनिवार और रविवार Holiday।</li>
-          <li>Income Claim करके प्राप्त करनी होगी।</li>
-          <li><strong>Maximum Income Limit:</strong> Stake Amount का 2X।</li>
-        </ul>
-      </div>
-
-      <div class="plan-item">
-        <div class="plan-heading">
-          <span class="title-text" style="color: var(--theme-gold);">5. Monthly Join Plan Income</span>
-          <span class="badge b-gold">0.50%</span>
-        </div>
-        <p class="plan-desc">आपके Monthly Stake Amount पर प्रत्येक योग्य दिन 0.50% Income मिलती है।</p>
-        <ul class="plan-points">
-          <li>सोमवार से शुक्रवार तक Income।</li>
-          <li>शनिवार और रविवार Holiday।</li>
-          <li>हर 30 दिन में एक बार Claim।</li>
-          <li><strong>Maximum Income Limit:</strong> Stake Amount का 2.5X।</li>
-        </ul>
-      </div>
-
-      <button class="share-btn" id="sigmaWhatsAppShareBtn" onclick="shareOnWhatsApp()">
-        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        Share on WhatsApp
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="back-btn">← मुख्य पेज</a>
+      <button type="button" class="wallet-chip disconnected" id="walletBtn">
+        <span class="dot" id="walletDot"></span>
+        <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
       </button>
     </div>
-  </div>
-</section>
+    <div class="header-right">
+      <div class="inr-pill" id="usdtInrPill">1 USDT ≈ ₹—</div>
+    </div>
+  </header>
 
-<section id="start">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="kicker">GET STARTED</div>
-      <h2>शुरू करने से पहले ये बातें समझें</h2>
-      <p>Wallet और Polygon Network का उपयोग करते समय सावधानी रखें।</p>
-    </div>
-    <div class="steps">
-      <div class="step"><b>STEP 01</b><span>Polygon-compatible wallet तैयार करें और उसकी सुरक्षा स्वयं संभालें।</span></div>
-      <div class="step"><b>STEP 02</b><span>Polygon Network पर आवश्यक USDT और Gas Fee के लिए POL की व्यवस्था समझें।</span></div>
-      <div class="step"><b>STEP 03</b><span>Buy, Sell, Daily/Monthly Join Plan और Brokerage की Fees व नियम पढ़ें।</span></div>
-      <div class="step"><b>STEP 04</b><span>केवल उतनी राशि से भाग लें, जिसका जोखिम आप समझते और उठा सकते हैं।</span></div>
-    </div>
-    <div class="callout" style="margin-top:28px">
-      <h2>Understand the Ecosystem. Allocate Wisely.</h2>
-      <p>SIGMA SIX के छह मॉडल जानें और हर निर्णय जानकारी, सावधानी और अपनी जोखिम क्षमता के आधार पर लें।</p>
-      <a class="btn" href="https://sig-6.github.io/" target="_blank" rel="noopener noreferrer">SIGMA SIX Website खोलें ↗</a>
-    </div>
-  </div>
-</section>
+  <main class="container">
 
-<!-- Calculator Section at the Bottom -->
-<section id="calculator">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="kicker">DAILY / MONTHLY Join Plan CALCULATOR</div>
-      <h2>SIGMA SIX Income Calculator</h2>
-      <p>1 से 1,00,000 SIGMA तक स्टेक पर 0.50% डेली रेट, 5 दिन वीकली, 20 दिन (4 हफ्ते) मंथली और सभी ब्रोकरेज इनकम का हिसाब</p>
-    </div>
+    <!-- Compact Hero -->
+    <section class="hero-card">
+      <div class="brand">
+        <h1>SIGMA UTILITY</h1>
+        <p>SIGMA बैनर, WhatsApp शेयर मैसेज, सटीक इनकम प्लान और कैलकुलेटर</p>
+      </div>
+      <div class="jump-links">
+        <a href="#intro" class="jump-btn">ℹ️ SIGMA परिचय</a>
+        <a href="#share" class="jump-btn">🖼️ बैनर &amp; WhatsApp</a>
+        <a href="#plan" class="jump-btn">📜 सही इनकम प्लान</a>
+        <a href="#calculator" class="jump-btn">🧮 कैलकुलेटर</a>
+      </div>
+    </section>
 
-    <div class="calc-card">
-      <div class="input-header">
-        <label for="sigmaInput">अपनी SIGMA मात्रा दर्ज करें (1 – 1,00,000)</label>
-        <span class="rate-pill">⚡ Daily Join Plan Rate: 0.50%</span>
+    <!-- 0. SIGMA INTRO & WHY BUY -->
+    <section class="panel-card" id="intro">
+      <div class="section-head">
+        <h2>ℹ️ SIGMA SIX – परिचय</h2>
+        <p>Polygon Network पर आधारित Web3 डिजिटल एसेट इकोसिस्टम</p>
+      </div>
+      <p class="intro-lead">
+        <strong>SIGMA SIX</strong> एक Blockchain-आधारित Digital Asset है, जो तेज़ और कम-फ़ीस वाले <strong>Polygon Network</strong> पर काम करता है। यहाँ आप एक ही प्लेटफ़ॉर्म पर <strong>Buy, Hold, Sell, Join Plan</strong> और <strong>Community Building</strong> कर सकते हैं।
+      </p>
+
+      <div class="why-title">💡 SIGMA क्यों खरीदें?</div>
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="num">01 • BLOCKCHAIN</div>
+          <h3>Polygon टेक्नोलॉजी</h3>
+          <p>तेज़ ट्रांज़ैक्शन, कम गैस फ़ीस और पूरी तरह पारदर्शी स्मार्ट कॉन्ट्रैक्ट।</p>
+        </div>
+        <div class="why-card">
+          <div class="num">02 • WEB3</div>
+          <h3>आपका वॉलेट, आपका नियंत्रण</h3>
+          <p>MetaMask, Trust Wallet या SafePal से सीधा उपयोग — कोई बिचौलिया नहीं।</p>
+        </div>
+        <div class="why-card">
+          <div class="num">03 • BUY &amp; SELL</div>
+          <h3>आसान खरीद और बिक्री</h3>
+          <p>कभी भी USDT के साथ SIGMA खरीदें या बेचें — लाइव बॉन्डिंग-कर्व प्राइस पर।</p>
+        </div>
+        <div class="why-card">
+          <div class="num">04 • EARNING</div>
+          <h3>कई इनकम विकल्प</h3>
+          <p>Daily 2X, Monthly 2.5X प्लान, Buy/Sell (1%) और Plan Brokerage (5%)।</p>
+        </div>
+        <div class="why-card">
+          <div class="num">05 • COMMUNITY</div>
+          <h3>20 Level टीम मैचिंग</h3>
+          <p>Left और Right टीम वॉल्यूम पर 5% Binary Matching और Carry Forward सुविधा।</p>
+        </div>
+        <div class="why-card">
+          <div class="num">06 • SIMPLE</div>
+          <h3>सरल और साफ़ अनुभव</h3>
+          <p>हिंदी में आसान डैशबोर्ड, लाइव प्राइस चार्ट और अपना Profit/Loss तुरंत देखें।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. SIGMA BANNER & WHATSAPP SHARE -->
+    <section class="panel-card" id="share">
+      <div class="section-head">
+        <h2>🖼️ SIGMA Banner &amp; WhatsApp Share</h2>
+        <p>अपनी टीम और दोस्तों को SIGMA बैनर और रेफरल लिंक आसानी से भेजें</p>
       </div>
 
-      <div class="sigma-input-wrap">
-        <input type="number" id="sigmaInput" min="1" max="100000" value="100" step="1">
-        <span class="sigma-unit">SIGMA</span>
+      <div class="banner-frame">
+        <img src="https://sig-6.github.io/sigma-banner.jpg" alt="SIGMA SIX Web3 Ecosystem Banner" loading="lazy" decoding="async">
       </div>
 
-      <input type="range" id="sigmaSlider" class="calc-range" min="1" max="100000" value="100" step="1">
+      <div class="ref-status" id="refStatusLine">🔗 रेफरल लिंक: वॉलेट कनेक्ट होते ही आपका निजी लिंक मैसेज में जुड़ जाएगा।</div>
+
+      <div class="wa-msg-preview" id="waMsgPreview"></div>
+
+      <div class="share-actions">
+        <button type="button" class="btn-wa" id="waShareBtn">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp पर शेयर करें
+        </button>
+        <button type="button" class="btn-secondary" id="copyMsgBtn">📋 मैसेज कॉपी करें</button>
+        <a href="https://sig-6.github.io/sigma-banner.jpg" download="sigma-banner.jpg" target="_blank" rel="noopener noreferrer" class="btn-secondary">🖼️ बैनर खोलें / सेव</a>
+      </div>
+    </section>
+
+    <!-- 2. CLEAN, ACCURATE INCOME PLAN -->
+    <section class="panel-card" id="plan">
+      <div class="section-head">
+        <h2>📜 SIGMA SIX — सही इनकम प्लान</h2>
+        <p>लाइव स्मार्ट कॉन्ट्रैक्ट के सटीक नियम (Polygon Network)</p>
+      </div>
+
+      <div class="plan-grid">
+        <article class="plan-card c-green">
+          <div class="plan-top">
+            <h3>1. Buy &amp; Sell Brokerage</h3>
+            <span class="badge">1% SIGMA</span>
+          </div>
+          <p>आपके डायरेक्ट रेफरल की हर <strong>Buy</strong> और <strong>Sell</strong> पर <strong>1% SIGMA</strong> तुरंत आपके वॉलेट में मिलता है।</p>
+          <div class="plan-rules">
+            <span>लाइफ़टाइम इनकम</span>
+            <span>क्लेम की ज़रूरत नहीं</span>
+          </div>
+        </article>
+
+        <article class="plan-card c-cyan">
+          <div class="plan-top">
+            <h3>2. Join Plan Brokerage</h3>
+            <span class="badge">5% SIGMA</span>
+          </div>
+          <p>आपके डायरेक्ट मेंबर द्वारा <strong>Daily</strong> या <strong>Monthly</strong> प्लान जॉइन करने पर <strong>5% SIGMA</strong> सीधे वॉलेट में मिलता है।</p>
+          <div class="plan-rules">
+            <span>लाइफ़टाइम इनकम</span>
+            <span>तुरंत वॉलेट क्रेडिट</span>
+          </div>
+        </article>
+
+        <article class="plan-card c-pink">
+          <div class="plan-top">
+            <h3>3. Daily Join Plan</h3>
+            <span class="badge">0.50% / दिन • 2X</span>
+          </div>
+          <p>Daily प्लान राशि पर सोमवार से शुक्रवार <strong>0.50% प्रतिदिन</strong> आय। शनिवार और रविवार छुट्टी।</p>
+          <div class="plan-rules">
+            <span>अधिकतम लिमिट: 2X</span>
+            <span>कभी भी क्लेम करें</span>
+          </div>
+        </article>
+
+        <article class="plan-card c-warn">
+          <div class="plan-top">
+            <h3>4. Monthly Join Plan</h3>
+            <span class="badge">0.50% / दिन • 2.5X</span>
+          </div>
+          <p>Monthly प्लान राशि पर सोमवार से शुक्रवार <strong>0.50% प्रतिदिन</strong> आय। शनिवार और रविवार छुट्टी।</p>
+          <div class="plan-rules">
+            <span>अधिकतम लिमिट: 2.5X</span>
+            <span>हर 30 दिन में क्लेम</span>
+          </div>
+        </article>
+
+        <article class="plan-card c-purple full">
+          <div class="plan-top">
+            <h3>5. Binary Turnover Matching</h3>
+            <span class="badge">5% मैचिंग</span>
+          </div>
+          <p>आपकी Left और Right टीम का वॉल्यूम मैच होने पर Matched Volume का <strong>5%</strong> सीधे वॉलेट में मिलता है।</p>
+          <div class="plan-rules">
+            <span>20 Level तक गणना</span>
+            <span>Daily Cap: सक्रिय प्लान का 10%</span>
+            <span>Lifetime Cap: सक्रिय प्लान राशि</span>
+            <span>बचा वॉल्यूम Carry Forward</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. SIMPLE & ACCURATE CALCULATOR -->
+    <section class="panel-card" id="calculator">
+      <div class="section-head">
+        <h2>🧮 SIGMA SIX Income Calculator</h2>
+        <p>प्लान रिटर्न (0.50% Mon–Fri) और सही ब्रोकरेज दर (1% Buy/Sell • 5% Plan • 5% Matching)</p>
+      </div>
+
+      <div class="calc-input-row">
+        <input type="number" id="sigmaInput" min="1" max="100000" value="100" step="1" aria-label="SIGMA amount" />
+        <span class="calc-unit">SIGMA</span>
+      </div>
+      <div class="calc-equiv" id="calcEquivLine">≈ $100.00 USDT • ₹— (लाइव Buy रेट से)</div>
+
+      <input type="range" id="sigmaSlider" class="calc-range" min="1" max="100000" value="100" step="1" aria-label="SIGMA slider" />
 
       <div class="presets">
-        <button type="button" class="preset-btn active" data-val="100">100 SIGMA</button>
-        <button type="button" class="preset-btn" data-val="1000">1,000 SIGMA</button>
-        <button type="button" class="preset-btn" data-val="10000">10,000 SIGMA</button>
-        <button type="button" class="preset-btn" data-val="50000">50,000 SIGMA</button>
-        <button type="button" class="preset-btn" data-val="100000">1,00,000 SIGMA</button>
+        <button type="button" class="preset-btn active" data-val="100">100</button>
+        <button type="button" class="preset-btn" data-val="500">500</button>
+        <button type="button" class="preset-btn" data-val="1000">1,000</button>
+        <button type="button" class="preset-btn" data-val="5000">5,000</button>
+        <button type="button" class="preset-btn" data-val="10000">10,000</button>
+        <button type="button" class="preset-btn" data-val="50000">50,000</button>
+        <button type="button" class="preset-btn" data-val="100000">1,00,000</button>
       </div>
 
-      <div class="settings-grid">
-        <div class="setting-box">
-          <label for="buyBrokRate">Buy Brokerage (%)</label>
-          <div class="setting-input-row">
-            <input type="number" id="buyBrokRate" value="5" readonly>
-            <span>On Volume</span>
-          </div>
-        </div>
-        <div class="setting-box">
-          <label for="stakeBrokRate">Join Plan Brokerage (%)</label>
-          <div class="setting-input-row">
-            <input type="number" id="stakeBrokRate" value="5" readonly>
-            <span>On Volume</span>
-          </div>
-        </div>
-        <div class="setting-box">
-          <label for="matchRate">Turnover Matching (%)</label>
-          <div class="setting-input-row">
-            <input type="number" id="matchRate" value="5" readonly>
-            <span>On Volume</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="calc-section-label">☀️ Daily / Monthly Join Plan Returns (0.50% Daily Rate)</div>
+      <!-- Plan Returns -->
+      <div class="calc-sub-label">☀️ Join Plan Return (0.50% • Mon–Fri)</div>
       <div class="calc-grid-3">
-        <div class="res-card">
-          <div class="tag">DAILY (1 दिन)</div>
-          <h3>दैनिक आय</h3>
-          <div class="res-val" id="dailyOut">0.50 SIGMA</div>
-          <div class="res-sub">0.50% प्रतिदिन के हिसाब से</div>
+        <div class="res-box">
+          <div class="k">दैनिक (1 कार्यदिवस)</div>
+          <div class="v" id="dailyOut">0.50 SIGMA</div>
+          <div class="inr" id="dailyInr">≈ ₹—</div>
         </div>
-
-        <div class="res-card">
-          <div class="tag">WEEKLY (5 दिन)</div>
-          <h3>साप्ताहिक आय</h3>
-          <div class="res-val" id="weeklyOut">2.50 SIGMA</div>
-          <div class="res-sub">5 दिनों का स्टेक रिटर्न (2.50%)</div>
+        <div class="res-box">
+          <div class="k">साप्ताहिक (5 कार्यदिवस)</div>
+          <div class="v" id="weeklyOut">2.50 SIGMA</div>
+          <div class="inr" id="weeklyInr">≈ ₹—</div>
         </div>
-
-        <div class="res-card">
-          <div class="tag">MONTHLY (20 दिन • 4 हफ्ते)</div>
-          <h3>मासिक आय</h3>
-          <div class="res-val" id="monthlyOut">10.00 SIGMA</div>
-          <div class="res-sub">20 दिनों (4 हफ्ते × 5 दिन) का रिटर्न (10.00%)</div>
+        <div class="res-box">
+          <div class="k">मासिक (20 कार्यदिवस)</div>
+          <div class="v" id="monthlyOut">10.00 SIGMA</div>
+          <div class="inr" id="monthlyInr">≈ ₹—</div>
         </div>
       </div>
 
-      <div class="calc-section-label">🤝 Team Brokerage &amp; Turnover Matching Income</div>
+      <div class="calc-grid-2">
+        <div class="res-box pink">
+          <div class="k">Daily Plan Max Cap (2X)</div>
+          <div class="v" id="capDailyOut">200.00 SIGMA</div>
+          <div class="meta">400 कार्यदिवस • कभी भी क्लेम</div>
+        </div>
+        <div class="res-box warn">
+          <div class="k">Monthly Plan Max Cap (2.5X)</div>
+          <div class="v" id="capMonthlyOut">250.00 SIGMA</div>
+          <div class="meta">500 कार्यदिवस • हर 30 दिन में क्लेम</div>
+        </div>
+      </div>
+
+      <!-- Brokerage & Matching (Exact Live Contract Rates) -->
+      <div class="calc-sub-label">🤝 टीम ब्रोकरेज &amp; मैचिंग (समान वॉल्यूम पर)</div>
       <div class="calc-grid-3">
-        <div class="res-card card-purple">
-          <div class="tag">MODEL 04 • BUY BROKERAGE</div>
-          <h3>Brokerage Income</h3>
-          <div class="res-val" id="buyBrokOut">5.00 SIGMA</div>
-          <div class="res-sub" id="buyBrokSub">Volume पर 5% ब्रोकरेज</div>
+        <div class="res-box cyan">
+          <div class="k">Buy / Sell Brokerage (1%)</div>
+          <div class="v" id="buyBrokOut">1.00 SIGMA</div>
+          <div class="inr" id="buyBrokInr">≈ ₹—</div>
         </div>
-
-        <div class="res-card card-gold">
-          <div class="tag">MODEL 05 • Join Plan BROKERAGE</div>
-          <h3>Join Plan Brokerage</h3>
-          <div class="res-val" id="stakeBrokOut">5.00 SIGMA</div>
-          <div class="res-sub" id="stakeBrokSub">Volume पर 5% ब्रोकरेज</div>
+        <div class="res-box warn">
+          <div class="k">Join Plan Brokerage (5%)</div>
+          <div class="v" id="planBrokOut">5.00 SIGMA</div>
+          <div class="inr" id="planBrokInr">≈ ₹—</div>
         </div>
-
-        <div class="res-card card-blue">
-          <div class="tag">MODEL 06 • MATCHING</div>
-          <h3>Turnover Matching</h3>
-          <div class="res-val" id="matchOut">5.00 SIGMA</div>
-          <div class="res-sub" id="matchSub">Volume पर 5% मैचिंग</div>
+        <div class="res-box purple">
+          <div class="k">Binary Matching (5%)</div>
+          <div class="v" id="matchOut">5.00 SIGMA</div>
+          <div class="inr" id="matchInr">≈ ₹—</div>
         </div>
       </div>
 
-      <div class="total-box">
-        <div class="total-title">🏆 Total Estimated Income (मासिक स्टेक 20 दिन + सभी ब्रोकरेज)</div>
-        <div class="total-main"><span id="totalIncomeOut">25.00</span> SIGMA</div>
-        <div class="total-desc" id="totalSummaryLine">100 SIGMA पर मासिक स्टेक (20 दिन) + सभी ब्रोकरेज मिलाकर कुल आय</div>
-
-        <div class="bar-wrap">
-          <div class="bar-track">
-            <div class="bar-seg seg-Join Plan" id="barJoin Plan" style="width: 40%"></div>
-            <div class="bar-seg seg-brok" id="barBrok" style="width: 20%"></div>
-            <div class="bar-seg seg-sbrok" id="barSbrok" style="width: 20%"></div>
-            <div class="bar-seg seg-match" id="barMatch" style="width: 20%"></div>
-          </div>
-          <div class="legend">
-            <span><i class="dot" style="background:#00ffcc"></i> Monthly Join Plan (20d)</span>
-            <span><i class="dot" style="background:#c78aff"></i> Buy Brokerage</span>
-            <span><i class="dot" style="background:#ffd166"></i> Join Plan Brokerage</span>
-            <span><i class="dot" style="background:#4cc9f0"></i> Turnover Matching</span>
-          </div>
+      <!-- Breakdown Bar -->
+      <div class="bar-wrap">
+        <div class="bar-track">
+          <div class="bar-seg seg-monthly" id="barMonthly" style="width:48%"></div>
+          <div class="bar-seg seg-buy" id="barBuy" style="width:5%"></div>
+          <div class="bar-seg seg-plan" id="barPlan" style="width:23.5%"></div>
+          <div class="bar-seg seg-match" id="barMatch" style="width:23.5%"></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--green)"></i> मासिक प्लान (10%)</span>
+          <span><i style="background:var(--cyan)"></i> Buy/Sell (1%)</span>
+          <span><i style="background:var(--warn)"></i> प्लान ब्रोकरेज (5%)</span>
+          <span><i style="background:var(--purple)"></i> मैचिंग (5%)</span>
         </div>
       </div>
 
-      <div class="table-box">
-        <table>
-          <thead>
-            <tr>
-              <th>आय का प्रकार (Income Type)</th>
-              <th>आधार / दर (Rate)</th>
-              <th>कुल SIGMA</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>दैनिक आय (Daily Income - 1 दिन)</td>
-              <td>0.50% / दिन</td>
-              <td id="tblDaily">0.50 SIGMA</td>
-            </tr>
-            <tr>
-              <td>साप्ताहिक आय (Weekly Income - 5 दिन)</td>
-              <td>2.50% (5 दिन)</td>
-              <td id="tblWeekly">2.50 SIGMA</td>
-            </tr>
-            <tr>
-              <td>मासिक आय (Monthly Income - 20 दिन / 4 हफ्ते)</td>
-              <td>10.00% (20 दिन)</td>
-              <td id="tblMonthly">10.00 SIGMA</td>
-            </tr>
-            <tr>
-              <td>Buy Brokerage Income</td>
-              <td id="tblBuyRate">5% (Volume पर)</td>
-              <td id="tblBuy">5.00 SIGMA</td>
-            </tr>
-            <tr>
-              <td>Join Plan Brokerage Income</td>
-              <td id="tblStakeRate">5% (Volume पर)</td>
-              <td id="tblStake">5.00 SIGMA</td>
-            </tr>
-            <tr>
-              <td>Turnover Matching Income</td>
-              <td id="tblMatchRate">5% (Volume पर)</td>
-              <td id="tblMatch">5.00 SIGMA</td>
-            </tr>
-            <tr>
-              <td><strong>Total Income (कुल अनुमानित आय)</strong></td>
-              <td><strong>Monthly (20d) + Brokerage</strong></td>
-              <td id="tblTotal"><strong>25.00 SIGMA</strong></td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="calc-note">
+        <strong>ध्यान दें:</strong> सभी रिटर्न उदाहरण के लिए हैं और स्मार्ट कॉन्ट्रैक्ट के नियमों व मार्केट प्राइस के अनुसार USDT/INR में बदल सकते हैं।
       </div>
 
-      <div class="actions-row">
-        <button type="button" class="btn" id="copyBtn">📋 पूरी रिपोर्ट कॉपी करें</button>
+      <div class="copy-row">
+        <button type="button" class="btn-primary" id="copyReportBtn">📋 कैलकुलेशन रिपोर्ट कॉपी करें</button>
       </div>
-    </div>
-  </div>
-</section>
-</main>
-<footer><div class="wrap">© SIGMA SIX · Stable Algorithm Web3 Ecosystem · Polygon Network</div></footer>
+    </section>
 
-<div class="toast" id="toast">✅ प्लान कॉपी हो गया! WhatsApp पर पेस्ट करें।</div>
+    <!-- 4. OUR VISION & LIFESTYLE (11 POINTS) -->
+    <section class="panel-card" id="vision">
+      <div class="section-head">
+        <div class="vision-kicker">OUR VISION &amp; LIFESTYLE</div>
+        <h2>SIGMA COIN – Vision &amp; Lifestyle</h2>
+        <p>Building a Digital Future, Creating a Wealthy Lifestyle</p>
+      </div>
 
-<script>
-// --- SIGMA BANNER + WALLET + WHATSAPP SHARE ---
-let sigmaShareWallet = '';
-let sigmaBannerFile = null;
-let sigmaShareText = '';
-let sigmaShareReady = false;
+      <div class="vision-grid">
+        <article class="vision-card"><span>01</span><h3>Blockchain Technology</h3><p>Powered by Blockchain Innovation.</p></article>
+        <article class="vision-card"><span>02</span><h3>Web3 Revolution</h3><p>Be a Part of the Decentralized Digital World.</p></article>
+        <article class="vision-card"><span>03</span><h3>Digital Ecosystem</h3><p>Building a Strong &amp; Sustainable Digital Ecosystem.</p></article>
+        <article class="vision-card"><span>04</span><h3>Digital Wealth Creation</h3><p>Explore New-Age Digital Wealth Opportunities.</p></article>
+        <article class="vision-card"><span>05</span><h3>Global Opportunities</h3><p>Connect with a Worldwide Digital Community.</p></article>
+        <article class="vision-card"><span>06</span><h3>Royal Lifestyle</h3><p>Aspire to a Royal Lifestyle &amp; Financial Freedom.</p></article>
+        <article class="vision-card"><span>07</span><h3>Strong Financial Future</h3><p>Build a Stronger Financial Foundation.</p></article>
+        <article class="vision-card"><span>08</span><h3>Build a Big Empire</h3><p>Dream Big, Build Bigger.</p></article>
+        <article class="vision-card"><span>09</span><h3>Achieve Milestones</h3><p>Set Goals, Celebrate Every Achievement.</p></article>
+        <article class="vision-card"><span>10</span><h3>Successful Life</h3><p>Move Towards a Successful &amp; Rewarding Life.</p></article>
+        <article class="vision-card"><span>11</span><h3>Luxury Lifestyle</h3><p>Aspire to Premium Living &amp; Luxury Experiences.</p></article>
+      </div>
 
-const SIGMA_BANNER_URL = 'https://sig-6.github.io/sigma-banner.jpg';
+      <div class="vision-signoff">
+        <strong>DREAM BIG · BUILD BIG · GROW GLOBAL</strong>
+        <p>One Digital Asset. Three Business Segments. Six Income Opportunities. One Global Vision.</p>
+      </div>
+    </section>
 
-async function prepareSigmaShare(wallet) {
-  sigmaShareWallet = wallet;
-  const referralLink = `https://sig-6.github.io/?ref=${wallet}`;
-  sigmaShareText = `🌐 *SIGMA COIN – A NEW-AGE WEB3 ECOSYSTEM* 🌐
+    <!-- Compact 6-link Navigation -->
+    <nav class="menu-grid" aria-label="Quick navigation">
+      <a href="index.html" class="menu-item">
+        <div class="icon">🛒</div>
+        <h3>खरीद / बिक्री</h3>
+      </a>
+      <a href="join-plan.html" class="menu-item">
+        <div class="icon">🔒</div>
+        <h3>जॉइन प्लान</h3>
+      </a>
+      <a href="income-claims.html" class="menu-item">
+        <div class="icon">💰</div>
+        <h3>आय / क्लेम</h3>
+      </a>
+      <a href="team.html" class="menu-item">
+        <div class="icon">👥</div>
+        <h3>टीम / ट्री</h3>
+      </a>
+      <a href="buysell-history.html" class="menu-item">
+        <div class="icon">🔄</div>
+        <h3>खरीद/बिक्री इतिहास</h3>
+      </a>
+      <a href="price-history.html" class="menu-item">
+        <div class="icon">📊</div>
+        <h3>प्राइस हिस्ट्री</h3>
+      </a>
+    </nav>
 
-🚀 *𝐈𝐍𝐓𝐑𝐎𝐃𝐔𝐂𝐈𝐍𝐆 𝐒𝐈𝐆𝐌𝐀 𝐒𝐈𝐗*
-🔷 *Powered by Polygon Network*
+  </main>
 
-Ek naya Digital Asset & Web3 Ecosystem, jahan Blockchain Technology, Digital Trading, Join Plan aur Community Building ko ek saath joda gaya hai.
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-💎 *EXPLORE THE SIGMA ECOSYSTEM*
+  <script>
+    (function () {
+      "use strict";
 
-🔹 *BUY • HOLD • SELL*
-Digital Asset Trading ke opportunities.
+      const CONTRACT_ADDRESS = "0x6a13594b0D03194C426dea30BdFC98F1B3b70e0F";
+      const POLYGON_CHAIN_ID = 137;
+      const BANNER_URL = "https://sig-6.github.io/sigma-banner.jpg";
+      const INR_CACHE_KEY = "sig6_usdt_inr_cache";
+      const PUBLIC_RPC_URLS = [
+        "https://polygon-bor-rpc.publicnode.com",
+        "https://polygon.drpc.org",
+        "https://1rpc.io/matic"
+      ];
 
-🔹 *3 SMART ALLOCATION MODELS*
-1️⃣ Buy-Sell Allocation
-2️⃣ Join Plan Daily / Monthly
-3️⃣ Community Building
+      // Exact live contract rates
+      const DAILY_RATE = 0.005;   // DAILY_ROI_BPS = 50 (0.50%)
+      const BUY_BROK_RATE = 0.01; // SPONSOR_FEE_BPS = 100 (1%)
+      const PLAN_BROK_RATE = 0.05; // PLAN_SPONSOR_BPS = 500 (5%)
+      const MATCH_RATE = 0.05;    // MATCHING_BPS = 500 (5%)
 
-🔹 *6 INCOME OPPORTUNITIES*
-• Buy-Sell Trading Profit
-• Buy-Sell Brokerage (1%)
-• Daily Plan Income (0.50% / Mon–Fri / 2X)
-• Monthly Plan Income (0.50% / Mon–Fri / 2.5X)
-• Plan Joining Brokerage (5%)
-• Community Matching Benefits (5%)
+      const $ = (id) => document.getElementById(id);
 
-🌍 *COMMUNITY BUILDING*
-Family, Friends & Colleagues ke saath SIGMA Ecosystem ko jaane, samjhe aur judein.
+      let userAddress = null;
+      let usdtInr = Number(localStorage.getItem(INR_CACHE_KEY)) || 84.5;
+      let liveBuyPrice = 1.0;
+      let bannerBlobFile = null;
+      let toastTimer = null;
+      let walletListenersAttached = false;
 
-🔗 *YOUR PERSONAL REFERRAL LINK*
-${referralLink}
-
-
-✨ Understand the Ecosystem
-✨ Participate in Digital Assets
-✨ Build Your Digital Future
-
-`;
-
-  // Download the already-hosted GitHub banner before the final Share click.
-  const response = await fetch(SIGMA_BANNER_URL, { cache: 'force-cache' });
-  if (!response.ok) throw new Error(`Banner fetch failed: ${response.status}`);
-  const blob = await response.blob();
-  sigmaBannerFile = new File([blob], 'sigma-banner.jpg', { type: 'image/jpeg' });
-  sigmaShareReady = true;
-}
-
-async function shareOnWhatsApp() {
-  const btn = document.getElementById('sigmaWhatsAppShareBtn');
-  const setButtonText = (value) => { if (btn) btn.lastChild.textContent = value; };
-
-  // First tap: connect wallet and prepare the image. A second tap is needed
-  // because browsers require a fresh user gesture to open the native share sheet.
-  if (!sigmaShareWallet || !sigmaShareReady) {
-    try {
-      let provider = window.ethereum;
-      if (provider && Array.isArray(provider.providers)) {
-        provider = provider.providers.find(p => p.isMetaMask) ||
-                   provider.providers.find(p => p.isTrust) || provider.providers[0];
+      function shortAddr(addr) {
+        if (!addr) return "—";
+        return addr.slice(0, 6) + "..." + addr.slice(-4);
       }
-      if (!provider || typeof provider.request !== 'function') {
-        alert('Wallet detect नहीं हुआ। कृपया MetaMask या Trust Wallet के Browser में Utility Page खोलें।');
-        return;
+
+      function fmtNum(num) {
+        return (Number.isFinite(num) ? num : 0).toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
       }
-      if (btn) btn.disabled = true;
-      setButtonText(' Connecting Wallet & Loading Banner...');
-      const accounts = await provider.request({ method: 'eth_requestAccounts' });
-      const wallet = accounts && accounts[0] ? accounts[0] : '';
-      if (!wallet) throw new Error('Wallet account not found');
-      await prepareSigmaShare(wallet);
-      setButtonText(' Wallet Connected — Tap Again to Share Banner');
-      alert('Wallet connect हो गया और SIGMA Banner तैयार है। अब Share बटन एक बार फिर दबाएँ।');
-    } catch (e) {
-      console.error('SIGMA share preparation error:', e);
-      if (e && e.code === 4001) alert('आपने Wallet Connection cancel कर दिया।');
-      else alert('Wallet connect या GitHub Banner load नहीं हुआ। कृपया दोबारा कोशिश करें।');
-      sigmaShareWallet = '';
-      sigmaShareReady = false;
-      sigmaBannerFile = null;
-      setButtonText(' Share on WhatsApp');
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-    return;
-  }
 
-  // Second tap: invoke share immediately while the click gesture is active.
-  try {
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [sigmaBannerFile] })) {
-      await navigator.share({ title: 'SIGMA SIX', text: sigmaShareText, files: [sigmaBannerFile] });
-      return;
-    }
-    // Fallback: browsers without file-sharing can only send text and a banner URL.
-    const fallbackText = `${sigmaShareText}\n\n🖼️ *SIGMA SIX BANNER*\n${SIGMA_BANNER_URL}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(fallbackText)}`, '_blank', 'noopener,noreferrer');
-    alert('इस Browser में फोटो attach करना supported नहीं है। WhatsApp में Banner का link भेजा जाएगा।');
-  } catch (e) {
-    if (e && e.name !== 'AbortError') {
-      console.error('SIGMA native share error:', e);
-      alert('Image share नहीं हो पाया। कृपया मोबाइल के supported Browser में फिर कोशिश करें।');
-    }
-  }
-}
+      function fmtInrFromSigma(sigmaAmt) {
+        const inr = sigmaAmt * liveBuyPrice * usdtInr;
+        return "₹" + inr.toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
 
-// --- CALCULATOR SCRIPT ---
-const sigmaInput = document.getElementById('sigmaInput');
-const sigmaSlider = document.getElementById('sigmaSlider');
-const buyBrokRate = document.getElementById('buyBrokRate');
-const stakeBrokRate = document.getElementById('stakeBrokRate');
-const matchRate = document.getElementById('matchRate');
-const presetBtns = document.querySelectorAll('.preset-btn');
-const copyBtn = document.getElementById('copyBtn');
+      function showToast(msg, isError) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.style.borderColor = isError ? "var(--pink)" : "var(--green)";
+        el.style.color = isError ? "var(--pink)" : "var(--green)";
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      }
 
-const DAILY_RATE = 0.005; // 0.50% Daily
+      function getReferralLink() {
+        if (userAddress) {
+          return "https://sig-6.github.io/index.html?ref=" + userAddress;
+        }
+        return "https://sig-6.github.io/";
+      }
 
-function fmt(num) {
-  return num.toLocaleString('en-IN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-}
+      function buildWhatsAppMessage() {
+        const refLink = getReferralLink();
+        return [
+          "🌐 *SIGMA SIX – Web3 Ecosystem (Polygon)* 🌐",
+          "",
+          "Buy • Hold • Sell • Join Plan — सब कुछ Polygon Blockchain पर।",
+          "",
+          "💎 *इनकम अवसर:*",
+          "• Buy & Sell Brokerage: *1% SIGMA* (लाइफ़टाइम)",
+          "• Join Plan Brokerage: *5% SIGMA* (डायरेक्ट)",
+          "• Daily Plan: *0.50% / दिन* (Mon–Fri • 2X Cap)",
+          "• Monthly Plan: *0.50% / दिन* (Mon–Fri • 2.5X • 30-दिन क्लेम)",
+          "• Binary Matching: *5%* (20 Level • 10% Daily Cap)",
+          "",
+          "🔗 *जॉइन करने के लिए लिंक:*",
+          refLink
+        ].join("\n");
+      }
 
-function calculate() {
-  let amount = parseFloat(sigmaInput.value);
-  if (isNaN(amount) || amount < 1) amount = 1;
-  if (amount > 100000) amount = 100000;
+      function updateSharePreview() {
+        $("waMsgPreview").textContent = buildWhatsAppMessage();
+        $("refStatusLine").textContent = userAddress
+          ? "🔗 आपका रेफरल लिंक जुड़ा है: " + shortAddr(userAddress)
+          : "🔗 वॉलेट कनेक्ट करें ताकि आपका निजी रेफरल लिंक मैसेज में जुड़ जाए।";
+      }
 
-  sigmaSlider.value = amount;
+      async function preloadBannerFile() {
+        try {
+          const res = await fetch(BANNER_URL, { cache: "force-cache" });
+          if (!res.ok) return;
+          const blob = await res.blob();
+          bannerBlobFile = new File([blob], "sigma-banner.jpg", { type: "image/jpeg" });
+        } catch (_) {}
+      }
 
-  presetBtns.forEach(btn => {
-    btn.classList.toggle('active', parseFloat(btn.dataset.val) === amount);
-  });
+      async function copyText(text, successMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg, false);
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(successMsg, false);
+        }
+      }
 
-  const daily = amount * DAILY_RATE;
-  const weekly = daily * 5;
-  const monthly = daily * 20;
+      async function fetchMarketRates() {
+        try {
+          const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
+          const data = await res.json();
+          const rate = Number(data && data.tether && data.tether.inr);
+          if (Number.isFinite(rate) && rate > 50 && rate < 250) {
+            usdtInr = rate;
+            localStorage.setItem(INR_CACHE_KEY, String(rate));
+          }
+        } catch (_) {}
+        $("usdtInrPill").textContent = "1 USDT ≈ ₹" + usdtInr.toFixed(2);
 
-  const bRate = Math.max(0, parseFloat(buyBrokRate.value) || 0);
-  const sRate = Math.max(0, parseFloat(stakeBrokRate.value) || 0);
-  const mRate = Math.max(0, parseFloat(matchRate.value) || 0);
+        if (window.ethers) {
+          const net = ethers.Network.from(POLYGON_CHAIN_ID);
+          for (const url of PUBLIC_RPC_URLS) {
+            try {
+              const p = new ethers.JsonRpcProvider(url, net, { staticNetwork: net });
+              const c = new ethers.Contract(CONTRACT_ADDRESS, ["function currentBuyPrice() view returns (uint256)"], p);
+              const bp = Number(ethers.formatUnits(await c.currentBuyPrice(), 18));
+              if (Number.isFinite(bp) && bp > 0) {
+                liveBuyPrice = bp;
+                break;
+              }
+            } catch (_) {}
+          }
+        }
+        calculate();
+      }
 
-  const buyBrokerage = amount * (bRate / 100);
-  const joinPlanBrokerage = amount * (sRate / 100);
-  const turnoverMatching = amount * (mRate / 100);
+      function updateWalletUI() {
+        const btn = $("walletBtn");
+        const dot = $("walletDot");
+        const txt = $("walletText");
+        btn.classList.toggle("disconnected", !userAddress);
+        if (userAddress) {
+          dot.style.background = "var(--green)";
+          dot.style.boxShadow = "0 0 8px var(--green)";
+          txt.textContent = shortAddr(userAddress);
+        } else {
+          dot.style.background = "#64748b";
+          dot.style.boxShadow = "none";
+          txt.textContent = "वॉलेट कनेक्ट करें";
+        }
+      }
 
-  const totalIncome = monthly + buyBrokerage + joinPlanBrokerage + turnoverMatching;
+      async function connectWallet(isManual) {
+        try {
+          if (!window.ethereum) {
+            updateWalletUI();
+            if (isManual) showToast("MetaMask या Trust Wallet में खोलें", true);
+            return;
+          }
+          let accounts = [];
+          try { accounts = await window.ethereum.request({ method: "eth_accounts" }); } catch (_) {}
+          if (!accounts || !accounts.length) {
+            try { accounts = await window.ethereum.request({ method: "eth_requestAccounts" }); } catch (e) {
+              if (isManual) throw e;
+            }
+          }
+          if (!accounts || !accounts.length) {
+            updateWalletUI();
+            return;
+          }
 
-  document.getElementById('dailyOut').textContent = `${fmt(daily)} SIGMA`;
-  document.getElementById('weeklyOut').textContent = `${fmt(weekly)} SIGMA`;
-  document.getElementById('monthlyOut').textContent = `${fmt(monthly)} SIGMA`;
+          userAddress = accounts[0];
+          updateWalletUI();
+          updateSharePreview();
+          if (isManual) showToast("वॉलेट कनेक्ट हो गया — रेफरल लिंक जुड़ गया ✓", false);
 
-  document.getElementById('buyBrokOut').textContent = `${fmt(buyBrokerage)} SIGMA`;
-  document.getElementById('buyBrokSub').textContent = `Volume पर ${bRate}% ब्रोकरेज`;
+          if (!walletListenersAttached && window.ethereum.on) {
+            walletListenersAttached = true;
+            window.ethereum.on("accountsChanged", () => location.reload());
+          }
+        } catch (err) {
+          updateWalletUI();
+          if (isManual) showToast("कनेक्ट नहीं हुआ: " + (err.shortMessage || err.message || "Error"), true);
+        }
+      }
 
-  document.getElementById('stakeBrokOut').textContent = `${fmt(joinPlanBrokerage)} SIGMA`;
-  document.getElementById('stakeBrokSub').textContent = `Volume पर ${sRate}% ब्रोकरेज`;
+      function calculate() {
+        let amt = parseFloat($("sigmaInput").value);
+        if (isNaN(amt) || amt < 1) amt = 1;
+        if (amt > 100000) amt = 100000;
+        $("sigmaSlider").value = String(amt);
 
-  document.getElementById('matchOut').textContent = `${fmt(turnoverMatching)} SIGMA`;
-  document.getElementById('matchSub').textContent = `Volume पर ${mRate}% मैचिंग`;
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.getAttribute("data-val")) === amt);
+        });
 
-  document.getElementById('totalIncomeOut').textContent = fmt(totalIncome);
-  document.getElementById('totalSummaryLine').textContent =
-    `${amount.toLocaleString('en-IN')} SIGMA पर मासिक स्टेक (20 दिन) + सभी ब्रोकरेज मिलाकर कुल आय`;
+        const usdtVal = amt * liveBuyPrice;
+        $("calcEquivLine").textContent =
+          "≈ $" + fmtNum(usdtVal) + " USDT • " + fmtInrFromSigma(amt) + " (लाइव रेट $" + liveBuyPrice.toFixed(4) + ")";
 
-  document.getElementById('tblDaily').textContent = `${fmt(daily)} SIGMA`;
-  document.getElementById('tblWeekly').textContent = `${fmt(weekly)} SIGMA`;
-  document.getElementById('tblMonthly').textContent = `${fmt(monthly)} SIGMA`;
-  document.getElementById('tblBuyRate').textContent = `${bRate}% (Volume पर)`;
-  document.getElementById('tblBuy').textContent = `${fmt(buyBrokerage)} SIGMA`;
-  document.getElementById('tblStakeRate').textContent = `${sRate}% (Volume पर)`;
-  document.getElementById('tblStake').textContent = `${fmt(joinPlanBrokerage)} SIGMA`;
-  document.getElementById('tblMatchRate').textContent = `${mRate}% (Volume पर)`;
-  document.getElementById('tblMatch').textContent = `${fmt(turnoverMatching)} SIGMA`;
-  document.getElementById('tblTotal').innerHTML = `<strong>${fmt(totalIncome)} SIGMA</strong>`;
+        const daily = amt * DAILY_RATE;
+        const weekly = daily * 5;
+        const monthly = daily * 20;
+        const capDaily = amt * 2;
+        const capMonthly = amt * 2.5;
 
-  if (totalIncome > 0) {
-    document.getElementById('barJoin Plan').style.width = `${(monthly / totalIncome) * 100}%`;
-    document.getElementById('barBrok').style.width = `${(buyBrokerage / totalIncome) * 100}%`;
-    document.getElementById('barSbrok').style.width = `${(joinPlanBrokerage / totalIncome) * 100}%`;
-    document.getElementById('barMatch').style.width = `${(turnoverMatching / totalIncome) * 100}%`;
-  }
-}
+        const buyBrok = amt * BUY_BROK_RATE;
+        const planBrok = amt * PLAN_BROK_RATE;
+        const match = amt * MATCH_RATE;
 
-sigmaInput.addEventListener('input', calculate);
-sigmaInput.addEventListener('blur', () => {
-  let val = parseFloat(sigmaInput.value);
-  if (isNaN(val) || val < 1) sigmaInput.value = 1;
-  if (val > 100000) sigmaInput.value = 100000;
-  calculate();
-});
+        $("dailyOut").textContent = fmtNum(daily) + " SIGMA";
+        $("dailyInr").textContent = "≈ " + fmtInrFromSigma(daily);
+        $("weeklyOut").textContent = fmtNum(weekly) + " SIGMA";
+        $("weeklyInr").textContent = "≈ " + fmtInrFromSigma(weekly);
+        $("monthlyOut").textContent = fmtNum(monthly) + " SIGMA";
+        $("monthlyInr").textContent = "≈ " + fmtInrFromSigma(monthly);
 
-sigmaSlider.addEventListener('input', () => {
-  sigmaInput.value = sigmaSlider.value;
-  calculate();
-});
+        $("capDailyOut").textContent = fmtNum(capDaily) + " SIGMA";
+        $("capMonthlyOut").textContent = fmtNum(capMonthly) + " SIGMA";
 
-presetBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    sigmaInput.value = btn.dataset.val;
-    calculate();
-  });
-});
+        $("buyBrokOut").textContent = fmtNum(buyBrok) + " SIGMA";
+        $("buyBrokInr").textContent = "≈ " + fmtInrFromSigma(buyBrok);
+        $("planBrokOut").textContent = fmtNum(planBrok) + " SIGMA";
+        $("planBrokInr").textContent = "≈ " + fmtInrFromSigma(planBrok);
+        $("matchOut").textContent = fmtNum(match) + " SIGMA";
+        $("matchInr").textContent = "≈ " + fmtInrFromSigma(match);
 
-copyBtn.addEventListener('click', () => {
-  const amt = parseFloat(sigmaInput.value) || 1;
-  const text = `📊 *SIGMA SIX Income Report*
-━━━━━━━━━━━━━━
-🪙 *Stake Amount:* ${amt.toLocaleString('en-IN')} SIGMA
-⚡ *Daily Rate:* 0.50%
+        const sum = monthly + buyBrok + planBrok + match;
+        if (sum > 0) {
+          $("barMonthly").style.width = ((monthly / sum) * 100).toFixed(2) + "%";
+          $("barBuy").style.width = ((buyBrok / sum) * 100).toFixed(2) + "%";
+          $("barPlan").style.width = ((planBrok / sum) * 100).toFixed(2) + "%";
+          $("barMatch").style.width = ((match / sum) * 100).toFixed(2) + "%";
+        }
+      }
 
-☀️ *Daily Income (1d):* ${document.getElementById('dailyOut').textContent}
-📅 *Weekly Income (5d):* ${document.getElementById('weeklyOut').textContent}
-🗓️ *Monthly Income (20d):* ${document.getElementById('monthlyOut').textContent}
+      // Wire events
+      $("walletBtn").addEventListener("click", () => connectWallet(true));
 
-🤝 *Buy Brokerage:* ${document.getElementById('buyBrokOut').textContent}
-💎 *Join Plan Brokerage:* ${document.getElementById('stakeBrokOut').textContent}
-🔄 *Turnover Matching:* ${document.getElementById('matchOut').textContent}
+      $("waShareBtn").addEventListener("click", async () => {
+        const msg = buildWhatsAppMessage();
+        if (navigator.share && bannerBlobFile && navigator.canShare && navigator.canShare({ files: [bannerBlobFile] })) {
+          try {
+            await navigator.share({ title: "SIGMA SIX", text: msg, files: [bannerBlobFile] });
+            return;
+          } catch (e) {
+            if (e && e.name === "AbortError") return;
+          }
+        }
+        // Fallback: copy message & navigate smoothly via anchor link (avoids popup blocking)
+        const waUrl = "https://wa.me/?text=" + encodeURIComponent(msg + "\n\n🖼️ Banner: " + BANNER_URL);
+        await copyText(msg + "\n\n🖼️ Banner: " + BANNER_URL, "मैसेज कॉपी हो गया — WhatsApp में पेस्ट करें ✓");
+        const a = document.createElement("a");
+        a.href = waUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.click();
+      });
 
-🏆 *Total Income:* ${document.getElementById('totalIncomeOut').textContent} SIGMA`;
+      $("copyMsgBtn").addEventListener("click", () => {
+        copyText(buildWhatsAppMessage(), "WhatsApp मैसेज कॉपी हो गया ✓");
+      });
 
-  navigator.clipboard.writeText(text).then(() => {
-    const old = copyBtn.textContent;
-    copyBtn.textContent = '✅ रिपोर्ट कॉपी हो गई!';
-    setTimeout(() => (copyBtn.textContent = old), 2000);
-  });
-});
+      $("sigmaInput").addEventListener("input", calculate);
+      $("sigmaInput").addEventListener("blur", () => {
+        let v = parseFloat($("sigmaInput").value);
+        if (isNaN(v) || v < 1) $("sigmaInput").value = "1";
+        if (v > 100000) $("sigmaInput").value = "100000";
+        calculate();
+      });
+      $("sigmaSlider").addEventListener("input", () => {
+        $("sigmaInput").value = $("sigmaSlider").value;
+        calculate();
+      });
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("sigmaInput").value = btn.getAttribute("data-val") || "100";
+          calculate();
+        });
+      });
 
-calculate();
-</script>
+      $("copyReportBtn").addEventListener("click", () => {
+        const amt = parseFloat($("sigmaInput").value) || 1;
+        const report = [
+          "📊 *SIGMA SIX Income Calculation*",
+          "🪙 *Amount:* " + amt.toLocaleString("en-IN") + " SIGMA (" + $("calcEquivLine").textContent + ")",
+          "",
+          "☀️ *Daily (1 दिन - 0.50%):* " + $("dailyOut").textContent,
+          "📅 *Weekly (5 दिन):* " + $("weeklyOut").textContent,
+          "🗓️ *Monthly (20 दिन):* " + $("monthlyOut").textContent,
+          "🎯 *Daily 2X Cap:* " + $("capDailyOut").textContent,
+          "🎯 *Monthly 2.5X Cap:* " + $("capMonthlyOut").textContent,
+          "",
+          "🤝 *Buy/Sell Brokerage (1%):* " + $("buyBrokOut").textContent,
+          "💎 *Join Plan Brokerage (5%):* " + $("planBrokOut").textContent,
+          "🔄 *Binary Matching (5%):* " + $("matchOut").textContent
+        ].join("\n");
+        copyText(report, "कैलकुलेशन रिपोर्ट कॉपी हो गई ✓");
+      });
+
+      window.addEventListener("load", async () => {
+        updateSharePreview();
+        calculate();
+        preloadBannerFile();
+        await fetchMarketRates();
+        await connectWallet(false);
+      });
+    })();
+  </script>
 </body>
 </html>
