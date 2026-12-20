@@ -452,7 +452,7 @@
       </div>
 
       <div class="banner-frame">
-        <img src="https://sig-6.github.io/sigma-banner.jpg" alt="SIGMA SIX Web3 Ecosystem Banner" loading="lazy" decoding="async">
+        <img id="sigmaBannerImg" src="https://sig-6.github.io/sigma-banner.jpg" alt="SIGMA SIX Web3 Ecosystem Banner" crossorigin="anonymous" decoding="async">
       </div>
 
       <div class="ref-status" id="refStatusLine">🔗 रेफरल लिंक: वॉलेट कनेक्ट होते ही आपका निजी लिंक मैसेज में जुड़ जाएगा।</div>
@@ -773,36 +773,83 @@
       function buildWhatsAppMessage() {
         const refLink = getReferralLink();
         return [
-          "🌐 *SIGMA SIX – Web3 Ecosystem (Polygon)* 🌐",
+          "🌐 *SIGMA COIN – A NEW-AGE WEB3 ECOSYSTEM* 🌐",
           "",
-          "Buy • Hold • Sell • Join Plan — सब कुछ Polygon Blockchain पर।",
+          "🚀 *𝐈𝐍𝐓𝐑𝐎𝐃𝐔𝐂𝐈𝐍𝐆 𝐒𝐈𝐆𝐌𝐀 𝐒𝐈𝐗*",
+          "🔷 *Powered by Polygon Network*",
           "",
-          "💎 *इनकम अवसर:*",
-          "• Buy & Sell Brokerage: *1% SIGMA* (लाइफ़टाइम)",
-          "• Join Plan Brokerage: *5% SIGMA* (डायरेक्ट)",
-          "• Daily Plan: *0.50% / दिन* (Mon–Fri • 2X Cap)",
-          "• Monthly Plan: *0.50% / दिन* (Mon–Fri • 2.5X • 30-दिन क्लेम)",
-          "• Binary Matching: *5%* (20 Level • 10% Daily Cap)",
+          "Ek naya Digital Asset & Web3 Ecosystem, jahan Blockchain Technology, Digital Trading, Join Plan aur Community Building ko ek saath joda gaya hai.",
           "",
-          "🔗 *जॉइन करने के लिए लिंक:*",
-          refLink
+          "💎 *EXPLORE THE SIGMA ECOSYSTEM*",
+          "",
+          "🔹 *BUY • HOLD • SELL*",
+          "Digital Asset Trading ke opportunities.",
+          "",
+          "🔹 *3 SMART ALLOCATION MODELS*",
+          "1️⃣ Buy-Sell Allocation",
+          "2️⃣ Join Plan Daily / Monthly",
+          "3️⃣ Community Building",
+          "",
+          "🔹 *6 INCOME OPPORTUNITIES*",
+          "• Buy-Sell Trading Profit",
+          "• Buy-Sell Brokerage (1%)",
+          "• Daily Plan Income (0.50% / Mon–Fri / 2X)",
+          "• Monthly Plan Income (0.50% / Mon–Fri / 2.5X)",
+          "• Plan Joining Brokerage (5%)",
+          "• Community Matching Benefits (5%)",
+          "",
+          "🌍 *COMMUNITY BUILDING*",
+          "Family, Friends & Colleagues ke saath SIGMA Ecosystem ko jaane, samjhe aur judein.",
+          "",
+          "🔗 *YOUR PERSONAL REFERRAL LINK*",
+          refLink,
+          "",
+          "✨ Understand the Ecosystem",
+          "✨ Participate in Digital Assets",
+          "✨ Build Your Digital Future"
         ].join("\n");
       }
 
       function updateSharePreview() {
         $("waMsgPreview").textContent = buildWhatsAppMessage();
         $("refStatusLine").textContent = userAddress
-          ? "🔗 आपका रेफरल लिंक जुड़ा है: " + shortAddr(userAddress)
+          ? "🔗 आपका रेफरल लिंक जुड़ा है: " + shortAddr(userAddress) + (bannerBlobFile ? " • बैनर तैयार ✓" : "")
           : "🔗 वॉलेट कनेक्ट करें ताकि आपका निजी रेफरल लिंक मैसेज में जुड़ जाए।";
       }
 
       async function preloadBannerFile() {
+        if (bannerBlobFile) return bannerBlobFile;
+        // Try CORS fetch first (fastest & preserves exact JPEG bytes)
         try {
-          const res = await fetch(BANNER_URL, { cache: "force-cache" });
-          if (!res.ok) return;
-          const blob = await res.blob();
-          bannerBlobFile = new File([blob], "sigma-banner.jpg", { type: "image/jpeg" });
+          const res = await fetch(BANNER_URL, { mode: "cors", cache: "force-cache" });
+          if (res.ok) {
+            const blob = await res.blob();
+            bannerBlobFile = new File([blob], "sigma-banner.jpg", { type: "image/jpeg" });
+            updateSharePreview();
+            return bannerBlobFile;
+          }
         } catch (_) {}
+
+        // Fallback: export already-loaded <img> via canvas
+        try {
+          const img = $("sigmaBannerImg");
+          if (img && img.complete && img.naturalWidth > 0) {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            if (ctx) {
+              ctx.drawImage(img, 0, 0);
+              const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+              if (blob) {
+                bannerBlobFile = new File([blob], "sigma-banner.jpg", { type: "image/jpeg" });
+                updateSharePreview();
+                return bannerBlobFile;
+              }
+            }
+          }
+        } catch (_) {}
+        return null;
       }
 
       async function copyText(text, successMsg) {
@@ -956,17 +1003,34 @@
 
       $("waShareBtn").addEventListener("click", async () => {
         const msg = buildWhatsAppMessage();
-        if (navigator.share && bannerBlobFile && navigator.canShare && navigator.canShare({ files: [bannerBlobFile] })) {
+        const canFileShare = Boolean(navigator.share && navigator.canShare);
+
+        // If browser supports sending photo + caption together, keep click gesture synchronous
+        if (canFileShare && bannerBlobFile && navigator.canShare({ files: [bannerBlobFile] })) {
           try {
-            await navigator.share({ title: "SIGMA SIX", text: msg, files: [bannerBlobFile] });
+            // Omit `title` so Android WhatsApp attaches banner photo + caption as ONE single message
+            await navigator.share({ files: [bannerBlobFile], text: msg });
             return;
           } catch (e) {
             if (e && e.name === "AbortError") return;
           }
         }
-        // Fallback: copy message & navigate smoothly via anchor link (avoids popup blocking)
-        const waUrl = "https://wa.me/?text=" + encodeURIComponent(msg + "\n\n🖼️ Banner: " + BANNER_URL);
-        await copyText(msg + "\n\n🖼️ Banner: " + BANNER_URL, "मैसेज कॉपी हो गया — WhatsApp में पेस्ट करें ✓");
+
+        // If banner isn't ready yet on mobile file-share browsers, load it now so next tap sends photo+text together
+        if (canFileShare && !bannerBlobFile) {
+          const btn = $("waShareBtn");
+          btn.disabled = true;
+          const loaded = await preloadBannerFile();
+          btn.disabled = false;
+          if (loaded && navigator.canShare({ files: [loaded] })) {
+            showToast("बैनर तैयार हो गया ✓ — अब एक बार फिर Share दबाएँ", false);
+            return;
+          }
+        }
+
+        // Desktop / unsupported browser fallback: copy caption cleanly so user attaches saved banner with it
+        await copyText(msg, "मैसेज कॉपी हो गया ✓ — बैनर सेव करके साथ में पेस्ट करें (मोबाइल पर दोनों एक साथ जाते हैं)");
+        const waUrl = "https://wa.me/?text=" + encodeURIComponent(msg);
         const a = document.createElement("a");
         a.href = waUrl;
         a.target = "_blank";
