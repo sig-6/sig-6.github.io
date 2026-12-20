@@ -3,1186 +3,921 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGMA SIX • On-Chain Price History (Z–A Fast Sync)</title>
+  <title>SIGMA SIX • प्राइस हिस्ट्री (Price History &amp; Chart)</title>
+  <meta name="description" content="SIGMA SIX Price History — लाइव SIGMA Buy/Sell प्राइस, Daily और Monthly कैंडलस्टिक चार्ट, और पूरा OHLC इतिहास सीधे ऑन-चेन देखें।" />
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --bg:#0a0b12;--panel:#12141f;--card:#1a1d2b;--border:#2a2e42;
-      --green:#00f5a0;--green-dim:#00c47a;--pink:#f472b6;
-      --purple:#a855f7;--cyan:#22d3ee;--text:#e2e8f0;
-      --muted:#94a3b8;--warn:#fbbf24;
+      --bg: #0a0b12;
+      --panel: #12141f;
+      --card: #1a1d2b;
+      --border: #2a2e42;
+      --green: #00f5a0;
+      --pink: #ff2d78;
+      --purple: #a855f7;
+      --cyan: #22d3ee;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --warn: #fbbf24;
     }
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{
-      font-family:'Inter',system-ui,sans-serif;background:var(--bg);
-      color:var(--text);min-height:100vh;
-      background-image:linear-gradient(rgba(0,245,160,.035) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(34,211,238,.035) 1px,transparent 1px);
-      background-size:40px 40px;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(rgba(0,245,160,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      -webkit-font-smoothing: antialiased;
     }
-    .market-ticker{
-      position:sticky;top:0;z-index:200;
-      background:linear-gradient(90deg,#0a0b12,#12141f 50%,#0a0b12);
-      border-bottom:1px solid var(--border);overflow:hidden;height:38px;
-      display:flex;align-items:center;font-size:13px;font-weight:500;
-      color:var(--text);box-shadow:0 2px 12px rgba(0,0,0,.45)
-    }
-    .ticker-track{display:flex;white-space:nowrap}
-    .ticker-item{display:inline-flex;align-items:center;gap:7px;padding:0 18px}
-    .ticker-item .sym{color:var(--muted);font-weight:600;letter-spacing:.4px;font-size:12px}
-
-    .header{
-      display:flex;justify-content:space-between;align-items:center;gap:10px;
-      padding:12px 20px;border-bottom:1px solid var(--border);
-      background:rgba(10,11,18,.92);backdrop-filter:blur(12px);
-      position:sticky;top:38px;z-index:100
-    }
-    .header-left{display:flex;align-items:center;gap:10px}
-    .header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-    .back-btn{
-      text-decoration:none;background:var(--card);color:var(--text);
-      border:1px solid var(--border);border-radius:999px;
-      padding:7px 14px;font-size:12px;font-weight:700
-    }
-    .back-btn:hover{border-color:var(--cyan);color:var(--cyan)}
-    .wallet-chip{
-      display:flex;align-items:center;gap:9px;
-      background:linear-gradient(135deg,#0f172a,#1e293b);
-      border:1px solid var(--green);border-radius:999px;
-      padding:8px 15px;font-size:13px;font-weight:600;
-      color:var(--green);cursor:pointer
-    }
-    .wallet-chip:hover{box-shadow:0 0 20px rgba(0,245,160,.25)}
-    .wallet-chip .dot{
-      width:8px;height:8px;background:var(--green);border-radius:50%;
-      box-shadow:0 0 8px var(--green)
-    }
-    .inr-pill{
-      font-size:12px;font-weight:600;color:var(--cyan);
-      background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.22);
-      padding:6px 12px;border-radius:999px;
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
     }
 
-    .container{max-width:920px;margin:0 auto;padding:18px 14px 54px;width:100%}
-    .history-card{
-      background:var(--panel);border:1px solid var(--border);
-      border-radius:20px;padding:24px 20px;position:relative;overflow:hidden
+    /* ===== STICKY HEADER ===== */
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 20px; border-bottom: 1px solid var(--border);
+      background: rgba(10,11,18,0.92); backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 100; gap: 10px;
     }
-    .history-card:before{
-      content:'';position:absolute;top:0;left:0;right:0;height:3px;
-      background:linear-gradient(90deg,var(--green),var(--cyan),var(--purple))
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .back-btn {
+      text-decoration: none; color: var(--cyan); font-size: 13px; font-weight: 700;
+      background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.28);
+      padding: 8px 13px; border-radius: 999px; transition: all 0.2s; white-space: nowrap;
     }
-    .brand{text-align:center;margin-bottom:18px}
-    .brand h1{
-      font-family:'Orbitron',sans-serif;font-size:24px;font-weight:700;
-      letter-spacing:1.5px;background:linear-gradient(90deg,var(--green),var(--cyan),var(--purple));
-      -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px
+    .back-btn:hover { background: rgba(34,211,238,0.18); }
+    .wallet-chip {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1px solid var(--green); border-radius: 999px;
+      padding: 8px 15px; font-size: 13px; font-weight: 600;
+      color: var(--green); cursor: pointer; transition: all 0.2s; white-space: nowrap;
     }
-    .brand p{color:var(--muted);font-size:12px;font-weight:600}
-
-    .live-strip{
-      display:grid;grid-template-columns:repeat(2,1fr);
-      gap:10px;margin-bottom:16px
+    .wallet-chip:hover { box-shadow: 0 0 18px rgba(0,245,160,0.22); }
+    .wallet-chip.disconnected { border-color: var(--border); color: var(--text); }
+    .wallet-chip.wrong-net { border-color: var(--warn); color: var(--warn); }
+    .wallet-chip .dot { width: 8px; height: 8px; background: #64748b; border-radius: 50%; flex-shrink: 0; }
+    .btn-refresh {
+      background: var(--card); color: var(--cyan); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: border-color 0.2s;
     }
-    .live-box{
-      background:var(--card);border:1px solid var(--border);
-      border-radius:14px;padding:13px;text-align:center
-    }
-    .live-box .lbl{
-      font-size:10.5px;color:var(--muted);margin-bottom:4px;
-      font-weight:700;text-transform:uppercase
-    }
-    .live-box .val{
-      font-size:16px;font-weight:800;color:var(--cyan);
-      font-variant-numeric:tabular-nums
-    }
-    .live-box .inr{font-size:11.5px;color:var(--warn);font-weight:600;margin-top:3px}
-
-    /* Scan Counter Strip */
-    .scan-strip{
-      display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
-      background:rgba(13,16,25,.85);border:1px solid var(--border);
-      border-radius:14px;padding:10px 12px;margin-bottom:14px
-    }
-    @media(min-width:640px){.scan-strip{grid-template-columns:repeat(4,1fr)}}
-    .scan-metric{
-      background:var(--card);border:1px solid rgba(42,46,66,.75);
-      border-radius:10px;padding:8px 10px
-    }
-    .scan-metric .m-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700}
-    .scan-metric .m-val{
-      font-size:13.5px;font-weight:800;color:var(--green);
-      margin-top:2px;font-variant-numeric:tabular-nums
+    .btn-refresh:hover { border-color: var(--cyan); }
+    .inr-pill {
+      font-size: 12px; font-weight: 600; color: var(--cyan);
+      background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.22);
+      padding: 6px 12px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums;
     }
 
-    .toolbar{
-      display:flex;flex-wrap:wrap;justify-content:space-between;
-      align-items:center;gap:10px;margin-bottom:14px
-    }
-    .btn-group{display:flex;flex-wrap:wrap;gap:8px}
-    .tab-btn{
-      background:var(--card);color:var(--muted);border:1px solid var(--border);
-      border-radius:10px;padding:8px 13px;font-size:12.5px;
-      font-weight:700;cursor:pointer;transition:all .2s
-    }
-    .tab-btn.active{
-      background:var(--green);color:#031a12;border-color:var(--green);
-      box-shadow:0 4px 14px rgba(0,245,160,.22)
-    }
-    .tab-btn.side-btn.active{background:#1e293b;color:var(--cyan);border-color:var(--cyan);box-shadow:none}
-    .tab-btn.side-btn.sell.active{color:var(--pink);border-color:var(--pink)}
+    .container { max-width: 960px; margin: 0 auto; padding: 18px 14px 55px; width: 100%; }
 
-    .status-banner{
-      background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.25);
-      border-radius:12px;padding:10px 13px;font-size:12px;color:var(--cyan);
-      margin-bottom:14px;display:flex;justify-content:space-between;
-      align-items:center;gap:10px;flex-wrap:wrap
+    /* ===== HERO SUMMARY ===== */
+    .hero-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px; position: relative; overflow: hidden; margin-bottom: 16px;
     }
+    .hero-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
+    }
+    .brand { text-align: center; margin-bottom: 16px; }
+    .brand h1 {
+      font-family: 'Orbitron', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 1.4px;
+      background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px;
+    }
+    .brand p { color: var(--muted); font-size: 12.5px; font-weight: 500; }
 
-    .hifi-chart-box{
-      background:radial-gradient(circle at top right,rgba(34,211,238,.08),transparent 45%),
-      radial-gradient(circle at bottom left,rgba(168,85,247,.08),transparent 45%),#0d1019;
-      border:1px solid var(--border);border-radius:16px;padding:14px;
-      margin-bottom:16px;box-shadow:inset 0 0 28px rgba(0,0,0,.45)
+    .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .summary-grid .mini-stat:last-child { grid-column: 1 / -1; }
+    @media (min-width: 680px) {
+      .summary-grid { grid-template-columns: repeat(3, 1fr); }
+      .summary-grid .mini-stat:last-child { grid-column: auto; }
     }
-    .chart-header{
-      display:flex;flex-wrap:wrap;justify-content:space-between;
-      align-items:center;gap:8px;margin-bottom:10px
+    .mini-stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 10px; text-align: center;
     }
-    .chart-title{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:.6px}
-    .chart-legend{display:flex;align-items:center;gap:14px;font-size:11.5px;font-weight:600;color:var(--muted)}
-    .legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-    .chart-hud{
-      display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;
-      background:rgba(26,29,43,.85);border:1px solid rgba(42,46,66,.9);
-      border-radius:10px;padding:8px 12px;margin-bottom:10px;
-      font-size:12px;font-variant-numeric:tabular-nums
-    }
-    .svg-wrap{width:100%;overflow:hidden;border-radius:12px}
-    svg.hifi-svg{display:block;width:100%;height:230px}
+    .mini-stat .k { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    .mini-stat .v { font-size: 16.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .mini-stat .sub { font-size: 11px; color: var(--warn); font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; }
 
-    .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--card)}
-    table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-    th{
-      text-align:left;padding:11px 12px;background:rgba(10,11,18,.72);
-      color:var(--muted);font-size:11px;text-transform:uppercase;
-      letter-spacing:.4px;border-bottom:1px solid var(--border);white-space:nowrap
+    /* ===== CHART PANEL ===== */
+    .panel-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; margin-bottom: 16px;
     }
-    td{padding:11px 12px;border-bottom:1px solid rgba(42,46,66,.55);white-space:nowrap}
-    tr:last-child td{border-bottom:none}
-    tbody tr:hover{background:rgba(34,211,238,.05)}
-
-    .arrow-up,.arrow-down,.arrow-flat{
-      display:inline-flex;align-items:center;justify-content:center;
-      width:26px;height:26px;border-radius:8px;font-size:13px;font-weight:800
+    .chart-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
     }
-    .arrow-up{color:var(--green);background:rgba(0,245,160,.14)}
-    .arrow-down{color:var(--pink);background:rgba(168,85,247,.18)}
-    .arrow-flat{color:var(--muted);background:rgba(148,163,184,.14)}
-    .diff-up{color:var(--green);font-weight:700}
-    .diff-down{color:var(--pink);font-weight:700}
-    .diff-flat{color:var(--muted);font-weight:600}
+    .chart-head h2 { font-size: 15px; font-weight: 800; color: var(--text); }
+    .chart-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    .toast{
-      position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
-      background:#1e293b;border:1px solid var(--green);color:var(--green);
-      padding:11px 20px;border-radius:12px;font-size:13px;font-weight:600;
-      z-index:999;opacity:0;transition:opacity .3s;pointer-events:none
+    .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .toggle-group {
+      display: inline-flex; gap: 4px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 10px; padding: 3px;
     }
-    .toast.show{opacity:1}
+    .t-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 7px;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .t-btn:hover { color: var(--text); }
+    .t-btn.active { background: rgba(0,245,160,0.16); color: var(--green); }
 
-    @media(max-width:680px){.live-strip{grid-template-columns:repeat(2,1fr)}svg.hifi-svg{height:195px}}
-    @media(max-width:600px){
-      .header{padding:12px 14px;top:38px}
-      .brand h1{font-size:20px}
-      .inr-pill{display:none}
-      th,td{padding:9px 8px;font-size:12px}
+    .ohlc-bar {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      background: rgba(13,16,25,0.75); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 13px; margin-bottom: 12px;
+      font-size: 12px; font-variant-numeric: tabular-nums;
+    }
+    .ohlc-item span:first-child { color: var(--muted); font-weight: 600; margin-right: 4px; }
+    .ohlc-item span:last-child { font-weight: 700; color: var(--text); }
+
+    .chart-box {
+      position: relative; width: 100%; height: 320px;
+      background: #0d0f18; border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+    }
+    .chart-empty {
+      position: absolute; inset: 0; display: none;
+      align-items: center; justify-content: center; text-align: center;
+      color: var(--muted); font-size: 13px; padding: 20px; background: #0d0f18; z-index: 5;
+    }
+    .chart-empty.show { display: flex; }
+
+    .tf-summary {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px;
+    }
+    @media (min-width: 640px) { .tf-summary { grid-template-columns: repeat(4, 1fr); } }
+    .tf-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px; text-align: center;
+    }
+    .tf-box .k { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+    .tf-box .v { font-size: 14px; font-weight: 800; color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+    /* ===== OHLC TABLE ===== */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+    table.ohlc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    .ohlc-table th {
+      background: #141724; color: var(--muted); font-weight: 700;
+      padding: 11px 12px; border-bottom: 1px solid var(--border);
+      white-space: nowrap; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .ohlc-table td {
+      padding: 10px 12px; border-bottom: 1px solid rgba(42,46,66,0.65);
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .ohlc-table tr:last-child td { border-bottom: none; }
+    .chg-up { color: var(--green); font-weight: 800; }
+    .chg-down { color: #ff6b9d; font-weight: 800; }
+    .chg-flat { color: var(--muted); font-weight: 700; }
+
+    /* ===== COMPACT 6-LINK MENU ===== */
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+    @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(6, 1fr); } }
+    .menu-item {
+      text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 8px; display: flex; flex-direction: column; align-items: center;
+      gap: 6px; transition: all 0.2s; text-align: center;
+    }
+    .menu-item:hover {
+      border-color: var(--purple);
+      background: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(168,85,247,0.10));
+      transform: translateY(-2px);
+    }
+    .menu-item .icon { font-size: 20px; }
+    .menu-item h3 { font-size: 11.5px; font-weight: 600; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: #141824; border: 1px solid var(--green); color: var(--green);
+      padding: 11px 20px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      z-index: 999; opacity: 0; transition: opacity 0.25s; pointer-events: none;
+      max-width: 92%; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .header { padding: 10px 12px; }
+      .back-btn { font-size: 12px; padding: 7px 10px; }
+      .wallet-chip { font-size: 11.5px; padding: 7px 11px; gap: 6px; }
+      .btn-refresh { font-size: 11.5px; padding: 6px 10px; }
+      .inr-pill { display: none; }
+      .hero-card, .panel-card { padding: 15px 13px; }
+      .brand h1 { font-size: 19px; }
+      .mini-stat .v { font-size: 14.5px; }
+      .chart-box { height: 260px; }
     }
   </style>
-</head>
-
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
-  <div class="market-ticker">
-    <div class="ticker-track" id="tickerTrack">
-      <div class="ticker-item">
-        <span class="sym">POLYGON MAINNET • 0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb • START BLOCK #99072779 • Z–A FAST SYNC</span>
-      </div>
-    </div>
-  </div>
 
+  <!-- Header -->
   <header class="header">
     <div class="header-left">
-      <a href="index.html" class="back-btn">← Trade</a>
-      <div class="wallet-chip" id="walletBtn" onclick="connectWallet(true)">
-        <span class="dot" id="walletDot" style="background:#64748b;box-shadow:none;"></span>
-        <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
-      </div>
+      <a href="index.html" class="back-btn">← मुख्य पेज</a>
+      <button type="button" class="wallet-chip disconnected" id="walletBtn">
+        <span class="dot" id="walletDot"></span>
+        <span id="walletText">वॉलेट कनेक्ट करें</span>
+      </button>
     </div>
     <div class="header-right">
+      <button type="button" class="btn-refresh" id="refreshBtn">↻ रिफ्रेश</button>
       <div class="inr-pill" id="usdtInrPill">1 USDT ≈ ₹—</div>
     </div>
   </header>
 
-  <div class="container">
-    <section class="history-card">
+  <main class="container">
+
+    <!-- Live Price Hero -->
+    <section class="hero-card">
       <div class="brand">
-        <h1>ON-CHAIN PRICE HISTORY</h1>
-        <p>Start Block #99072779 • Fast Block Estimation + Cache • Sorted Z → A</p>
+        <h1>PRICE HISTORY</h1>
+        <p>SIGMA SIX • लाइव बॉन्डिंग-कर्व प्राइस और ऑन-चेन OHLC कैंडल चार्ट</p>
       </div>
-
-      <!-- Live Buy & Sell Boxes -->
-      <div class="live-strip">
-        <div class="live-box">
-          <div class="lbl">LIVE BUY (ON-CHAIN)</div>
-          <div class="val" id="liveBuyVal">— USDT</div>
-          <div class="inr" id="liveBuyInr">≈ ₹—</div>
+      <div class="summary-grid">
+        <div class="mini-stat">
+          <div class="k">लाइव Buy प्राइस</div>
+          <div class="v" style="color:var(--green);" id="liveBuyPrice">$—</div>
+          <div class="sub" id="liveBuyInr">≈ ₹—</div>
         </div>
-        <div class="live-box">
-          <div class="lbl">LIVE SELL (ON-CHAIN)</div>
-          <div class="val" id="liveSellVal">— USDT</div>
-          <div class="inr" id="liveSellInr">≈ ₹—</div>
+        <div class="mini-stat">
+          <div class="k">लाइव Sell प्राइस (नेट 96%)</div>
+          <div class="v" style="color:#ff6b9d;" id="liveSellPrice">$—</div>
+          <div class="sub" id="liveSellInr">≈ ₹—</div>
         </div>
-      </div>
-
-      <!-- Scan Counter Strip -->
-      <div class="scan-strip">
-        <div class="scan-metric">
-          <div class="m-lbl">Scan Cycles</div>
-          <div class="m-val" id="scanCycleCount">#0</div>
-        </div>
-        <div class="scan-metric">
-          <div class="m-lbl">Windows Scanned</div>
-          <div class="m-val" style="color:var(--cyan);" id="scanWindowCount">0 / 0</div>
-        </div>
-        <div class="scan-metric">
-          <div class="m-lbl">Blocks Probed</div>
-          <div class="m-val" style="color:var(--warn);" id="scanBlockCount">0</div>
-        </div>
-        <div class="scan-metric">
-          <div class="m-lbl">Last Scan Duration</div>
-          <div class="m-val" id="scanDuration">—</div>
+        <div class="mini-stat">
+          <div class="k">बेस प्राइस ($1.00) से ग्रोथ</div>
+          <div class="v" style="color:var(--cyan);" id="growthPct">—</div>
+          <div class="sub" id="growthDiff">+$0.000000</div>
         </div>
       </div>
+    </section>
 
-      <!-- Toolbar -->
-      <div class="toolbar">
-        <div class="btn-group">
-          <button type="button" class="tab-btn active" id="btnDaily" onclick="setPeriod('daily')">Day (Z–A)</button>
-          <button type="button" class="tab-btn" id="btnMonthly" onclick="setPeriod('monthly')">Month (Z–A)</button>
+    <!-- Chart Card -->
+    <section class="panel-card">
+      <div class="chart-head">
+        <div>
+          <h2 id="chartTitle">📈 दैनिक प्राइस चार्ट (Daily OHLC)</h2>
+          <div class="chart-sub">माउस या उंगली से कैंडल पर जाकर Open / High / Low / Close देखें</div>
         </div>
-        <div class="btn-group">
-          <button type="button" class="tab-btn side-btn active" id="btnBuy" onclick="setSide('buy')">Buy</button>
-          <button type="button" class="tab-btn side-btn sell" id="btnSell" onclick="setSide('sell')">Sell</button>
-          <button type="button" class="tab-btn side-btn" id="btnSortOrder" onclick="toggleSortOrder()">Order: Z → A</button>
-          <button type="button" class="tab-btn side-btn" onclick="loadOriginalOnChainHistory(true, false)">↻ Sync Chain</button>
-          <button type="button" class="tab-btn side-btn" onclick="loadOriginalOnChainHistory(true, true)" title="Clear cache and rescan from Start Block">⚡ Force Rescan</button>
-        </div>
-      </div>
-
-      <!-- Status Banner -->
-      <div class="status-banner" id="chainStatusBanner">
-        <span id="chainStatusText">Start Block #99072779 से fast on-chain sync शुरू हो रहा है...</span>
-        <span id="chainSourceRpc" style="color:var(--muted);">RPC: —</span>
-      </div>
-
-      <!-- Chart -->
-      <div class="hifi-chart-box">
-        <div class="chart-header">
-          <div class="chart-title" id="chartHeading">DIGITAL HI-FI ON-CHAIN CURVE • DAY</div>
-          <div class="chart-legend">
-            <span><i class="legend-dot" style="background:var(--cyan);"></i>Open (On-Chain)</span>
-            <span><i class="legend-dot" style="background:var(--green);"></i>Close (On-Chain)</span>
+        <div class="toggle-row">
+          <div class="toggle-group" role="group" aria-label="Timeframe">
+            <button type="button" class="t-btn active" id="tfDailyBtn">Daily</button>
+            <button type="button" class="t-btn" id="tfMonthlyBtn">Monthly</button>
+          </div>
+          <div class="toggle-group" role="group" aria-label="Chart Type">
+            <button type="button" class="t-btn active" id="styleCandleBtn">Candle</button>
+            <button type="button" class="t-btn" id="styleLineBtn">Line</button>
           </div>
         </div>
-        <div class="chart-hud" id="chartHud">
-          <span>Period: <strong id="hudLabel">—</strong></span>
-          <span>Open: <strong id="hudOpen" style="color:var(--cyan);">—</strong></span>
-          <span>Close: <strong id="hudClose" style="color:var(--green);">—</strong></span>
-          <span>Diff: <strong id="hudDiff">—</strong></span>
+      </div>
+
+      <div class="ohlc-bar" id="ohlcBar">
+        <div class="ohlc-item"><span>तिथि:</span><span id="hvDate">—</span></div>
+        <div class="ohlc-item"><span>O:</span><span id="hvOpen">—</span></div>
+        <div class="ohlc-item"><span>H:</span><span id="hvHigh" style="color:var(--green);">—</span></div>
+        <div class="ohlc-item"><span>L:</span><span id="hvLow" style="color:#ff6b9d;">—</span></div>
+        <div class="ohlc-item"><span>C:</span><span id="hvClose" style="color:var(--cyan);">—</span></div>
+        <div class="ohlc-item"><span>Vol:</span><span id="hvVol" style="color:var(--warn);">—</span></div>
+        <div class="ohlc-item"><span>Trades:</span><span id="hvTrades">—</span></div>
+      </div>
+
+      <div class="chart-box" id="chartContainer">
+        <div class="chart-empty" id="chartEmpty">डेटा लोड हो रहा है...</div>
+      </div>
+
+      <div class="tf-summary">
+        <div class="tf-box">
+          <div class="k">अवधि High</div>
+          <div class="v" style="color:var(--green);" id="tfHigh">—</div>
         </div>
-        <div class="svg-wrap">
-          <svg class="hifi-svg" id="hifiChartSvg" viewBox="0 0 760 230" preserveAspectRatio="none" aria-label="Sigma Original On-Chain Price Chart"></svg>
+        <div class="tf-box">
+          <div class="k">अवधि Low</div>
+          <div class="v" style="color:#ff6b9d;" id="tfLow">—</div>
+        </div>
+        <div class="tf-box">
+          <div class="k">कुल वॉल्यूम</div>
+          <div class="v" style="color:var(--warn);" id="tfVol">$0.00</div>
+        </div>
+        <div class="tf-box">
+          <div class="k">कुल ट्रेड / जॉइन</div>
+          <div class="v" id="tfTrades">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OHLC Table -->
+    <section class="panel-card">
+      <div class="chart-head">
+        <div>
+          <h2 id="tableTitle">📋 दैनिक OHLC रिकॉर्ड (नवीनतम पहले)</h2>
+          <div class="chart-sub">हर दिन/महीने का Open, High, Low, Close, बदलाव % और वॉल्यूम</div>
         </div>
       </div>
 
-      <!-- Z to A Data Table -->
       <div class="table-wrap">
-        <table>
+        <table class="ohlc-table">
           <thead>
             <tr>
-              <th>S.No</th>
-              <th id="colDateOrMonth">Date (Z → A)</th>
+              <th>अवधि</th>
               <th>Open</th>
+              <th>High</th>
+              <th>Low</th>
               <th>Close</th>
-              <th>Difference</th>
-              <th>Arrow</th>
+              <th>बदलाव %</th>
+              <th>Trades</th>
+              <th>वॉल्यूम (USDT / INR)</th>
             </tr>
           </thead>
-          <tbody id="historyBody">
-            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Original on-chain block data लोड हो रहा है...</td></tr>
+          <tbody id="ohlcTableBody">
+            <tr>
+              <td colspan="8" style="text-align:center; color:var(--muted); padding:22px;">प्राइस डेटा लोड हो रहा है...</td>
+            </tr>
           </tbody>
         </table>
       </div>
     </section>
-  </div>
 
-  <div class="toast" id="toast"></div>
+    <!-- Compact 6-link Navigation -->
+    <nav class="menu-grid" aria-label="Quick navigation">
+      <a href="index.html" class="menu-item">
+        <div class="icon">🛒</div>
+        <h3>खरीद / बिक्री</h3>
+      </a>
+      <a href="join-plan.html" class="menu-item">
+        <div class="icon">🔒</div>
+        <h3>जॉइन प्लान</h3>
+      </a>
+      <a href="income-claims.html" class="menu-item">
+        <div class="icon">💰</div>
+        <h3>आय / क्लेम</h3>
+      </a>
+      <a href="team.html" class="menu-item">
+        <div class="icon">👥</div>
+        <h3>टीम / ट्री</h3>
+      </a>
+      <a href="buysell-history.html" class="menu-item">
+        <div class="icon">🔄</div>
+        <h3>खरीद/बिक्री इतिहास</h3>
+      </a>
+      <a href="utility.html" class="menu-item">
+        <div class="icon">⚙️</div>
+        <h3>यूटिलिटी</h3>
+      </a>
+    </nav>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const CONTRACT_ADDRESS = "0x4bAd0ee4c0F82C409f4db6Cb743e1395a91b29eb";
-    const START_BLOCK = 99072779;
+    (function () {
+      "use strict";
 
-    const PUBLIC_RPC_URLS = [
-      "https://polygon-bor-rpc.publicnode.com",
-      "https://polygon.drpc.org",
-      "https://polygon-rpc.com/"
-    ];
+      // LIVE DEPLOYED CONTRACT (Polygon Mainnet)
+      const CONTRACT_ADDRESS = "0x6a13594b0D03194C426dea30BdFC98F1B3b70e0F";
+      const POLYGON_CHAIN_ID = 137;
+      const BASE_PRICE = 1.0;
+      const SELL_NET_FACTOR = 0.96; // SELL_RESERVE_BPS = 9600
+      const MAX_DAILY_FETCH = 180;
+      const MAX_MONTHLY_FETCH = 60;
+      const INR_CACHE_KEY = "sig6_usdt_inr_cache";
+      const PUBLIC_RPC_URLS = [
+        "https://polygon-bor-rpc.publicnode.com",
+        "https://polygon.drpc.org",
+        "https://1rpc.io/matic"
+      ];
 
-    const INR_CACHE_KEY = "sig6_usdt_inr_cache";
-    const START_TIME_CACHE_KEY = `sig6_start_ts_${CONTRACT_ADDRESS.toLowerCase()}_${START_BLOCK}`;
-    const HISTORY_CACHE_KEY = `sig6_price_hist_cache_v1_${CONTRACT_ADDRESS.toLowerCase()}`;
+      const CANDLE_TUPLE = "tuple(uint256 periodId, uint256 open, uint256 high, uint256 low, uint256 close, uint256 trades, uint256 volumeUsdtWad, uint256 updatedAt)";
+      const SIGMA_ABI = [
+        "function currentBuyPrice() view returns (uint256)",
+        "function currentSellPrice() view returns (uint256)",
+        "function getLatestDailyCandles(uint256 count) view returns (" + CANDLE_TUPLE + "[])",
+        "function getLatestMonthlyCandles(uint256 count) view returns (" + CANDLE_TUPLE + "[])"
+      ];
 
-    const SIGMA_ABI = [
-      "function currentBuyPrice() view returns (uint256)",
-      "function currentSellPrice() view returns (uint256)"
-    ];
+      const $ = (id) => document.getElementById(id);
+      const POLYGON_NET = window.ethers ? ethers.Network.from(POLYGON_CHAIN_ID) : null;
+      const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-    const POLYGON_NETWORK = ethers.Network.from(137);
-    let providers = [];
-    let contracts = [];
+      let publicReaders = [];
+      let userAddress = null;
+      let currentChainId = null;
+      let contract = null;
+      let walletListenersAttached = false;
+      let refreshTimer = null;
+      let toastTimer = null;
+      let usdtInr = Number(localStorage.getItem(INR_CACHE_KEY)) || 84.5;
 
-    try {
-      if (window.ethers) {
-        providers = PUBLIC_RPC_URLS.map(url =>
-          new ethers.JsonRpcProvider(url, POLYGON_NETWORK, { staticNetwork: POLYGON_NETWORK })
-        );
-        contracts = providers.map(p => new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, p));
+      let timeframe = "daily";  // "daily" | "monthly"
+      let chartStyle = "candle"; // "candle" | "line"
+      let dailyCandles = [];
+      let monthlyCandles = [];
+
+      let chart = null;
+      let priceSeries = null;
+      let volumeSeries = null;
+      let candleByTime = new Map();
+
+      function initPublicReaders() {
+        if (!window.ethers || publicReaders.length) return;
+        publicReaders = PUBLIC_RPC_URLS.map((url) => {
+          const p = new ethers.JsonRpcProvider(url, POLYGON_NET, { staticNetwork: POLYGON_NET });
+          return new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, p);
+        });
       }
-    } catch (_) {}
 
-    let periodMode = "daily";
-    let priceSide = "buy";
-    let sortDir = "desc"; // "desc" = Z to A (newest first), "asc" = A to Z
-    let lastBuy = null;
-    let lastSell = null;
-    let usdtInr = Number(localStorage.getItem(INR_CACHE_KEY)) || 92.5;
-    let userAddress = null;
-    let listenersAttached = false;
-    let activeChartIndex = 0;
-    let isSyncingChain = false;
-
-    // Scan Counter State
-    let scanCycleCount = 0;
-    let blocksProbedTotal = 0;
-    let windowsCompleted = 0;
-    let windowsTotal = 0;
-
-    let onChainData = {
-      daily: [],
-      monthly: [],
-      loadedAt: 0
-    };
-
-    function toast(msg, isErr = false) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.borderColor = isErr ? "var(--pink)" : "var(--green)";
-      el.style.color = isErr ? "var(--pink)" : "var(--green)";
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 3200);
-    }
-
-    function shortAddr(a) {
-      return a ? a.slice(0, 6) + "..." + a.slice(-4) : "—";
-    }
-
-    function fmtInr(v) {
-      if (!Number.isFinite(v)) return "₹—";
-      return "₹" + v.toLocaleString("en-IN", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function updateScanCounterUI(durationMs = null) {
-      const cEl = document.getElementById("scanCycleCount");
-      const wEl = document.getElementById("scanWindowCount");
-      const bEl = document.getElementById("scanBlockCount");
-      const dEl = document.getElementById("scanDuration");
-
-      if (cEl) cEl.textContent = `#${scanCycleCount}`;
-      if (wEl) wEl.textContent = `${windowsCompleted} / ${windowsTotal}`;
-      if (bEl) bEl.textContent = blocksProbedTotal.toLocaleString("en-IN");
-      if (dEl && durationMs !== null) {
-        dEl.textContent = `${(durationMs / 1000).toFixed(2)}s`;
+      async function withReader(fn) {
+        const list = [];
+        if (contract && currentChainId === POLYGON_CHAIN_ID) list.push(contract);
+        for (const r of publicReaders) list.push(r);
+        let lastErr = null;
+        for (const r of list) {
+          try {
+            return await fn(r);
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        throw lastErr || new Error("RPC unavailable");
       }
-    }
 
-    function getDayKey(dt) {
-      return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
-    }
+      function shortAddr(addr) {
+        if (!addr) return "—";
+        return addr.slice(0, 6) + "..." + addr.slice(-4);
+      }
 
-    function getMonthKey(dt) {
-      return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}`;
-    }
-
-    async function getWorkingProviderAndContract() {
-      for (let i = 0; i < providers.length; i++) {
+      function toNum(wad) {
         try {
-          const blk = await providers[i].getBlock("latest");
-          if (blk && blk.number) {
-            blocksProbedTotal += 1;
-            updateScanCounterUI();
-            return {
-              provider: providers[i],
-              contract: contracts[i],
-              latestBlock: blk,
-              rpcUrl: PUBLIC_RPC_URLS[i]
-            };
+          return Number(ethers.formatUnits(wad || 0n, 18));
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function fmtPrice(v) {
+        return "$" + (Number.isFinite(v) ? v : 0).toFixed(6);
+      }
+
+      function fmtUsd(v) {
+        return "$" + (Number.isFinite(v) ? v : 0).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function fmtInr(usd) {
+        return "₹" + ((Number.isFinite(usd) ? usd : 0) * usdtInr).toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function showToast(msg, isError) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.style.borderColor = isError ? "var(--pink)" : "var(--green)";
+        el.style.color = isError ? "var(--pink)" : "var(--green)";
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      function clearNode(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function makeEl(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined) el.textContent = text;
+        return el;
+      }
+
+      function parseCandle(raw, isMonthly) {
+        const pid = Number(raw.periodId || 0);
+        let timeStr = "";
+        let label = "";
+
+        if (isMonthly) {
+          const year = Math.floor(pid / 100);
+          const month = pid % 100;
+          timeStr = String(year) + "-" + String(month).padStart(2, "0") + "-01";
+          label = (MONTHS_SHORT[month - 1] || ("M" + month)) + " " + year;
+        } else {
+          const d = new Date(pid * 86400 * 1000);
+          const y = d.getUTCFullYear();
+          const m = d.getUTCMonth() + 1;
+          const day = d.getUTCDate();
+          timeStr = String(y) + "-" + String(m).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+          label = String(day).padStart(2, "0") + " " + (MONTHS_SHORT[m - 1] || "") + " " + y;
+        }
+
+        return {
+          periodId: pid,
+          time: timeStr,
+          label: label,
+          open: toNum(raw.open),
+          high: toNum(raw.high),
+          low: toNum(raw.low),
+          close: toNum(raw.close),
+          trades: Number(raw.trades || 0),
+          volume: toNum(raw.volumeUsdtWad)
+        };
+      }
+
+      function updateOhlcBar(c) {
+        if (!c) {
+          $("hvDate").textContent = "—";
+          $("hvOpen").textContent = "—";
+          $("hvHigh").textContent = "—";
+          $("hvLow").textContent = "—";
+          $("hvClose").textContent = "—";
+          $("hvVol").textContent = "—";
+          $("hvTrades").textContent = "—";
+          return;
+        }
+        $("hvDate").textContent = c.label;
+        $("hvOpen").textContent = fmtPrice(c.open);
+        $("hvHigh").textContent = fmtPrice(c.high);
+        $("hvLow").textContent = fmtPrice(c.low);
+        $("hvClose").textContent = fmtPrice(c.close);
+        $("hvVol").textContent = fmtUsd(c.volume);
+        $("hvTrades").textContent = String(c.trades);
+      }
+
+      function renderChart() {
+        const isMonthly = timeframe === "monthly";
+        const data = isMonthly ? monthlyCandles : dailyCandles;
+        const container = $("chartContainer");
+        const emptyEl = $("chartEmpty");
+
+        $("chartTitle").textContent = isMonthly
+          ? "📈 मासिक प्राइस चार्ट (Monthly OHLC)"
+          : "📈 दैनिक प्राइस चार्ट (Daily OHLC)";
+        $("tableTitle").textContent = isMonthly
+          ? "📋 मासिक OHLC रिकॉर्ड (नवीनतम पहले)"
+          : "📋 दैनिक OHLC रिकॉर्ड (नवीनतम पहले)";
+
+        // Period summary
+        if (data.length) {
+          let hi = -Infinity;
+          let lo = Infinity;
+          let vol = 0;
+          let tr = 0;
+          for (const c of data) {
+            if (c.high > hi) hi = c.high;
+            if (c.low < lo) lo = c.low;
+            vol += c.volume;
+            tr += c.trades;
           }
-        } catch (_) {}
-      }
-      throw new Error("Polygon RPC उपलब्ध नहीं है");
-    }
-
-    // Start Block (99072779) timestamp cached once in localStorage
-    async function getStartBlockTimestamp(provider) {
-      const cached = Number(localStorage.getItem(START_TIME_CACHE_KEY));
-      if (cached && cached > 1700000000) return cached;
-
-      const blk = await provider.getBlock(START_BLOCK);
-      blocksProbedTotal += 1;
-      updateScanCounterUI();
-
-      if (blk && typeof blk.timestamp === "number") {
-        localStorage.setItem(START_TIME_CACHE_KEY, String(blk.timestamp));
-        return blk.timestamp;
-      }
-      return null;
-    }
-
-    // Fast block estimation using START_BLOCK -> latestBlock ratio (0 extra getBlock calls!)
-    function estimateBlockFast(targetSec, startBlock, startSec, latestBlock, latestSec) {
-      if (targetSec <= startSec) return startBlock;
-      if (targetSec >= latestSec) return latestBlock;
-
-      const totalBlocks = Math.max(1, latestBlock - startBlock);
-      const totalSeconds = Math.max(1, latestSec - startSec);
-      const ratio = (targetSec - startSec) / totalSeconds;
-
-      return Math.min(latestBlock, Math.max(startBlock, Math.floor(startBlock + ratio * totalBlocks)));
-    }
-
-    function getClosedWindowCache() {
-      try {
-        return JSON.parse(localStorage.getItem(HISTORY_CACHE_KEY) || "{}");
-      } catch (_) {
-        return {};
-      }
-    }
-
-    function saveClosedWindowCache(cacheObj) {
-      try {
-        localStorage.setItem(HISTORY_CACHE_KEY, JSON.stringify(cacheObj));
-      } catch (_) {}
-    }
-
-    async function readPriceAtBlock(provider, blockNumber) {
-      const iface = new ethers.Interface(SIGMA_ABI);
-      const buyData = iface.encodeFunctionData("currentBuyPrice", []);
-      const sellData = iface.encodeFunctionData("currentSellPrice", []);
-
-      const [buyHex, sellHex] = await Promise.all([
-        provider.call({ to: CONTRACT_ADDRESS, data: buyData }, blockNumber),
-        provider.call({ to: CONTRACT_ADDRESS, data: sellData }, blockNumber)
-      ]);
-
-      blocksProbedTotal += 1;
-      updateScanCounterUI();
-
-      const buyRaw = iface.decodeFunctionResult("currentBuyPrice", buyHex)[0];
-      const sellRaw = iface.decodeFunctionResult("currentSellPrice", sellHex)[0];
-
-      return {
-        buy: Number(ethers.formatUnits(buyRaw, 18)),
-        sell: Number(ethers.formatUnits(sellRaw, 18))
-      };
-    }
-
-    async function mapLimit(items, limit, worker) {
-      const results = new Array(items.length);
-      let nextIndex = 0;
-
-      async function runWorker() {
-        while (true) {
-          const index = nextIndex++;
-          if (index >= items.length) return;
-          results[index] = await worker(items[index], index);
-        }
-      }
-
-      const workers = Array.from(
-        { length: Math.min(limit, items.length) },
-        () => runWorker()
-      );
-
-      await Promise.all(workers);
-      return results;
-    }
-
-    // Z -> A order: d = 0 (today) first down to d = 7
-    function makeDailyWindows(nowDate, nowSec) {
-      const windows = [];
-      for (let d = 0; d <= 7; d++) {
-        const startDate = new Date(
-          nowDate.getFullYear(),
-          nowDate.getMonth(),
-          nowDate.getDate() - d,
-          0, 0, 0
-        );
-        const endDate = d === 0
-          ? nowDate
-          : new Date(
-              nowDate.getFullYear(),
-              nowDate.getMonth(),
-              nowDate.getDate() - d,
-              23, 59, 59
-            );
-
-        const startSec = Math.floor(startDate.getTime() / 1000);
-        const endSec = d === 0
-          ? nowSec
-          : Math.min(nowSec, Math.floor(endDate.getTime() / 1000));
-
-        const key = getDayKey(startDate);
-        const shortLabel =
-          `${String(startDate.getDate()).padStart(2,"0")} ` +
-          startDate.toLocaleDateString("en-IN", { month: "short" });
-
-        windows.push({
-          key,
-          shortLabel,
-          label: `${key} (${shortLabel})`,
-          startSec,
-          endSec,
-          isCurrent: d === 0,
-          sortOrderKey: startSec
-        });
-      }
-      return windows;
-    }
-
-    // Z -> A order: m = 0 (current month) first down to m = 3
-    function makeMonthlyWindows(nowDate, nowSec) {
-      const windows = [];
-      for (let m = 0; m <= 3; m++) {
-        const startDate = new Date(
-          nowDate.getFullYear(),
-          nowDate.getMonth() - m,
-          1, 0, 0, 0
-        );
-        const endDate = m === 0
-          ? nowDate
-          : new Date(
-              nowDate.getFullYear(),
-              nowDate.getMonth() - m + 1,
-              0, 23, 59, 59
-            );
-
-        const startSec = Math.floor(startDate.getTime() / 1000);
-        const endSec = m === 0
-          ? nowSec
-          : Math.min(nowSec, Math.floor(endDate.getTime() / 1000));
-
-        const mKey = getMonthKey(startDate);
-        const shortLabel = startDate.toLocaleDateString("en-IN", { month: "short" });
-
-        windows.push({
-          key: mKey,
-          shortLabel,
-          label: `${mKey} (${shortLabel} ${startDate.getFullYear()})`,
-          startSec,
-          endSec,
-          isCurrent: m === 0,
-          sortOrderKey: startSec
-        });
-      }
-      return windows;
-    }
-
-    async function loadWindowFast(windowItem, provider, startSec, latestBlock, latestSec, currentPrices, forceRescan) {
-      const cache = getClosedWindowCache();
-      const cacheKey = `${periodMode}_${windowItem.key}`;
-
-      if (!forceRescan && !windowItem.isCurrent && cache[cacheKey] && cache[cacheKey].hasData) {
-        windowsCompleted += 1;
-        updateScanCounterUI();
-        return cache[cacheKey];
-      }
-
-      if (startSec && windowItem.endSec < startSec) {
-        windowsCompleted += 1;
-        updateScanCounterUI();
-        return {
-          key: windowItem.key,
-          shortLabel: windowItem.shortLabel,
-          label: windowItem.label,
-          sortOrderKey: windowItem.sortOrderKey,
-          openBuy: null,
-          closeBuy: null,
-          openSell: null,
-          closeSell: null,
-          hasData: false
-        };
-      }
-
-      const effectiveStartSec = startSec ? Math.max(startSec, windowItem.startSec) : windowItem.startSec;
-      const openBlock = startSec
-        ? estimateBlockFast(effectiveStartSec, START_BLOCK, startSec, latestBlock, latestSec)
-        : Math.max(START_BLOCK, latestBlock - 3000000);
-
-      const closeBlock = windowItem.isCurrent
-        ? latestBlock
-        : (startSec
-            ? estimateBlockFast(windowItem.endSec, START_BLOCK, startSec, latestBlock, latestSec)
-            : latestBlock);
-
-      try {
-        const [openPrice, closePrice] = await Promise.all([
-          readPriceAtBlock(provider, openBlock),
-          windowItem.isCurrent ? Promise.resolve(currentPrices) : readPriceAtBlock(provider, closeBlock)
-        ]);
-
-        const valid =
-          Number.isFinite(openPrice.buy) &&
-          Number.isFinite(closePrice.buy) &&
-          Number.isFinite(openPrice.sell) &&
-          Number.isFinite(closePrice.sell);
-
-        windowsCompleted += 1;
-        updateScanCounterUI();
-
-        const record = {
-          key: windowItem.key,
-          shortLabel: windowItem.shortLabel,
-          label: windowItem.label,
-          sortOrderKey: windowItem.sortOrderKey,
-          openBuy: openPrice.buy,
-          closeBuy: closePrice.buy,
-          openSell: openPrice.sell,
-          closeSell: closePrice.sell,
-          hasData: valid
-        };
-
-        if (!windowItem.isCurrent && valid) {
-          cache[cacheKey] = record;
-          saveClosedWindowCache(cache);
+          $("tfHigh").textContent = fmtPrice(hi);
+          $("tfLow").textContent = fmtPrice(lo);
+          $("tfVol").textContent = fmtUsd(vol);
+          $("tfTrades").textContent = String(tr);
+          updateOhlcBar(data[data.length - 1]);
+        } else {
+          $("tfHigh").textContent = "—";
+          $("tfLow").textContent = "—";
+          $("tfVol").textContent = "$0.00";
+          $("tfTrades").textContent = "0";
+          updateOhlcBar(null);
         }
 
-        return record;
-      } catch (err) {
-        windowsCompleted += 1;
-        updateScanCounterUI();
-        console.warn("History window read failed:", windowItem.label, err);
-        return {
-          key: windowItem.key,
-          shortLabel: windowItem.shortLabel,
-          label: windowItem.label,
-          sortOrderKey: windowItem.sortOrderKey,
-          openBuy: null,
-          closeBuy: null,
-          openSell: null,
-          closeSell: null,
-          hasData: false
-        };
-      }
-    }
+        // Table (newest -> oldest)
+        renderTable(data);
 
-    async function loadOriginalOnChainHistory(showToastMsg = false, forceRescan = false) {
-      if (isSyncingChain) return;
-      isSyncingChain = true;
-      const startTime = performance.now();
-      scanCycleCount += 1;
-
-      if (forceRescan) {
-        localStorage.removeItem(HISTORY_CACHE_KEY);
-        localStorage.removeItem(START_TIME_CACHE_KEY);
-      }
-
-      const statusText = document.getElementById("chainStatusText");
-      const rpcBadge = document.getElementById("chainSourceRpc");
-
-      statusText.textContent = `Start Block #${START_BLOCK} से fast on-chain sync (Z → A)...`;
-
-      try {
-        const { provider, contract, latestBlock, rpcUrl } =
-          await getWorkingProviderAndContract();
-
-        rpcBadge.textContent = "RPC: " + new URL(rpcUrl).hostname;
-
-        const [curBuyRaw, curSellRaw, startSec] = await Promise.all([
-          contract.currentBuyPrice(),
-          contract.currentSellPrice(),
-          getStartBlockTimestamp(provider)
-        ]);
-
-        const curBuy = Number(ethers.formatUnits(curBuyRaw, 18));
-        const curSell = Number(ethers.formatUnits(curSellRaw, 18));
-
-        lastBuy = curBuy;
-        lastSell = curSell;
-
-        document.getElementById("liveBuyVal").textContent = curBuy.toFixed(6) + " USDT";
-        document.getElementById("liveSellVal").textContent = curSell.toFixed(6) + " USDT";
-        document.getElementById("liveBuyInr").textContent = "≈ " + fmtInr(curBuy * usdtInr);
-        document.getElementById("liveSellInr").textContent = "≈ " + fmtInr(curSell * usdtInr);
-
-        const nowSec = latestBlock.timestamp;
-        const maxBlock = latestBlock.number;
-        const nowDate = new Date(nowSec * 1000);
-        const currentPrices = { buy: curBuy, sell: curSell };
-
-        const dailyWindows = makeDailyWindows(nowDate, nowSec);
-        const monthlyWindows = makeMonthlyWindows(nowDate, nowSec);
-
-        windowsCompleted = 0;
-        windowsTotal = dailyWindows.length + monthlyWindows.length;
-        updateScanCounterUI();
-
-        statusText.textContent = `Fast syncing ${windowsTotal} windows (Start Block #${START_BLOCK} → #${maxBlock})...`;
-
-        const allJobs = [
-          ...dailyWindows.map(item => ({ type: "daily", item })),
-          ...monthlyWindows.map(item => ({ type: "monthly", item }))
-        ];
-
-        const allResults = await mapLimit(allJobs, 6, async job => {
-          return {
-            type: job.type,
-            result: await loadWindowFast(
-              job.item,
-              provider,
-              startSec,
-              maxBlock,
-              nowSec,
-              currentPrices,
-              forceRescan
-            )
-          };
-        });
-
-        const dailyItems = [];
-        const monthlyItems = [];
-
-        for (const entry of allResults) {
-          if (entry.type === "daily") {
-            dailyItems.push(entry.result);
-          } else {
-            monthlyItems.push(entry.result);
-          }
+        if (!data.length) {
+          emptyEl.textContent = "अभी इस अवधि में कोई प्राइस कैंडल रिकॉर्ड नहीं है।";
+          emptyEl.classList.add("show");
+          return;
         }
-
-        dailyItems.sort((a, b) => b.sortOrderKey - a.sortOrderKey);
-        monthlyItems.sort((a, b) => b.sortOrderKey - a.sortOrderKey);
-
-        onChainData = {
-          daily: dailyItems,
-          monthly: monthlyItems,
-          loadedAt: Date.now()
-        };
-
-        const elapsed = performance.now() - startTime;
-        updateScanCounterUI(elapsed);
-        statusText.textContent = `Scan #${scanCycleCount} complete in ${(elapsed / 1000).toFixed(2)}s • Sorted Z → A ✓`;
-
-        if (showToastMsg) {
-          toast(forceRescan ? "Fresh rescan complete ✓" : "Fast on-chain sync complete ✓");
+        if (!window.LightweightCharts) {
+          emptyEl.textContent = "चार्ट लाइब्रेरी लोड नहीं हो सकी — नीचे तालिका में पूरा डेटा देखें।";
+          emptyEl.classList.add("show");
+          return;
         }
-      } catch (err) {
-        console.error("On-chain history error:", err);
-        const elapsed = performance.now() - startTime;
-        updateScanCounterUI(elapsed);
-        statusText.textContent =
-          "RPC historical state sync में समस्या: " + (err.message || "RPC error");
-
-        if (showToastMsg) {
-          toast("On-chain sync नहीं हो पाया", true);
-        }
-      } finally {
-        isSyncingChain = false;
-        renderAll();
-      }
-    }
-
-    function getActiveRows() {
-      const sourceList =
-        periodMode === "daily" ? onChainData.daily : onChainData.monthly;
-
-      const mapped = (sourceList || []).map(item => {
-        const openVal = priceSide === "buy" ? item.openBuy : item.openSell;
-        const closeVal = priceSide === "buy" ? item.closeBuy : item.closeSell;
-
-        const valid =
-          item.hasData &&
-          Number.isFinite(openVal) &&
-          Number.isFinite(closeVal);
-
-        const diff = valid ? closeVal - openVal : null;
-
-        return {
-          ...item,
-          open: valid ? openVal : null,
-          close: valid ? closeVal : null,
-          diff,
-          valid
-        };
-      });
-
-      return mapped.sort((a, b) =>
-        sortDir === "desc"
-          ? b.sortOrderKey - a.sortOrderKey
-          : a.sortOrderKey - b.sortOrderKey
-      );
-    }
-
-    function updateChartHud(point) {
-      if (!point || !point.valid) {
-        document.getElementById("hudLabel").textContent = point ? point.label : "—";
-        document.getElementById("hudOpen").textContent = "—";
-        document.getElementById("hudClose").textContent = "—";
-        document.getElementById("hudDiff").textContent = "—";
-        return;
-      }
-
-      document.getElementById("hudLabel").textContent = point.label;
-      document.getElementById("hudOpen").textContent = point.open.toFixed(6);
-      document.getElementById("hudClose").textContent = point.close.toFixed(6);
-
-      const sign = point.diff > 0 ? "+" : "";
-      const arrow =
-        point.diff > 0.0000001 ? " ▲" :
-        point.diff < -0.0000001 ? " ▼" : "";
-
-      const diffEl = document.getElementById("hudDiff");
-      diffEl.textContent = `${sign}${point.diff.toFixed(6)}${arrow}`;
-
-      diffEl.style.color =
-        point.diff > 0.0000001 ? "var(--green)" :
-        point.diff < -0.0000001 ? "var(--pink)" : "var(--text)";
-    }
-
-    function renderHiFiChart(rows) {
-      const svg = document.getElementById("hifiChartSvg");
-      if (!svg) return;
-
-      const orderTag = sortDir === "desc" ? "Z → A" : "A → Z";
-      document.getElementById("chartHeading").textContent =
-        `DIGITAL HI-FI ON-CHAIN CURVE • ${
-          periodMode === "daily" ? "DAY" : "MONTH"
-        } (${priceSide.toUpperCase()} • ${orderTag})`;
-
-      const series = [...rows]
-        .filter(d => d.valid)
-        .sort((a, b) => a.sortOrderKey - b.sortOrderKey);
-
-      if (series.length === 0) {
-        svg.innerHTML =
-          `<text x="380" y="118" text-anchor="middle" fill="#94a3b8" font-size="13">On-chain historical block data उपलब्ध नहीं है</text>`;
-        updateChartHud(null);
-        return;
-      }
-
-      if (activeChartIndex >= series.length) {
-        activeChartIndex = series.length - 1;
-      }
-      if (activeChartIndex < 0) activeChartIndex = 0;
-
-      const W = 760, H = 230;
-      const padL = 18, padR = 18, padT = 18, padB = 30;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
-      const vals = series.flatMap(d => [d.open, d.close]);
-      let minV = Math.min(...vals);
-      let maxV = Math.max(...vals);
-
-      if (minV === maxV) {
-        minV = minV * 0.99 || 0;
-        maxV = maxV * 1.01 || 1;
-      }
-
-      const span = maxV - minV;
-
-      const getX = idx =>
-        series.length === 1
-          ? padL + plotW / 2
-          : padL + (idx / (series.length - 1)) * plotW;
-
-      const getY = val =>
-        padT + (1 - (val - minV) / span) * plotH;
-
-      const openPts = series.map(
-        (d, i) => `${getX(i).toFixed(1)},${getY(d.open).toFixed(1)}`
-      );
-
-      const closePts = series.map(
-        (d, i) => `${getX(i).toFixed(1)},${getY(d.close).toFixed(1)}`
-      );
-
-      const closeArea =
-        `${closePts.join(" ")} ` +
-        `${getX(series.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} ` +
-        `${getX(0).toFixed(1)},${(padT + plotH).toFixed(1)}`;
-
-      let gridLines = "";
-
-      for (let g = 0; g <= 4; g++) {
-        const y = padT + (g / 4) * plotH;
-        gridLines +=
-          `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="4 4" />`;
-      }
-
-      const nodesHtml = series.map((d, i) => {
-        const x = getX(i);
-        const yC = getY(d.close);
-        const yO = getY(d.open);
-        const isSel = i === activeChartIndex;
-
-        return `
-          <g style="cursor:pointer;" data-idx="${i}">
-            <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}"
-              y2="${(padT+plotH).toFixed(1)}"
-              stroke="${isSel ? 'rgba(34,211,238,0.35)' : 'transparent'}"
-              stroke-width="1.5" />
-            <circle cx="${x.toFixed(1)}" cy="${yO.toFixed(1)}"
-              r="${isSel ? 5 : 3.5}" fill="#22d3ee"
-              stroke="#0a0b12" stroke-width="1.5" />
-            <circle cx="${x.toFixed(1)}" cy="${yC.toFixed(1)}"
-              r="${isSel ? 6 : 4}" fill="#00f5a0"
-              stroke="#0a0b12" stroke-width="1.5" />
-            <text x="${x.toFixed(1)}" y="${(H-9).toFixed(1)}"
-              text-anchor="middle" fill="${isSel ? '#e2e8f0' : '#94a3b8'}"
-              font-size="10.5" font-weight="${isSel ? '700' : '500'}">${d.shortLabel}</text>
-            <rect x="${(x-plotW/series.length/2).toFixed(1)}"
-              y="${padT}" width="${(plotW/series.length).toFixed(1)}"
-              height="${(plotH+20).toFixed(1)}" fill="transparent" />
-          </g>
-        `;
-      }).join("");
-
-      svg.innerHTML = `
-        <defs>
-          <linearGradient id="sigCloseGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#00f5a0" stop-opacity="0.28" />
-            <stop offset="100%" stop-color="#00f5a0" stop-opacity="0.01" />
-          </linearGradient>
-          <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        ${gridLines}
-        <polygon points="${closeArea}" fill="url(#sigCloseGrad)" />
-        <polyline fill="none" stroke="#22d3ee" stroke-width="2"
-          stroke-dasharray="5 3" points="${openPts.join(" ")}" />
-        <polyline fill="none" stroke="#00f5a0" stroke-width="2.8"
-          filter="url(#neonGlow)" points="${closePts.join(" ")}" />
-        ${nodesHtml}
-      `;
-
-      updateChartHud(series[activeChartIndex]);
-
-      svg.querySelectorAll("g[data-idx]").forEach(grp => {
-        const idx = Number(grp.getAttribute("data-idx"));
-
-        grp.addEventListener("mouseenter", () => {
-          activeChartIndex = idx;
-          renderHiFiChart(rows);
-        });
-
-        grp.addEventListener("click", () => {
-          activeChartIndex = idx;
-          renderHiFiChart(rows);
-        });
-      });
-    }
-
-    function renderAll() {
-      const orderLabel = sortDir === "desc" ? "Z → A" : "A → Z";
-      document.getElementById("colDateOrMonth").textContent =
-        (periodMode === "daily" ? "Date" : "Month") + ` (${orderLabel})`;
-
-      const rows = getActiveRows();
-      const tbody = document.getElementById("historyBody");
-
-      if (!rows.length) {
-        tbody.innerHTML =
-          `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">कोई on-chain रिकॉर्ड नहीं मिला</td></tr>`;
-        renderHiFiChart([]);
-        return;
-      }
-
-      tbody.innerHTML = rows.map((r, idx) => {
-        if (!r.valid) {
-          return `
-            <tr>
-              <td><strong>${idx+1}</strong></td>
-              <td>${r.label}</td>
-              <td style="color:var(--muted);">—</td>
-              <td style="color:var(--muted);">—</td>
-              <td style="color:var(--muted);">—</td>
-              <td><span class="arrow-flat">—</span></td>
-            </tr>
-          `;
-        }
-
-        const isUp = r.diff > 0.0000001;
-        const isDown = r.diff < -0.0000001;
-
-        const arrowHtml = isUp
-          ? '<span class="arrow-up" title="Up">▲</span>'
-          : isDown
-            ? '<span class="arrow-down" title="Down">▼</span>'
-            : '<span class="arrow-flat" title="Flat">—</span>';
-
-        const diffClass =
-          isUp ? "diff-up" : isDown ? "diff-down" : "diff-flat";
-
-        const sign = r.diff > 0 ? "+" : "";
-        const diffText =
-          `${sign}${r.diff.toFixed(6)} (${fmtInr(r.diff * usdtInr)})`;
-
-        return `
-          <tr>
-            <td><strong>${idx+1}</strong></td>
-            <td>${r.label}</td>
-            <td style="color:var(--cyan);font-weight:600;">${r.open.toFixed(6)}</td>
-            <td style="font-weight:700;">${r.close.toFixed(6)}</td>
-            <td class="${diffClass}">${diffText}</td>
-            <td>${arrowHtml}</td>
-          </tr>
-        `;
-      }).join("");
-
-      renderHiFiChart(rows);
-    }
-
-    function setPeriod(p) {
-      periodMode = p;
-      activeChartIndex = 0;
-
-      document.getElementById("btnDaily").classList.toggle("active", p === "daily");
-      document.getElementById("btnMonthly").classList.toggle("active", p === "monthly");
-
-      renderAll();
-    }
-
-    function setSide(s) {
-      priceSide = s;
-
-      document.getElementById("btnBuy").classList.toggle("active", s === "buy");
-      document.getElementById("btnSell").classList.toggle("active", s === "sell");
-
-      renderAll();
-    }
-
-    function toggleSortOrder() {
-      sortDir = sortDir === "desc" ? "asc" : "desc";
-      const btn = document.getElementById("btnSortOrder");
-      if (btn) {
-        btn.textContent = sortDir === "desc" ? "Order: Z → A" : "Order: A → Z";
-      }
-      renderAll();
-    }
-
-    async function fetchInr() {
-      try {
-        const res = await fetch(
-          "https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr"
-        );
-
-        if (!res.ok) throw new Error("INR API response error");
-
-        const data = await res.json();
-        const rate = Number(data?.tether?.inr);
-
-        if (rate && rate > 50 && rate < 250) {
-          usdtInr = rate;
-          localStorage.setItem(INR_CACHE_KEY, String(rate));
-        }
-      } catch (err) {
-        console.warn("INR rate fetch failed; cached/default rate used.", err);
-      }
-
-      const pill = document.getElementById("usdtInrPill");
-      if (pill) pill.textContent = "1 USDT ≈ " + fmtInr(usdtInr);
-
-      if (lastBuy !== null) {
-        document.getElementById("liveBuyInr").textContent = "≈ " + fmtInr(lastBuy * usdtInr);
-      }
-
-      if (lastSell !== null) {
-        document.getElementById("liveSellInr").textContent = "≈ " + fmtInr(lastSell * usdtInr);
-      }
-
-      renderAll();
-    }
-
-    async function connectWallet(isManual = false) {
-      if (!window.ethereum) {
-        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
-        if (isManual) toast("Web3 Wallet नहीं मिला", true);
-        return;
-      }
-
-      try {
-        const provider = new ethers.BrowserProvider(window.ethereum);
-
-        let accounts = await window.ethereum.request({
-          method: "eth_accounts"
-        });
-
-        if (!accounts || accounts.length === 0) {
-          accounts = await window.ethereum.request({
-            method: "eth_requestAccounts"
+        emptyEl.classList.remove("show");
+
+        // Sort & dedupe by time key for Lightweight Charts safety
+        const uniqueMap = new Map();
+        for (const c of data) uniqueMap.set(c.time, c);
+        const sorted = Array.from(uniqueMap.values()).sort((a, b) => a.time.localeCompare(b.time));
+        candleByTime = uniqueMap;
+
+        if (!chart) {
+          chart = LightweightCharts.createChart(container, {
+            width: container.clientWidth,
+            height: container.clientHeight,
+            layout: {
+              background: { color: "#0d0f18" },
+              textColor: "#94a3b8",
+              fontSize: 11
+            },
+            grid: {
+              vertLines: { color: "rgba(42,46,66,0.45)" },
+              horzLines: { color: "rgba(42,46,66,0.45)" }
+            },
+            crosshair: {
+              mode: LightweightCharts.CrosshairMode.Normal
+            },
+            rightPriceScale: {
+              borderColor: "#2a2e42",
+              scaleMargins: { top: 0.12, bottom: 0.25 }
+            },
+            timeScale: {
+              borderColor: "#2a2e42",
+              timeVisible: false
+            }
+          });
+
+          chart.subscribeCrosshairMove((param) => {
+            if (!param || !param.time) {
+              const latest = sorted[sorted.length - 1];
+              updateOhlcBar(latest || null);
+              return;
+            }
+            const tKey = typeof param.time === "string" ? param.time : "";
+            const found = candleByTime.get(tKey);
+            if (found) updateOhlcBar(found);
+          });
+
+          window.addEventListener("resize", () => {
+            if (chart && container.clientWidth > 0) {
+              chart.applyOptions({
+                width: container.clientWidth,
+                height: container.clientHeight
+              });
+            }
           });
         }
 
-        const signer = await provider.getSigner();
-        userAddress = await signer.getAddress();
-
-        document.getElementById("walletText").textContent = shortAddr(userAddress);
-        document.getElementById("walletDot").style.background = "var(--green)";
-        document.getElementById("walletDot").style.boxShadow = "0 0 8px var(--green)";
-
-        if (isManual) toast("वॉलेट कनेक्ट हो गया ✓");
-
-        if (!listenersAttached && window.ethereum.on) {
-          listenersAttached = true;
-          window.ethereum.on("accountsChanged", () => location.reload());
-          window.ethereum.on("chainChanged", () => location.reload());
+        if (priceSeries) {
+          chart.removeSeries(priceSeries);
+          priceSeries = null;
+        }
+        if (volumeSeries) {
+          chart.removeSeries(volumeSeries);
+          volumeSeries = null;
         }
 
-      } catch (err) {
-        document.getElementById("walletText").textContent = "वॉलेट कनेक्ट करें";
-        if (isManual) toast("कनेक्शन रद्द हुआ", true);
+        if (chartStyle === "candle") {
+          priceSeries = chart.addCandlestickSeries({
+            upColor: "#00f5a0",
+            downColor: "#ff2d78",
+            borderUpColor: "#00f5a0",
+            borderDownColor: "#ff2d78",
+            wickUpColor: "#00f5a0",
+            wickDownColor: "#ff2d78",
+            priceFormat: { type: "price", precision: 6, minMove: 0.000001 }
+          });
+          priceSeries.setData(sorted.map((c) => ({
+            time: c.time,
+            open: c.open,
+            high: c.high,
+            low: c.low,
+            close: c.close
+          })));
+        } else {
+          priceSeries = chart.addAreaSeries({
+            lineColor: "#22d3ee",
+            topColor: "rgba(34,211,238,0.28)",
+            bottomColor: "rgba(34,211,238,0.02)",
+            lineWidth: 2,
+            priceFormat: { type: "price", precision: 6, minMove: 0.000001 }
+          });
+          priceSeries.setData(sorted.map((c) => ({
+            time: c.time,
+            value: c.close
+          })));
+        }
+
+        volumeSeries = chart.addHistogramSeries({
+          priceFormat: { type: "volume" },
+          priceScaleId: "",
+          scaleMargins: { top: 0.82, bottom: 0 }
+        });
+        volumeSeries.setData(sorted.map((c) => ({
+          time: c.time,
+          value: c.volume,
+          color: c.close >= c.open ? "rgba(0,245,160,0.35)" : "rgba(255,45,120,0.35)"
+        })));
+
+        chart.timeScale().fitContent();
       }
-    }
 
-    window.addEventListener("load", () => {
-      updateScanCounterUI();
-      fetchInr();
-      loadOriginalOnChainHistory(false, false);
-      connectWallet(false);
+      function renderTable(data) {
+        const tbody = $("ohlcTableBody");
+        clearNode(tbody);
 
-      setInterval(() => loadOriginalOnChainHistory(false, false), 60000);
-      setInterval(fetchInr, 5 * 60 * 1000);
-    });
+        if (!data.length) {
+          const tr = document.createElement("tr");
+          const td = makeEl("td", "", "अभी कोई प्राइस कैंडल रिकॉर्ड उपलब्ध नहीं है।");
+          td.colSpan = 8;
+          td.style.textAlign = "center";
+          td.style.color = "var(--muted)";
+          td.style.padding = "22px";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+
+        const newestFirst = data.slice().reverse();
+        for (const c of newestFirst) {
+          const tr = document.createElement("tr");
+          const pct = c.open > 0 ? ((c.close - c.open) / c.open) * 100 : 0;
+          const chgCls = pct > 0.00001 ? "chg-up" : (pct < -0.00001 ? "chg-down" : "chg-flat");
+          const sign = pct > 0.00001 ? "+" : "";
+
+          tr.appendChild(makeEl("td", "", c.label)).style.fontWeight = "700";
+          tr.appendChild(makeEl("td", "", fmtPrice(c.open)));
+          const tdH = makeEl("td", "", fmtPrice(c.high));
+          tdH.style.color = "var(--green)";
+          tr.appendChild(tdH);
+
+          const tdL = makeEl("td", "", fmtPrice(c.low));
+          tdL.style.color = "#ff6b9d";
+          tr.appendChild(tdL);
+
+          const tdC = makeEl("td", "", fmtPrice(c.close));
+          tdC.style.color = "var(--cyan)";
+          tdC.style.fontWeight = "700";
+          tr.appendChild(tdC);
+
+          tr.appendChild(makeEl("td", chgCls, sign + pct.toFixed(4) + "%"));
+          tr.appendChild(makeEl("td", "", String(c.trades)));
+
+          const tdV = makeEl("td", "", fmtUsd(c.volume) + " (" + fmtInr(c.volume) + ")");
+          tdV.style.color = "var(--warn)";
+          tr.appendChild(tdV);
+
+          tbody.appendChild(tr);
+        }
+      }
+
+      async function fetchInrRate() {
+        try {
+          const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr");
+          const data = await res.json();
+          const rate = Number(data && data.tether && data.tether.inr);
+          if (Number.isFinite(rate) && rate > 50 && rate < 250) {
+            usdtInr = rate;
+            localStorage.setItem(INR_CACHE_KEY, String(rate));
+          }
+        } catch (_) {}
+        $("usdtInrPill").textContent = "1 USDT ≈ ₹" + usdtInr.toFixed(2);
+      }
+
+      function updateWalletUI() {
+        const btn = $("walletBtn");
+        const dot = $("walletDot");
+        const txt = $("walletText");
+        btn.classList.remove("disconnected", "wrong-net");
+        if (!userAddress) {
+          btn.classList.add("disconnected");
+          dot.style.background = "#64748b";
+          dot.style.boxShadow = "none";
+          txt.textContent = "वॉलेट कनेक्ट करें";
+        } else if (currentChainId !== POLYGON_CHAIN_ID) {
+          btn.classList.add("wrong-net");
+          dot.style.background = "var(--warn)";
+          dot.style.boxShadow = "0 0 8px var(--warn)";
+          txt.textContent = shortAddr(userAddress) + " (गलत नेटवर्क)";
+        } else {
+          dot.style.background = "var(--green)";
+          dot.style.boxShadow = "0 0 8px var(--green)";
+          txt.textContent = shortAddr(userAddress);
+        }
+      }
+
+      async function refreshAll(showFeedback) {
+        initPublicReaders();
+        try {
+          const [buyP, sellP, dRaw, mRaw] = await Promise.all([
+            withReader((r) => r.currentBuyPrice()),
+            withReader((r) => r.currentSellPrice()),
+            withReader((r) => r.getLatestDailyCandles(MAX_DAILY_FETCH)),
+            withReader((r) => r.getLatestMonthlyCandles(MAX_MONTHLY_FETCH))
+          ]);
+
+          const buyPrice = toNum(buyP);
+          const netSellPrice = toNum(sellP) * SELL_NET_FACTOR;
+          const diff = buyPrice - BASE_PRICE;
+          const growth = (diff / BASE_PRICE) * 100;
+
+          $("liveBuyPrice").textContent = fmtPrice(buyPrice);
+          $("liveBuyInr").textContent = "≈ " + fmtInr(buyPrice);
+          $("liveSellPrice").textContent = fmtPrice(netSellPrice);
+          $("liveSellInr").textContent = "≈ " + fmtInr(netSellPrice);
+          $("growthPct").textContent = (growth >= 0 ? "+" : "") + growth.toFixed(4) + "%";
+          $("growthDiff").textContent = (diff >= 0 ? "+" : "-") + fmtPrice(Math.abs(diff));
+
+          dailyCandles = Array.isArray(dRaw) ? dRaw.map((c) => parseCandle(c, false)) : [];
+          monthlyCandles = Array.isArray(mRaw) ? mRaw.map((c) => parseCandle(c, true)) : [];
+
+          renderChart();
+          if (showFeedback) showToast("प्राइस डेटा अपडेट हो गया ✓", false);
+        } catch (_) {
+          if (showFeedback) showToast("प्राइस डेटा लोड नहीं हो पाया", true);
+          $("chartEmpty").textContent = "प्राइस डेटा लोड नहीं हो पाया — कृपया रिफ्रेश करें।";
+          $("chartEmpty").classList.add("show");
+        }
+      }
+
+      async function connectWallet(isManual) {
+        try {
+          if (!window.ethereum) {
+            updateWalletUI();
+            if (isManual) showToast("MetaMask या Web3 वॉलेट खोलें", true);
+            return;
+          }
+          let accounts = [];
+          try { accounts = await window.ethereum.request({ method: "eth_accounts" }); } catch (_) {}
+          if ((!accounts || !accounts.length) && isManual) {
+            accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          }
+          if (!accounts || !accounts.length) {
+            updateWalletUI();
+            return;
+          }
+
+          const provider = new ethers.BrowserProvider(window.ethereum);
+          currentChainId = Number((await provider.getNetwork()).chainId);
+          const signer = await provider.getSigner();
+          userAddress = await signer.getAddress();
+          contract = currentChainId === POLYGON_CHAIN_ID
+            ? new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, signer)
+            : null;
+          updateWalletUI();
+          if (isManual) showToast("वॉलेट कनेक्ट हो गया ✓", false);
+
+          if (!walletListenersAttached && window.ethereum.on) {
+            walletListenersAttached = true;
+            window.ethereum.on("accountsChanged", () => location.reload());
+            window.ethereum.on("chainChanged", () => location.reload());
+          }
+        } catch (err) {
+          updateWalletUI();
+          if (isManual) showToast("कनेक्ट नहीं हुआ: " + (err.shortMessage || err.message || "Error"), true);
+        }
+      }
+
+      // Wire events
+      $("walletBtn").addEventListener("click", () => connectWallet(true));
+      $("refreshBtn").addEventListener("click", () => refreshAll(true));
+
+      $("tfDailyBtn").addEventListener("click", () => {
+        timeframe = "daily";
+        $("tfDailyBtn").classList.add("active");
+        $("tfMonthlyBtn").classList.remove("active");
+        renderChart();
+      });
+      $("tfMonthlyBtn").addEventListener("click", () => {
+        timeframe = "monthly";
+        $("tfMonthlyBtn").classList.add("active");
+        $("tfDailyBtn").classList.remove("active");
+        renderChart();
+      });
+
+      $("styleCandleBtn").addEventListener("click", () => {
+        chartStyle = "candle";
+        $("styleCandleBtn").classList.add("active");
+        $("styleLineBtn").classList.remove("active");
+        renderChart();
+      });
+      $("styleLineBtn").addEventListener("click", () => {
+        chartStyle = "line";
+        $("styleLineBtn").classList.add("active");
+        $("styleCandleBtn").classList.remove("active");
+        renderChart();
+      });
+
+      window.addEventListener("load", async () => {
+        initPublicReaders();
+        await fetchInrRate();
+        await refreshAll(false);
+        await connectWallet(false);
+        if (!refreshTimer) refreshTimer = setInterval(() => refreshAll(false), 30000);
+      });
+    })();
   </script>
 </body>
 </html>
