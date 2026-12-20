@@ -329,6 +329,228 @@
     }
     .vision-signoff p { color: var(--muted); font-size: 12.5px; margin-top: 5px; }
 
+    /* ===== INSTALL & JOINING GUIDE (SELF-CONTAINED SCREEN MOCKUPS) ===== */
+    .guide-intro {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-bottom: 14px; font-size: 12px; color: var(--muted);
+    }
+    .guide-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(0,245,160,0.09); border: 1px solid rgba(0,245,160,0.28);
+      color: var(--green); font-weight: 700; font-size: 11.5px;
+    }
+    .guide-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .guide-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .guide-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 11px;
+      transition: border-color 0.2s;
+    }
+    .guide-card:hover { border-color: rgba(34,211,238,0.55); }
+    .guide-head { display: flex; align-items: flex-start; gap: 10px; }
+    .step-badge {
+      flex-shrink: 0; font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+      padding: 5px 9px; border-radius: 10px; letter-spacing: 0.4px;
+      background: linear-gradient(135deg, rgba(0,245,160,0.18), rgba(34,211,238,0.16));
+      border: 1px solid rgba(0,245,160,0.38); color: var(--green);
+    }
+    .step-badge.warn-b {
+      background: rgba(255,45,120,0.14); border-color: rgba(255,45,120,0.4); color: #ff6b9d;
+    }
+    .guide-head h3 { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.3; }
+    .guide-head p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Annotated Mobile Screen Mockup Frame */
+    .phone-frame {
+      background: #0d1018; border: 2px solid #2e344d; border-radius: 20px;
+      padding: 9px 10px 10px; position: relative; overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+      min-height: 205px; display: flex; flex-direction: column;
+    }
+    .phone-frame.light {
+      background: #f8fafc; border-color: #334155; color: #0f172a;
+    }
+    .phone-frame.wa-bg {
+      background: #0b141a; border-color: #1f333a;
+    }
+    .phone-notch {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 9.5px; font-weight: 700; opacity: 0.65; margin-bottom: 8px; padding: 0 3px;
+    }
+    .phone-pill { width: 34px; height: 4px; border-radius: 99px; background: currentColor; opacity: 0.35; }
+    .screen-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; font-size: 11px; }
+
+    /* Highlight tap ring & callout tag */
+    .tap-ring {
+      position: relative;
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(0,245,160,0.18);
+    }
+    .tap-ring.pink-ring {
+      outline-color: var(--pink);
+      box-shadow: 0 0 0 4px rgba(255,45,120,0.2);
+    }
+    .tap-ring.warn-ring {
+      outline-color: var(--warn);
+      box-shadow: 0 0 0 4px rgba(251,191,36,0.2);
+    }
+    .tap-tag {
+      display: inline-block; font-size: 9.5px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px;
+      background: var(--green); color: #031a12; margin-left: 4px;
+      vertical-align: middle; white-space: nowrap;
+    }
+    .tap-tag.warn-t { background: var(--warn); color: #1f1300; }
+    .tap-tag.pink-t { background: var(--pink); color: #fff; }
+    .tap-tag.cyan-t { background: var(--cyan); color: #042029; }
+
+    /* Mockup inner pieces */
+    .mock-search {
+      display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+      border-radius: 999px; background: #e2e8f0; color: #0f172a; font-size: 10.5px; font-weight: 600;
+    }
+    .mock-app-row {
+      display: flex; align-items: center; gap: 9px; padding: 8px;
+      border-radius: 12px; background: #fff; border: 1px solid #e2e8f0;
+    }
+    .mock-fox {
+      width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 1px solid #fed7aa;
+      display: flex; align-items: center; justify-content: center; font-size: 21px;
+    }
+    .mock-btn-play {
+      margin-top: 2px; width: 100%; border: none; border-radius: 999px;
+      padding: 7px 12px; font-size: 11px; font-weight: 800; text-align: center;
+      background: #01875f; color: #fff;
+    }
+    .mock-btn-mm {
+      width: 100%; border-radius: 999px; padding: 7px 10px; text-align: center;
+      background: #1652f0; color: #fff; font-size: 11px; font-weight: 800;
+    }
+    .mock-btn-ghost {
+      width: 100%; border-radius: 999px; padding: 6px 10px; text-align: center;
+      border: 1px solid #334155; color: #94a3b8; font-size: 10.5px; font-weight: 700;
+    }
+    .mm-logo-bar {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-weight: 800; font-size: 12px; color: #fff; letter-spacing: 0.4px; padding: 2px 0;
+    }
+    .mock-input-box {
+      background: #141a29; border: 1px solid #2f3852; border-radius: 9px;
+      padding: 5px 8px; font-size: 10px; color: #cbd5e1;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .phrase-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    }
+    .phrase-cell {
+      background: #161c2e; border: 1px solid #2d354d; border-radius: 7px;
+      padding: 4px 5px; font-size: 9.5px; color: #94a3b8; font-weight: 600;
+      display: flex; align-items: center; gap: 3px;
+    }
+    .phrase-cell b { color: var(--cyan); font-weight: 800; }
+    .phrase-blur { filter: blur(2.6px); user-select: none; color: #e2e8f0; }
+    .warn-strip-in {
+      background: rgba(255,45,120,0.16); border: 1px solid rgba(255,45,120,0.45);
+      color: #ff94b8; font-size: 9.5px; font-weight: 800; border-radius: 8px;
+      padding: 5px 7px; text-align: center;
+    }
+    .net-pill-mock {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800;
+      background: #1e1b4b; border: 1px solid #8b5cf6; color: #e9d5ff;
+      padding: 4px 9px; border-radius: 999px;
+    }
+    .token-row-mock {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px; border-radius: 9px; background: #151b2b; border: 1px solid #283047;
+      font-size: 10.5px;
+    }
+    .token-row-mock strong { color: #e2e8f0; font-size: 10.5px; }
+    .token-row-mock small { color: #94a3b8; font-size: 9.5px; display: block; }
+    .wa-bubble {
+      background: #005c4b; color: #e9edef; border-radius: 11px 11px 3px 11px;
+      padding: 7px 9px; font-size: 10px; line-height: 1.4; max-width: 94%; align-self: flex-end;
+    }
+    .wa-link-hl {
+      display: block; margin-top: 4px; padding: 4px 6px; border-radius: 7px;
+      background: rgba(0,0,0,0.28); color: #53bdeb; font-weight: 700; word-break: break-all;
+      font-size: 9.5px;
+    }
+    .copied-float {
+      align-self: center; background: #1f2c34; border: 1px solid #25d366; color: #4ade80;
+      font-size: 10px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    }
+    .mm-url-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      background: #171e30; border: 1px solid #334155; border-radius: 999px;
+      padding: 5px 8px; font-size: 9.5px; color: #e2e8f0;
+    }
+    .mm-bottom-nav {
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 6px 4px 2px; border-top: 1px solid #232a40; font-size: 12px; color: #64748b;
+    }
+    .mm-nav-icon {
+      width: 28px; height: 24px; border-radius: 8px; display: flex; align-items: center;
+      justify-content: center; font-size: 13px;
+    }
+    .mm-menu-pop {
+      align-self: flex-end; width: 72%; background: #1b2236; border: 1px solid #3a4463;
+      border-radius: 10px; padding: 5px; display: flex; flex-direction: column; gap: 3px;
+      font-size: 10px; color: #cbd5e1;
+    }
+    .mm-menu-item {
+      padding: 4px 7px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .mm-menu-item.active-fav {
+      background: rgba(251,191,36,0.16); color: var(--warn); font-weight: 800;
+    }
+    .sigma-mini-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    }
+    .sigma-mini-tab {
+      text-align: center; padding: 5px 6px; border-radius: 8px; font-size: 10px; font-weight: 800;
+    }
+    .sigma-mini-tab.buy-t { background: rgba(0,245,160,0.16); border: 1px solid var(--green); color: var(--green); }
+    .sigma-mini-tab.sell-t { background: rgba(255,45,120,0.14); border: 1px solid var(--pink); color: #ff6b9d; }
+    .sigma-mini-flow {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 9.5px; font-weight: 700; color: #cbd5e1;
+      background: #141826; border: 1px solid #282f46; border-radius: 8px; padding: 6px 7px;
+    }
+    .sigma-mini-flow span { color: var(--green); }
+
+    .guide-steps-list {
+      list-style: none; display: flex; flex-direction: column; gap: 4px;
+      font-size: 12px; color: #cbd5e1; line-height: 1.45;
+    }
+    .guide-steps-list li { padding-left: 14px; position: relative; }
+    .guide-steps-list li::before {
+      content: '▸'; position: absolute; left: 0; color: var(--cyan); font-weight: 800;
+    }
+    .guide-steps-list li strong { color: var(--text); }
+
+    .guide-inline-btn {
+      align-self: flex-start; border: 1px solid rgba(34,211,238,0.45);
+      background: rgba(34,211,238,0.1); color: var(--cyan);
+      font-size: 11.5px; font-weight: 700; border-radius: 9px;
+      padding: 6px 11px; cursor: pointer; transition: all 0.2s;
+    }
+    .guide-inline-btn:hover { background: rgba(34,211,238,0.2); }
+
+    .safety-strip {
+      display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 14px;
+    }
+    @media (min-width: 680px) { .safety-strip { grid-template-columns: repeat(3, 1fr); } }
+    .safety-box {
+      background: rgba(255,45,120,0.08); border: 1px solid rgba(255,45,120,0.28);
+      border-radius: 13px; padding: 11px 13px; font-size: 12px; color: #e2e8f0;
+    }
+    .safety-box strong { display: block; color: #ff8fb3; font-size: 12.5px; margin-bottom: 3px; }
+    .safety-box p { color: #cbd5e1; font-size: 11.5px; line-height: 1.45; }
+
     /* ===== COMPACT 6-LINK MENU ===== */
     .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
     @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(6, 1fr); } }
@@ -394,6 +616,7 @@
       <div class="jump-links">
         <a href="#intro" class="jump-btn">ℹ️ SIGMA परिचय</a>
         <a href="#share" class="jump-btn">🖼️ बैनर &amp; WhatsApp</a>
+        <a href="#guide" class="jump-btn">📱 जॉइनिंग गाइड</a>
         <a href="#plan" class="jump-btn">📜 सही इनकम प्लान</a>
         <a href="#calculator" class="jump-btn">🧮 कैलकुलेटर</a>
       </div>
@@ -641,6 +864,299 @@
 
       <div class="copy-row">
         <button type="button" class="btn-primary" id="copyReportBtn">📋 कैलकुलेशन रिपोर्ट कॉपी करें</button>
+      </div>
+    </section>
+
+    <!-- 3B. COMPLETE INSTALL & JOINING GUIDE (8 VISUAL STEPS) -->
+    <section class="panel-card" id="guide">
+      <div class="section-head">
+        <h2>📱 MetaMask इंस्टॉल और जॉइनिंग गाइड</h2>
+        <p>नए मेंबर के लिए शुरुआत से SIGMA Buy / Sell तक 8 आसान स्टेप (स्क्रीन व्यू के साथ)</p>
+      </div>
+
+      <div class="guide-intro">
+        <span class="guide-tag">✓ 100% आसान हिंदी गाइड</span>
+        <span class="guide-tag">⬡ Polygon Network</span>
+        <span class="guide-tag">🔒 अपना वॉलेट, अपना नियंत्रण</span>
+      </div>
+
+      <div class="guide-grid">
+
+        <!-- STEP 1: Play Store Download -->
+        <article class="guide-card">
+          <div class="guide-head">
+            <span class="step-badge">STEP 01</span>
+            <div>
+              <h3>Play Store से MetaMask डाउनलोड करें</h3>
+              <p>हमेशा असली (Official) MetaMask ऐप ही इंस्टॉल करें</p>
+            </div>
+          </div>
+          <div class="phone-frame light" aria-label="Play Store MetaMask Install screen">
+            <div class="phone-notch"><span>9:41</span><span class="phone-pill"></span><span>5G 🔋</span></div>
+            <div class="screen-body">
+              <div class="mock-search">🔍 MetaMask - Blockchain Wallet</div>
+              <div class="mock-app-row">
+                <div class="mock-fox">🦊</div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-weight:800;font-size:11.5px;color:#0f172a;">MetaMask - Blockchain Wallet</div>
+                  <div style="font-size:9.5px;color:#01875f;font-weight:700;">ConsenSys Software Inc. ✓</div>
+                  <div style="font-size:9.5px;color:#64748b;">4.3 ★ • 1 Cr+ downloads</div>
+                </div>
+              </div>
+              <div class="mock-btn-play tap-ring">Install <span class="tap-tag">👆 यहाँ दबाएँ</span></div>
+            </div>
+          </div>
+          <ul class="guide-steps-list">
+            <li>Google <strong>Play Store</strong> (या iPhone पर App Store) खोलें।</li>
+            <li><strong>MetaMask - Blockchain Wallet</strong> सर्च करें।</li>
+            <li>डेवलपर नाम <strong>ConsenSys</strong> देखकर <strong>Install</strong> दबाएँ।</li>
+          </ul>
+        </article>
+
+        <!-- STEP 2: Create Wallet & Password -->
+        <article class="guide-card">
+          <div class="guide-head">
+            <span class="step-badge">STEP 02</span>
+            <div>
+              <h3>नया वॉलेट बनाएँ &amp; Password सेट करें</h3>
+              <p>पहली बार ऐप खोलकर Create a new wallet चुनें</p>
+            </div>
+          </div>
+          <div class="phone-frame" aria-label="MetaMask Create Wallet screen">
+            <div class="phone-notch"><span>9:42</span><span class="phone-pill"></span><span>5G 🔋</span></div>
+            <div class="screen-body">
+              <div class="mm-logo-bar">🦊 METAMASK</div>
+              <div style="text-align:center;font-size:10px;color:#94a3b8;">Get Started • नया सुरक्षित वॉलेट बनाएँ</div>
+              <div class="mock-btn-mm tap-ring">Create a new wallet <span class="tap-tag">👆 1</span></div>
+              <div class="mock-btn-ghost">Import using Secret Phrase</div>
+              <div class="mock-input-box"><span>Password (8+ अक्षर)</span><span style="color:var(--green);">•••••••• ✓</span></div>
+            </div>
+          </div>
+          <ul class="guide-steps-list">
+            <li><strong>Create a new wallet</strong> दबाएँ और नियम स्वीकार करें।</li>
+            <li>कम से कम <strong>8 अक्षर</strong> का मज़बूत Password सेट करें।</li>
+            <li>अपनी सुविधा के लिए Fingerprint लॉक चालू कर सकते हैं।</li>
+          </ul>
+        </article>
+
+        <!-- STEP 3: Secret Recovery Phrase -->
+        <article class="guide-card">
+          <div class="guide-head">
+            <span class="step-badge warn-b">STEP 03</span>
+            <div>
+              <h3>12 शब्दों का Secret Phrase सुरक्षित रखें</h3>
+              <p>यही 12 शब्द आपके वॉलेट की असली चाबी हैं</p>
+            </div>
+          </div>
+          <div class="phone-frame" aria-label="Secret Recovery Phrase safety screen">
+            <div class="phone-notch"><span>9:43</span><span class="phone-pill"></span><span>🔒</span></div>
+            <div class="screen-body">
+              <div style="font-size:10.5px;font-weight:800;color:#fff;text-align:center;">Secret Recovery Phrase (12 शब्द)</div>
+              <div class="phrase-grid tap-ring pink-ring">
+                <div class="phrase-cell"><b>1.</b> <span class="phrase-blur">apple</span></div>
+                <div class="phrase-cell"><b>2.</b> <span class="phrase-blur">tiger</span></div>
+                <div class="phrase-cell"><b>3.</b> <span class="phrase-blur">river</span></div>
+                <div class="phrase-cell"><b>4.</b> <span class="phrase-blur">cloud</span></div>
+                <div class="phrase-cell"><b>5.</b> <span class="phrase-blur">stone</span></div>
+                <div class="phrase-cell"><b>6.</b> <span class="phrase-blur">green</span></div>
+                <div class="phrase-cell"><b>7.</b> <span class="phrase-blur">orbit</span></div>
+                <div class="phrase-cell"><b>8.</b> <span class="phrase-blur">flame</span></div>
+                <div class="phrase-cell"><b>9.</b> <span class="phrase-blur">dream</span></div>
+                <div class="phrase-cell"><b>10.</b> <span class="phrase-blur">scale</span></div>
+                <div class="phrase-cell"><b>11.</b> <span class="phrase-blur">pearl</span></div>
+                <div class="phrase-cell"><b>12.</b> <span class="phrase-blur">trust</span></div>
+              </div>
+              <div class="warn-strip-in">🚫 स्क्रीनशॉट न लें • WhatsApp पर न भेजें</div>
+            </div>
+          </div>
+          <ul class="guide-steps-list">
+            <li>सभी <strong>12 शब्द सही क्रम (1 से 12)</strong> में डायरी में साफ़ लिख लें।</li>
+            <li>फ़ोन में स्क्रीनशॉट या फोटो कभी न रखें, सुरक्षित स्थान पर रखें।</li>
+            <li>अगली स्क्रीन पर वही शब्द क्रम से चुनकर Verify करें।</li>
+          </ul>
+        </article>
+
+        <!-- STEP 4: Polygon Network & USDT / POL -->
+        <article class="guide-card">
+          <div class="guide-head">
+            <span class="step-badge">STEP 04</span>
+            <div>
+              <h3>Polygon नेटवर्क, POL व USDT रखें</h3>
+              <p>SIGMA SIX केवल Polygon PoS नेटवर्क पर चलता है</p>
+            </div>
+          </div>
+          <div class="phone-frame" aria-label="MetaMask Polygon Network screen">
+            <div class="phone-notch"><span>9:44</span><span class="phone-pill"></span><span>5G 🔋</span></div>
+            <div class="screen-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="net-pill-mock tap-ring">⬡ Polygon Mainnet ▾</span>
+                <span style="font-size:9.5px;color:var(--green);font-weight:700;">सही नेटवर्क ✓</span>
+              </div>
+              <div class="token-row-mock">
+                <div><strong>POL (Polygon)</strong><small>ट्रांज़ैक्शन गैस फ़ीस के लिए</small></div>
+                <span style="color:var(--cyan);font-weight:800;">0.5+ POL</span>
+              </div>
+              <div class="token-row-mock">
+                <div><strong>USDT (PoS)</strong><small>SIGMA Buy करने के लिए</small></div>
+                <span style="color:var(--green);font-weight:800;">Tether</span>
+              </div>
+              <div style="font-size:9.5px;color:#94a3b8;text-align:center;">Receive दबाकर केवल Polygon नेटवर्क पर ही USDT मँगाएँ</div>
+            </div>
+          </div>
+          <ul class="guide-steps-list">
+            <li>ऊपर नेटवर्क ड्रॉपडाउन से <strong>Polygon Mainnet</strong> चुनें।</li>
+            <li>Buy/Sell व Join Plan के लिए वॉलेट में <strong>USDT (Polygon)</strong> रखें।</li>
+            <li>गैस फ़ीस के लिए थोड़ी मात्रा में <strong>POL</strong> ज़रूर रखें।</li>
+          </ul>
+        </article>
+
+        <!-- STEP 5: Copy Referral Link from WhatsApp -->
+        <article class="guide-card">
+          <div class="guide-head">
+            <span class="step-badge">STEP 05</span>
+            <div>
+              <h3>WhatsApp से रेफरल लिंक कॉपी करें</h3>
+              <p>लिंक पर सीधे क्लिक न करें — पहले उसे कॉपी करें</p>
+            </div>
+          </div>
+          <div class="phone-frame wa-bg" aria-label="WhatsApp Copy Referral Link screen">
+            <div class="phone-notch"><span>9:45</span><span class="phone-pill"></span><span>WhatsApp</span></div>
+            <div class="screen-body">
+              <div class="wa-bubble">
+                🚀 <strong>INTRODUCING SIGMA SIX</strong><br/>
+                🔗 YOUR PERSONAL REFERRAL LINK
+                <span class="wa-link-hl tap-ring">https://sig-6.github.io/index.html?ref=0x...</span>
+              </div>
+              <div class="copied-float">📋 Link copied ✓ (देर तक दबाकर कॉपी)</div>
+              <div style="font-size:9.5px;color:#94a3b8;text-align:center;">Sponsor लिंक सुरक्षित रखने के लिए पूरा लिंक कॉपी करें</div>
+            </div>
+          </div>
+          <ul class="guide-steps-list">
+            <li>WhatsApp मैसेज में भेजे गए <strong>रेफरल लिंक</strong> को 2 सेकंड दबाकर रखें।</li>
+            <li><strong>Link copied</strong> दिखते ही समझें कि लिंक कॉपी हो गया।</li>
+            <li>नीचे के बटन से आप अपना निजी रेफरल लिंक भी कॉपी कर सकते हैं:</li>
+          </ul>
+          <button type="button" class="guide-inline-btn" id="guideCopyRefBtn">🔗 अपना रेफरल लिंक कॉपी करें</button>
+        </article>
+
+        <!-- STEP 6: Paste in MetaMask Explore / Browser -->
+        <article class="guide-card">
+          <div class="guide-head">
+            <span class="step-badge">STEP 06</span>
+            <div>
+              <h3>MetaMask Explore में लिंक पेस्ट करें</h3>
+              <p>Chrome में नहीं, MetaMask के अंदर वाले ब्राउज़र में खोलें</p>
+            </div>
+          </div>
+          <div class="phone-frame" aria-label="MetaMask Explore Browser screen">
+            <div class="phone-notch"><span>9:46</span><span class="phone-pill"></span><span>5G 🔋</span></div>
+            <div class="screen-body">
+              <div class="mm-url-bar tap-ring">
+                <span>🔍 Paste: sig-6.github.io/index.html?ref=0x..</span>
+                <span class="tap-tag cyan-t">Go ↵</span>
+              </div>
+              <div style="text-align:center;padding:12px 6px;border-radius:10px;background:#121726;border:1px dashed #2f3852;color:#94a3b8;font-size:10px;">
+                ऊपर एड्रेस बार में कॉपी किया लिंक <strong>Paste</strong> करें<br/>और कीबोर्ड पर <strong>Go / Enter</strong> दबाएँ
+              </div>
+              <div class="mm-bottom-nav">
+                <div class="mm-nav-icon">👛</div>
+                <div class="mm-nav-icon">⇄</div>
+                <div class="mm-nav-icon tap-ring" style="color:var(--green);background:rgba(0,245,160,0.12);">🧭</div>
+                <div class="mm-nav-icon">⚙</div>
+              </div>
+              <div style="text-align:center;font-size:9.5px;color:var(--green);font-weight:700;">① नीचे Explore (🧭) दबाएँ → ② लिंक पेस्ट करें</div>
+            </div>
+          </div>
+          <ul class="guide-steps-list">
+            <li>MetaMask खोलकर नीचे दाईं ओर <strong>Explore / Browser (🧭)</strong> आइकन दबाएँ।</li>
+            <li>ऊपर सर्च बार में WhatsApp वाला लिंक <strong>Paste</strong> करके खोलें।</li>
+            <li>पेज खुलते ही <strong>Connect Wallet</strong> पर क्लिक करके जोड़ दें।</li>
+          </ul>
+        </article>
+
+        <!-- STEP 7: Add to Favorites / Bookmark -->
+        <article class="guide-card">
+          <div class="guide-head">
+            <span class="step-badge">STEP 07</span>
+            <div>
+              <h3>साइट को Favorite (★) में सेव करें</h3>
+              <p>ताकि अगली बार लिंक ढूँढना न पड़े — 1 टैप में खुले</p>
+            </div>
+          </div>
+          <div class="phone-frame" aria-label="Add to Favorites Bookmark screen">
+            <div class="phone-notch"><span>9:47</span><span class="phone-pill"></span><span>⋮</span></div>
+            <div class="screen-body">
+              <div class="mm-url-bar">
+                <span>🔒 sig-6.github.io/index.html</span>
+                <span class="tap-ring warn-ring" style="padding:1px 6px;border-radius:6px;color:var(--warn);font-weight:800;">⋮</span>
+              </div>
+              <div class="mm-menu-pop">
+                <div class="mm-menu-item"><span>↻ Reload</span></div>
+                <div class="mm-menu-item active-fav tap-ring warn-ring"><span>★ Add to Favorites</span><span class="tap-tag warn-t">👆 दबाएँ</span></div>
+                <div class="mm-menu-item"><span>＋ New tab</span></div>
+              </div>
+              <div style="text-align:center;font-size:9.5px;color:var(--warn);font-weight:700;">★ सेव करने के बाद Explore होम पर तुरंत दिखेगा</div>
+            </div>
+          </div>
+          <ul class="guide-steps-list">
+            <li>साइट खुलने पर ऊपर या नीचे दिख रहे <strong>3 डॉट (⋮)</strong> या मेनू आइकन को दबाएँ।</li>
+            <li><strong>Add to Favorites / Bookmark (★)</strong> चुनकर सेव कर दें।</li>
+            <li>अगली बार MetaMask → Explore से सीधे <strong>SIGMA SIX</strong> खोलें।</li>
+          </ul>
+        </article>
+
+        <!-- STEP 8: Buy, Sell & Join Plan -->
+        <article class="guide-card">
+          <div class="guide-head">
+            <span class="step-badge">STEP 08</span>
+            <div>
+              <h3>SIGMA Buy, Sell और Join Plan कैसे करें</h3>
+              <p>हर बार MetaMask में ट्रांज़ैक्शन Confirm करना होता है</p>
+            </div>
+          </div>
+          <div class="phone-frame" aria-label="SIGMA Buy and Sell flow screen">
+            <div class="phone-notch"><span>9:48</span><span class="phone-pill"></span><span>SIGMA SIX</span></div>
+            <div class="screen-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;">
+                <span style="color:var(--green);font-weight:800;">● Wallet Connected</span>
+                <span style="color:var(--cyan);font-weight:700;">Polygon ✓</span>
+              </div>
+              <div class="sigma-mini-tabs">
+                <div class="sigma-mini-tab buy-t tap-ring">BUY (USDT → SIGMA)</div>
+                <div class="sigma-mini-tab sell-t tap-ring pink-ring">SELL (SIGMA → USDT)</div>
+              </div>
+              <div class="sigma-mini-flow">
+                <span>1. USDT राशि</span>→<span>2. Approve</span>→<span>3. Confirm Buy</span>
+              </div>
+              <div class="sigma-mini-flow">
+                <span style="color:#ff6b9d;">1. SIGMA राशि</span>→<span style="color:#ff6b9d;">2. Confirm Sell</span>→<span style="color:var(--green);">96% USDT</span>
+              </div>
+              <div style="font-size:9.5px;color:#cbd5e1;text-align:center;">🔒 जॉइन प्लान बटन से <strong>Daily (2X)</strong> या <strong>Monthly (2.5X)</strong> चुनें</div>
+            </div>
+          </div>
+          <ul class="guide-steps-list">
+            <li><strong>Buy:</strong> USDT डालें → पहली बार <strong>Approve</strong> → फिर <strong>Confirm Buy</strong> दबाएँ।</li>
+            <li><strong>Sell:</strong> SIGMA डालें → <strong>Confirm Sell</strong> (96% USDT सीधे वॉलेट में)।</li>
+            <li><strong>Join Plan:</strong> मुख्य पेज से <strong>जॉइन प्लान</strong> खोलकर Daily या Monthly चुनें।</li>
+          </ul>
+        </article>
+
+      </div>
+
+      <!-- Safety Strip -->
+      <div class="safety-strip">
+        <div class="safety-box">
+          <strong>🔒 12 शब्द किसी को न बताएँ</strong>
+          <p>कोई भी लीडर या सपोर्ट टीम कभी आपका Secret Recovery Phrase नहीं माँगती।</p>
+        </div>
+        <div class="safety-box">
+          <strong>✅ केवल सही लिंक इस्तेमाल करें</strong>
+          <p>अजनबी लिंक पर वॉलेट कनेक्ट न करें। सिर्फ़ <strong>sig-6.github.io</strong> ही Favorite रखें।</p>
+        </div>
+        <div class="safety-box">
+          <strong>⛽ थोड़ी POL गैस फ़ीस रखें</strong>
+          <p>हर Buy, Sell, Join Plan और Claim ट्रांज़ैक्शन के लिए थोड़ी POL ज़रूरी है।</p>
+        </div>
       </div>
     </section>
 
@@ -1041,6 +1557,13 @@
       $("copyMsgBtn").addEventListener("click", () => {
         copyText(buildWhatsAppMessage(), "WhatsApp मैसेज कॉपी हो गया ✓");
       });
+
+      const guideCopyRefBtn = $("guideCopyRefBtn");
+      if (guideCopyRefBtn) {
+        guideCopyRefBtn.addEventListener("click", () => {
+          copyText(getReferralLink(), userAddress ? "आपका रेफरल लिंक कॉपी हो गया ✓" : "लिंक कॉपी हो गया — निजी लिंक के लिए वॉलेट कनेक्ट करें");
+        });
+      }
 
       $("sigmaInput").addEventListener("input", calculate);
       $("sigmaInput").addEventListener("blur", () => {
