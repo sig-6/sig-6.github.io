@@ -882,30 +882,37 @@
 
       async function connectWallet(isManual) {
         try {
-          if (!window.ethereum) {
+          const ua = (navigator.userAgent || "").toLowerCase();
+          const wp = (ua.includes("bitget") || ua.includes("bitkeep")) && window.bitkeep && window.bitkeep.ethereum
+            ? window.bitkeep.ethereum
+            : (ua.includes("trust") && window.trustwallet && window.trustwallet.ethereum
+              ? window.trustwallet.ethereum
+              : (window.ethereum || (window.bitkeep && window.bitkeep.ethereum) || (window.trustwallet && window.trustwallet.ethereum) || window.trustwallet || null));
+          if (!wp) {
             updateWalletUI();
-            if (isManual) showToast("MetaMask या Web3 वॉलेट खोलें", true);
+            if (isManual) showToast("MetaMask / Trust Wallet / Bitget Wallet खोलें", true);
             return;
           }
+          if (!window.ethereum) window.ethereum = wp;
 
           let accounts = [];
           try {
-            accounts = await window.ethereum.request({ method: "eth_accounts" });
+            accounts = await wp.request({ method: "eth_accounts" });
           } catch (_) {}
           if ((!accounts || !accounts.length) && isManual) {
-            accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+            accounts = await wp.request({ method: "eth_requestAccounts" });
           }
           if (!accounts || !accounts.length) {
             updateWalletUI();
             return;
           }
 
-          provider = new ethers.BrowserProvider(window.ethereum);
+          provider = new ethers.BrowserProvider(wp);
           currentChainId = Number((await provider.getNetwork()).chainId);
 
           if (currentChainId !== POLYGON_CHAIN_ID && isManual) {
             await switchToPolygon();
-            provider = new ethers.BrowserProvider(window.ethereum);
+            provider = new ethers.BrowserProvider(wp);
             currentChainId = Number((await provider.getNetwork()).chainId);
           }
 
