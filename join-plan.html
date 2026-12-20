@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGMA SIX • जॉइन प्लान (Daily 2x / Monthly 2.5x)</title>
-  <meta name="description" content="Join SIGMA SIX Daily 2x or Monthly 2.5x reward plans on Polygon Mainnet with live INR estimates and 1-click plan activation." />
+  <title>SIGMA SIX • जॉइन प्लान (Join Plan)</title>
+  <meta name="description" content="SIGMA SIX Daily 2x और Monthly 2.5x प्लान जॉइन करें — Polygon Mainnet पर लाइव INR रेट और तुरंत एक्टिवेशन।" />
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,8 +32,8 @@
       min-height: 100vh;
       overflow-x: hidden;
       background-image:
-        linear-gradient(rgba(0,245,160,0.032) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34,211,238,0.032) 1px, transparent 1px);
+        linear-gradient(rgba(0,245,160,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.035) 1px, transparent 1px);
       background-size: 40px 40px;
       -webkit-font-smoothing: antialiased;
     }
@@ -50,63 +50,50 @@
       display: flex; align-items: center; font-size: 13px; font-weight: 500;
       color: var(--text); box-shadow: 0 2px 12px rgba(0,0,0,0.45);
     }
-    .ticker-track {
-      display: flex; white-space: nowrap;
-      animation: ticker-scroll 55s linear infinite; will-change: transform;
-    }
+    .ticker-track { display: flex; white-space: nowrap; animation: ticker-scroll 55s linear infinite; will-change: transform; }
     .ticker-track:hover { animation-play-state: paused; }
-    @keyframes ticker-scroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-    .ticker-item {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 0 18px; border-right: 1px solid var(--border);
-    }
-    .ticker-item .sym {
-      color: var(--muted); font-weight: 600; letter-spacing: 0.4px; font-size: 12px;
-    }
-    .ticker-item .price {
-      color: var(--text); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px;
-    }
-    .ticker-item .chg {
-      font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 5px;
-      font-variant-numeric: tabular-nums;
-    }
+    @keyframes ticker-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .ticker-item { display: inline-flex; align-items: center; gap: 7px; padding: 0 18px; border-right: 1px solid var(--border); }
+    .ticker-item .sym { color: var(--muted); font-weight: 600; letter-spacing: 0.4px; font-size: 12px; }
+    .ticker-item .price { color: var(--text); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; }
+    .ticker-item .chg { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 5px; font-variant-numeric: tabular-nums; }
     .ticker-item .chg.up { color: var(--green); background: rgba(0,245,160,0.13); }
     .ticker-item .chg.down { color: var(--pink); background: rgba(255,45,120,0.13); }
     .ticker-item .chg.flat { color: var(--muted); background: rgba(148,163,184,0.12); }
 
     /* ===== STICKY HEADER ===== */
     .header {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      display: flex; justify-content: space-between; align-items: center;
       padding: 13px 20px; border-bottom: 1px solid var(--border);
       background: rgba(10,11,18,0.92); backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      position: sticky; top: 38px; z-index: 100;
+      position: sticky; top: 38px; z-index: 100; gap: 10px;
     }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .back-btn {
+      text-decoration: none; color: var(--cyan); font-size: 13px; font-weight: 700;
+      background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.28);
+      padding: 8px 13px; border-radius: 999px; transition: all 0.2s; white-space: nowrap;
+    }
+    .back-btn:hover { background: rgba(34,211,238,0.18); }
     .wallet-chip {
       display: inline-flex; align-items: center; gap: 9px;
       background: linear-gradient(135deg, #0f172a, #1e293b);
       border: 1px solid var(--green); border-radius: 999px;
       padding: 8px 15px; font-size: 13px; font-weight: 600;
-      color: var(--green); cursor: pointer; transition: all 0.2s;
-      white-space: nowrap;
+      color: var(--green); cursor: pointer; transition: all 0.2s; white-space: nowrap;
     }
-    .wallet-chip:hover { box-shadow: 0 0 18px rgba(0,245,160,0.22); }
+    .wallet-chip:hover { box-shadow: 0 0 20px rgba(0,245,160,0.22); }
     .wallet-chip.disconnected { border-color: var(--border); color: var(--text); }
     .wallet-chip.wrong-net { border-color: var(--warn); color: var(--warn); }
-    .wallet-chip .dot {
-      width: 8px; height: 8px; background: #64748b; border-radius: 50%; flex-shrink: 0;
-    }
+    .wallet-chip .dot { width: 8px; height: 8px; background: #64748b; border-radius: 50%; flex-shrink: 0; }
     .inr-pill {
       font-size: 12px; font-weight: 600; color: var(--cyan);
       background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.22);
-      padding: 6px 12px; border-radius: 999px; white-space: nowrap;
-      font-variant-numeric: tabular-nums;
+      padding: 6px 12px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums;
     }
 
-    /* ===== NETWORK / PAUSED BANNER ===== */
+    /* ===== ALERT BAR ===== */
     .alert-bar { display: none; max-width: 780px; margin: 12px auto 0; padding: 0 14px; }
     .alert-bar.show { display: block; }
     .alert-bar-inner {
@@ -120,134 +107,86 @@
       background: var(--warn); color: #0a0b12; font-weight: 700; font-size: 12px; cursor: pointer;
     }
 
-    /* ===== MAIN CONTAINER ===== */
-    .container { max-width: 720px; margin: 0 auto; padding: 16px 14px 52px; width: 100%; }
-
-    .back-strip {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 12px;
-    }
-    .back-link {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12.5px; font-weight: 600; color: var(--cyan);
-      text-decoration: none; padding: 6px 12px; border-radius: 999px;
-      background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.22);
-      transition: background 0.18s;
-    }
-    .back-link:hover { background: rgba(34,211,238,0.16); }
-    .one-click-note {
-      font-size: 11.5px; font-weight: 600; color: var(--green);
-      background: rgba(0,245,160,0.08); border: 1px solid rgba(0,245,160,0.22);
-      padding: 5px 11px; border-radius: 999px;
-    }
+    .container { max-width: 720px; margin: 0 auto; padding: 16px 14px 50px; width: 100%; }
 
     .trade-card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 20px; padding: 24px; position: relative;
-      overflow: hidden; margin-bottom: 18px;
+      overflow: hidden; margin-bottom: 20px;
     }
     .trade-card::before {
       content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
     }
-    .brand { text-align: center; margin-bottom: 18px; }
+    .brand { text-align: center; margin-bottom: 20px; }
     .brand h1 {
       font-family: 'Orbitron', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: 2.5px;
       background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px;
     }
-    .brand p { color: var(--muted); font-size: 12px; letter-spacing: 0.7px; font-weight: 600; }
+    .brand p { color: var(--muted); font-size: 12px; letter-spacing: 0.8px; font-weight: 600; }
 
-    /* ===== LIVE PRICE & BALANCE MINI STRIP ===== */
-    .rates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .rate-box {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px 12px; text-align: center;
-    }
-    .rate-label {
-      font-size: 11px; font-weight: 600; color: var(--muted);
-      margin-bottom: 5px;
-    }
-    .rate-value {
-      font-size: 17px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums;
-    }
-    .rate-inr {
-      font-size: 11.5px; color: var(--warn); font-weight: 600; margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ===== PLAN SWITCHER (Fades when amount entered, matches index UX) ===== */
-    .plan-switch {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
+    /* ===== PLAN OPTION CARDS (Fades cleanly once quantity is entered) ===== */
+    .plan-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;
       transition: opacity 0.22s ease, filter 0.22s ease;
     }
-    .plan-switch.has-amount {
-      opacity: 0.34; filter: saturate(0.55);
+    .plan-grid.has-amount {
+      opacity: 0.36;
+      filter: saturate(0.55);
     }
-    .plan-switch.has-amount:hover,
-    .plan-switch.has-amount:focus-within {
-      opacity: 0.88; filter: saturate(0.95);
+    .plan-grid.has-amount:hover,
+    .plan-grid.has-amount:focus-within {
+      opacity: 0.88;
+      filter: saturate(0.95);
     }
-    .plan-tab {
-      border-radius: 14px; padding: 13px 12px; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      text-align: center; transition: all 0.22s ease; font-family: inherit;
+    .plan-option {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 16px 14px; cursor: pointer;
+      transition: all 0.2s; text-align: left; position: relative;
+      color: inherit; font-family: inherit; width: 100%;
     }
-    .plan-tab .p-title { font-size: 14px; font-weight: 800; }
-    .plan-tab .p-sub { font-size: 11px; font-weight: 600; opacity: 0.9; }
-    .plan-tab.daily {
-      background: rgba(0,245,160,0.11); color: var(--green);
-      border: 1px solid rgba(0,245,160,0.38); opacity: 0.75;
+    .plan-option:hover { border-color: var(--cyan); }
+    .plan-option.daily {
+      border-color: rgba(0,245,160,0.3);
     }
-    .plan-tab.daily.active {
-      background: linear-gradient(135deg, #00f5a0, #00c47a); color: #031a12;
-      border-color: var(--green); opacity: 1;
-      box-shadow: 0 4px 18px rgba(0,245,160,0.28);
+    .plan-option.monthly {
+      border-color: rgba(168,85,247,0.32);
     }
-    .plan-tab.monthly {
-      background: rgba(168,85,247,0.14); color: #d8b4fe;
-      border: 1px solid rgba(168,85,247,0.45); opacity: 0.75;
+    .plan-option.active.daily {
+      border-color: var(--green);
+      background: linear-gradient(145deg, rgba(0,245,160,0.12), rgba(34,211,238,0.06));
+      box-shadow: 0 0 22px rgba(0,245,160,0.16);
     }
-    .plan-tab.monthly.active {
-      background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff;
-      border-color: #c084fc; opacity: 1;
-      box-shadow: 0 4px 18px rgba(168,85,247,0.36);
+    .plan-option.active.monthly {
+      border-color: var(--purple);
+      background: linear-gradient(145deg, rgba(168,85,247,0.16), rgba(236,72,153,0.08));
+      box-shadow: 0 0 22px rgba(168,85,247,0.2);
     }
-    .plan-tab:hover { opacity: 1; }
+    .plan-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 700; padding: 3px 9px;
+      border-radius: 999px; margin-bottom: 8px;
+      background: rgba(0,245,160,0.15); color: var(--green);
+    }
+    .plan-option.monthly .plan-badge { background: rgba(168,85,247,0.2); color: #e9d5ff; }
+    .plan-title { font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .plan-meta { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .plan-meta strong { color: var(--cyan); }
 
     /* ===== AMOUNT BOX ===== */
     .amount-box {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
     }
     .amount-box:focus-within { border-color: var(--cyan); }
-    .amount-header {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
-    }
+    .amount-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .amount-header span { font-size: 12px; color: var(--muted); font-weight: 500; }
-    .max-btn {
-      background: transparent; border: none; color: var(--cyan);
-      font-size: 12px; font-weight: 700; cursor: pointer;
-    }
+    .max-btn { background: transparent; border: none; color: var(--cyan); font-size: 12px; font-weight: 700; cursor: pointer; }
     .amount-input {
       width: 100%; background: transparent; border: none; outline: none;
       font-size: 26px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums;
     }
     .amount-input::placeholder { color: #475569; }
-    .preset-row {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
-    }
-    .preset-btn {
-      border: 1px solid var(--border); background: var(--card); color: var(--muted);
-      border-radius: 8px; padding: 7px 6px; font-size: 12px; font-weight: 600;
-      cursor: pointer; font-variant-numeric: tabular-nums; transition: all 0.15s;
-    }
-    .preset-btn:hover { border-color: var(--cyan); color: var(--text); }
-    .preset-btn.active {
-      border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.12);
-    }
-
-    /* ===== LIVE QUOTE SUMMARY ===== */
     .estimate-inline {
       margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
       font-size: 12px; line-height: 1.55; color: var(--muted); font-variant-numeric: tabular-nums;
@@ -255,21 +194,6 @@
     .estimate-inline strong { color: var(--green); font-weight: 700; }
     .estimate-inline .inr-tag { color: var(--warn); font-weight: 700; }
     .estimate-inline .err-tag { color: var(--pink); font-weight: 700; }
-
-    .summary-grid {
-      background: rgba(10,11,18,0.55); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
-      display: flex; flex-direction: column; gap: 7px; font-size: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-    .summary-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .summary-row .lbl { color: var(--muted); }
-    .summary-row .val { color: var(--text); font-weight: 600; text-align: right; }
-    .summary-row .val.green { color: var(--green); }
-    .summary-row .val.purple { color: #d8b4fe; }
-    .summary-row .val.warn { color: var(--warn); }
 
     /* ===== SLIPPAGE ROW ===== */
     .slip-row {
@@ -282,33 +206,52 @@
       border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
       font-variant-numeric: tabular-nums;
     }
-    .slip-btn.active {
-      border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.12);
-    }
+    .slip-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.12); }
 
-    /* ===== ACTION BUTTON (Highlights brightly once amount entered) ===== */
-    .btn {
-      border: none; border-radius: 12px; padding: 15px 16px; font-size: 15.5px; font-weight: 800;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
-      transition: all 0.22s ease; font-family: inherit; width: 100%;
+    /* ===== BALANCE STRIPS ===== */
+    .balance-strip {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px;
+      background: rgba(0,245,160,0.06); border: 1px solid rgba(0,245,160,0.15);
+      border-radius: 10px; padding: 10px 14px; font-size: 12px; margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
     }
-    .btn-join { opacity: 0.56; }
-    .btn-join.daily {
-      background: linear-gradient(135deg, #00f5a0, #00c47a); color: #031a12;
+    .balance-strip .label { color: var(--muted); }
+    .balance-strip .rate-inr { color: var(--warn); font-weight: 600; white-space: nowrap; }
+    .balance-strip .val { color: var(--green); font-weight: 600; text-align: right; }
+
+    /* ===== SPONSOR ROW ===== */
+    .sponsor-row { margin-top: 12px; text-align: center; font-size: 12px; color: var(--muted); }
+    .sponsor-row input {
+      display: block; margin: 6px auto 0; background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 12px; color: var(--text); width: 100%; max-width: 310px;
+      font-size: 13px; text-align: center; outline: none; font-variant-numeric: tabular-nums;
+    }
+    .sponsor-row input:focus { border-color: var(--purple); }
+    .sponsor-lock-note { font-size: 11px; color: var(--cyan); margin-top: 4px; display: none; }
+
+    /* ===== JOIN BUTTON (Brightens clearly once amount entered) ===== */
+    .btn-join {
+      width: 100%; margin-top: 16px; border: none; border-radius: 12px; padding: 15px 14px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      background: linear-gradient(95deg, #00f5a0, #00c47a);
+      color: #031a12; opacity: 0.56;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.22s ease; font-family: inherit;
     }
     .btn-join.monthly {
-      background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff;
+      background: linear-gradient(95deg, #a855f7, #ec4899);
+      color: #ffffff;
     }
-    .btn-join.ready { opacity: 1; font-size: 16px; }
-    .btn-join.daily.ready {
-      box-shadow: 0 6px 24px rgba(0,245,160,0.42), 0 0 0 1px rgba(0,245,160,0.65);
+    .btn-join.ready {
+      opacity: 1; font-size: 15.8px;
+      box-shadow: 0 6px 24px rgba(0,245,160,0.4), 0 0 0 1px rgba(0,245,160,0.6);
     }
     .btn-join.monthly.ready {
-      box-shadow: 0 6px 24px rgba(168,85,247,0.48), 0 0 0 1px rgba(192,132,252,0.7);
+      box-shadow: 0 6px 24px rgba(168,85,247,0.45), 0 0 0 1px rgba(192,132,252,0.65);
     }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+    .btn-join:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-join:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
-    /* ===== TX STATUS ===== */
     .tx-status {
       display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
       font-size: 12px; line-height: 1.45; border: 1px solid var(--border);
@@ -318,117 +261,60 @@
     .tx-status.ok { border-color: rgba(0,245,160,0.4); background: rgba(0,245,160,0.08); color: #a7f3d0; }
     .tx-status.err { border-color: rgba(255,45,120,0.4); background: rgba(255,45,120,0.08); color: #fecdd3; }
 
-    /* ===== SPONSOR ROW ===== */
-    .sponsor-row { margin-top: 14px; text-align: center; font-size: 12px; color: var(--muted); }
-    .sponsor-row input {
-      display: block; margin: 6px auto 0; background: var(--card); border: 1px solid var(--border);
-      border-radius: 8px; padding: 9px 12px; color: var(--text); width: 100%; max-width: 300px;
-      font-size: 12.5px; text-align: center; outline: none; font-variant-numeric: tabular-nums;
-    }
-    .sponsor-row input:focus { border-color: var(--purple); }
-    .sponsor-lock-note { font-size: 11px; color: var(--cyan); margin-top: 4px; display: none; }
-
-    /* ===== ACTIVE MATCHING CAP STRIP ===== */
-    .cap-panel {
+    /* ===== ACTIVE PLAN LIVE STATUS CARD ===== */
+    .status-card {
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px; margin-bottom: 18px;
+      border-radius: 20px; padding: 20px; margin-bottom: 20px;
     }
-    .section-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      margin-bottom: 12px; flex-wrap: wrap;
-    }
-    .section-head h2 {
-      font-size: 14.5px; font-weight: 700; color: var(--text);
-      display: flex; align-items: center; gap: 7px;
-    }
-    .section-head span { font-size: 11.5px; color: var(--muted); }
-    .cap-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
-    }
-    .cap-item {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 11px 12px; font-variant-numeric: tabular-nums;
-    }
-    .cap-item .clbl { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-    .cap-item .cval { font-size: 15px; font-weight: 700; color: var(--cyan); }
-    .cap-item .csub { font-size: 11px; color: var(--warn); margin-top: 2px; }
-
-    /* ===== MY ACTIVE PLANS CARDS ===== */
-    .plans-grid {
-      display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px;
-    }
-    @media (min-width: 620px) { .plans-grid { grid-template-columns: 1fr 1fr; } }
-    .my-plan-card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 11px;
-      font-variant-numeric: tabular-nums;
-    }
-    .my-plan-card.daily-card.active-card { border-color: rgba(0,245,160,0.45); }
-    .my-plan-card.monthly-card.active-card { border-color: rgba(168,85,247,0.5); }
-    .mp-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .mp-title { font-size: 14.5px; font-weight: 700; }
-    .mp-state {
-      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    .status-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .status-header h2 { font-size: 15px; font-weight: 700; color: var(--cyan); }
+    .status-badge {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
       background: rgba(148,163,184,0.14); color: var(--muted);
     }
-    .mp-state.on { background: rgba(0,245,160,0.15); color: var(--green); }
-    .mp-state.on-m { background: rgba(168,85,247,0.2); color: #e9d5ff; }
-    .mp-progress-wrap {
-      background: #090b11; border-radius: 999px; height: 8px; overflow: hidden;
-    }
-    .mp-progress-bar {
-      height: 100%; border-radius: 999px; transition: width 0.3s ease;
-      background: linear-gradient(90deg, var(--green), var(--cyan)); width: 0%;
-    }
-    .mp-progress-bar.monthly-bar {
-      background: linear-gradient(90deg, var(--purple), #ec4899);
-    }
-    .mp-rows { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
-    .mp-row { display: flex; justify-content: space-between; gap: 8px; }
-    .mp-row .k { color: var(--muted); }
-    .mp-row .v { color: var(--text); font-weight: 600; text-align: right; }
-    .mp-claim-btn {
-      width: 100%; border: 0; border-radius: 10px; padding: 10px 12px;
-      font-size: 12.5px; font-weight: 700; cursor: pointer;
-      background: rgba(0,245,160,0.14); color: var(--green);
-      border: 1px solid rgba(0,245,160,0.38); transition: all 0.18s;
-    }
-    .mp-claim-btn.m-btn {
-      background: rgba(168,85,247,0.16); color: #e9d5ff;
-      border-color: rgba(168,85,247,0.45);
-    }
-    .mp-claim-btn:hover:not(:disabled) { filter: brightness(1.12); }
-    .mp-claim-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .status-badge.active { background: rgba(0,245,160,0.15); color: var(--green); }
+    .status-badge.active-monthly { background: rgba(168,85,247,0.2); color: #e9d5ff; }
 
-    /* ===== 6-PAGE NAVIGATION MENU GRID ===== */
-    .menu-section { margin-top: 6px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (min-width: 560px) { .stats-grid { grid-template-columns: 1fr 1fr 1fr; } }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; font-variant-numeric: tabular-nums;
+    }
+    .stat-box .k { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .stat-box .v { font-size: 14px; font-weight: 700; color: var(--text); }
+    .stat-box .sub-v { font-size: 11px; color: var(--warn); font-weight: 600; margin-top: 2px; }
+
+    .cap-strip {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(34,211,238,0.06); border: 1px solid rgba(34,211,238,0.18);
+      font-size: 11.5px; color: var(--muted); line-height: 1.55;
+      display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .cap-strip strong { color: var(--cyan); font-weight: 700; }
+
+    /* ===== QUICK NAVIGATION GRID ===== */
     .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (min-width: 560px) { .menu-grid { grid-template-columns: 1fr 1fr 1fr; } }
     .menu-item {
       text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center;
-      gap: 8px; cursor: pointer; transition: all 0.2s; text-align: center;
+      border-radius: 14px; padding: 13px 10px; display: flex; flex-direction: column; align-items: center;
+      gap: 6px; transition: all 0.2s; text-align: center;
     }
-    .menu-item:hover, .menu-item.active {
+    .menu-item:hover {
       border-color: var(--purple);
       background: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(168,85,247,0.10));
       transform: translateY(-2px);
     }
-    .menu-item .icon {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: linear-gradient(135deg, rgba(34,211,238,0.14), rgba(168,85,247,0.16));
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
-    }
-    .menu-item h3 { font-size: 13px; font-weight: 600; }
-    .menu-item p { font-size: 11px; color: var(--muted); }
+    .menu-item .icon { font-size: 20px; }
+    .menu-item h3 { font-size: 12.5px; font-weight: 600; }
 
     /* ===== TOAST & SPINNER ===== */
     .toast {
-      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
       background: #1e293b; border: 1px solid var(--green); color: var(--green);
-      padding: 11px 20px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      padding: 12px 22px; border-radius: 12px; font-size: 13px; font-weight: 600;
       z-index: 999; opacity: 0; transition: opacity 0.25s; pointer-events: none;
       max-width: 92%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
@@ -440,28 +326,21 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ===== RESPONSIVE ===== */
     @media (max-width: 600px) {
+      .header { padding: 12px 14px; top: 36px; }
       .market-ticker { font-size: 12px; height: 36px; }
-      .ticker-item { padding: 0 13px; }
-      .header { top: 36px; padding: 11px 12px; }
       .wallet-chip { font-size: 12px; padding: 7px 12px; }
-      .inr-pill { font-size: 11px; padding: 5px 10px; }
+      .inr-pill { display: none; }
       .container { padding: 12px 10px 44px; }
       .trade-card { padding: 18px 14px; border-radius: 16px; }
-      .brand h1 { font-size: 22px; letter-spacing: 1.8px; }
-      .rate-value { font-size: 15px; }
+      .brand h1 { font-size: 22px; }
+      .plan-title { font-size: 15px; }
+      .plan-option { padding: 13px 11px; }
       .amount-input { font-size: 22px; }
-      .menu-item { padding: 12px 8px; }
-      .menu-item .icon { width: 34px; height: 34px; font-size: 17px; }
-      .menu-item h3 { font-size: 12px; }
-      .menu-item p { font-size: 10px; }
     }
     @media (min-width: 768px) {
       .container { max-width: 780px; padding: 22px 20px 60px; }
       .trade-card { padding: 28px; }
-      .brand h1 { font-size: 30px; }
-      .rate-value { font-size: 19px; }
     }
   </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
@@ -476,10 +355,13 @@
 
   <!-- STICKY HEADER -->
   <header class="header">
-    <button type="button" class="wallet-chip disconnected" id="walletBtn" onclick="connectWallet(true)">
-      <span class="dot" id="walletDot"></span>
-      <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
-    </button>
+    <div class="header-left">
+      <a href="index.html" class="back-btn">← मुख्य पेज</a>
+      <button type="button" class="wallet-chip disconnected" id="walletBtn" onclick="connectWallet(true)">
+        <span class="dot" id="walletDot"></span>
+        <span id="walletText">वॉलेट कनेक्ट हो रहा है...</span>
+      </button>
+    </div>
     <div class="inr-pill" id="usdtInrPill">1 USDT ≈ ₹—</div>
   </header>
 
@@ -492,81 +374,46 @@
   </div>
 
   <main class="container">
-    <div class="back-strip">
-      <a href="index.html" class="back-link">← खरीद/बिक्री (Home)</a>
-      <span class="one-click-note">⚡ सिर्फ़ 1 क्लिक (No Approve)</span>
-    </div>
 
-    <!-- MAIN JOIN PLAN CARD -->
-    <section class="trade-card" id="joinPlanCard">
+    <!-- Join Plan Card -->
+    <section class="trade-card">
       <div class="brand">
         <h1>JOIN PLAN</h1>
-        <p>Daily 2x &amp; Monthly 2.5x • Polygon Mainnet</p>
+        <p>SIGMA SIX • Web 3 Ecosystem</p>
       </div>
 
-      <div class="rates">
-        <div class="rate-box">
-          <div class="rate-label">लाइव SIGMA एंट्री रेट</div>
-          <div class="rate-value" id="buyRate">— USDT</div>
-          <div class="rate-inr" id="buyRateInr">≈ ₹—</div>
-        </div>
-        <div class="rate-box">
-          <div class="rate-label">आपका SIGMA बैलेंस</div>
-          <div class="rate-value" style="color:var(--green);" id="sigmaBal">0.00 SIGMA</div>
-          <div class="rate-inr" id="sigmaBalInr">≈ ₹—</div>
-        </div>
-      </div>
-
-      <!-- PLAN SWITCHER (Fades once quantity is entered) -->
-      <div class="plan-switch" id="planSwitchRow" role="tablist" aria-label="Choose reward plan">
-        <button type="button" role="tab" aria-selected="true" class="plan-tab daily active" id="tabDaily" onclick="selectPlan(0)">
-          <span class="p-title">🔒 Daily 2x</span>
-          <span class="p-sub">200% • 0.50% Mon–Fri</span>
+      <!-- Plan Selector (Fades when amount entered) -->
+      <div class="plan-grid" id="planGrid" role="tablist" aria-label="Select plan">
+        <button type="button" role="tab" aria-selected="true" class="plan-option daily active" id="planCard0" onclick="selectPlan(0)">
+          <span class="plan-badge">PLAN 0 • DAILY</span>
+          <div class="plan-title">Daily 2x</div>
+          <div class="plan-meta">
+            • कुल रिटर्न कैप: <strong>200% (2x)</strong><br>
+            • दैनिक ROI: <strong>0.50%</strong> (Mon–Fri)<br>
+            • क्लेम लॉक: <strong>कोई लॉक नहीं</strong>
+          </div>
         </button>
-        <button type="button" role="tab" aria-selected="false" class="plan-tab monthly" id="tabMonthly" onclick="selectPlan(1)">
-          <span class="p-title">💎 Monthly 2.5x</span>
-          <span class="p-sub">250% • 30 दिन लॉक</span>
+
+        <button type="button" role="tab" aria-selected="false" class="plan-option monthly" id="planCard1" onclick="selectPlan(1)">
+          <span class="plan-badge">PLAN 1 • MONTHLY</span>
+          <div class="plan-title">Monthly 2.5x</div>
+          <div class="plan-meta">
+            • कुल रिटर्न कैप: <strong>250% (2.5x)</strong><br>
+            • दैनिक ROI: <strong>0.50%</strong> (Mon–Fri)<br>
+            • क्लेम लॉक: <strong>30 दिन (Monthly)</strong>
+          </div>
         </button>
       </div>
 
+      <!-- SIGMA Amount Input -->
       <div class="amount-box">
         <div class="amount-header">
-          <span id="amountLabel">SIGMA राशि (Daily 2x • न्यूनतम $1)</span>
-          <button type="button" class="max-btn" onclick="setMax()">अधिकतम</button>
+          <span>जमा करने के लिए SIGMA राशि (न्यूनतम $1.00 USDT)</span>
+          <button type="button" class="max-btn" onclick="setMaxSigma()">अधिकतम</button>
         </div>
-        <input type="text" inputmode="decimal" autocomplete="off" class="amount-input" id="amountInput" placeholder="10.00" aria-label="SIGMA amount for plan" />
-        <div class="estimate-inline" id="estimateInline">
-          <strong>एंट्री वैल्यू: — USDT</strong> <span class="inr-tag">(≈ ₹—)</span>
-        </div>
-      </div>
-
-      <div class="preset-row" aria-label="Quick amount presets">
-        <button type="button" class="preset-btn" onclick="setPreset(10)">10 SIGMA</button>
-        <button type="button" class="preset-btn" onclick="setPreset(50)">50 SIGMA</button>
-        <button type="button" class="preset-btn" onclick="setPreset(100)">100 SIGMA</button>
-        <button type="button" class="preset-btn" onclick="setPreset(500)">500 SIGMA</button>
-      </div>
-
-      <div class="summary-grid" aria-label="Plan Reward Preview">
-        <div class="summary-row">
-          <span class="lbl">अधिकतम रिटर्न (<span id="sumMultLabel">2x</span>)</span>
-          <span class="val green" id="sumMaxReturn">— USDT (₹—)</span>
-        </div>
-        <div class="summary-row">
-          <span class="lbl">रोज़ाना ROI (0.50% Mon–Fri)</span>
-          <span class="val" id="sumDailyRoi">— USDT (₹—)</span>
-        </div>
-        <div class="summary-row">
-          <span class="lbl">स्पॉन्सर ब्रोकरेज (5% तुरंत)</span>
-          <span class="val purple" id="sumSponsorBrok">— SIGMA</span>
-        </div>
-        <div class="summary-row">
-          <span class="lbl">मैचिंग कैप बढ़ेगी (+10% Daily)</span>
-          <span class="val warn" id="sumCapBoost">—</span>
-        </div>
-        <div class="summary-row">
-          <span class="lbl" id="sumMinEntryLabel">Min Entry सुरक्षा (0.5% slippage)</span>
-          <span class="val" id="sumMinEntry">— USDT</span>
+        <input type="text" inputmode="decimal" autocomplete="off" class="amount-input" id="planAmountInput" placeholder="1.00" aria-label="SIGMA amount" />
+        <div class="estimate-inline" id="planPreview">
+          <strong>Entry Value: — USDT</strong> <span class="inr-tag">(≈ ₹—)</span> • Max Cap (2x): —
         </div>
       </div>
 
@@ -579,124 +426,107 @@
         </div>
       </div>
 
-      <button type="button" class="btn btn-join daily" id="joinBtn" onclick="executeJoinPlan()">
+      <!-- Balances -->
+      <div class="balance-strip">
+        <span class="label">उपलब्ध SIGMA बैलेंस</span>
+        <span class="rate-inr" id="sigmaBalInr">≈ ₹—</span>
+        <span class="val" id="sigmaBal">0.00 SIGMA</span>
+      </div>
+      <div class="balance-strip" style="background:rgba(34,211,238,0.06); border-color:rgba(34,211,238,0.15);">
+        <span class="label">लाइव SIGMA खरीद रेट</span>
+        <span class="rate-inr" id="buyRateInr" style="color:var(--cyan);">≈ ₹—</span>
+        <span class="val" id="buyRate" style="color:var(--cyan);">— USDT</span>
+      </div>
+
+      <!-- Sponsor Input -->
+      <div class="sponsor-row">
+        स्पॉन्सर एड्रेस (वैकल्पिक — पहली बार के लिए)
+        <input type="text" id="sponsorInput" placeholder="0x..." autocomplete="off" spellcheck="false" />
+        <div class="sponsor-lock-note" id="sponsorLockNote">🔒 Tree placement के बाद स्पॉन्सर लॉक है।</div>
+      </div>
+
+      <button type="button" class="btn-join" id="joinPlanBtn" onclick="executeJoinPlan()">
         🔒 Daily 2x प्लान जॉइन करें
       </button>
 
       <div class="tx-status" id="joinStatus" role="status" aria-live="polite"></div>
+    </section>
 
-      <div class="sponsor-row">
-        स्पॉन्सर (वैकल्पिक)
-        <input type="text" id="sponsorInput" placeholder="0x... (खाली रखने पर root creator)" autocomplete="off" spellcheck="false" />
-        <div class="sponsor-lock-note" id="sponsorLockNote">🔒 Tree placement के बाद स्पॉन्सर स्थायी रूप से लॉक है।</div>
+    <!-- Active Plan Live Status -->
+    <section class="status-card">
+      <div class="status-header">
+        <h2 id="statusPlanHeading">📊 आपका सक्रिय प्लान स्टेटस (Daily 2x)</h2>
+        <span class="status-badge" id="planActiveBadge">INACTIVE</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="k">जमा किए गए SIGMA</div>
+          <div class="v" id="stDeposited">0.0000 SIGMA</div>
+          <div class="sub-v" id="stRecordedInr">Recorded: ₹0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">Recorded USDT वैल्यू</div>
+          <div class="v" id="stRecordedUsdt">$0.0000</div>
+          <div class="sub-v" id="stMultiplier">Cap: 2.0x</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">मैक्स कैप (Max Cap)</div>
+          <div class="v" id="stMaxCap">$0.0000</div>
+          <div class="sub-v" id="stMaxCapInr">≈ ₹0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">कुल क्लेम हो चुका</div>
+          <div class="v" id="stClaimed">$0.0000</div>
+          <div class="sub-v" id="stClaimedInr">≈ ₹0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">शेष कैप (Remaining)</div>
+          <div class="v" id="stRemaining">$0.0000</div>
+          <div class="sub-v" id="stRemainingInr">≈ ₹0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">अभी क्लेमेबल ROI</div>
+          <div class="v" style="color:var(--green);" id="stClaimableNow">$0.0000</div>
+          <div class="sub-v" id="stClaimableInr">≈ ₹0.00</div>
+        </div>
+      </div>
+
+      <div class="cap-strip">
+        <span>Matching इस्तेमाल: <strong id="stMatchUsed">$0.00</strong></span>
+        <span>Active Life Cap: <strong id="stActiveLifeCap">$0.00</strong></span>
+        <span>आज बाकी Daily Cap: <strong id="stDailyCapRem">$0.00</strong></span>
+        <span id="stLockWrap" style="display:none;">अनलॉक: <strong id="stLockStatus">—</strong></span>
       </div>
     </section>
 
-    <!-- ACTIVE MATCHING CAP OVERVIEW -->
-    <section class="cap-panel">
-      <div class="section-head">
-        <h2>⚡ Active Matching Cap</h2>
-        <span>सिर्फ़ चालू (Active) प्लान्स से कैलकुलेट</span>
-      </div>
-      <div class="cap-grid">
-        <div class="cap-item">
-          <div class="clbl">Active Life Cap</div>
-          <div class="cval" id="capActiveLife">$0.00</div>
-          <div class="csub" id="capActiveLifeInr">≈ ₹0.00</div>
-        </div>
-        <div class="cap-item">
-          <div class="clbl">Remaining Life Cap</div>
-          <div class="cval" style="color:var(--green);" id="capRemLife">$0.00</div>
-          <div class="csub" id="capRemLifeInr">≈ ₹0.00</div>
-        </div>
-        <div class="cap-item">
-          <div class="clbl">Daily Cap (10%)</div>
-          <div class="cval" id="capDaily">$0.00</div>
-          <div class="csub" id="capDailyUsed">आज इस्तेमाल: $0.00</div>
-        </div>
-        <div class="cap-item">
-          <div class="clbl">आज बाकी Daily Cap</div>
-          <div class="cval" style="color:var(--purple);" id="capDailyRem">$0.00</div>
-          <div class="csub" id="capLifetime">कुल मिला Matching: $0.00</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MY ACTIVE PLANS STATUS -->
-    <section class="plans-grid" aria-label="My Active Plans">
-      <!-- Daily 2x Card -->
-      <div class="my-plan-card daily-card" id="dailyPlanCard">
-        <div class="mp-top">
-          <span class="mp-title" style="color:var(--green);">🔒 Daily 2x प्लान</span>
-          <span class="mp-state" id="dailyState">Inactive</span>
-        </div>
-        <div class="mp-progress-wrap"><div class="mp-progress-bar" id="dailyProgress"></div></div>
-        <div class="mp-rows">
-          <div class="mp-row"><span class="k">जमा SIGMA</span><span class="v" id="dDeposited">0.00 SIGMA</span></div>
-          <div class="mp-row"><span class="k">एंट्री वैल्यू</span><span class="v" id="dRecorded">$0.00</span></div>
-          <div class="mp-row"><span class="k">क्लेम / मैक्स कैप</span><span class="v" id="dCap">$0.00 / $0.00</span></div>
-          <div class="mp-row"><span class="k">Matching इस्तेमाल</span><span class="v" id="dMatchUsed">$0.00</span></div>
-          <div class="mp-row"><span class="k">अभी Claimable ROI</span><span class="v" style="color:var(--green);" id="dClaimable">$0.00</span></div>
-        </div>
-        <button type="button" class="mp-claim-btn" id="dClaimBtn" disabled onclick="executeClaimPlan(0)">Daily ROI क्लेम करें</button>
-      </div>
-
-      <!-- Monthly 2.5x Card -->
-      <div class="my-plan-card monthly-card" id="monthlyPlanCard">
-        <div class="mp-top">
-          <span class="mp-title" style="color:#d8b4fe;">💎 Monthly 2.5x प्लान</span>
-          <span class="mp-state" id="monthlyState">Inactive</span>
-        </div>
-        <div class="mp-progress-wrap"><div class="mp-progress-bar monthly-bar" id="monthlyProgress"></div></div>
-        <div class="mp-rows">
-          <div class="mp-row"><span class="k">जमा SIGMA</span><span class="v" id="mDeposited">0.00 SIGMA</span></div>
-          <div class="mp-row"><span class="k">एंट्री वैल्यू</span><span class="v" id="mRecorded">$0.00</span></div>
-          <div class="mp-row"><span class="k">क्लेम / मैक्स कैप</span><span class="v" id="mCap">$0.00 / $0.00</span></div>
-          <div class="mp-row"><span class="k">Matching इस्तेमाल</span><span class="v" id="mMatchUsed">$0.00</span></div>
-          <div class="mp-row"><span class="k">अनलॉक स्टेटस</span><span class="v" style="color:var(--warn);" id="mLockStatus">—</span></div>
-          <div class="mp-row"><span class="k">अभी Claimable ROI</span><span class="v" style="color:#d8b4fe;" id="mClaimable">$0.00</span></div>
-        </div>
-        <button type="button" class="mp-claim-btn m-btn" id="mClaimBtn" disabled onclick="executeClaimPlan(1)">Monthly ROI क्लेम करें</button>
-      </div>
-    </section>
-
-    <div class="tx-status" id="claimStatus" role="status" aria-live="polite" style="margin-bottom:18px;"></div>
-
-    <!-- 6-PAGE NAVIGATION MENU (Symmetric 2x3 / 3x2) -->
-    <nav class="menu-section" aria-label="SIGMA SIX Pages">
-      <div class="menu-grid">
-        <a href="index.html" class="menu-item">
-          <div class="icon" aria-hidden="true">🛒</div>
-          <h3>खरीद/बिक्री</h3>
-          <p><strong>Buy &amp; Sell SIGMA</strong></p>
-        </a>
-        <a href="income-claims.html" class="menu-item">
-          <div class="icon" aria-hidden="true">📈</div>
-          <h3>आय / क्लेम</h3>
-          <p><strong>Plan &amp; Matching Claims</strong></p>
-        </a>
-        <a href="team.html" class="menu-item">
-          <div class="icon" aria-hidden="true">👥</div>
-          <h3>टीम</h3>
-          <p><strong>Binary Tree &amp; Volume</strong></p>
-        </a>
-        <a href="buysell-history.html" class="menu-item">
-          <div class="icon" aria-hidden="true">🔄</div>
-          <h3>खरीद/बिक्री इतिहास</h3>
-          <p><strong>Bought &amp; Sold Logs</strong></p>
-        </a>
-        <a href="price-history.html" class="menu-item">
-          <div class="icon" aria-hidden="true">📊</div>
-          <h3>प्राइस हिस्ट्री</h3>
-          <p><strong>OHLC Candles &amp; Curve</strong></p>
-        </a>
-        <a href="utility.html" class="menu-item">
-          <div class="icon" aria-hidden="true">⚙️</div>
-          <h3>यूटिलिटी</h3>
-          <p><strong>Events &amp; Tx Decoder</strong></p>
-        </a>
-      </div>
+    <!-- Quick Navigation -->
+    <nav class="menu-grid" aria-label="SIGMA SIX Pages">
+      <a href="index.html" class="menu-item">
+        <div class="icon" aria-hidden="true">🛒</div>
+        <h3>खरीद / बिक्री</h3>
+      </a>
+      <a href="income-claims.html" class="menu-item">
+        <div class="icon" aria-hidden="true">📈</div>
+        <h3>आय / क्लेम</h3>
+      </a>
+      <a href="team.html" class="menu-item">
+        <div class="icon" aria-hidden="true">👥</div>
+        <h3>टीम / ट्री</h3>
+      </a>
+      <a href="buysell-history.html" class="menu-item">
+        <div class="icon" aria-hidden="true">🔄</div>
+        <h3>खरीद/बिक्री इतिहास</h3>
+      </a>
+      <a href="price-history.html" class="menu-item">
+        <div class="icon" aria-hidden="true">📊</div>
+        <h3>प्राइस हिस्ट्री</h3>
+      </a>
+      <a href="utility.html" class="menu-item">
+        <div class="icon" aria-hidden="true">⚙️</div>
+        <h3>यूटिलिटी</h3>
+      </a>
     </nav>
+
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -706,7 +536,7 @@
       'use strict';
 
       // ============================================================
-      // LOCKED LIVE CONTRACT CONFIG (Polygon Mainnet)
+      // LIVE VERIFIED CONTRACT CONFIG (Polygon Mainnet)
       // ============================================================
       const CONTRACT_ADDRESS = "0x6a13594b0D03194C426dea30BdFC98F1B3b70e0F";
       const POLYGON_CHAIN_ID = 137n;
@@ -723,57 +553,52 @@
       ];
 
       const INR_CACHE_KEY = "sigma_usdt_inr_cache";
-      const POL_INR_CACHE_KEY = "sigma_pol_inr_cache";
       const REF_CACHE_KEY = "sigma_ref_sponsor";
       const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
-      // EXACT ABI matching deployed SigmaEcosystemSingle.sol
+      // EXACT ABI matching deployed SigmaEcosystemSingle.sol (9-field UserPlan + 5-arg joinPlan)
       const SIGMA_ABI = [
         "function decimals() view returns (uint8)",
         "function paused() view returns (bool)",
         "function currentBuyPrice() view returns (uint256)",
         "function currentSellPrice() view returns (uint256)",
         "function balanceOf(address) view returns (uint256)",
-        "function tree(address) view returns (bool placed, address sponsor, address parent, uint8 side, address leftChild, address rightChild, uint256 leftVolumeUsdt, uint256 rightVolumeUsdt, uint256 matchedVolumeSettledUsdt, uint256 matchingLifeCapUsdt, uint256 matchingTotalCreditedUsdt, uint256 claimableMatchingUsdt)",
-        "function plans(address user, uint8 planType) view returns (uint256 depositedTokens, uint256 recordedUsdtValue, uint256 maxCapUsdt, uint256 claimedUsdt, uint256 accruedUsdtCarry, uint256 lastCheckpoint, uint256 lastWithdrawTime, uint256 matchingCreditedUsdt, bool active)",
         "function claimablePlanUsdt(address user, uint8 planType) view returns (uint256)",
+        "function plans(address user, uint8 planType) view returns (uint256 depositedTokens, uint256 recordedUsdtValue, uint256 maxCapUsdt, uint256 claimedUsdt, uint256 accruedUsdtCarry, uint256 lastCheckpoint, uint256 lastWithdrawTime, uint256 matchingCreditedUsdt, bool active)",
         "function getMatchingCapInfo(address user) view returns (uint256 activeLifeCapUsdt, uint256 remainingLifeCapUsdt, uint256 dailyCapUsdt, uint256 creditedTodayUsdt, uint256 remainingDailyCapUsdt, uint256 lifetimeCreditedUsdt, uint256 claimableUsdt)",
-        "function joinPlan(uint256 tokenAmount, uint8 planType, address sponsor, uint256 minEntryUsdtWad, uint256 deadline)",
-        "function claimPlanReward(uint8 planType)"
+        "function tree(address user) view returns (bool placed, address sponsor, address parent, uint8 side, address leftChild, address rightChild, uint256 leftVolumeUsdt, uint256 rightVolumeUsdt, uint256 matchedVolumeSettledUsdt, uint256 matchingLifeCapUsdt, uint256 matchingTotalCreditedUsdt, uint256 claimableMatchingUsdt)",
+        "function joinPlan(uint256 tokenAmount, uint8 planType, address sponsor, uint256 minEntryUsdtWad, uint256 deadline)"
       ];
 
-      // ============================================================
-      // STATE
-      // ============================================================
-      let publicReaders = [];
+      const PLAN_META = {
+        0: { name: "Daily 2x", mult: 2.0 },
+        1: { name: "Monthly 2.5x", mult: 2.5 }
+      };
+
+      let publicContracts = [];
       let provider = null;
       let signer = null;
       let contract = null;
       let userAddress = "";
       let currentChainId = 0n;
       let sigmaDecimals = 18;
-      let selectedPlan = 0; // 0 = Daily2x, 1 = Monthly2_5x
+      let selectedPlan = 0;
       let slippageBps = 50; // 0.5%
       let contractPaused = false;
       let isSponsorLocked = false;
       let lockedSponsorAddr = "";
       let isConnecting = false;
       let joinBusy = false;
-      let claimBusy = false;
       let walletListenersAttached = false;
 
       let USDT_INR = safeStorageGetNum(INR_CACHE_KEY, 92.5, 50, 250);
-      let POL_INR = safeStorageGetNum(POL_INR_CACHE_KEY, 35.0, 1, 5000);
       let buyPriceWad = WAD;
-      let lastBuyRate = 1.0;
-      let lastSellRate = 0.99;
+      let lastBuyPrice = null;
+      let lastSellPrice = null;
       let lastSigmaBalRaw = 0n;
       let lastSigmaBalance = null;
       let refreshInterval = null;
       let toastTimer = null;
-      let marketTickerItems = [];
-      let cryptoTickerItems = [];
-      let lastCryptoTickerFetch = 0;
 
       const $ = (id) => document.getElementById(id);
 
@@ -786,10 +611,10 @@
 
       function initPublicReaders() {
         if (!window.ethers) return;
-        publicReaders = PUBLIC_RPC_URLS.map((url) => {
+        publicContracts = PUBLIC_RPC_URLS.map((url) => {
           try {
-            const p = new ethers.JsonRpcProvider(url, 137, { staticNetwork: true });
-            return new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, p);
+            const rpc = new ethers.JsonRpcProvider(url, 137, { staticNetwork: true });
+            return new ethers.Contract(CONTRACT_ADDRESS, SIGMA_ABI, rpc);
           } catch (_) { return null; }
         }).filter(Boolean);
       }
@@ -804,27 +629,13 @@
       function getReadContracts() {
         const list = [];
         if (contract && currentChainId === POLYGON_CHAIN_ID) list.push(contract);
-        for (const c of publicReaders) list.push(c);
+        for (const c of publicContracts) list.push(c);
         return list;
       }
 
       function formatInr(amount) {
         if (!Number.isFinite(amount)) return "₹—";
         return "₹" + amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-
-      function fmtUsd(n, dec = 2) {
-        const num = Number(n);
-        if (!Number.isFinite(num)) return "$0.00";
-        return "$" + num.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
-      }
-
-      function fmtBal(n, dec = 4) {
-        const num = Number(n);
-        if (!Number.isFinite(num)) return "0.00";
-        if (num === 0) return "0.00";
-        if (num > 0 && num < 0.0001) return num.toFixed(6);
-        return num.toLocaleString("en-IN", { maximumFractionDigits: dec });
       }
 
       function shortAddr(a) {
@@ -857,153 +668,12 @@
         toastTimer = setTimeout(() => t.classList.remove("show"), 3600);
       }
 
-      function setStatusBox(id, msg, type) {
-        const el = $(id);
+      function setStatusBox(msg, type) {
+        const el = $("joinStatus");
         if (!el) return;
         if (!msg) { el.className = "tx-status"; el.textContent = ""; return; }
         el.className = "tx-status show" + (type ? " " + type : "");
         el.textContent = msg;
-      }
-
-      // ============================================================
-      // TICKER (Identical to index.html, zero duplicate RPC)
-      // ============================================================
-      const TICKER_SYMBOLS = [
-        { id: "BTCUSD", name: "BTC" },
-        { id: "XAUUSD", name: "GOLD" },
-        { id: "XAGUSD", name: "SILVER" },
-        { id: "US30", name: "DOW" },
-        { id: "USTEC", name: "NASDAQ" },
-        { id: "USDINR", name: "USD/INR" }
-      ];
-      function fmtTickerNum(n, dec = 2) {
-        const num = Number(n);
-        if (!Number.isFinite(num)) return "—";
-        if (num >= 1000) return num.toLocaleString("en-IN", { maximumFractionDigits: dec });
-        return num.toFixed(dec);
-      }
-      function makeTickerNode(name, priceText, changeAmount, changePct, currency, amtDec) {
-        const div = document.createElement("div");
-        div.className = "ticker-item";
-        const s = document.createElement("span"); s.className = "sym"; s.textContent = name;
-        const p = document.createElement("span"); p.className = "price"; p.textContent = priceText;
-        const a = Number(changeAmount), pct = Number(changePct);
-        const dir = Number.isFinite(pct) ? pct : (Number.isFinite(a) ? a : 0);
-        const c = document.createElement("span");
-        c.className = "chg " + (dir > 0.000001 ? "up" : (dir < -0.000001 ? "down" : "flat"));
-        const aTxt = Number.isFinite(a) ? ((a > 0 ? "+" : "") + currency + fmtTickerNum(a, amtDec)) : "—";
-        const pTxt = Number.isFinite(pct) ? ((pct > 0 ? "+" : "") + pct.toFixed(2) + "%") : "—%";
-        c.textContent = aTxt + " | " + pTxt;
-        div.appendChild(s); div.appendChild(p); div.appendChild(c);
-        return div;
-      }
-      function rebuildTickerDOM() {
-        const track = $("tickerTrack");
-        if (!track) return;
-        const sigmaItems = [];
-        if (lastBuyRate > 0) {
-          sigmaItems.push({ name: "SIGMA BUY", price: fmtTickerNum(lastBuyRate, 4) + " USDT (₹" + fmtTickerNum(lastBuyRate * USDT_INR, 2) + ")", a: NaN, p: NaN, cur: "", dec: 4 });
-        }
-        if (lastSellRate > 0) {
-          sigmaItems.push({ name: "SIGMA SELL", price: fmtTickerNum(lastSellRate, 4) + " USDT (₹" + fmtTickerNum(lastSellRate * USDT_INR, 2) + ")", a: NaN, p: NaN, cur: "", dec: 4 });
-        }
-        const all = [...marketTickerItems, ...sigmaItems, ...cryptoTickerItems];
-        if (!all.length) return;
-        const frag = document.createDocumentFragment();
-        for (let pass = 0; pass < 2; pass++) {
-          all.forEach((it) => frag.appendChild(makeTickerNode(it.name, it.price, it.a, it.p, it.cur, it.dec)));
-        }
-        track.textContent = "";
-        track.appendChild(frag);
-      }
-      async function updateTicker() {
-        try {
-          const params = TICKER_SYMBOLS.map((s) => "symbols=" + s.id).join("&");
-          const res = await withTimeout(fetch("https://biquote.io/api/latest?" + params), 5000);
-          if (res.ok) {
-            const data = await res.json();
-            const out = [];
-            TICKER_SYMBOLS.forEach((s) => {
-              const d = data && data[s.id];
-              if (!d || !Number.isFinite(Number(d.mid))) return;
-              const mid = Number(d.mid), pct = Number(d.dayDiffPercent);
-              const rawAmt = Number.isFinite(Number(d.dayDiff)) ? Number(d.dayDiff) : (Number.isFinite(pct) ? (mid * pct) / (100 + pct) : NaN);
-              if (s.id === "XAUUSD") out.push({ name: "GOLD 24K", price: "₹" + fmtTickerNum((mid / 31.1035) * USDT_INR * 1.72, 0) + "/g", a: (rawAmt / 31.1035) * USDT_INR * 1.72, p: pct, cur: "₹", dec: 0 });
-              else if (s.id === "XAGUSD") out.push({ name: "SILVER", price: "₹" + fmtTickerNum((mid / 31.1035) * USDT_INR * 1.45, 1) + "/g", a: (rawAmt / 31.1035) * USDT_INR * 1.45, p: pct, cur: "₹", dec: 1 });
-              else if (s.id === "USDINR") out.push({ name: s.name, price: fmtTickerNum(mid, 2), a: rawAmt, p: pct, cur: "₹", dec: 4 });
-              else out.push({ name: s.name, price: fmtTickerNum(mid, 0) + " (₹" + fmtTickerNum(mid * USDT_INR, 0) + ")", a: rawAmt, p: pct, cur: "$", dec: 2 });
-            });
-            marketTickerItems = out;
-          }
-        } catch (_) {}
-        if (Date.now() - lastCryptoTickerFetch >= 60000 || !cryptoTickerItems.length) {
-          try {
-            const r = await withTimeout(fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,polygon-ecosystem-token&vs_currencies=inr&include_24hr_change=true"), 5000);
-            if (r.ok) {
-              const pr = await r.json(), out = [];
-              if (pr.tether && Number.isFinite(Number(pr.tether.inr))) {
-                const p = Number(pr.tether.inr_24h_change) || 0;
-                out.push({ name: "USDT", price: "₹" + fmtTickerNum(pr.tether.inr, 2), a: Number(pr.tether.inr) * p / (100 + p), p, cur: "₹", dec: 2 });
-              }
-              if (pr["polygon-ecosystem-token"] && Number.isFinite(Number(pr["polygon-ecosystem-token"].inr))) {
-                const p = Number(pr["polygon-ecosystem-token"].inr_24h_change) || 0;
-                out.push({ name: "POL", price: "₹" + fmtTickerNum(pr["polygon-ecosystem-token"].inr, 2), a: Number(pr["polygon-ecosystem-token"].inr) * p / (100 + p), p, cur: "₹", dec: 2 });
-              }
-              if (out.length) { cryptoTickerItems = out; lastCryptoTickerFetch = Date.now(); }
-            }
-          } catch (_) {}
-        }
-        rebuildTickerDOM();
-      }
-
-      // ============================================================
-      // RATES & INR
-      // ============================================================
-      function renderRates() {
-        $("usdtInrPill").textContent = "1 USDT ≈ " + formatInr(USDT_INR);
-        $("buyRate").textContent = lastBuyRate.toFixed(6) + " USDT";
-        $("buyRateInr").textContent = "≈ " + formatInr(lastBuyRate * USDT_INR);
-        $("sigmaBalInr").textContent = lastSigmaBalance !== null
-          ? "≈ " + formatInr(lastSigmaBalance * lastSellRate * USDT_INR)
-          : "≈ ₹—";
-        updatePlanPreview();
-      }
-
-      async function loadPublicPrices() {
-        if (!window.ethers) return;
-        for (const reader of getReadContracts()) {
-          try {
-            const [buyP, sellP, paused] = await withTimeout(Promise.all([
-              reader.currentBuyPrice(),
-              reader.currentSellPrice(),
-              reader.paused()
-            ]));
-            buyPriceWad = buyP;
-            lastBuyRate = Number(ethers.formatUnits(buyP, 18));
-            lastSellRate = Number(ethers.formatUnits(sellP, 18));
-            contractPaused = Boolean(paused);
-            renderRates();
-            rebuildTickerDOM();
-            updateAlertBar();
-            updateJoinButtonUI();
-            return;
-          } catch (_) {}
-        }
-      }
-
-      async function fetchInrRate() {
-        try {
-          const r = await withTimeout(fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,polygon-ecosystem-token&vs_currencies=inr"), 5000);
-          if (r.ok) {
-            const d = await r.json();
-            const u = Number(d.tether && d.tether.inr);
-            const p = Number(d["polygon-ecosystem-token"] && d["polygon-ecosystem-token"].inr);
-            if (Number.isFinite(u) && u > 50 && u < 250) { USDT_INR = u; safeStorageSet(INR_CACHE_KEY, String(u)); }
-            if (Number.isFinite(p) && p > 1) { POL_INR = p; safeStorageSet(POL_INR_CACHE_KEY, String(p)); }
-            renderRates();
-            return;
-          }
-        } catch (_) {}
       }
 
       function updateAlertBar() {
@@ -1019,23 +689,18 @@
         }
       }
 
-      // ============================================================
-      // PLAN SELECTION & LIVE PREVIEW
-      // ============================================================
       function selectPlan(planType) {
         selectedPlan = planType === 1 ? 1 : 0;
         const isDaily = selectedPlan === 0;
-        $("tabDaily").classList.toggle("active", isDaily);
-        $("tabDaily").setAttribute("aria-selected", String(isDaily));
-        $("tabMonthly").classList.toggle("active", !isDaily);
-        $("tabMonthly").setAttribute("aria-selected", String(!isDaily));
-        $("amountLabel").textContent = isDaily
-          ? "SIGMA राशि (Daily 2x • न्यूनतम $1)"
-          : "SIGMA राशि (Monthly 2.5x • न्यूनतम $1)";
-        $("sumMultLabel").textContent = isDaily ? "2x" : "2.5x";
-        setStatusBox("joinStatus", "");
+        $("planCard0").classList.toggle("active", isDaily);
+        $("planCard0").setAttribute("aria-selected", String(isDaily));
+        $("planCard1").classList.toggle("active", !isDaily);
+        $("planCard1").setAttribute("aria-selected", String(!isDaily));
+        $("statusPlanHeading").textContent = "📊 आपका सक्रिय प्लान स्टेटस (" + PLAN_META[selectedPlan].name + ")";
+        setStatusBox("");
         updatePlanPreview();
         updateJoinButtonUI();
+        refreshPlanStatus();
       }
       window.selectPlan = selectPlan;
 
@@ -1044,90 +709,22 @@
         document.querySelectorAll(".slip-btn").forEach((b) => {
           b.classList.toggle("active", Number(b.dataset.bps) === bps);
         });
-        $("sumMinEntryLabel").textContent = "Min Entry सुरक्षा (" + (bps / 100).toFixed(1) + "% slippage)";
         updatePlanPreview();
       }
       window.setSlippage = setSlippage;
 
-      function setPreset(amt) {
-        $("amountInput").value = String(amt);
-        document.querySelectorAll(".preset-btn").forEach((b) => {
-          b.classList.toggle("active", b.textContent.startsWith(amt + " "));
-        });
-        updatePlanPreview();
-        updateJoinButtonUI();
-      }
-      window.setPreset = setPreset;
-
-      function setMax() {
-        if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
-        if (lastSigmaBalRaw <= 0n) return toast("वॉलेट में SIGMA बैलेंस नहीं है", true);
-        $("amountInput").value = ethers.formatUnits(lastSigmaBalRaw, sigmaDecimals);
-        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-        updatePlanPreview();
-        updateJoinButtonUI();
-      }
-      window.setMax = setMax;
-
-      function updatePlanPreview() {
-        const raw = $("amountInput").value.trim();
-        const est = $("estimateInline");
-        const tokenWei = parseUnitsSafe(raw, sigmaDecimals);
-        if (!tokenWei) {
-          est.textContent = "";
-          const s = document.createElement("strong"); s.textContent = "एंट्री वैल्यू: — USDT ";
-          const t = document.createElement("span"); t.className = "inr-tag"; t.textContent = "(≈ ₹—)";
-          est.appendChild(s); est.appendChild(t);
-          $("sumMaxReturn").textContent = "— USDT (₹—)";
-          $("sumDailyRoi").textContent = "— USDT (₹—)";
-          $("sumSponsorBrok").textContent = "— SIGMA";
-          $("sumCapBoost").textContent = "—";
-          $("sumMinEntry").textContent = "— USDT";
-          return;
-        }
-
-        const entryWad = (tokenWei * buyPriceWad) / WAD;
-        const minEntryWad = (entryWad * BigInt(10000 - slippageBps)) / 10000n;
-        const entryNum = Number(ethers.formatUnits(entryWad, 18));
-        const minEntryNum = Number(ethers.formatUnits(minEntryWad, 18));
-        const mult = selectedPlan === 0 ? 2.0 : 2.5;
-        const maxRet = entryNum * mult;
-        const dailyRoi = entryNum * 0.005;
-        const sponsorBrokSigma = Number(ethers.formatUnits((tokenWei * 500n) / 10000n, 18));
-
-        est.textContent = "";
-        if (entryWad < MIN_PLAN_USDT_WAD) {
-          const e = document.createElement("span");
-          e.className = "err-tag";
-          e.textContent = "कम से कम $1.00 की एंट्री ज़रूरी है (अभी: " + fmtUsd(entryNum, 4) + ")";
-          est.appendChild(e);
-        } else {
-          const s = document.createElement("strong");
-          s.textContent = "एंट्री वैल्यू: " + fmtUsd(entryNum, 4) + " USDT ";
-          const t = document.createElement("span");
-          t.className = "inr-tag";
-          t.textContent = "(≈ " + formatInr(entryNum * USDT_INR) + ")";
-          est.appendChild(s); est.appendChild(t);
-        }
-
-        $("sumMaxReturn").textContent = fmtUsd(maxRet, 2) + " (" + formatInr(maxRet * USDT_INR) + ")";
-        $("sumDailyRoi").textContent = fmtUsd(dailyRoi, 4) + " (" + formatInr(dailyRoi * USDT_INR) + ")";
-        $("sumSponsorBrok").textContent = fmtBal(sponsorBrokSigma, 4) + " SIGMA";
-        $("sumCapBoost").textContent = "+" + fmtUsd(entryNum, 2) + " Life / +" + fmtUsd(entryNum * 0.1, 2) + " Daily";
-        $("sumMinEntry").textContent = fmtUsd(minEntryNum, 4) + " USDT";
-      }
-
       function updateJoinButtonUI() {
-        const btn = $("joinBtn");
-        const sw = $("planSwitchRow");
-        const rawAmt = $("amountInput").value.trim();
+        const btn = $("joinPlanBtn");
+        const grid = $("planGrid");
+        const rawAmt = $("planAmountInput").value.trim();
         const numAmt = Number(rawAmt);
         const hasAmount = Boolean(rawAmt && Number.isFinite(numAmt) && numAmt > 0);
-        if (sw) sw.classList.toggle("has-amount", hasAmount);
+
+        if (grid) grid.classList.toggle("has-amount", hasAmount);
         if (joinBusy) return;
 
-        const isDaily = selectedPlan === 0;
-        btn.className = "btn btn-join " + (isDaily ? "daily" : "monthly") + (hasAmount ? " ready" : "");
+        const isMonthly = selectedPlan === 1;
+        btn.className = "btn-join" + (isMonthly ? " monthly" : "") + (hasAmount ? " ready" : "");
 
         if (contractPaused) {
           btn.disabled = true;
@@ -1140,17 +737,176 @@
           return;
         }
         if (hasAmount) {
-          btn.textContent = isDaily
-            ? ("🔒 Daily 2x जॉइन • " + rawAmt + " SIGMA")
-            : ("💎 Monthly 2.5x जॉइन • " + rawAmt + " SIGMA");
+          btn.textContent = (isMonthly ? "💎 Monthly 2.5x" : "🔒 Daily 2x") + " जॉइन • " + rawAmt + " SIGMA";
         } else {
-          btn.textContent = isDaily ? "🔒 Daily 2x प्लान जॉइन करें" : "💎 Monthly 2.5x प्लान जॉइन करें";
+          btn.textContent = (isMonthly ? "💎 Monthly 2.5x" : "🔒 Daily 2x") + " प्लान जॉइन करें";
         }
       }
 
-      // ============================================================
-      // SPONSOR & REFERRAL
-      // ============================================================
+      function updatePlanPreview() {
+        const raw = $("planAmountInput").value.trim();
+        const out = $("planPreview");
+        const mult = PLAN_META[selectedPlan].mult;
+        const tokenWei = parseUnitsSafe(raw, sigmaDecimals);
+
+        out.textContent = "";
+        if (!tokenWei || !Number.isFinite(lastBuyPrice) || lastBuyPrice <= 0) {
+          const st = document.createElement("strong");
+          st.textContent = "Entry Value: — USDT ";
+          const tag = document.createElement("span");
+          tag.className = "inr-tag";
+          tag.textContent = "(≈ ₹—)";
+          out.appendChild(st);
+          out.appendChild(tag);
+          out.appendChild(document.createTextNode(" • Max Cap (" + mult + "x): —"));
+          return;
+        }
+
+        const entryWad = (tokenWei * buyPriceWad) / WAD;
+        const minEntryWad = (entryWad * BigInt(10000 - slippageBps)) / 10000n;
+        const entryUsdt = Number(ethers.formatUnits(entryWad, 18));
+        const minEntryUsdt = Number(ethers.formatUnits(minEntryWad, 18));
+        const capUsdt = entryUsdt * mult;
+        const dailyUsdt = entryUsdt * 0.005;
+
+        const st = document.createElement("strong");
+        st.textContent = "Entry: $" + entryUsdt.toFixed(4) + " USDT ";
+        const tag = document.createElement("span");
+        tag.className = "inr-tag";
+        tag.textContent = "(≈ " + formatInr(entryUsdt * USDT_INR) + ")";
+        out.appendChild(st);
+        out.appendChild(tag);
+        out.appendChild(document.createTextNode(" • Max Cap (" + mult + "x): $" + capUsdt.toFixed(4) + " (" + formatInr(capUsdt * USDT_INR) + ") • Daily 0.5%: $" + dailyUsdt.toFixed(4) + " • Min (" + (slippageBps / 100).toFixed(1) + "%): $" + minEntryUsdt.toFixed(4)));
+
+        if (entryWad < MIN_PLAN_USDT_WAD) {
+          const warn = document.createElement("span");
+          warn.className = "err-tag";
+          warn.textContent = " • न्यूनतम $1.00 USDT आवश्यक!";
+          out.appendChild(warn);
+        }
+      }
+
+      async function fetchInrRate() {
+        try {
+          const res = await withTimeout(fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr"), 5000);
+          if (res.ok) {
+            const data = await res.json();
+            const rate = Number(data && data.tether && data.tether.inr);
+            if (Number.isFinite(rate) && rate > 50 && rate < 250) {
+              USDT_INR = rate;
+              safeStorageSet(INR_CACHE_KEY, String(rate));
+            }
+          }
+        } catch (_) {}
+        $("usdtInrPill").textContent = "1 USDT ≈ " + formatInr(USDT_INR);
+        renderPricesAndBalances();
+        updatePlanPreview();
+        updateTicker();
+      }
+
+      function renderPricesAndBalances() {
+        if (lastBuyPrice !== null) {
+          $("buyRate").textContent = lastBuyPrice.toFixed(6) + " USDT";
+          $("buyRateInr").textContent = "≈ " + formatInr(lastBuyPrice * USDT_INR);
+        }
+        if (lastSigmaBalance !== null) {
+          $("sigmaBal").textContent = lastSigmaBalance.toLocaleString("en-IN", { maximumFractionDigits: 4 }) + " SIGMA";
+          const rateForInr = lastSellPrice || lastBuyPrice || 0;
+          $("sigmaBalInr").textContent = "≈ " + formatInr(lastSigmaBalance * rateForInr * USDT_INR);
+        }
+      }
+
+      async function loadPrices() {
+        if (!window.ethers) return;
+        for (const reader of getReadContracts()) {
+          try {
+            const [bRaw, sRaw, paused] = await withTimeout(Promise.all([
+              reader.currentBuyPrice(),
+              reader.currentSellPrice(),
+              reader.paused()
+            ]));
+            buyPriceWad = bRaw;
+            lastBuyPrice = Number(ethers.formatUnits(bRaw, 18));
+            lastSellPrice = Number(ethers.formatUnits(sRaw, 18));
+            contractPaused = Boolean(paused);
+            renderPricesAndBalances();
+            updatePlanPreview();
+            updateTicker();
+            updateAlertBar();
+            updateJoinButtonUI();
+            return;
+          } catch (_) {}
+        }
+      }
+
+      function formatLockRemaining(lastWithdrawTs) {
+        const diff = (Number(lastWithdrawTs) + MONTH_SECONDS) - Math.floor(Date.now() / 1000);
+        if (diff <= 0) return "अनलॉक है";
+        const d = Math.floor(diff / 86400);
+        const h = Math.floor((diff % 86400) / 3600);
+        return d + " दिन " + h + " घंटे बाकी";
+      }
+
+      async function refreshPlanStatus() {
+        if (!contract || !userAddress || currentChainId !== POLYGON_CHAIN_ID) return;
+        try {
+          const [pData, claimableWad, capInfo] = await Promise.all([
+            contract.plans(userAddress, selectedPlan),
+            contract.claimablePlanUsdt(userAddress, selectedPlan),
+            contract.getMatchingCapInfo(userAddress)
+          ]);
+
+          const depTokens = Number(ethers.formatUnits(pData.depositedTokens, sigmaDecimals));
+          const recUsdt = Number(ethers.formatUnits(pData.recordedUsdtValue, 18));
+          const maxCap = Number(ethers.formatUnits(pData.maxCapUsdt, 18));
+          const claimed = Number(ethers.formatUnits(pData.claimedUsdt, 18));
+          const matchUsed = Number(ethers.formatUnits(pData.matchingCreditedUsdt, 18));
+          const claimNow = Number(ethers.formatUnits(claimableWad, 18));
+          const remaining = Math.max(0, maxCap - claimed);
+          const isActive = Boolean(pData.active);
+
+          const badge = $("planActiveBadge");
+          badge.textContent = isActive ? "ACTIVE" : (maxCap > 0 && claimed >= maxCap ? "COMPLETED" : "INACTIVE");
+          badge.className = "status-badge" + (isActive ? (selectedPlan === 1 ? " active-monthly" : " active") : "");
+
+          $("stDeposited").textContent = depTokens.toFixed(4) + " SIGMA";
+          $("stRecordedInr").textContent = "Recorded: " + formatInr(recUsdt * USDT_INR);
+          $("stRecordedUsdt").textContent = "$" + recUsdt.toFixed(4);
+          $("stMultiplier").textContent = "Cap: " + PLAN_META[selectedPlan].mult + "x";
+          $("stMaxCap").textContent = "$" + maxCap.toFixed(4);
+          $("stMaxCapInr").textContent = "≈ " + formatInr(maxCap * USDT_INR);
+          $("stClaimed").textContent = "$" + claimed.toFixed(4);
+          $("stClaimedInr").textContent = "≈ " + formatInr(claimed * USDT_INR);
+          $("stRemaining").textContent = "$" + remaining.toFixed(4);
+          $("stRemainingInr").textContent = "≈ " + formatInr(remaining * USDT_INR);
+          $("stClaimableNow").textContent = "$" + claimNow.toFixed(4);
+          $("stClaimableInr").textContent = "≈ " + formatInr(claimNow * USDT_INR);
+
+          $("stMatchUsed").textContent = "$" + matchUsed.toFixed(2);
+          $("stActiveLifeCap").textContent = "$" + Number(ethers.formatUnits(capInfo.activeLifeCapUsdt, 18)).toFixed(2);
+          $("stDailyCapRem").textContent = "$" + Number(ethers.formatUnits(capInfo.remainingDailyCapUsdt, 18)).toFixed(2);
+
+          if (selectedPlan === 1 && isActive) {
+            $("stLockWrap").style.display = "inline";
+            $("stLockStatus").textContent = formatLockRemaining(pData.lastWithdrawTime);
+          } else {
+            $("stLockWrap").style.display = "none";
+          }
+        } catch (_) {}
+      }
+
+      async function refreshAll() {
+        await loadPrices();
+        if (!contract || !userAddress || currentChainId !== POLYGON_CHAIN_ID) return;
+        try {
+          const sBal = await contract.balanceOf(userAddress);
+          lastSigmaBalRaw = sBal;
+          lastSigmaBalance = Number(ethers.formatUnits(sBal, sigmaDecimals));
+          renderPricesAndBalances();
+          await refreshPlanStatus();
+        } catch (_) {}
+      }
+
       function applySponsorToInput(addr) {
         const input = $("sponsorInput");
         if (!input || !window.ethers || !ethers.isAddress(addr)) return;
@@ -1158,6 +914,17 @@
         input.dataset.fullAddress = c;
         input.value = shortAddr(c);
         input.title = c;
+      }
+
+      function getSponsor() {
+        if (isSponsorLocked && lockedSponsorAddr) return lockedSponsorAddr;
+        const input = $("sponsorInput");
+        const sp = input ? (input.dataset.fullAddress || input.value).trim() : "";
+        if (sp && window.ethers && ethers.isAddress(sp)) {
+          if (userAddress && sp.toLowerCase() === userAddress.toLowerCase()) return ZERO_ADDRESS;
+          return ethers.getAddress(sp);
+        }
+        return ZERO_ADDRESS;
       }
 
       function checkReferralFromURL() {
@@ -1175,17 +942,6 @@
         } catch (_) {}
       }
 
-      function getSponsor() {
-        if (isSponsorLocked && lockedSponsorAddr) return lockedSponsorAddr;
-        const input = $("sponsorInput");
-        const raw = input ? (input.dataset.fullAddress || input.value).trim() : "";
-        if (raw && window.ethers && ethers.isAddress(raw)) {
-          if (userAddress && raw.toLowerCase() === userAddress.toLowerCase()) return ZERO_ADDRESS;
-          return ethers.getAddress(raw);
-        }
-        return ZERO_ADDRESS;
-      }
-
       async function syncSponsorLock() {
         const input = $("sponsorInput"), note = $("sponsorLockNote");
         if (!input || !userAddress) return;
@@ -1199,7 +955,7 @@
             isSponsorLocked = true;
             lockedSponsorAddr = sp && sp.toLowerCase() !== ZERO_ADDRESS ? sp : ZERO_ADDRESS;
             if (lockedSponsorAddr !== ZERO_ADDRESS) applySponsorToInput(lockedSponsorAddr);
-            input.readOnly = true; input.style.opacity = "0.72"; input.style.cursor = "not-allowed";
+            input.readOnly = true; input.style.opacity = "0.75"; input.style.cursor = "not-allowed";
             note.style.display = "block";
           } else {
             isSponsorLocked = false; lockedSponsorAddr = "";
@@ -1209,9 +965,6 @@
         } catch (_) {}
       }
 
-      // ============================================================
-      // WALLET AUTO CONNECT
-      // ============================================================
       function updateWalletHeaderUI() {
         const btn = $("walletBtn"), dot = $("walletDot"), txt = $("walletText");
         if (!userAddress) {
@@ -1240,7 +993,8 @@
             lastSigmaBalRaw = 0n; lastSigmaBalance = null;
             isSponsorLocked = false; lockedSponsorAddr = "";
             $("sigmaBal").textContent = "0.00 SIGMA";
-            renderRates(); updateWalletHeaderUI(); updateAlertBar(); updateJoinButtonUI();
+            $("sigmaBalInr").textContent = "≈ ₹—";
+            updateWalletHeaderUI(); updateAlertBar(); updateJoinButtonUI();
             return;
           }
           userAddress = ethers.getAddress(accounts[0]);
@@ -1328,102 +1082,15 @@
       }
       window.connectWallet = connectWallet;
 
-      // ============================================================
-      // REFRESH BALANCES, MATCHING CAP, & ACTIVE PLANS
-      // ============================================================
-      function formatLockRemaining(lastWithdrawTs) {
-        const unlockAt = Number(lastWithdrawTs) + MONTH_SECONDS;
-        const nowSec = Math.floor(Date.now() / 1000);
-        const diff = unlockAt - nowSec;
-        if (diff <= 0) return { unlocked: true, label: "अनलॉक है (Claim Ready)" };
-        const d = Math.floor(diff / 86400);
-        const h = Math.floor((diff % 86400) / 3600);
-        return { unlocked: false, label: d + " दिन " + h + " घंटे बाकी" };
+      function setMaxSigma() {
+        if (!userAddress) return toast("पहले वॉलेट कनेक्ट करें", true);
+        if (lastSigmaBalRaw <= 0n) return toast("बैलेंस उपलब्ध नहीं है", true);
+        $("planAmountInput").value = ethers.formatUnits(lastSigmaBalRaw, sigmaDecimals);
+        updatePlanPreview();
+        updateJoinButtonUI();
       }
+      window.setMaxSigma = setMaxSigma;
 
-      async function refreshAll() {
-        await loadPublicPrices();
-        if (!userAddress || !contract || currentChainId !== POLYGON_CHAIN_ID) return;
-        try {
-          const [sBal, capInfo, dPlan, mPlan, dClaimable, mClaimable] = await Promise.all([
-            contract.balanceOf(userAddress),
-            contract.getMatchingCapInfo(userAddress),
-            contract.plans(userAddress, 0),
-            contract.plans(userAddress, 1),
-            contract.claimablePlanUsdt(userAddress, 0),
-            contract.claimablePlanUsdt(userAddress, 1)
-          ]);
-
-          lastSigmaBalRaw = sBal;
-          lastSigmaBalance = Number(ethers.formatUnits(sBal, sigmaDecimals));
-          $("sigmaBal").textContent = fmtBal(lastSigmaBalance, 4) + " SIGMA";
-          renderRates();
-
-          // Matching Cap Info
-          const activeLife = Number(ethers.formatUnits(capInfo.activeLifeCapUsdt, 18));
-          const remLife = Number(ethers.formatUnits(capInfo.remainingLifeCapUsdt, 18));
-          const dailyCap = Number(ethers.formatUnits(capInfo.dailyCapUsdt, 18));
-          const dailyUsed = Number(ethers.formatUnits(capInfo.creditedTodayUsdt, 18));
-          const dailyRem = Number(ethers.formatUnits(capInfo.remainingDailyCapUsdt, 18));
-          const lifetime = Number(ethers.formatUnits(capInfo.lifetimeCreditedUsdt, 18));
-
-          $("capActiveLife").textContent = fmtUsd(activeLife, 2);
-          $("capActiveLifeInr").textContent = "≈ " + formatInr(activeLife * USDT_INR);
-          $("capRemLife").textContent = fmtUsd(remLife, 2);
-          $("capRemLifeInr").textContent = "≈ " + formatInr(remLife * USDT_INR);
-          $("capDaily").textContent = fmtUsd(dailyCap, 2);
-          $("capDailyUsed").textContent = "आज इस्तेमाल: " + fmtUsd(dailyUsed, 2);
-          $("capDailyRem").textContent = fmtUsd(dailyRem, 2);
-          $("capLifetime").textContent = "कुल Matching: " + fmtUsd(lifetime, 2);
-
-          // Daily 2x Card
-          const dActive = Boolean(dPlan.active);
-          const dDep = Number(ethers.formatUnits(dPlan.depositedTokens, 18));
-          const dRec = Number(ethers.formatUnits(dPlan.recordedUsdtValue, 18));
-          const dMax = Number(ethers.formatUnits(dPlan.maxCapUsdt, 18));
-          const dClm = Number(ethers.formatUnits(dPlan.claimedUsdt, 18));
-          const dMat = Number(ethers.formatUnits(dPlan.matchingCreditedUsdt, 18));
-          const dPending = Number(ethers.formatUnits(dClaimable, 18));
-
-          $("dailyPlanCard").classList.toggle("active-card", dActive);
-          $("dailyState").textContent = dActive ? "Active" : (dMax > 0 && dClm >= dMax ? "Completed" : "Inactive");
-          $("dailyState").className = "mp-state" + (dActive ? " on" : "");
-          $("dailyProgress").style.width = dMax > 0 ? Math.min(100, (dClm / dMax) * 100).toFixed(1) + "%" : "0%";
-          $("dDeposited").textContent = fmtBal(dDep, 4) + " SIGMA";
-          $("dRecorded").textContent = fmtUsd(dRec, 2) + " (" + formatInr(dRec * USDT_INR) + ")";
-          $("dCap").textContent = fmtUsd(dClm, 2) + " / " + fmtUsd(dMax, 2);
-          $("dMatchUsed").textContent = fmtUsd(dMat, 2);
-          $("dClaimable").textContent = fmtUsd(dPending, 4) + " (" + formatInr(dPending * USDT_INR) + ")";
-          $("dClaimBtn").disabled = !dActive || dClaimable <= 0n || contractPaused || claimBusy;
-
-          // Monthly 2.5x Card
-          const mActive = Boolean(mPlan.active);
-          const mDep = Number(ethers.formatUnits(mPlan.depositedTokens, 18));
-          const mRec = Number(ethers.formatUnits(mPlan.recordedUsdtValue, 18));
-          const mMax = Number(ethers.formatUnits(mPlan.maxCapUsdt, 18));
-          const mClm = Number(ethers.formatUnits(mPlan.claimedUsdt, 18));
-          const mMat = Number(ethers.formatUnits(mPlan.matchingCreditedUsdt, 18));
-          const mPending = Number(ethers.formatUnits(mClaimable, 18));
-          const lockInfo = mActive ? formatLockRemaining(mPlan.lastWithdrawTime) : { unlocked: false, label: "—" };
-
-          $("monthlyPlanCard").classList.toggle("active-card", mActive);
-          $("monthlyState").textContent = mActive ? "Active" : (mMax > 0 && mClm >= mMax ? "Completed" : "Inactive");
-          $("monthlyState").className = "mp-state" + (mActive ? " on-m" : "");
-          $("monthlyProgress").style.width = mMax > 0 ? Math.min(100, (mClm / mMax) * 100).toFixed(1) + "%" : "0%";
-          $("mDeposited").textContent = fmtBal(mDep, 4) + " SIGMA";
-          $("mRecorded").textContent = fmtUsd(mRec, 2) + " (" + formatInr(mRec * USDT_INR) + ")";
-          $("mCap").textContent = fmtUsd(mClm, 2) + " / " + fmtUsd(mMax, 2);
-          $("mMatchUsed").textContent = fmtUsd(mMat, 2);
-          $("mLockStatus").textContent = lockInfo.label;
-          $("mLockStatus").style.color = lockInfo.unlocked ? "var(--green)" : "var(--warn)";
-          $("mClaimable").textContent = fmtUsd(mPending, 4) + " (" + formatInr(mPending * USDT_INR) + ")";
-          $("mClaimBtn").disabled = !mActive || !lockInfo.unlocked || mClaimable <= 0n || contractPaused || claimBusy;
-        } catch (_) {}
-      }
-
-      // ============================================================
-      // JOIN PLAN (Single 1-click tx — NO USDT/SIGMA Approve needed!)
-      // ============================================================
       async function executeJoinPlan() {
         if (joinBusy) return;
         if (!userAddress) { await connectWallet(true); return; }
@@ -1434,101 +1101,91 @@
         if (!signer || !contract) return toast("वॉलेट दोबारा कनेक्ट करें", true);
         if (contractPaused) return toast("कॉन्ट्रैक्ट अभी पॉज़ है", true);
 
-        const raw = $("amountInput").value.trim();
-        const tokenWei = parseUnitsSafe(raw, sigmaDecimals);
-        if (!tokenWei) return toast("सही SIGMA राशि डालें", true);
+        const raw = $("planAmountInput").value.trim();
+        const tokenAmount = parseUnitsSafe(raw, sigmaDecimals);
+        if (!tokenAmount) return toast("सही SIGMA राशि डालें", true);
 
-        const btn = $("joinBtn");
+        const btn = $("joinPlanBtn");
         joinBusy = true; btn.disabled = true;
         btn.textContent = "";
         const sp = document.createElement("span"); sp.className = "loading";
         btn.appendChild(sp); btn.appendChild(document.createTextNode(" प्रोसेसिंग..."));
-        setStatusBox("joinStatus", "");
+        setStatusBox("");
 
         try {
           const [livePrice, sBal] = await Promise.all([
             contract.currentBuyPrice(),
             contract.balanceOf(userAddress)
           ]);
-          if (tokenWei > sBal) throw new Error("पर्याप्त SIGMA बैलेंस नहीं है");
+          if (tokenAmount > sBal) throw new Error("पर्याप्त SIGMA बैलेंस नहीं है");
 
-          const entryUsdtWad = (tokenWei * livePrice) / WAD;
-          if (entryUsdtWad < MIN_PLAN_USDT_WAD) {
-            throw new Error("कम से कम $1.00 की एंट्री आवश्यक है");
-          }
+          const entryUsdtWad = (tokenAmount * livePrice) / WAD;
+          if (entryUsdtWad < MIN_PLAN_USDT_WAD) throw new Error("न्यूनतम $1.00 USDT की एंट्री आवश्यक है");
 
           const minEntryUsdtWad = (entryUsdtWad * BigInt(10000 - slippageBps)) / 10000n;
           const deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECONDS;
           const sponsor = getSponsor();
 
-          setStatusBox("joinStatus", "वॉलेट में प्लान जॉइन कन्फर्म करें...");
-          const tx = await contract.joinPlan(tokenWei, selectedPlan, sponsor, minEntryUsdtWad, deadline);
-          setStatusBox("joinStatus", "ट्रांज़ैक्शन सबमिट हुआ, पुष्टि की प्रतीक्षा है...");
+          setStatusBox("वॉलेट में प्लान जॉइन कन्फर्म करें...");
+          const tx = await contract.joinPlan(tokenAmount, selectedPlan, sponsor, minEntryUsdtWad, deadline);
+          setStatusBox("ट्रांज़ैक्शन सबमिट हुआ, पुष्टि की प्रतीक्षा है...");
           const receipt = await tx.wait();
-          if (!receipt || receipt.status !== 1) throw new Error("Plan join confirm नहीं हुआ");
+          if (!receipt || receipt.status !== 1) throw new Error("JoinPlan confirm नहीं हुआ");
 
-          const planName = selectedPlan === 0 ? "Daily 2x" : "Monthly 2.5x";
-          setStatusBox("joinStatus", planName + " प्लान सफलतापूर्वक जॉइन हो गया!", "ok");
-          toast(planName + " प्लान एक्टिव!");
-          $("amountInput").value = "";
-          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          setStatusBox(PLAN_META[selectedPlan].name + " प्लान सफलतापूर्वक जॉइन हो गया!", "ok");
+          toast(PLAN_META[selectedPlan].name + " प्लान एक्टिव!");
+          $("planAmountInput").value = "";
+          updatePlanPreview();
           await syncSponsorLock();
           await refreshAll();
         } catch (err) {
           const msg = (err && err.code === 4001)
             ? "यूज़र ने ट्रांज़ैक्शन रद्द किया"
-            : (err.reason || err.shortMessage || err.message || "Join failed");
-          setStatusBox("joinStatus", msg.slice(0, 140), "err");
+            : (err.reason || err.shortMessage || err.message || "JoinPlan फेल");
+          setStatusBox(msg.slice(0, 140), "err");
           toast(msg.slice(0, 95), true);
         } finally {
           joinBusy = false;
-          updatePlanPreview();
           updateJoinButtonUI();
         }
       }
       window.executeJoinPlan = executeJoinPlan;
 
-      async function executeClaimPlan(planType) {
-        if (claimBusy || !signer || !contract || currentChainId !== POLYGON_CHAIN_ID) return;
-        const btn = planType === 0 ? $("dClaimBtn") : $("mClaimBtn");
-        claimBusy = true;
-        btn.disabled = true;
-        setStatusBox("claimStatus", "वॉलेट में क्लेम कन्फर्म करें...");
-        try {
-          const tx = await contract.claimPlanReward(planType);
-          setStatusBox("claimStatus", "क्लेम सबमिट हुआ, पुष्टि की प्रतीक्षा है...");
-          const receipt = await tx.wait();
-          if (!receipt || receipt.status !== 1) throw new Error("Claim confirm नहीं हुआ");
-          const label = planType === 0 ? "Daily 2x" : "Monthly 2.5x";
-          setStatusBox("claimStatus", label + " ROI सफलतापूर्वक वॉलेट में आ गया!", "ok");
-          toast(label + " क्लेम सफल!");
-        } catch (err) {
-          const msg = (err && err.code === 4001)
-            ? "क्लेम रद्द किया गया"
-            : (err.reason || err.shortMessage || err.message || "Claim failed");
-          setStatusBox("claimStatus", msg.slice(0, 140), "err");
-          toast(msg.slice(0, 95), true);
-        } finally {
-          claimBusy = false;
-          await refreshAll();
-        }
+      // ===== SAFE TICKER (No innerHTML, matches user's attached ticker items) =====
+      function makeTickerNode(name, priceText) {
+        const div = document.createElement("div");
+        div.className = "ticker-item";
+        const s = document.createElement("span"); s.className = "sym"; s.textContent = name;
+        const p = document.createElement("span"); p.className = "price"; p.textContent = priceText;
+        div.appendChild(s); div.appendChild(p);
+        return div;
       }
-      window.executeClaimPlan = executeClaimPlan;
 
-      // ============================================================
-      // BOOTSTRAP
-      // ============================================================
+      function updateTicker() {
+        const track = $("tickerTrack");
+        if (!track) return;
+        const items = [];
+        if (lastBuyPrice) items.push(["SIGMA BUY", lastBuyPrice.toFixed(6) + " USDT (₹" + (lastBuyPrice * USDT_INR).toFixed(2) + ")"]);
+        if (lastSellPrice) items.push(["SIGMA SELL", lastSellPrice.toFixed(6) + " USDT (₹" + (lastSellPrice * USDT_INR).toFixed(2) + ")"]);
+        items.push(["USDT/INR", "₹" + USDT_INR.toFixed(2)]);
+
+        const frag = document.createDocumentFragment();
+        for (let pass = 0; pass < 3; pass++) {
+          items.forEach(([n, pr]) => frag.appendChild(makeTickerNode(n, pr)));
+        }
+        track.textContent = "";
+        track.appendChild(frag);
+      }
+
       document.addEventListener("DOMContentLoaded", () => {
         initPublicReaders();
         checkReferralFromURL();
-        renderRates();
         selectPlan(0);
 
-        const amtInput = $("amountInput");
+        const amtInput = $("planAmountInput");
         amtInput.addEventListener("input", () => {
           const clean = sanitizeDecimalInput(amtInput.value);
           if (clean !== amtInput.value) amtInput.value = clean;
-          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
           updatePlanPreview();
           updateJoinButtonUI();
         });
@@ -1547,16 +1204,14 @@
           if (window.ethers && ethers.isAddress(full)) applySponsorToInput(full);
         });
 
-        loadPublicPrices();
         fetchInrRate();
-        updateTicker();
+        loadPrices();
 
         refreshInterval = setInterval(() => {
           if (document.hidden) return;
           if (userAddress && currentChainId === POLYGON_CHAIN_ID) refreshAll();
-          else loadPublicPrices();
+          else loadPrices();
         }, 20000);
-        setInterval(() => { if (!document.hidden) updateTicker(); }, 15000);
         setInterval(() => { if (!document.hidden) fetchInrRate(); }, 5 * 60 * 1000);
 
         connectWallet(false);
