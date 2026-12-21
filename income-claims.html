@@ -422,10 +422,10 @@
 
     <div class="tx-status" id="claimStatus" role="status" aria-live="polite" style="margin-bottom:14px;"></div>
 
-    <!-- BINARY MATCHING BONUS -->
+    <!-- TURNOVER MATCHING BONUS -->
     <div class="income-card" style="margin-bottom:16px;">
       <div>
-        <h2>⚡ बाइनरी मैचिंग आय (5% Auto-Wallet)</h2>
+        <h2>⚡ टर्नओवर मैचिंग आय (5% Auto-Wallet)</h2>
         <p class="desc">Matching सामान्यतः Plan Join के समय सीधे आपके वॉलेट में चली जाती है। Active प्लान्स के हिसाब से Life Cap और 10% Daily Cap लागू होती है।</p>
         <div class="claim-highlight">
           <div class="lbl">Pending / Dust Claimable Matching</div>
@@ -762,7 +762,7 @@
           setText("p1Lock", lockInfo.label);
           $("claimPlan1Btn").disabled = !p1Active || !lockInfo.unlocked || c1Raw <= 0n || contractPaused || claimBusy;
 
-          // Binary Matching Card
+          // Turnover Matching Card
           setText("matchClaimUsdt", "$" + matchPending.toFixed(4));
           setText("matchClaimInr", "≈ " + formatInr(matchPending * USDT_INR));
           setText("matchLifeCap", "$" + wadToNum(capInfo.activeLifeCapUsdt).toFixed(4));
