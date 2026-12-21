@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGMA SIX • टीम / ट्री (Team &amp; Binary Tree)</title>
-  <meta name="description" content="SIGMA SIX Team & Binary Tree — Left/Right Volume, Direct Referrals, Level 1–20 रिपोर्ट और रेफरल लिंक सीधे ऑन-चेन देखें।" />
+  <title>SIGMA SIX • टीम / ट्री (Team &amp; Turnover Tree)</title>
+  <meta name="description" content="SIGMA SIX Team & Turnover Tree — Left/Right Volume, Direct Referrals, Level 1–20 रिपोर्ट और रेफरल लिंक सीधे ऑन-चेन देखें।" />
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -198,7 +198,7 @@
     .tab-section { display: none; }
     .tab-section.active { display: block; }
 
-    /* ===== BINARY TREE ===== */
+    /* ===== TURNOVER TREE ===== */
     .tree-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 640px) { .tree-grid { grid-template-columns: repeat(3, 1fr); } }
     .node-box {
@@ -350,7 +350,7 @@
     <section class="hero-card">
       <div class="brand">
         <h1>TEAM &amp; TREE</h1>
-        <p>SIGMA SIX • डायरेक्ट टीम, बाइनरी वॉल्यूम और Level 1–20 रिपोर्ट</p>
+        <p>SIGMA SIX • डायरेक्ट टीम, टर्नओवर वॉल्यूम और Level 1–20 रिपोर्ट</p>
       </div>
       <div class="summary-grid">
         <div class="mini-stat">
@@ -440,17 +440,17 @@
 
     <!-- Clean 3 Tabs -->
     <div class="tabs-bar" role="tablist">
-      <button type="button" class="tab-btn active" role="tab" data-tab="tab-tree">🌳 बाइनरी ट्री</button>
+      <button type="button" class="tab-btn active" role="tab" data-tab="tab-tree">🌳 टर्नओवर ट्री</button>
       <button type="button" class="tab-btn" role="tab" data-tab="tab-directs" id="tabDirectsBtn">👥 डायरेक्ट मेंबर्स (0)</button>
       <button type="button" class="tab-btn" role="tab" data-tab="tab-levels">📊 Level 1–20 रिपोर्ट</button>
     </div>
 
-    <!-- TAB 1: Binary Tree -->
+    <!-- TAB 1: Turnover Tree -->
     <section id="tab-tree" class="tab-section active">
       <div class="panel-card">
         <div class="card-head">
           <div>
-            <h2>🌳 बाइनरी ट्री नोड</h2>
+            <h2>🌳 टर्नओवर ट्री नोड</h2>
             <div class="card-sub">Left या Right Child पर क्लिक करके उसके नीचे का ट्री देखें</div>
           </div>
         </div>
@@ -901,7 +901,7 @@
           $("todayRightVol").textContent = fmtUsd(tRightVol);
           $("todayRightInr").textContent = "≈ " + fmtInr(tRightVol);
 
-          // Binary Tree Node
+          // Turnover Tree Node
           currentLeftChild = node.leftChild;
           currentRightChild = node.rightChild;
           $("activeNodeAddr").textContent = shortAddr(target);
