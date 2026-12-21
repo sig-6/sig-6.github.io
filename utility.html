@@ -128,8 +128,21 @@
       margin-bottom: 12px; font-family: inherit;
     }
     .ref-status {
-      font-size: 12px; font-weight: 600; color: var(--cyan); margin-bottom: 12px;
+      font-size: 12px; font-weight: 600; color: var(--cyan); margin-bottom: 10px;
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .lang-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px;
+    }
+    .lang-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      border-radius: 11px; padding: 9px 12px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .lang-btn:hover { border-color: var(--cyan); color: var(--text); }
+    .lang-btn.active {
+      background: linear-gradient(135deg, rgba(0,245,160,0.16), rgba(34,211,238,0.14));
+      border-color: var(--green); color: var(--green);
     }
     .share-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 600px) { .share-actions { grid-template-columns: 1.4fr 1fr 1fr; } }
@@ -759,7 +772,7 @@
         <div class="why-card">
           <div class="num">05 • COMMUNITY</div>
           <h3>20 Level टीम मैचिंग</h3>
-          <p>Left और Right टीम वॉल्यूम पर 5% Binary Matching और Carry Forward सुविधा।</p>
+          <p>Left और Right टीम वॉल्यूम पर 5% Turnover Matching और Carry Forward सुविधा।</p>
         </div>
         <div class="why-card">
           <div class="num">06 • SIMPLE</div>
@@ -782,12 +795,17 @@
 
       <div class="ref-status" id="refStatusLine">🔗 रेफरल लिंक: वॉलेट कनेक्ट होते ही आपका निजी लिंक मैसेज में जुड़ जाएगा।</div>
 
+      <div class="lang-switch" role="group" aria-label="WhatsApp message language">
+        <button type="button" class="lang-btn active" id="langHiBtn" data-lang="hi">🇮🇳 हिंदी में शेयर (Hindi)</button>
+        <button type="button" class="lang-btn" id="langEnBtn" data-lang="en">🌐 Share in English</button>
+      </div>
+
       <div class="wa-msg-preview" id="waMsgPreview"></div>
 
       <div class="share-actions">
         <button type="button" class="btn-wa" id="waShareBtn">
           <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          WhatsApp पर शेयर करें
+          <span id="waShareLabel">WhatsApp पर शेयर करें (हिंदी)</span>
         </button>
         <button type="button" class="btn-secondary" id="copyMsgBtn">📋 मैसेज कॉपी करें</button>
         <a href="https://sig-6.github.io/sigma-banner.jpg" download="sigma-banner.jpg" target="_blank" rel="noopener noreferrer" class="btn-secondary">🖼️ बैनर खोलें / सेव</a>
@@ -852,7 +870,7 @@
 
         <article class="plan-card c-purple full">
           <div class="plan-top">
-            <h3>5. Binary Turnover Matching</h3>
+            <h3>5. Turnover Matching</h3>
             <span class="badge">5% मैचिंग</span>
           </div>
           <p>आपकी Left और Right टीम का वॉल्यूम मैच होने पर Matched Volume का <strong>5%</strong> सीधे वॉलेट में मिलता है।</p>
@@ -938,7 +956,7 @@
           <div class="inr" id="planBrokInr">≈ ₹—</div>
         </div>
         <div class="res-box purple">
-          <div class="k">Binary Matching (5%)</div>
+          <div class="k">Turnover Matching (5%)</div>
           <div class="v" id="matchOut">5.00 SIGMA</div>
           <div class="inr" id="matchInr">≈ ₹—</div>
         </div>
@@ -1540,48 +1558,121 @@
         return "https://sig-6.github.io/";
       }
 
-      function buildWhatsAppMessage() {
+      let waLang = "hi";
+
+      function buildWhatsAppMessage(lang) {
         const refLink = getReferralLink();
+        const activeLang = lang || waLang;
+        if (activeLang === "en") {
+          return [
+            "🌐 *SIGMA SIX – A NEW-AGE WEB3 ECOSYSTEM* 🌐",
+            "🔷 *Powered by Polygon Network*",
+            "",
+            "A smart *Web3 Digital Asset Ecosystem* — connect directly with *MetaMask / Trust Wallet / Bitget Wallet* with no middlemen.",
+            "",
+            "━━━━━━━━━━━━━━━━━━",
+            "💎 *HOW TO START*",
+            "1️⃣ Keep *USDT (Polygon PoS)* and a little *POL (gas fee)* in your wallet.",
+            "2️⃣ *Buy SIGMA* anytime — *Sell* anytime and receive *96% USDT* straight to your wallet.",
+            "3️⃣ Optionally join *Daily* or *Monthly Plan* for steady earnings.",
+            "━━━━━━━━━━━━━━━━━━",
+            "",
+            "💰 *6 INCOME OPPORTUNITIES (Exact Rules)*",
+            "",
+            "1️⃣ *Buy & Sell Trading*",
+            "Trade anytime at live smart-contract bonding curve price. *(96% USDT payout on Sell)*",
+            "",
+            "2️⃣ *Buy & Sell Brokerage — 1% SIGMA*",
+            "Get *1% SIGMA* instantly on every direct referral Buy & Sell. *(Lifetime)*",
+            "",
+            "3️⃣ *Join Plan Brokerage — 5% SIGMA*",
+            "Get *5% SIGMA* instantly when a direct member joins a *Daily* or *Monthly* plan.",
+            "",
+            "4️⃣ *Daily Join Plan — 0.50% / Day*",
+            "Mon–Fri *0.50% daily* *(Sat–Sun off)*",
+            "🎯 Max Cap: *2X* | Claim: *Anytime*",
+            "",
+            "5️⃣ *Monthly Join Plan — 0.50% / Day*",
+            "Mon–Fri *0.50% daily* *(Sat–Sun off)*",
+            "🎯 Max Cap: *2.5X* | Claim: *Every 30 Days*",
+            "",
+            "6️⃣ *Turnover Matching — 5%*",
+            "Earn *5%* directly to your wallet on matched Left & Right team volume.",
+            "• Calculated up to *20 Levels*",
+            "• Daily Cap: *10% of active plan*",
+            "• Lifetime Cap: *Active plan amount*",
+            "• Remaining volume: *Carry Forward*",
+            "",
+            "━━━━━━━━━━━━━━━━━━",
+            "✅ *WHY SIGMA SIX?*",
+            "• Fast, low-fee *Polygon Network*",
+            "• *Your wallet, your control* — no middlemen",
+            "• Transparent smart contract & live dashboard",
+            "",
+            "🔗 *YOUR PERSONAL REFERRAL LINK*",
+            refLink
+          ].join("\n");
+        }
         return [
-          "🌐 *SIGMA COIN – A NEW-AGE WEB3 ECOSYSTEM* 🌐",
-          "",
-          "🚀 *𝐈𝐍𝐓𝐑𝐎𝐃𝐔𝐂𝐈𝐍𝐆 𝐒𝐈𝐆𝐌𝐀 𝐒𝐈𝐗*",
+          "🌐 *SIGMA SIX – A NEW-AGE WEB3 ECOSYSTEM* 🌐",
+          "🚀 *सरल और पूरा इनकम प्लान*",
           "🔷 *Powered by Polygon Network*",
           "",
-          "Ek naya Digital Asset & Web3 Ecosystem, jahan Blockchain Technology, Digital Trading, Join Plan aur Community Building ko ek saath joda gaya hai.",
+          "Ek naya *Web3 Digital Asset Ecosystem* — जहाँ आप अपने *MetaMask / Trust Wallet / Bitget Wallet* से सीधे जुड़कर काम कर सकते हैं।",
           "",
-          "💎 *EXPLORE THE SIGMA ECOSYSTEM*",
+          "━━━━━━━━━━━━━━━━━━",
+          "💎 *कैसे शुरुआत करें?*",
+          "1️⃣ वॉलेट में *USDT (Polygon PoS)* और थोड़ी *POL (गैस फ़ीस)* रखें।",
+          "2️⃣ *Buy* से *SIGMA* खरीदें — कभी भी *Sell* करके *96% USDT* सीधे अपने वॉलेट में लें।",
+          "3️⃣ चाहें तो *Daily* या *Monthly Join Plan* से जुड़कर नियमित आय पाएँ।",
+          "━━━━━━━━━━━━━━━━━━",
           "",
-          "🔹 *BUY • HOLD • SELL*",
-          "Digital Asset Trading ke opportunities.",
+          "💰 *6 इनकम के मौके (सटीक नियम)*",
           "",
-          "🔹 *3 SMART ALLOCATION MODELS*",
-          "1️⃣ Buy-Sell Allocation",
-          "2️⃣ Join Plan Daily / Monthly",
-          "3️⃣ Community Building",
+          "1️⃣ *Buy & Sell Trading*",
+          "लाइव स्मार्ट-कॉन्ट्रैक्ट प्राइस पर कभी भी खरीदें और बेचें। *(Sell पर 96% USDT सीधा वॉलेट में)*",
           "",
-          "🔹 *6 INCOME OPPORTUNITIES*",
-          "• Buy-Sell Trading Profit",
-          "• Buy-Sell Brokerage (1%)",
-          "• Daily Plan Income (0.50% / Mon–Fri / 2X)",
-          "• Monthly Plan Income (0.50% / Mon–Fri / 2.5X)",
-          "• Plan Joining Brokerage (5%)",
-          "• Community Matching Benefits (5%)",
+          "2️⃣ *Buy & Sell Brokerage — 1% SIGMA*",
+          "आपके डायरेक्ट रेफरल की हर *Buy* और *Sell* पर *1% SIGMA* तुरंत वॉलेट में। *(लाइफ़टाइम)*",
           "",
-          "🌍 *COMMUNITY BUILDING*",
-          "Family, Friends & Colleagues ke saath SIGMA Ecosystem ko jaane, samjhe aur judein.",
+          "3️⃣ *Join Plan Brokerage — 5% SIGMA*",
+          "डायरेक्ट मेंबर द्वारा *Daily* या *Monthly* प्लान लेने पर *5% SIGMA* तुरंत वॉलेट में।",
           "",
-          "🔗 *YOUR PERSONAL REFERRAL LINK*",
-          refLink,
+          "4️⃣ *Daily Join Plan — 0.50% / दिन*",
+          "सोमवार से शुक्रवार *0.50% प्रतिदिन* *(शनि–रवि छुट्टी)*",
+          "🎯 Max Cap: *2X* | क्लेम: *कभी भी*",
           "",
-          "✨ Understand the Ecosystem",
-          "✨ Participate in Digital Assets",
-          "✨ Build Your Digital Future"
+          "5️⃣ *Monthly Join Plan — 0.50% / दिन*",
+          "सोमवार से शुक्रवार *0.50% प्रतिदिन* *(शनि–रवि छुट्टी)*",
+          "🎯 Max Cap: *2.5X* | क्लेम: *हर 30 दिन में*",
+          "",
+          "6️⃣ *Turnover Matching — 5%*",
+          "Left और Right टीम वॉल्यूम मैच होने पर *5%* सीधा वॉलेट में।",
+          "• *20 Level* तक गणना",
+          "• Daily Cap: *सक्रिय प्लान का 10%*",
+          "• Lifetime Cap: *सक्रिय प्लान राशि*",
+          "• बचा वॉल्यूम: *Carry Forward*",
+          "",
+          "━━━━━━━━━━━━━━━━━━",
+          "✅ *क्यों ख़ास है?*",
+          "• तेज़ और कम-फ़ीस वाला *Polygon Network*",
+          "• *आपका वॉलेट, आपका नियंत्रण* — कोई बिचौलिया नहीं",
+          "• पारदर्शी स्मार्ट कॉन्ट्रैक्ट और लाइव डैशबोर्ड",
+          "",
+          "🔗 *मेरा रेफरल लिंक:*",
+          refLink
         ].join("\n");
       }
 
       function updateSharePreview() {
-        $("waMsgPreview").textContent = buildWhatsAppMessage();
+        $("waMsgPreview").textContent = buildWhatsAppMessage(waLang);
+        if ($("langHiBtn")) $("langHiBtn").classList.toggle("active", waLang === "hi");
+        if ($("langEnBtn")) $("langEnBtn").classList.toggle("active", waLang === "en");
+        if ($("waShareLabel")) {
+          $("waShareLabel").textContent = waLang === "en"
+            ? "Share on WhatsApp (English)"
+            : "WhatsApp पर शेयर करें (हिंदी)";
+        }
         $("refStatusLine").textContent = userAddress
           ? "🔗 आपका रेफरल लिंक जुड़ा है: " + shortAddr(userAddress) + (bannerBlobFile ? " • बैनर तैयार ✓" : "")
           : "🔗 वॉलेट कनेक्ट करें ताकि आपका निजी रेफरल लिंक मैसेज में जुड़ जाए।";
@@ -1812,8 +1903,24 @@
         a.click();
       });
 
+      if ($("langHiBtn")) {
+        $("langHiBtn").addEventListener("click", () => {
+          waLang = "hi";
+          updateSharePreview();
+        });
+      }
+      if ($("langEnBtn")) {
+        $("langEnBtn").addEventListener("click", () => {
+          waLang = "en";
+          updateSharePreview();
+        });
+      }
+
       $("copyMsgBtn").addEventListener("click", () => {
-        copyText(buildWhatsAppMessage(), "WhatsApp मैसेज कॉपी हो गया ✓");
+        copyText(
+          buildWhatsAppMessage(waLang),
+          waLang === "en" ? "English WhatsApp message copied ✓" : "हिंदी WhatsApp मैसेज कॉपी हो गया ✓"
+        );
       });
 
       const guideCopyRefBtn = $("guideCopyRefBtn");
@@ -1970,7 +2077,7 @@
           "",
           "🤝 *Buy/Sell Brokerage (1%):* " + $("buyBrokOut").textContent,
           "💎 *Join Plan Brokerage (5%):* " + $("planBrokOut").textContent,
-          "🔄 *Binary Matching (5%):* " + $("matchOut").textContent
+          "🔄 *Turnover Matching (5%):* " + $("matchOut").textContent
         ].join("\n");
         copyText(report, "कैलकुलेशन रिपोर्ट कॉपी हो गई ✓");
       });
