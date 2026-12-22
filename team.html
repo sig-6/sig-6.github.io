@@ -482,6 +482,7 @@
           <div class="kv-row"><span>Plan Joins (L / R / Self)</span><span id="infoPlanJoins">0 / 0 / 0</span></div>
           <div class="kv-row"><span>Active Match Cap / शेष</span><span id="infoMatchCap">$0.00 / $0.00</span></div>
           <div class="kv-row"><span>Daily Match Cap / आज उपयोग</span><span id="infoDailyMatchCap">$0.00 / $0.00</span></div>
+          <div class="kv-row"><span>Lapsed / Capped Matching</span><span id="infoLapsedMatch" style="color:var(--muted);">$0.0000</span></div>
         </div>
       </div>
     </section>
@@ -938,6 +939,17 @@
             Number(summary.selfPlanJoins || 0);
           $("infoMatchCap").textContent = fmtUsd(toNum(cap.activeLifeCapUsdt)) + " / " + fmtUsd(toNum(cap.remainingLifeCapUsdt));
           $("infoDailyMatchCap").textContent = fmtUsd(toNum(cap.dailyCapUsdt)) + " / " + fmtUsd(toNum(cap.creditedTodayUsdt));
+          const matchCreditedLife = Math.max(toNum(node.matchingTotalCreditedUsdt), toNum(cap.lifetimeCreditedUsdt));
+          const rawLapsed = (matchedVol * 0.05) - matchCreditedLife;
+          const lapsedAmt = rawLapsed > 0.0001 ? rawLapsed : 0;
+          const lapsedEl = $("infoLapsedMatch");
+          if (lapsedEl) {
+            lapsedEl.textContent = lapsedAmt > 0
+              ? "$" + lapsedAmt.toFixed(4) + " (प्लान बंद / Cap)"
+              : "$0.0000";
+            lapsedEl.style.color = lapsedAmt > 0 ? "#fbbf24" : "var(--muted)";
+            lapsedEl.style.fontWeight = lapsedAmt > 0 ? "800" : "600";
+          }
 
           // Directs tab label
           $("tabDirectsBtn").textContent = "👥 डायरेक्ट मेंबर्स (" + directTotalCount + ")";
