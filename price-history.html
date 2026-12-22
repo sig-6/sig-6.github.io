@@ -697,9 +697,15 @@
               crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
               rightPriceScale: {
                 borderColor: "#2a2e42",
-                scaleMargins: { top: 0.12, bottom: 0.12 }
+                scaleMargins: { top: 0.16, bottom: 0.16 }
               },
-              timeScale: { borderColor: "#2a2e42", timeVisible: false }
+              timeScale: {
+                borderColor: "#2a2e42",
+                timeVisible: false,
+                barSpacing: 16,
+                minBarSpacing: 4,
+                rightOffset: 2
+              }
             });
 
             state.chart.subscribeCrosshairMove((param) => {
@@ -756,7 +762,17 @@
             state.priceSeries.setData(sorted.map((c) => ({ time: c.time, value: c.close })));
           }
 
-          state.chart.timeScale().fitContent();
+          // Keep candles slim and crisp when only a few days/months of history exist
+          const minSlots = Math.min(42, Math.max(16, Math.round((container.clientWidth || 600) / 22)));
+          if (sorted.length < minSlots) {
+            const halfPad = (minSlots - sorted.length) / 2;
+            state.chart.timeScale().setVisibleLogicalRange({
+              from: -halfPad,
+              to: sorted.length - 1 + halfPad
+            });
+          } else {
+            state.chart.timeScale().fitContent();
+          }
         }
 
         function setStyle(style) {
