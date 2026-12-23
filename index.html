@@ -1750,6 +1750,95 @@
       // ============================================================
       // BUY / SELL EXECUTION (Strict 4-arg CEI + Slippage + Deadline)
       // ============================================================
+      function formatWalletError(err) {
+        if (!err) return "Transaction failed";
+        const code = err.code ?? err.info?.error?.code ?? err.error?.code;
+        const candidates = [
+          err.reason,
+          err.info?.error?.data?.message,
+          err.info?.error?.message,
+          err.info?.error?.msg,
+          err.error?.data?.message,
+          err.error?.message,
+          err.error?.msg,
+          err.data?.message,
+          err.shortMessage,
+          err.message
+        ];
+        const rawMsg = candidates.find((v) => typeof v === "string" && v.trim()) || "Transaction failed";
+        if (
+          code === 4001 ||
+          code === "ACTION_REJECTED" ||
+          /user rejected|user denied|rejected the request|cancelled|canceled/i.test(rawMsg)
+        ) {
+          return "यूज़र ने ट्रांज़ैक्शन रद्द किया";
+        }
+        if (/could not coalesce/i.test(rawMsg)) {
+          return "Bitget/वॉलेट RPC एरर (could not coalesce): वॉलेट का सुरक्षा अलर्ट या नेटवर्क RPC अटक गया है। कृपया दोबारा कोशिश करें, Polygon RPC बदलें या MetaMask/Trust Wallet आज़माएँ।";
+        }
+        if (/insufficient funds/i.test(rawMsg)) {
+          return "गैस फीस के लिए पर्याप्त POL बैलेंस नहीं है";
+        }
+        return rawMsg;
+      }
+
+      async function estimateGasPublic(readers, fnName, args, fallbackGas) {
+        const list = Array.isArray(readers) ? readers : [];
+        for (const r of list) {
+          if (!r || typeof r[fnName]?.estimateGas !== "function") continue;
+          try {
+            const est = await withTimeout(r[fnName].estimateGas(...args, { from: userAddress }), 5500);
+            if (typeof est === "bigint" && est > 0n) {
+              return (est * 130n) / 100n;
+            }
+          } catch (_) {}
+        }
+        return fallbackGas;
+      }
+
+      async function sendTxRobust(contractInst, readers, fnName, args, fallbackGas) {
+        const gasLimit = await estimateGasPublic(readers, fnName, args, fallbackGas);
+        if (activeWalletProvider && typeof activeWalletProvider.request === "function") {
+          const populated = await contractInst[fnName].populateTransaction(...args);
+          const rawHash = await activeWalletProvider.request({
+            method: "eth_sendTransaction",
+            params: [{
+              from: userAddress,
+              to: populated.to,
+              data: populated.data,
+              gas: ethers.toBeHex(gasLimit)
+            }]
+          });
+          const hash = typeof rawHash === "string" ? rawHash : (rawHash && rawHash.hash ? rawHash.hash : "");
+          if (!hash) throw new Error("ट्रांज़ैक्शन हैश नहीं मिला");
+          return { hash, wait: null };
+        }
+        const tx = await contractInst[fnName](...args, { gasLimit });
+        return { hash: tx.hash, wait: () => tx.wait() };
+      }
+
+      async function waitForReceiptRobust(txObj) {
+        if (!txObj || !txObj.hash) throw new Error("ट्रांज़ैक्शन हैश नहीं मिला");
+        const started = Date.now();
+        while (Date.now() - started < 120000) {
+          for (const p of publicProviders) {
+            if (!p) continue;
+            try {
+              const r = await withTimeout(p.getTransactionReceipt(txObj.hash), 4500);
+              if (r && r.blockNumber != null) return r;
+            } catch (_) {}
+          }
+          if (txObj.wait && Date.now() - started > 15000) {
+            try {
+              const r = await withTimeout(txObj.wait(), 10000);
+              if (r) return r;
+            } catch (_) {}
+          }
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+        }
+        throw new Error("पुष्टि में देरी हो रही है — कृपया Polygonscan पर ट्रांज़ैक्शन चेक करें");
+      }
+
       async function executeTrade() {
         if (tradeBusy) return;
         if (!userAddress) {
@@ -1809,18 +1898,31 @@
             if (allowance < maxUsdtIn) {
               toast("पहले USDT Approval दें...");
               setStatusBox("tradeStatus", "USDT Approval की पुष्टि करें...");
-              const txA = await usdtContract.approve(CONTRACT_ADDRESS, maxUsdtIn);
+              const txA = await sendTxRobust(
+                usdtContract,
+                publicUsdtReaders,
+                "approve",
+                [CONTRACT_ADDRESS, maxUsdtIn],
+                120000n
+              );
               setStatusBox("tradeStatus", "Approval सबमिट हुआ, पुष्टि की प्रतीक्षा है...", "", txA.hash);
-              const rA = await txA.wait();
-              if (!rA || rA.status !== 1) throw new Error("USDT Approval फेल हुआ");
+              const rA = await waitForReceiptRobust(txA);
+              if (!rA || Number(rA.status) !== 1) throw new Error("USDT Approval फेल हुआ");
               toast("Approval सफल! अब Buy पुष्टि करें...");
+              await new Promise((resolve) => setTimeout(resolve, 1200));
             }
 
             setStatusBox("tradeStatus", "Buy ट्रांज़ैक्शन वॉलेट में कन्फर्म करें...");
-            const tx = await contract.buySigma(sigmaRaw, sponsor, maxUsdtIn, deadline);
+            const tx = await sendTxRobust(
+              contract,
+              publicReaders,
+              "buySigma",
+              [sigmaRaw, sponsor, maxUsdtIn, deadline],
+              750000n
+            );
             setStatusBox("tradeStatus", "Buy सबमिट हुआ, पुष्टि की प्रतीक्षा है...", "", tx.hash);
-            const receipt = await tx.wait();
-            if (!receipt || receipt.status !== 1) throw new Error("Buy transaction confirm नहीं हुआ");
+            const receipt = await waitForReceiptRobust(tx);
+            if (!receipt || Number(receipt.status) !== 1) throw new Error("Buy transaction confirm नहीं हुआ");
 
             setStatusBox("tradeStatus", "खरीद सफल हुई!", "ok", tx.hash);
             toast("खरीद सफल!");
@@ -1836,10 +1938,16 @@
             const minUsdtOut = (payoutRaw * BigInt(10000 - slippageBps)) / 10000n;
 
             setStatusBox("tradeStatus", "Sell ट्रांज़ैक्शन वॉलेट में कन्फर्म करें...");
-            const tx = await contract.sellSigma(sigmaRaw, sponsor, minUsdtOut, deadline);
+            const tx = await sendTxRobust(
+              contract,
+              publicReaders,
+              "sellSigma",
+              [sigmaRaw, sponsor, minUsdtOut, deadline],
+              350000n
+            );
             setStatusBox("tradeStatus", "Sell सबमिट हुआ, पुष्टि की प्रतीक्षा है...", "", tx.hash);
-            const receipt = await tx.wait();
-            if (!receipt || receipt.status !== 1) throw new Error("Sell transaction confirm नहीं हुआ");
+            const receipt = await waitForReceiptRobust(tx);
+            if (!receipt || Number(receipt.status) !== 1) throw new Error("Sell transaction confirm नहीं हुआ");
 
             setStatusBox("tradeStatus", "बिक्री सफल हुई!", "ok", tx.hash);
             toast("बिक्री सफल!");
@@ -1848,11 +1956,9 @@
           $("amountInput").value = "";
           await refreshAll();
         } catch (err) {
-          const msg = (err && err.code === 4001)
-            ? "यूज़र ने ट्रांज़ैक्शन रद्द किया"
-            : (err.reason || err.shortMessage || err.message || "Transaction failed");
-          setStatusBox("tradeStatus", msg.slice(0, 140), "err");
-          toast(msg.slice(0, 95), true);
+          const msg = formatWalletError(err);
+          setStatusBox("tradeStatus", msg.slice(0, 220), "err");
+          toast(msg.slice(0, 110), true);
         } finally {
           tradeBusy = false;
           updateActionButtonLabel();
