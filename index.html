@@ -445,6 +445,67 @@
       .brand h1 { font-size: 32px; }
       .rate-value { font-size: 20px; }
     }
+    /* ===== 1-CLICK WALLET DEEP LINKS (OUTSIDE WALLET BROWSER) ===== */
+    .wallet-dl-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(18,20,31,0.96), rgba(26,29,43,0.94));
+      border: 1px solid rgba(34,211,238,0.38);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .wallet-dl-box.show { display: block; }
+    .wallet-dl-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wallet-dl-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .wallet-dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .dl-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(10,11,18,0.72);
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      font-family: inherit;
+    }
+    .dl-btn:active { transform: scale(0.98); }
+    .dl-btn.mm { border-color: rgba(246,133,27,0.55); color: #ffb36b; }
+    .dl-btn.bg { border-color: rgba(34,211,238,0.55); color: #67e8f9; }
+    .dl-btn.tw { border-color: rgba(51,117,187,0.65); color: #7cc4ff; }
+    .dl-btn.cp { border-color: rgba(0,245,160,0.45); color: var(--green); }
+    .wallet-dl-note {
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.35;
+    }
   </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
@@ -474,6 +535,21 @@
   </div>
 
   <main class="container">
+    <!-- 1-CLICK WALLET OPEN BOX (Only shown when opened outside a wallet browser) -->
+    <section class="wallet-dl-box" id="walletDeepLinkBox" aria-label="Open in wallet app">
+      <div class="wallet-dl-title">
+        <span>📲 सीधे अपने वॉलेट में खोलें</span>
+      </div>
+      <div class="wallet-dl-sub">लिंक कॉपी-पेस्ट करने की ज़रूरत नहीं — नीचे बटन दबाकर सीधे वॉलेट ऐप में Buy/Sell करें (रेफ़रल लिंक अपने-आप सुरक्षित रहेगा)।</div>
+      <div class="wallet-dl-grid">
+        <a class="dl-btn mm" id="dlMetaMask" href="#" rel="noopener noreferrer">🦊 MetaMask</a>
+        <a class="dl-btn bg" id="dlBitget" href="#" rel="noopener noreferrer">⚡ Bitget Wallet</a>
+        <a class="dl-btn tw" id="dlTrust" href="#" rel="noopener noreferrer">🛡️ Trust Wallet</a>
+        <button type="button" class="dl-btn cp" id="dlCopyBtn" onclick="copyDappLink()">📋 लिंक कॉपी करें</button>
+      </div>
+      <div class="wallet-dl-note">अन्य वॉलेट के लिए लिंक कॉपी करके उसके DApp ब्राउज़र में खोलें। WhatsApp में ऐप न खुले तो ⋮ → Open in Chrome/Safari करें।</div>
+    </section>
+
     <!-- BUY / SELL CARD -->
     <section class="trade-card" id="mainTrade">
       <div class="brand">
@@ -1462,6 +1538,58 @@
         updateActionButtonLabel();
       }
 
+      function updateWalletDeepLinkUrls() {
+        const currentUrl = window.location.href;
+        const cleanNoProto = currentUrl.replace(/^https?:\/\//i, "");
+        const mm = $("dlMetaMask");
+        const bg = $("dlBitget");
+        const tw = $("dlTrust");
+        if (mm) mm.href = "https://link.metamask.io/dapp/" + cleanNoProto;
+        if (bg) bg.href = "https://bkcode.vip?action=dapp&url=" + encodeURIComponent(currentUrl);
+        if (tw) tw.href = "https://links.trustwalletapp.com/a/key_live_lfvIpVeI9TFWxPCqwU8rZnogFqhnzs4D?&event=openURL&url=" + encodeURIComponent(currentUrl);
+      }
+
+      function showWalletDeepLinkBox(show, scrollToIt = false) {
+        const box = $("walletDeepLinkBox");
+        if (!box) return;
+        if (show) {
+          updateWalletDeepLinkUrls();
+          box.classList.add("show");
+          if (scrollToIt && box.scrollIntoView) {
+            try { box.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
+          }
+        } else {
+          box.classList.remove("show");
+        }
+      }
+
+      async function copyDappLink() {
+        const url = window.location.href;
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!ok) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = url;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+        if (ok) toast("लिंक कॉपी हो गया! किसी भी वॉलेट DApp ब्राउज़र में खोलें");
+        else toast("ऊपर एड्रेस बार से लिंक कॉपी करें", true);
+      }
+      window.copyDappLink = copyDappLink;
+
       async function connectWallet(isManualClick = false) {
         if (isConnecting) return;
         if (!window.ethers) {
@@ -1476,9 +1604,11 @@
           const wp = await waitForInjectedProvider(isManualClick ? 900 : 1200);
           if (!wp) {
             updateWalletHeaderUI();
-            if (isManualClick) toast("MetaMask / Trust Wallet / Bitget Wallet ब्राउज़र में खोलें", true);
+            showWalletDeepLinkBox(true, isManualClick);
+            if (isManualClick) toast("नीचे दिए गए बटन से अपना वॉलेट ऐप खोलें", true);
             return;
           }
+          showWalletDeepLinkBox(false);
           activeWalletProvider = wp;
           attachWalletListeners(wp);
 
@@ -2104,6 +2234,7 @@
       document.addEventListener("DOMContentLoaded", () => {
         initPublicReaders();
         checkReferralFromURL();
+        updateWalletDeepLinkUrls();
         renderInrRates();
         setMode("buy");
 
