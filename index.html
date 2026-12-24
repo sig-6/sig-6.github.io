@@ -1545,10 +1545,12 @@
 
       function updateWalletDeepLinkUrls() {
         const currentUrl = window.location.href;
+        let baseOrigin = "";
         let baseFullUrl = currentUrl;
         let validRef = "";
         try {
           const u = new URL(currentUrl);
+          baseOrigin = u.origin;
           baseFullUrl = u.origin + (u.pathname === "/" ? "" : u.pathname);
           const r = (u.searchParams.get("ref") || "").trim();
           if (/^0x[a-fA-F0-9]{40}$/.test(r)) {
@@ -1558,9 +1560,12 @@
             const hp = new URLSearchParams(hr.startsWith("?") ? hr.slice(1) : hr);
             const hRef = (hp.get("ref") || "").trim();
             if (/^0x[a-fA-F0-9]{40}$/.test(hRef)) validRef = hRef;
+          } else {
+            const pm = (u.pathname || "").match(/^\/r\/(0x[a-fA-F0-9]{40})\/?$/i);
+            if (pm && pm[1]) validRef = pm[1];
           }
         } catch (_) {}
-        const mmTarget = validRef ? (baseFullUrl + "#ref=" + validRef) : baseFullUrl;
+        const mmTarget = (validRef && baseOrigin) ? (baseOrigin + "/r/" + validRef) : baseFullUrl;
         const walletTarget = validRef ? (baseFullUrl + "?ref=" + validRef) : baseFullUrl;
         const mm = $("dlMetaMask");
         const bg = $("dlBitget");
