@@ -1570,12 +1570,22 @@
         const lowerRef = validRef ? validRef.toLowerCase() : "";
         const mmTarget = (lowerRef && baseOrigin) ? (baseOrigin + "/r/" + lowerRef) : baseFullUrl;
         const walletTarget = lowerRef ? (baseFullUrl + "?ref=" + lowerRef) : baseFullUrl;
+        const mmHttps = "https://metamask.app.link/dapp/" + mmTarget;
+        const bgHttps = "https://bkcode.vip?action=dapp&url=" + encodeURIComponent(walletTarget);
+        const twHttps = "https://link.trustwallet.com/open_url?coin_id=966&url=" + encodeURIComponent(walletTarget);
+        const ua = (navigator.userAgent || "");
+        const isSamsungAndroid = /Android/i.test(ua) && /SamsungBrowser/i.test(ua);
+        function toAndroidIntent(httpsUrl, pkg) {
+          const playUrl = "https://play.google.com/store/apps/details?id=" + pkg;
+          const stripped = httpsUrl.replace(/^https:\/\//i, "");
+          return "intent://" + stripped + "#Intent;scheme=https;package=" + pkg + ";S.browser_fallback_url=" + encodeURIComponent(playUrl) + ";end";
+        }
         const mm = $("dlMetaMask");
         const bg = $("dlBitget");
         const tw = $("dlTrust");
-        if (mm) mm.href = "https://metamask.app.link/dapp/" + mmTarget;
-        if (bg) bg.href = "https://bkcode.vip?action=dapp&url=" + encodeURIComponent(walletTarget);
-        if (tw) tw.href = "https://link.trustwallet.com/open_url?coin_id=966&url=" + encodeURIComponent(walletTarget);
+        if (mm) mm.href = isSamsungAndroid ? toAndroidIntent(mmHttps, "io.metamask") : mmHttps;
+        if (bg) bg.href = isSamsungAndroid ? toAndroidIntent(bgHttps, "com.bitkeep.wallet") : bgHttps;
+        if (tw) tw.href = isSamsungAndroid ? toAndroidIntent(twHttps, "com.wallet.crypto.trustapp") : twHttps;
       }
 
       function showWalletDeepLinkBox(show, scrollToIt = false) {
