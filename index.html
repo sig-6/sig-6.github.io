@@ -1327,7 +1327,12 @@
       function checkReferralFromURL() {
         try {
           const params = new URLSearchParams(window.location.search);
-          const ref = (params.get("ref") || "").trim();
+          let ref = (params.get("ref") || "").trim();
+          if (!ref && window.location.hash) {
+            const hashRaw = window.location.hash.replace(/^#/, "");
+            const hashParams = new URLSearchParams(hashRaw.startsWith("?") ? hashRaw.slice(1) : hashRaw);
+            ref = (hashParams.get("ref") || "").trim();
+          }
           const saved = (safeStorageGet(REF_CACHE_KEY) || "").trim();
           if (ref && window.ethers && ethers.isAddress(ref)) {
             const c = ethers.getAddress(ref);
@@ -1540,19 +1545,29 @@
 
       function updateWalletDeepLinkUrls() {
         const currentUrl = window.location.href;
-        let cleanFullUrl = currentUrl;
+        let baseFullUrl = currentUrl;
+        let validRef = "";
         try {
           const u = new URL(currentUrl);
-          if (u.pathname === "/" && !u.search && !u.hash) {
-            cleanFullUrl = u.origin;
+          baseFullUrl = u.origin + (u.pathname === "/" ? "" : u.pathname);
+          const r = (u.searchParams.get("ref") || "").trim();
+          if (/^0x[a-fA-F0-9]{40}$/.test(r)) {
+            validRef = r;
+          } else if (u.hash) {
+            const hr = u.hash.replace(/^#/, "");
+            const hp = new URLSearchParams(hr.startsWith("?") ? hr.slice(1) : hr);
+            const hRef = (hp.get("ref") || "").trim();
+            if (/^0x[a-fA-F0-9]{40}$/.test(hRef)) validRef = hRef;
           }
         } catch (_) {}
+        const mmTarget = validRef ? (baseFullUrl + "#ref=" + validRef) : baseFullUrl;
+        const walletTarget = validRef ? (baseFullUrl + "?ref=" + validRef) : baseFullUrl;
         const mm = $("dlMetaMask");
         const bg = $("dlBitget");
         const tw = $("dlTrust");
-        if (mm) mm.href = "https://metamask.app.link/dapp/" + cleanFullUrl;
-        if (bg) bg.href = "https://bkcode.vip?action=dapp&url=" + encodeURIComponent(cleanFullUrl);
-        if (tw) tw.href = "https://link.trustwallet.com/open_url?coin_id=966&url=" + encodeURIComponent(cleanFullUrl);
+        if (mm) mm.href = "https://metamask.app.link/dapp/" + mmTarget;
+        if (bg) bg.href = "https://bkcode.vip?action=dapp&url=" + encodeURIComponent(walletTarget);
+        if (tw) tw.href = "https://link.trustwallet.com/open_url?coin_id=966&url=" + encodeURIComponent(walletTarget);
       }
 
       function showWalletDeepLinkBox(show, scrollToIt = false) {
