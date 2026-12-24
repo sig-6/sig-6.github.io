@@ -1540,13 +1540,19 @@
 
       function updateWalletDeepLinkUrls() {
         const currentUrl = window.location.href;
-        const cleanNoProto = currentUrl.replace(/^https?:\/\//i, "");
+        let cleanNoProto = currentUrl.replace(/^https?:\/\//i, "");
+        try {
+          const u = new URL(currentUrl);
+          if (u.pathname === "/" && !u.search && !u.hash) {
+            cleanNoProto = u.host;
+          }
+        } catch (_) {}
         const mm = $("dlMetaMask");
         const bg = $("dlBitget");
         const tw = $("dlTrust");
-        if (mm) mm.href = "https://link.metamask.io/dapp/" + cleanNoProto;
+        if (mm) mm.href = "https://metamask.app.link/dapp/" + cleanNoProto;
         if (bg) bg.href = "https://bkcode.vip?action=dapp&url=" + encodeURIComponent(currentUrl);
-        if (tw) tw.href = "https://links.trustwalletapp.com/a/key_live_lfvIpVeI9TFWxPCqwU8rZnogFqhnzs4D?&event=openURL&url=" + encodeURIComponent(currentUrl);
+        if (tw) tw.href = "https://link.trustwallet.com/open_url?coin_id=966&url=" + encodeURIComponent(currentUrl);
       }
 
       function showWalletDeepLinkBox(show, scrollToIt = false) {
