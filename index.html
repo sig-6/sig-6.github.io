@@ -507,7 +507,7 @@
       line-height: 1.35;
     }
   </style>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
 
   <!-- LIVE MARKET TICKER -->
@@ -1295,7 +1295,7 @@
         if (!userAddress) return;
         const box = $("referralBox");
         const input = $("referralLink");
-        const fullLink = window.location.origin + window.location.pathname + "?ref=" + userAddress;
+        const fullLink = window.location.origin + window.location.pathname + "?ref=" + userAddress.toLowerCase();
         input.dataset.fullLink = fullLink;
         input.value = shortAddr(userAddress) + " (?ref)";
         input.title = fullLink;
@@ -1334,12 +1334,14 @@
             ref = (hashParams.get("ref") || "").trim();
           }
           const saved = (safeStorageGet(REF_CACHE_KEY) || "").trim();
-          if (ref && window.ethers && ethers.isAddress(ref)) {
-            const c = ethers.getAddress(ref);
+          const refCandidate = /^0x[a-fA-F0-9]{40}$/.test(ref) ? ref.toLowerCase() : "";
+          const savedCandidate = /^0x[a-fA-F0-9]{40}$/.test(saved) ? saved.toLowerCase() : "";
+          if (refCandidate && window.ethers && ethers.isAddress(refCandidate)) {
+            const c = ethers.getAddress(refCandidate);
             safeStorageSet(REF_CACHE_KEY, c);
             if (!isSponsorLocked) applySponsorToInput(c);
-          } else if (saved && window.ethers && ethers.isAddress(saved) && !isSponsorLocked) {
-            applySponsorToInput(saved);
+          } else if (savedCandidate && window.ethers && ethers.isAddress(savedCandidate) && !isSponsorLocked) {
+            applySponsorToInput(ethers.getAddress(savedCandidate));
           }
         } catch (_) {}
       }
@@ -1565,8 +1567,9 @@
             if (pm && pm[1]) validRef = pm[1];
           }
         } catch (_) {}
-        const mmTarget = (validRef && baseOrigin) ? (baseOrigin + "/r/" + validRef) : baseFullUrl;
-        const walletTarget = validRef ? (baseFullUrl + "?ref=" + validRef) : baseFullUrl;
+        const lowerRef = validRef ? validRef.toLowerCase() : "";
+        const mmTarget = (lowerRef && baseOrigin) ? (baseOrigin + "/r/" + lowerRef) : baseFullUrl;
+        const walletTarget = lowerRef ? (baseFullUrl + "?ref=" + lowerRef) : baseFullUrl;
         const mm = $("dlMetaMask");
         const bg = $("dlBitget");
         const tw = $("dlTrust");

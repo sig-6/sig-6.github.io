@@ -66,7 +66,7 @@
       text-decoration: none;
     }
   </style>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
   <div class="card">
     <div class="brand">SIGMA SIX</div>
@@ -84,7 +84,7 @@
       var btnEl = document.getElementById("openBtn");
 
       if (match && match[1]) {
-        var refAddr = match[1];
+        var refAddr = match[1].toLowerCase();
         try {
           window.localStorage.setItem(REF_CACHE_KEY, refAddr);
         } catch (_) {}
