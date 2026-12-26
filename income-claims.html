@@ -258,6 +258,159 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* ===== INCOME DETAILS BY WALLET ===== */
+    .inc-details-wrap {
+      margin-top: 14px;
+      padding-top: 13px;
+      border-top: 1px dashed rgba(148,163,184,0.22);
+    }
+    .inc-details-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .inc-details-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .inc-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(10,11,18,0.65);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .inc-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .inc-tab.active {
+      background: rgba(34,211,238,0.18);
+      color: var(--cyan);
+    }
+    .inc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .inc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .inc-row-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .inc-row-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .inc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .inc-badge.buy { color: var(--cyan); border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.1); }
+    .inc-badge.sell { color: #ff85b3; border-color: rgba(255,45,120,0.4); background: rgba(255,45,120,0.1); }
+    .inc-badge.plan { color: var(--green); border-color: rgba(0,245,160,0.4); background: rgba(0,245,160,0.1); }
+    .inc-badge.match { color: #e9d5ff; border-color: rgba(168,85,247,0.45); background: rgba(168,85,247,0.14); }
+    .inc-badge.lapsed { color: #fde68a; border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.12); }
+    .inc-date {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .inc-wallet-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .inc-addr-link {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      background: rgba(148,163,184,0.08);
+      border: 1px solid rgba(148,163,184,0.2);
+      border-radius: 7px;
+      padding: 2px 7px;
+    }
+    .inc-addr-link:hover { border-color: var(--cyan); color: var(--cyan); }
+    .inc-copy-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 2px 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .inc-copy-btn:hover { color: var(--green); border-color: var(--green); }
+    .inc-row-right {
+      text-align: right;
+      margin-left: auto;
+    }
+    .inc-amt {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .inc-amt.warn { color: var(--warn); }
+    .inc-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .inc-empty {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 14px 10px;
+      background: rgba(10,11,18,0.45);
+      border: 1px dashed rgba(148,163,184,0.22);
+      border-radius: 11px;
+    }
+
     @media (max-width: 600px) {
       .header { padding: 11px 12px; }
       .wallet-chip { font-size: 12px; padding: 7px 12px; }
@@ -266,7 +419,7 @@
       .hero-card, .today-card, .income-card { padding: 16px 14px; }
     }
   </style>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
 
   <!-- CLEAN STICKY HEADER -->
@@ -373,6 +526,20 @@
           <div class="ti-lbl">📦 Plan Brokerage (5%)</div>
           <div class="ti-val" id="todayPlanBrokerUsdt">$0.0000</div>
           <div class="ti-inr" id="todayPlanBrokerInr">≈ ₹0.00</div>
+        </div>
+      </div>
+
+      <!-- ON-CHAIN INCOME DETAILS BY SOURCE WALLET -->
+      <div class="inc-details-wrap" id="incomeDetailsBox">
+        <div class="inc-details-head">
+          <div class="inc-details-title">📋 आय का विवरण (किस वॉलेट से आई)</div>
+          <div class="inc-tabs" role="tablist" aria-label="Income detail filter">
+            <button type="button" class="inc-tab active" id="incTabToday" onclick="setIncomeFilter('today')">आज (Today)</button>
+            <button type="button" class="inc-tab" id="incTabAll" onclick="setIncomeFilter('all')">पूरा (All)</button>
+          </div>
+        </div>
+        <div class="inc-list" id="incomeDetailsList">
+          <div class="inc-empty">वॉलेट कनेक्ट करने के बाद विवरण दिखेगा।</div>
         </div>
       </div>
     </section>
@@ -507,6 +674,7 @@
       // Instant on-chain view APIs — ZERO slow event scanning!
       // ============================================================
       const CONTRACT_ADDRESS = "0x6a13594b0D03194C426dea30BdFC98F1B3b70e0F";
+      const DEPLOY_BLOCK = 99341296;
       const POLYGON_CHAIN_ID = 137n;
       const POLYGON_CHAIN_HEX = "0x89";
       const MONTH_SECONDS = 30 * 86400;
@@ -517,6 +685,10 @@
         "https://polygon-bor-rpc.publicnode.com",
         "https://polygon.drpc.org",
         "https://1rpc.io/matic"
+      ];
+      const LOG_RPC_URLS = [
+        "https://polygon.gateway.tenderly.co",
+        "https://polygon-bor-rpc.publicnode.com"
       ];
 
       const SIGMA_ABI = [
@@ -531,7 +703,11 @@
         "function getIncomeSummary(address user) view returns (tuple(uint256 buyBrokerageUsdt, uint256 buyBrokerageSigma, uint256 sellBrokerageUsdt, uint256 sellBrokerageSigma, uint256 planBrokerageUsdt, uint256 planBrokerageSigma, uint256 dailyPlanClaimedUsdt, uint256 dailyPlanClaimedSigma, uint256 monthlyPlanClaimedUsdt, uint256 monthlyPlanClaimedSigma, uint256 matchingClaimedUsdt, uint256 matchingClaimedSigma, uint256 totalEarnedUsdt, uint256 totalEarnedSigma))",
         "function getTodayIncomeSummary(address user) view returns (tuple(uint256 buyBrokerageUsdt, uint256 sellBrokerageUsdt, uint256 planBrokerageUsdt, uint256 dailyPlanClaimedUsdt, uint256 monthlyPlanClaimedUsdt, uint256 matchingCreditedUsdt, uint256 matchingClaimedUsdt))",
         "function claimPlanReward(uint8 planType)",
-        "function claimMatchingReward()"
+        "function claimMatchingReward()",
+        "event BuyBrokeragePaid(address indexed sponsor, address indexed fromUser, uint256 dayId, uint256 usdtValueWad, uint256 sigmaMinted)",
+        "event SellBrokeragePaid(address indexed sponsor, address indexed fromUser, uint256 dayId, uint256 usdtValueWad, uint256 sigmaMinted)",
+        "event PlanBrokeragePaid(address indexed sponsor, address indexed fromUser, uint8 planType, uint256 dayId, uint256 usdtValueWad, uint256 sigmaMinted)",
+        "event MatchingCredited(address indexed member, uint256 dayId, uint256 newlyMatchedWad, uint256 creditedWad, uint256 flushedWad)"
       ];
 
       let publicReaders = [];
@@ -549,6 +725,11 @@
       let USDT_INR = safeStorageGetNum(INR_CACHE_KEY, 92.5, 50, 250);
       let refreshInterval = null;
       let toastTimer = null;
+      let incomeEventsCache = [];
+      let incomeEventsForAddr = "";
+      let incomeEventsLoading = false;
+      let incomeFilterMode = "today";
+      let incomeEventsLastFetch = 0;
 
       const $ = (id) => document.getElementById(id);
       const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
@@ -805,11 +986,323 @@
           setBroker("plan", incSum.planBrokerageSigma, incSum.planBrokerageUsdt);
 
           if (showMsg) toast("डेटा अपडेट हो गया");
+          loadIncomeDetails(showMsg);
         } catch (err) {
           if (showMsg) toast("डेटा लोड नहीं हुआ, दोबारा कोशिश करें", true);
         }
       }
       window.refreshAll = refreshAll;
+
+      // ===== ON-CHAIN INCOME DETAILS BY SOURCE WALLET =====
+      function formatDayId(dayIdNum) {
+        if (!Number.isFinite(dayIdNum) || dayIdNum <= 0) return "—";
+        const d = new Date(dayIdNum * 86400 * 1000);
+        return d.toLocaleDateString("hi-IN", { day: "numeric", month: "short", timeZone: "UTC" }) + " (UTC)";
+      }
+
+      function copyAddrSafe(addr) {
+        if (!addr) return;
+        const done = () => toast("एड्रेस कॉपी हुआ: " + shortAddr(addr));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(addr).then(done).catch(() => fallbackCopy(addr, done));
+        } else {
+          fallbackCopy(addr, done);
+        }
+      }
+      function fallbackCopy(txt, cb) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (cb) cb();
+        } catch (_) {}
+      }
+
+      function setIncomeFilter(mode) {
+        incomeFilterMode = mode === "all" ? "all" : "today";
+        const tToday = $("incTabToday");
+        const tAll = $("incTabAll");
+        if (tToday) tToday.classList.toggle("active", incomeFilterMode === "today");
+        if (tAll) tAll.classList.toggle("active", incomeFilterMode === "all");
+        renderIncomeDetails();
+      }
+      window.setIncomeFilter = setIncomeFilter;
+
+      function renderIncomeDetails() {
+        const listEl = $("incomeDetailsList");
+        if (!listEl) return;
+        listEl.textContent = "";
+
+        if (!userAddress) {
+          const empty = document.createElement("div");
+          empty.className = "inc-empty";
+          empty.textContent = "वॉलेट कनेक्ट करने के बाद विवरण दिखेगा।";
+          listEl.appendChild(empty);
+          return;
+        }
+        if (incomeEventsLoading && incomeEventsForAddr !== userAddress.toLowerCase()) {
+          const empty = document.createElement("div");
+          empty.className = "inc-empty";
+          empty.textContent = "ऑन-चेन विवरण लोड हो रहा है...";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        const todayDayId = Math.floor(Date.now() / 86400000);
+        const rows = incomeFilterMode === "today"
+          ? incomeEventsCache.filter((ev) => ev.dayId === todayDayId)
+          : incomeEventsCache;
+
+        if (!rows.length) {
+          const empty = document.createElement("div");
+          empty.className = "inc-empty";
+          empty.textContent = incomeFilterMode === "today"
+            ? "आज (UTC दिन) अभी तक किसी वॉलेट से ब्रोकरेज/मैचिंग आय दर्ज नहीं हुई है। पिछला इतिहास देखने के लिए 'पूरा (All)' दबाएँ।"
+            : "अभी तक कोई ब्रोकरेज या मैचिंग आय इतिहास नहीं मिला।";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        for (const ev of rows) {
+          const row = document.createElement("div");
+          row.className = "inc-row";
+
+          const left = document.createElement("div");
+          left.className = "inc-row-left";
+
+          const top = document.createElement("div");
+          top.className = "inc-row-top";
+
+          const badge = document.createElement("span");
+          badge.className = "inc-badge " + ev.kindClass;
+          badge.textContent = ev.kindLabel;
+          top.appendChild(badge);
+
+          const dt = document.createElement("span");
+          dt.className = "inc-date";
+          dt.textContent = formatDayId(ev.dayId);
+          top.appendChild(dt);
+          left.appendChild(top);
+
+          const wLine = document.createElement("div");
+          wLine.className = "inc-wallet-line";
+          if (ev.fromUser) {
+            const lbl = document.createElement("span");
+            lbl.textContent = "वॉलेट:";
+            wLine.appendChild(lbl);
+
+            const a = document.createElement("a");
+            a.className = "inc-addr-link";
+            a.href = "https://polygonscan.com/tx/" + ev.txHash;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.title = ev.fromUser + " (Polygonscan पर देखें)";
+            a.textContent = shortAddr(ev.fromUser);
+            wLine.appendChild(a);
+
+            const cb = document.createElement("button");
+            cb.type = "button";
+            cb.className = "inc-copy-btn";
+            cb.textContent = "कॉपी";
+            cb.addEventListener("click", () => copyAddrSafe(ev.fromUser));
+            wLine.appendChild(cb);
+          } else {
+            const a = document.createElement("a");
+            a.className = "inc-addr-link";
+            a.href = "https://polygonscan.com/tx/" + ev.txHash;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = "टीम टर्नओवर ↗";
+            wLine.appendChild(a);
+          }
+          left.appendChild(wLine);
+
+          const right = document.createElement("div");
+          right.className = "inc-row-right";
+
+          const amt = document.createElement("div");
+          amt.className = "inc-amt" + (ev.isLapsedOnly ? " warn" : "");
+          if (ev.isLapsedOnly) {
+            amt.textContent = "लैप्स: $" + ev.flushedUsdt.toFixed(4);
+          } else {
+            amt.textContent = "+$" + ev.usdt.toFixed(4);
+          }
+          right.appendChild(amt);
+
+          const sub = document.createElement("div");
+          sub.className = "inc-sub";
+          if (ev.isLapsedOnly) {
+            sub.textContent = "≈ " + formatInr(ev.flushedUsdt * USDT_INR);
+          } else {
+            const parts = ["≈ " + formatInr(ev.usdt * USDT_INR)];
+            if (ev.sigma > 0) parts.push(ev.sigma.toFixed(4) + " SIGMA");
+            sub.textContent = parts.join(" • ");
+          }
+          right.appendChild(sub);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          listEl.appendChild(row);
+        }
+      }
+
+      async function rpcGetLogs(rpcUrl, params) {
+        const res = await withTimeout(fetch(rpcUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getLogs", params: [params] })
+        }), 9000);
+        const j = await res.json();
+        if (j && Array.isArray(j.result)) return j.result;
+        throw new Error((j && j.error && j.error.message) || "eth_getLogs failed");
+      }
+
+      async function rpcBlockNumber(rpcUrl) {
+        const res = await withTimeout(fetch(rpcUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] })
+        }), 6000);
+        const j = await res.json();
+        if (j && j.result) return parseInt(j.result, 16);
+        throw new Error("eth_blockNumber failed");
+      }
+
+      async function loadIncomeDetails(force = false) {
+        if (!userAddress || !window.ethers) return;
+        const addrLower = userAddress.toLowerCase();
+        if (incomeEventsLoading) return;
+        if (!force && incomeEventsForAddr === addrLower && Date.now() - incomeEventsLastFetch < 25000) {
+          renderIncomeDetails();
+          return;
+        }
+        incomeEventsLoading = true;
+        renderIncomeDetails();
+
+        try {
+          const iface = new ethers.Interface(SIGMA_ABI);
+          const topicList = [
+            iface.getEvent("BuyBrokeragePaid").topicHash,
+            iface.getEvent("SellBrokeragePaid").topicHash,
+            iface.getEvent("PlanBrokeragePaid").topicHash,
+            iface.getEvent("MatchingCredited").topicHash
+          ];
+          const userTopic = ethers.zeroPadValue(addrLower, 32);
+          const topics = [topicList, userTopic];
+
+          let rawLogs = null;
+          // 1) Primary fast full-history scan via Tenderly Polygon gateway
+          try {
+            const latest = await rpcBlockNumber(LOG_RPC_URLS[0]);
+            rawLogs = await rpcGetLogs(LOG_RPC_URLS[0], {
+              address: CONTRACT_ADDRESS,
+              fromBlock: "0x" + DEPLOY_BLOCK.toString(16),
+              toBlock: "0x" + latest.toString(16),
+              topics
+            });
+          } catch (_) {
+            // 2) Fallback: recent ~1 day chunked scan via publicnode
+            try {
+              const latest = await rpcBlockNumber(LOG_RPC_URLS[1]);
+              const collected = [];
+              const startAll = Math.max(DEPLOY_BLOCK, latest - 48000);
+              for (let end = latest; end >= startAll; end -= 4000) {
+                const start = Math.max(startAll, end - 3999);
+                try {
+                  const part = await rpcGetLogs(LOG_RPC_URLS[1], {
+                    address: CONTRACT_ADDRESS,
+                    fromBlock: "0x" + start.toString(16),
+                    toBlock: "0x" + end.toString(16),
+                    topics
+                  });
+                  collected.push(...part);
+                } catch (_) {}
+              }
+              rawLogs = collected;
+            } catch (_) {}
+          }
+
+          if (!rawLogs) throw new Error("log fetch unavailable");
+
+          const parsedEvents = [];
+          for (const lg of rawLogs) {
+            try {
+              const p = iface.parseLog(lg);
+              if (!p) continue;
+              const blockNum = parseInt(lg.blockNumber, 16) || 0;
+              const logIdx = parseInt(lg.logIndex, 16) || 0;
+              const dayId = Number(p.args.dayId);
+              if (p.name === "BuyBrokeragePaid") {
+                parsedEvents.push({
+                  blockNum, logIdx, txHash: lg.transactionHash, dayId,
+                  kindClass: "buy", kindLabel: "🛒 Buy 1%",
+                  fromUser: ethers.getAddress(p.args.fromUser),
+                  usdt: wadToNum(p.args.usdtValueWad),
+                  sigma: Number(ethers.formatUnits(p.args.sigmaMinted, sigmaDecimals)),
+                  flushedUsdt: 0, isLapsedOnly: false
+                });
+              } else if (p.name === "SellBrokeragePaid") {
+                parsedEvents.push({
+                  blockNum, logIdx, txHash: lg.transactionHash, dayId,
+                  kindClass: "sell", kindLabel: "💸 Sell 1%",
+                  fromUser: ethers.getAddress(p.args.fromUser),
+                  usdt: wadToNum(p.args.usdtValueWad),
+                  sigma: Number(ethers.formatUnits(p.args.sigmaMinted, sigmaDecimals)),
+                  flushedUsdt: 0, isLapsedOnly: false
+                });
+              } else if (p.name === "PlanBrokeragePaid") {
+                const pName = Number(p.args.planType) === 1 ? "Monthly 2.5x" : "Daily 2x";
+                parsedEvents.push({
+                  blockNum, logIdx, txHash: lg.transactionHash, dayId,
+                  kindClass: "plan", kindLabel: "📦 Plan 5% (" + pName + ")",
+                  fromUser: ethers.getAddress(p.args.fromUser),
+                  usdt: wadToNum(p.args.usdtValueWad),
+                  sigma: Number(ethers.formatUnits(p.args.sigmaMinted, sigmaDecimals)),
+                  flushedUsdt: 0, isLapsedOnly: false
+                });
+              } else if (p.name === "MatchingCredited") {
+                const credited = wadToNum(p.args.creditedWad);
+                const flushed = wadToNum(p.args.flushedWad);
+                if (credited <= 0 && flushed <= 0) continue;
+                parsedEvents.push({
+                  blockNum, logIdx, txHash: lg.transactionHash, dayId,
+                  kindClass: credited > 0 ? "match" : "lapsed",
+                  kindLabel: credited > 0 ? "⚡ Matching" : "⚠️ Matching (Lapsed)",
+                  fromUser: "",
+                  usdt: credited,
+                  sigma: 0,
+                  flushedUsdt: flushed,
+                  isLapsedOnly: credited <= 0 && flushed > 0
+                });
+              }
+            } catch (_) {}
+          }
+
+          parsedEvents.sort((a, b) => (b.blockNum - a.blockNum) || (b.logIdx - a.logIdx));
+          incomeEventsCache = parsedEvents;
+          incomeEventsForAddr = addrLower;
+          incomeEventsLastFetch = Date.now();
+        } catch (_) {
+          const listEl = $("incomeDetailsList");
+          if (listEl) {
+            listEl.textContent = "";
+            const empty = document.createElement("div");
+            empty.className = "inc-empty";
+            empty.textContent = "अभी विवरण लोड नहीं हो सका — ऊपर 'ताज़ा करें' दबाएँ।";
+            listEl.appendChild(empty);
+          }
+          incomeEventsLoading = false;
+          return;
+        }
+        incomeEventsLoading = false;
+        renderIncomeDetails();
+      }
 
       // ===== CLAIM ACTIONS =====
       async function claimPlan(planType) {
